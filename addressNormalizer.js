@@ -242,6 +242,9 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/(?:,\s*|\s*)-\s*\d{5,6}\b/g, "");
     // Labeled postal codes (e.g. PIN: 201010, ZIP: 90210)
     addr = addr.replace(/(?:,\s*|\s+)\b(?:postal\s+code|postcode|zip\s*code|zip|pincode|pin)\s*:?\s*\b\d{5,6}\b/gi, "");
+    // Expand dotted Australian N.S.W. -> New South Wales and strip 4-digit postcode immediately following Australian state
+    addr = addr.replace(/\bn\.\s*s\.\s*w\.?/gi, "New South Wales");
+    addr = addr.replace(/\b(New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania|Australian Capital Territory|Northern Territory|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\s+\d{4}\b/gi, "$1");
     // Postal code at end of string or preceding a country name (protecting units/boxes/suites/numbers/roads/blocks)
     const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|highway|hwy|route|rte|km|kilometer|mile)$/i;
     addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5,6})\b(?=\s*(?:,|$|\b(?:india|usa|united states|taiwan|malaysia|singapore|china|australia|canada)\b))/gi, (full, word) => {

@@ -1822,7 +1822,10 @@ ${context.crawledText}
         WA: "Western Australia", SA: "South Australia", TAS: "Tasmania",
         ACT: "Australian Capital Territory", NT: "Northern Territory"
       };
-      addr = addr.replace(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b(?=\s*(?:,|$))/gi, (_, code) => auStates[code.toUpperCase()] || code);
+      addr = addr.replace(/\b(N\.S\.W\.?|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b(?=\s*(?:,|$))/gi, (_, code) => {
+        const key = code.replace(/\./g, "").toUpperCase();
+        return auStates[key] || code;
+      });
     }
     if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(countryName || "").trim())) {
       const ukCountyAbbrs = {
@@ -3035,18 +3038,20 @@ ${context.crawledText}
           }
         }
 
+        let matchedSourceHasNoCommas = false;
         // Deterministically sync administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
         // ONLY against actual address lines matching this address (never from unrelated About/News paragraphs).
         if (context && context.crawledText && cleanedAddr) {
           const addrAnchorToks = cleanedAddr.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => (t.length >= 4 && t !== "number") || /^\d+$/.test(t));
           const matchingAddrLines = [];
+          const tokenMatchesLine = (low, tok) => /^\d+$/.test(tok) ? new RegExp(`\\b${tok}\\b`).test(low) : low.includes(tok);
           const collectMatchingBlockLines = (rawText) => {
             if (!rawText || addrAnchorToks.length === 0) return;
             const lines = String(rawText).split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
             let lastMatchedIdx = -10;
             for (let li = 0; li < lines.length; li++) {
               const low = lines[li].toLowerCase();
-              const hits = addrAnchorToks.filter(t => low.includes(t)).length;
+              const hits = addrAnchorToks.filter(t => tokenMatchesLine(low, t)).length;
               if (hits >= Math.min(2, addrAnchorToks.length) || (li - lastMatchedIdx <= 3 && hits >= 1 && lines[li].length <= 150)) {
                 matchingAddrLines.push(lines[li]);
                 lastMatchedIdx = li;
@@ -3062,6 +3067,7 @@ ${context.crawledText}
             collectMatchingBlockLines(mLine);
           }
           const srcFlat = (matchingAddrLines.length > 0 ? matchingAddrLines.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
+          matchedSourceHasNoCommas = matchingAddrLines.length > 0 && !matchingAddrLines.some(l => /,/.test(l)) && (!allContactMaps || allContactMaps.length === 0);
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;
           for (let si = 0; si < segsSuffix.length; si++) {
@@ -3144,6 +3150,32 @@ ${context.crawledText}
                   !new RegExp(`\\b${candidateTrail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cleanedAddr)
                 ) {
                   cleanedAddr = `${cleanedAddr}, ${candidateTrail}`;
+                }
+              }
+              // Also recover a trailing City line immediately following a matched multi-line Contact Page address block before Country/Tel/Email (e.g. "Dural N.S.W. 2158\nSydney\nAustralia")
+              for (const p of contactPages) {
+                const cLines = String(p.textSnippet || "").split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+                let blkLast = -1;
+                for (let cli = 0; cli < cLines.length; cli++) {
+                  const low = cLines[cli].toLowerCase();
+                  const hits = addrAnchorToks.filter(t => tokenMatchesLine(low, t)).length;
+                  if (hits >= Math.min(2, addrAnchorToks.length) || (blkLast >= 0 && cli - blkLast <= 3 && hits >= 1 && cLines[cli].length <= 150)) {
+                    blkLast = cli;
+                  }
+                }
+                if (blkLast >= 0 && blkLast + 1 < cLines.length) {
+                  const nextL = cLines[blkLast + 1];
+                  const afterNextL = cLines[blkLast + 2] || "";
+                  const isCountryOrContactFollow = /^(?:australia|china|taiwan|india|canada|united\s+states|usa|united\s+kingdom|uk|new\s+zealand|singapore|malaysia|thailand|ireland|south\s+africa|tel|telephone|phone|ph|fax|email|e-mail|mobile|web)\b/i.test(afterNextL);
+                  if (
+                    isCountryOrContactFollow &&
+                    /^[A-Za-z][A-Za-z\s.-]{2,28}$/.test(nextL) &&
+                    !/\b(?:australia|china|taiwan|india|canada|united\s+states|usa|united\s+kingdom|uk|new\s+zealand|singapore|malaysia|thailand|ireland|south\s+africa|tel|telephone|phone|fax|email|e-mail|mobile|box|po\s+box|directions|enquire|enquiry|submit|copyright)\b/i.test(nextL) &&
+                    !new RegExp(`\\b${nextL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i").test(cleanedAddr)
+                  ) {
+                    cleanedAddr = `${cleanedAddr}, ${nextL}`;
+                    break;
+                  }
                 }
               }
             }
@@ -3235,7 +3267,8 @@ ${context.crawledText}
             lastLow.endsWith(sName) && (new RegExp(`\\b${sName.replace(/\s+/g, "\\s+")}\\b`, "i").test(combinedSource) || new RegExp(`\\b${sAbbr}\\b`, "i").test(combinedSource))
           );
           const hasFullInSource = lastSegCheck.length >= 3 && new RegExp(`\\b${lastSegCheck.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i").test(combinedSource);
-          const hasAbbrInSource = abbr && new RegExp(`\\b${abbr}\\b`, "i").test(combinedSource);
+          const abbrPat = abbr === "nsw" ? "n\\.?s\\.?w\\.?" : abbr;
+          const hasAbbrInSource = abbr && new RegExp(`\\b${abbrPat}\\b`, "i").test(combinedSource);
           const isUkAddress = /^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(aiResult.data.countryName || "").trim());
           const previousAddressPart = addrPartsCheck[addrPartsCheck.length - 2] || "";
           const escapeAddressPattern = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
@@ -3266,6 +3299,10 @@ ${context.crawledText}
             aiResult.data.state = "Available";
             aiStateReason = `${lastSegCheck} (County)`;
           }
+        }
+        // If the matched source address block on the site has ZERO commas (and no comma-rich map address was merged), strip AI-inserted commas
+        if (cleanedAddr && matchedSourceHasNoCommas) {
+          cleanedAddr = cleanedAddr.replace(/,\s*/g, " ").replace(/\s+/g, " ").trim();
         }
         aiResult.data.companyAddress = cleanedAddr;
       }

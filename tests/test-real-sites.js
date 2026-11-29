@@ -1085,7 +1085,83 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "120 Hume Highway, Lansvale New South Wales");
+    assert.strictEqual(res.data.companyAddress, "120 Hume Highway Lansvale New South Wales");
+  });
+
+  // 32. Australian comma-free multi-line address with dotted N.S.W. and trailing Sydney
+  await test("Australia (Dural/Sydney): Expands N.S.W., keeps Sydney, and strips AI commas when source has no commas", async () => {
+    const homeHtml = `<html><body>
+      <h1>Sydney Precision Doors Pty Ltd</h1>
+      <p>Australian manufacturer and supplier of timber and steel doors.</p>
+      <a href="/contact.html">Contact</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>6 Edwards Rd</p><p>Dural</p><p>N.S.W. 2158</p><p>Sydney</p><p>Australia</p>
+      <p>Tel: +61 2 9651 1234</p>
+      <p>Email: sales@duraldoors.com.au</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.duraldoors.com.au/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact.html")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Sydney Precision Doors Pty Ltd",
+        countryName: "Australia",
+        companyAddress: "6 Edwards Rd, Dural, N.S.W. 2158, Sydney, Australia",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@duraldoors.com.au",
+        secondaryEmailId: "",
+        phoneNumber: "296511234",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "6 Edwards Road Dural New South Wales Sydney");
+  });
+
+  // 33. calair.net.au (Australia): Recovers trailing "Sydney" line when AI omits it from multi-line Contact Page block
+  await test("calair.net.au (Australia): Recovers missing trailing Sydney line and keeps comma-free format", async () => {
+    const homeHtml = `<html><body>
+      <h1>Calalba Pty Ltd</h1>
+      <p>Calair Pipe Systems is an Australian manufacturer of industrial piping systems.</p>
+      <a href="/contact/">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Head Office:<br>6 Edwards Rd<br>Dural N.S.W. 2158<br>Sydney<br>Australia</p>
+      <p>Telephone: (61-2) 9651 4722</p>
+      <p>email: calair@calair.net.au</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.calair.net.au/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/contact/")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Calalba Pty Ltd",
+        countryName: "Australia",
+        companyAddress: "6 Edwards Rd, Dural, N.S.W. 2158",
+        state: "Available",
+        city: "Available",
+        emailId: "calair@calair.net.au",
+        secondaryEmailId: "",
+        phoneNumber: "296514722",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "6 Edwards Road Dural New South Wales Sydney");
   });
 
   console.log("==========================================================");
