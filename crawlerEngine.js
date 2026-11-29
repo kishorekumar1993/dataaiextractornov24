@@ -2945,15 +2945,24 @@ ${context.crawledText}
           }
         }
 
-        // Deterministically restore missing "City" suffix if AI dropped it (e.g. "Suzhou" when source literally has "Suzhou City")
+        // Deterministically restore missing administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
+        // on ANY segment when AI dropped the suffix that literally appeared in crawledText (e.g. "Zhongshan, Guangdong" -> "Zhongshan City, Guangdong Province")
         if (context && context.crawledText && cleanedAddr) {
-          const lastSegCity = (cleanedAddr.split(",").pop() || "").trim();
-          if (lastSegCity.length >= 3 && !/\b(?:city|county|province|state|district|town|township|prefecture|municipality|shire)\b/i.test(lastSegCity)) {
-            const cityEsc = lastSegCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-            if (new RegExp(`\\b${cityEsc}\\s+City\\b`, "i").test(context.crawledText)) {
-              cleanedAddr = cleanedAddr.replace(new RegExp(`\\b${cityEsc}\\s*$`, "i"), `${lastSegCity} City`);
+          const srcFlat = context.crawledText.replace(/\s+/g, " ");
+          const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          let suffixChanged = false;
+          for (let si = 0; si < segsSuffix.length; si++) {
+            const seg = segsSuffix[si];
+            if (seg.length < 3 || /\b(?:city|county|province|state|district|town|township|prefecture|municipality|shire|road|street|avenue|boulevard|drive|lane|way|park|village|area|zone)\b/i.test(seg)) continue;
+            const segEsc = seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const sufMatch = srcFlat.match(new RegExp(`\\b${segEsc}\\s+(City|Province|County|Township|District|Prefecture|Municipality)\\b`, "i"));
+            if (sufMatch && sufMatch[1]) {
+              const sufCap = sufMatch[1].charAt(0).toUpperCase() + sufMatch[1].slice(1).toLowerCase();
+              segsSuffix[si] = `${seg} ${sufCap}`;
+              suffixChanged = true;
             }
           }
+          if (suffixChanged) cleanedAddr = segsSuffix.join(", ");
         }
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
         if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {

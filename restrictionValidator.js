@@ -311,7 +311,7 @@ const RestrictionValidator = (() => {
       id: "alcohol",
       name: "Alcohol",
       positive: [
-        /\b(?:alcoholic beverages?|liquor store|liquor|whiskey|whisky|vodka|beer|beers|wine|wines|spirits|distiller(?:y|ies)|brewer(?:y|ies)|winer(?:y|ies)|craft beer|cider brewery|rum distillery|gin distillery|tequila|bourbon|scotch|champagne|liqueur|alcoholic drinks?|pub and bar)\b/i,
+        /\b(?:alcoholic beverages?|liquor store|liquor|whiskey|whisky|vodka|beer|beers|wine|wines|spirits|distiller(?:y|ies)|brewer(?:y|ies)|winer(?:y|ies)|craft beer|cider brewery|rum distillery|gin distillery|tequila|bourbon|scotch|champagne\s+(?:winery|vineyard|cellar|brut|vintage|lounge)|liqueur|alcoholic drinks?|pub and bar)\b/i,
         /\b(?:distillery and brewery|fine wines and spirits)\b/i
       ],
       negativeExclusions: [

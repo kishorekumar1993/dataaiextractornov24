@@ -712,6 +712,32 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Southwest Of Shanshui Road And Zhanbei Street, Zhuliu Industrial Park, Changle, Weifang");
   });
 
+  // 22. wicksensor.com (China): Restores missing "City" and "Province" suffixes across all segments
+  await test("wicksensor.com (China): Restores Zhongshan City and Guangdong Province", async () => {
+    const html = `<html><body><p>No. 6 Jingtou Street, Simen Village, Huoju Developing Area, Zhongshan City, Guangdong Province, China 528437</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.wicksensor.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Wick Electronic Company Limited",
+        countryName: "China",
+        companyAddress: "Number 6 Jingtou Street, Simen Village, Huoju Developing Area, Zhongshan, Guangdong",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@wicksensor.com",
+        secondaryEmailId: "",
+        phoneNumber: "76085596679",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Number 6 Jingtou Street, Simen Village, Huoju Developing Area, Zhongshan City, Guangdong Province");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
