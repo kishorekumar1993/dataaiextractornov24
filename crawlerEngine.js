@@ -1995,7 +1995,26 @@ ${context.crawledText}
     const isHtmlNonEnglish = htmlLangMatch && !/^en(?:[-_]|$)/i.test(htmlLangMatch[1].trim());
     const alreadyOnEnglishPath = /^\/(?:en|eng|english)(?:\/|$)/i.test(new URL(cleanUrl).pathname) || /^(?:en|eng|english)\./i.test(new URL(cleanUrl).hostname);
     if (!alreadyOnEnglishPath) {
-      const enHomeLink = mainLinks.find(l => {
+      // Collect English-switcher candidates from <a> links, <select><option> dropdowns, and <link rel="alternate" hreflang="en">
+      const enCandidates = [...mainLinks];
+      const optLangRe = /<option\b[^>]*\bvalue=["']([^"']+)["'][^>]*>([\s\S]*?)<\/option>/gi;
+      let om;
+      while ((om = optLangRe.exec(mainHtml)) !== null) {
+        try {
+          const resolved = new URL(om[1].trim(), cleanUrl).href;
+          enCandidates.push({ url: resolved, text: cleanHtmlToText(om[2], false).trim(), fromSelect: true });
+        } catch (_) { }
+      }
+      const hreflangRe = /<link\b[^>]*\bhreflang=["']en(?:[-_][^"']*)?["'][^>]*\bhref=["']([^"']+)["'][^>]*>|<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\bhreflang=["']en(?:[-_][^"']*)?["'][^>]*>/gi;
+      let hm;
+      while ((hm = hreflangRe.exec(mainHtml)) !== null) {
+        try {
+          const resolved = new URL((hm[1] || hm[2] || "").trim(), cleanUrl).href;
+          enCandidates.push({ url: resolved, text: "english", fromHreflang: true });
+        } catch (_) { }
+      }
+
+      const enHomeLink = enCandidates.find(l => {
         try {
           const u = new URL(l.url);
           if (!areSameRegisteredDomain(u.hostname, hostname)) return false;
@@ -2008,7 +2027,8 @@ ${context.crawledText}
             (/^(?:en|eng|english)\./i.test(u.hostname) && (p === "/" || /^\/index\./i.test(p)));
         } catch (_) { return false; }
       });
-      if (enHomeLink && (isHtmlNonEnglish || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
+      const hasNonLatinPageText = /[\u0400-\u04FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF]/.test(mainText);
+      if (enHomeLink && (isHtmlNonEnglish || hasNonLatinPageText || enHomeLink.fromSelect || enHomeLink.fromHreflang || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
         try {
           const enResp = await fetchWithTimeout(fetchFn, enHomeLink.url, 12000);
           if (enResp && enResp.ok) {

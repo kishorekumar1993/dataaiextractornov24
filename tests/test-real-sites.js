@@ -577,6 +577,57 @@ async function runTests() {
     assert.strictEqual(res.data.city, "Available");
   });
 
+  // 18. newfoton.com (China): Detects <select><option value=".../en/index.html">English</option> and crawls en/company/contact.html
+  await test("newfoton.com (China): Switches via <select><option> English dropdown to en/company/contact.html", async () => {
+    const ruHtml = `<html><body>
+      <select name="selLang" onchange="window.location = this.value;">
+        <option selected="selected">Languages...</option>
+        <option value="http://newfoton.com/en/index.html">English</option>
+        <option value="http://newfoton.com/index.html">Russian</option>
+      </select>
+      <p>Anshan Newfoton Precision Transmission Co., Ltd</p>
+      <a href="/company/contact.html">контакты</a>
+    </body></html>`;
+    const enIndexHtml = `<html><body>
+      <p>Newfoton Precision Transmission</p>
+      <a href="/en/company/contact.html">Contact us</a>
+    </body></html>`;
+    const enContactHtml = `<html><body>
+      <p>Newfoton Group Limited</p>
+      <p>Location: Industrial Park, South of Taida Road, Taian Town, Taian County, Anshan City, Liaoning Province, China.</p>
+      <p>E-mail: info@newfoton.com | Tel: +86 13050062025</p>
+    </body></html>`;
+    let crawledEnContact = false;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://newfoton.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/en/company/contact.html")) { crawledEnContact = true; return makeHtmlResponse(enContactHtml, u); }
+        if (u.includes("/en/index.html")) return makeHtmlResponse(enIndexHtml, u);
+        return makeHtmlResponse(ruHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Newfoton Group Limited",
+        countryName: "China",
+        companyAddress: "Industrial Park, South of Taida Road, Taian Town, Taian County, Anshan City, Liaoning Province, China.",
+        state: "Available",
+        city: "Available",
+        emailId: "info@newfoton.com",
+        secondaryEmailId: "",
+        phoneNumber: "13050062025",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(crawledEnContact, true, "Must switch via <select> dropdown and crawl en/company/contact.html");
+    assert.strictEqual(res.data.companyAddress, "Industrial Park, South Of Taida Road, Taian Town, Taian County, Anshan City, Liaoning Province");
+    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
