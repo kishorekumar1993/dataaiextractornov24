@@ -545,6 +545,38 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Lower Monk Street Abergavenny");
   });
 
+  // 17. hpclaser.co.uk (UK): Strips company-name segment "HPC Laser", deduplicates Ainley/Ainley's and Ainley Bottom/Ainley Btm
+  await test("hpclaser.co.uk (UK): Strips HPC Laser and deduplicates Ainley's & Ainley Btm", async () => {
+    const html = `<html><body>
+      <p>HPC Laser Ltd</p>
+      <p>Unit B, Ainley Industrial Estate, Ainley Bottom, Elland, Halifax, West Yorkshire, HX5 9JP</p>
+      <p>sales@hpclaser.co.uk | 01422 310800</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.hpclaser.co.uk", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Hpc Laser Limited",
+        countryName: "United Kingdom",
+        companyAddress: "Unit B, HPC Laser, Ainley Industrial Estate, Ainley’s Industrial Estate, Ainley Bottom, Elland, Ainley Btm, Halifax, West Yorkshire",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@hpclaser.co.uk",
+        secondaryEmailId: "",
+        phoneNumber: "1422310800",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Unit B, Ainley Industrial Estate, Ainley Bottom, Elland, Halifax, West Yorkshire");
+    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

@@ -2770,10 +2770,21 @@ ${context.crawledText}
               .replace(/\bLn\.?\b/gi, "Lane")
               .replace(/\bAve\.?\b/gi, "Avenue")
               .replace(/\bDr\.?\b/gi, "Drive")
+              .replace(/\bBtm\.?\b/gi, "Bottom")
+              .replace(/\bInd\.?\b/gi, "Industrial")
+              .replace(/\bEst\.?\b/gi, "Estate")
+              .replace(/['’]s\b/gi, "")
               .trim();
             const segNoSpace = normNoSpace(segCore);
             if (!segNoSpace || segNoSpace.length < 4) continue;
-            if (normNoSpace(cleanedAddr).includes(segNoSpace)) continue;
+            const addrNormExpanded = normNoSpace(
+              cleanedAddr
+                .replace(/\bBtm\.?\b/gi, "Bottom")
+                .replace(/\bInd\.?\b/gi, "Industrial")
+                .replace(/\bEst\.?\b/gi, "Estate")
+                .replace(/['’]s\b/gi, "")
+            );
+            if (addrNormExpanded.includes(segNoSpace)) continue;
             if (/^\d{3,6}$/.test(seg) || /^[A-Z]\d[A-Z]\s*\d[A-Z]\d$/i.test(seg) || /^[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}$/i.test(seg)) continue;
             if (/[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\u0400-\u04FF\u0600-\u06FF\uF900-\uFAFF\uFE30-\uFE4F]/.test(seg)) continue;
             if (/\d+號/.test(seg) || (compNorm && compNorm.length >= 4 && segNoSpace.includes(compNorm.slice(0, Math.min(compNorm.length, 10))))) continue;
@@ -2843,12 +2854,18 @@ ${context.crawledText}
         // Re-clean & expand state/province codes after map merge so abbreviations like "ON" expand before deduplication
         cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
         // Deduplicate repeated locality/state+postcode segments (e.g. "59 Railway Parade, Rocklea QLD 4106, Rocklea, Queensland" -> "59 Railway Parade, Rocklea, Queensland")
+        // Also strip segments that are just the core company name (e.g. "HPC Laser" from "Hpc Laser Limited") and deduplicate possessive/abbreviated variants ("Ainley's" vs "Ainley", "Btm" vs "Bottom")
         {
+          const coreCompNorm = normNoSpace(
+            String(aiResult.data.companyName || "")
+              .replace(/\b(?:limited|ltd|incorporated|inc|corporation|corp|company|co|llc|llp|plc|gmbh|proprietary|pty|private|pvt|pte|sendirian|sdn|berhad|bhd)\.?\b/gi, "")
+          );
           const dedupParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           const cleanedParts = [];
           const seenNorm = new Set();
           for (const part of dedupParts) {
-            // Strip embedded AU/UK/CA state+postcode from a segment and deduplicate abbreviated vs expanded thoroughfare duplicates
+            if (coreCompNorm && coreCompNorm.length >= 4 && normNoSpace(part) === coreCompNorm) continue;
+            // Strip embedded AU/UK/CA state+postcode from a segment and deduplicate abbreviated/possessive vs expanded duplicates
             const strippedPart = part
               .replace(/\b(?:QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\s+\d{4}\b/gi, "")
               .replace(/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/gi, "")
@@ -2861,7 +2878,11 @@ ${context.crawledText}
               .replace(/\bSt\.?\b/gi, "Street")
               .replace(/\bLn\.?\b/gi, "Lane")
               .replace(/\bAve\.?\b/gi, "Avenue")
-              .replace(/\bDr\.?\b/gi, "Drive");
+              .replace(/\bDr\.?\b/gi, "Drive")
+              .replace(/\bBtm\.?\b/gi, "Bottom")
+              .replace(/\bInd\.?\b/gi, "Industrial")
+              .replace(/\bEst\.?\b/gi, "Estate")
+              .replace(/['’]s\b/gi, "");
             const key = expandedForKey.toLowerCase().replace(/[^a-z0-9]/g, "");
             if (key && seenNorm.has(key)) continue;
             if (key) seenNorm.add(key);
