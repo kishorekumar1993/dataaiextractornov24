@@ -2556,18 +2556,22 @@ ${context.crawledText}
         }
       }
       // UK locality rule:
-      // Only use England/Scotland/Wales/Northern Ireland when it appears in the physical address (NOT "Registered in England No. ...").
-      // If the physical address does not mention a constituent country and UK/United Kingdom is present, keep "United Kingdom".
+      // (1) If England/Scotland/Wales/Northern Ireland appears in physical address or Contact/crawledText -> use that constituent country
+      //     (even if Gemini returned "United Kingdom" OR wrongly guessed "England" for a Wales/Scotland address!)
+      // (2) Ignore legal registration boilerplate ("Registered in England No. ...", "Registered in England and Wales")
+      // (3) Otherwise if UK/United Kingdom is mentioned -> keep "United Kingdom"
       if (context && context.crawledText) {
         const rawAddrForUk = String(aiResult.data.companyAddress || "");
+        const contactUkText = contactPages.map(p => p.textSnippet || "").join("\n");
         const ukConstituentRe = /(?<!\bNew\s+)(?<!\bNew\s+South\s+)(?<!\bRegistered\s+in\s+)\b(England|Scotland|Wales|Northern\s+Ireland)\b(?!\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way|No\.?|Number|&|and\s+Wales)\b)/i;
-        const ukAddrMatch = rawAddrForUk.match(ukConstituentRe);
+        const ukLocalityMatch = rawAddrForUk.match(ukConstituentRe) || contactUkText.match(ukConstituentRe) || context.crawledText.match(ukConstituentRe);
         const hasUkMention = /\b(?:United\s+Kingdom|U\.?K\.?)\b/i.test(context.crawledText);
         const cLow = String(aiResult.data.countryName || "").trim().toLowerCase();
-        if (cLow === "united kingdom" && ukAddrMatch && ukAddrMatch[1]) {
-          const loc = ukAddrMatch[1].trim().toLowerCase();
+        const isUkFamily = /^(?:united\s+kingdom|uk|england|scotland|wales|northern\s+ireland)$/.test(cLow);
+        if (isUkFamily && ukLocalityMatch && ukLocalityMatch[1]) {
+          const loc = ukLocalityMatch[1].trim().toLowerCase();
           aiResult.data.countryName = loc === "northern ireland" ? "Northern Ireland" : loc.charAt(0).toUpperCase() + loc.slice(1);
-        } else if (/^(?:england|scotland|wales|northern\s+ireland)$/.test(cLow) && !ukAddrMatch && hasUkMention) {
+        } else if (/^(?:england|scotland|wales|northern\s+ireland)$/.test(cLow) && !ukLocalityMatch && hasUkMention) {
           aiResult.data.countryName = "United Kingdom";
         }
       }

@@ -514,6 +514,37 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Unit 1, Heckmondwike");
   });
 
+  // 16. peterjonesilg.co.uk (UK): Address has "Wales, UK" -> keeps countryName = "Wales" even after stripping Wales, UK from companyAddress
+  await test("peterjonesilg.co.uk (UK): Preserves countryName = 'Wales' when address block has Wales, UK", async () => {
+    const html = `<html><body>
+      <p>Peter Jones (ILG) Limited</p>
+      <p>Abergavenny\nNP7 5LU\nWales, UK</p>
+      <p>sales@peterjonesilg.co.uk</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.peterjonesilg.co.uk/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Peter Jones ILG Limited",
+        countryName: "England",
+        companyAddress: "Lower Monk Street Abergavenny",
+        state: "Not Available",
+        city: "Available",
+        emailId: "sales@peterjonesilg.co.uk",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.countryName, "Wales");
+    assert.strictEqual(res.data.companyAddress, "Lower Monk Street Abergavenny");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
