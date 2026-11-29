@@ -996,8 +996,19 @@
     // Normalize (+886) / + / 00 international prefixes before extracting digits
     phone = phone.replace(/^\s*(?:\+|00)/, "").replace(/\D/g, "");
 
-    // Strip country code if matchedCountry applies, or if an explicit + / 00 international prefix was present
-    if (matchedCountry && phone.startsWith(matchedCountry.code) && (phone.length - matchedCountry.code.length) >= 7) {
+    // Strip country code ONLY when:
+    //  (a) an explicit + / 00 international prefix was present, OR
+    //  (b) total digits exceed the country's domestic number length (so local numbers starting with 91/44/65/61 are never corrupted)
+    const minLenWithCode = (code) => {
+      if (code === "1") return 11; // USA, Canada
+      if (code === "65") return 10; // Singapore
+      if (code === "60" || code === "64" || code === "66" || code === "353") return 10; // Malaysia, New Zealand, Thailand, Ireland
+      if (code === "27" || code === "44" || code === "61" || code === "92" || code === "852" || code === "853" || code === "886" || code === "971") return 11; // ZA, UK, AU, PK, HK, MO, TW, UAE
+      if (code === "91" || code === "86" || code === "81" || code === "49" || code === "33" || code === "254") return 12; // IN, CN, JP, DE, FR, KE
+      return code.length + 8;
+    };
+
+    if (matchedCountry && phone.startsWith(matchedCountry.code) && (hasIntlPrefix ? (phone.length - matchedCountry.code.length) >= 7 : phone.length >= minLenWithCode(matchedCountry.code))) {
       phone = phone.slice(matchedCountry.code.length);
     } else if (hasIntlPrefix) {
       const sortedCodes = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
@@ -1010,11 +1021,11 @@
     } else if (phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
       // Strip leading 1 on 11-digit NANP numbers even when countryName is unavailable
       phone = phone.slice(1);
-    } else if (!matchedCountry && /^(?:886|852|853|81|82|86|91|44|49|61|60|65)/.test(phone) && phone.length >= 10) {
-      // Strip common international country calling code if phone starts with it + separator or >= 10 digits
+    } else if (!matchedCountry && /^(?:886|852|853|81|82|86|91|44|49|61|60|65)/.test(phone) && phone.length >= 11) {
+      // Strip common international country calling code only when length >= 11 (avoids stripping local 10-digit numbers like Indian 9123456789)
       const sortedCodes = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
       for (const item of sortedCodes) {
-        if (phone.startsWith(item.code) && (phone.length - item.code.length) >= 7) {
+        if (phone.startsWith(item.code) && phone.length >= minLenWithCode(item.code)) {
           phone = phone.slice(item.code.length);
           break;
         }
@@ -1024,8 +1035,8 @@
     // Strip leading zeros so number never starts with 0 (e.g. UK +44 (0)1582 -> 01582 -> 1582)
     phone = phone.replace(/^0+/, "");
 
-    // Re-check matchedCountry in case leading 0 preceded the country code
-    if (matchedCountry && phone.startsWith(matchedCountry.code) && (phone.length - matchedCountry.code.length) >= 8) {
+    // Re-check matchedCountry in case leading 0 preceded the country code (only when length >= minLenWithCode)
+    if (matchedCountry && phone.startsWith(matchedCountry.code) && phone.length >= minLenWithCode(matchedCountry.code)) {
       phone = phone.slice(matchedCountry.code.length).replace(/^0+/, "");
     }
 
@@ -1034,8 +1045,8 @@
       return "";
     }
 
-    // Reject invalid/too-short numbers or anything still starting with 0
-    if (!phone || phone.startsWith("0") || phone.length < 7) {
+    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111), or anything still starting with 0
+    if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || /^(\d)\1+$/.test(phone) || phone === "1234567890") {
       return "";
     }
 

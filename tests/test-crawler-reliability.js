@@ -521,6 +521,42 @@ async function runTestSuite() {
     assert.strictEqual(validatedNotAvail.phoneNumber, "8329551531", "'Not Available' must trigger secondary fallback");
   });
 
+  // 17. Global multi-country phone sanitization & validation
+  await test("Scenario 17: Global multi-country phone validation (India 91xxx, UK, AU, SG, TW, US, dummy rejection)", async () => {
+    // India: 10-digit local starting with 91 must NOT strip 91; +91 / 12-digit MUST strip 91
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("91234-56789", "India"), "9123456789");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+91 91234 56789", "India"), "9123456789");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1800-123-4567", "India"), "");
+    // UK / Wales / England: +44 (0) stripped cleanly
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+44 (0) 1422 310800", "United Kingdom"), "1422310800");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("01873 852742", "Wales"), "1873852742");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("0800 123 4567", "England"), "");
+    // Australia: 1300 kept, 1800 toll-free rejected, +61 (0) stripped
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1300 123 456", "Australia"), "1300123456");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1800 123 456", "Australia"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+61 8 9410 1234", "Australia"), "894101234");
+    // Singapore: 8-digit starting with 65 preserved; +65 stripped
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("6543 2100", "Singapore"), "65432100");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+65 6543 2100", "Singapore"), "65432100");
+    // Taiwan & US/Canada
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+886-4-2350-2188", "Taiwan"), "423502188");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+1 (630) 860-4210", "United States Of America"), "6308604210");
+    // Remaining ALLOWED_COUNTRIES: South Africa, New Zealand, Ireland, Thailand, Hong Kong, Pakistan, UAE, Kenya, China
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+27 11 555 0123", "South Africa"), "115550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+64 9 555 0123", "New Zealand"), "95550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+353 1 555 0123", "Ireland"), "15550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+66 2 555 0123", "Thailand"), "25550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+852 2555 0123", "Hong Kong"), "25550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+92 21 3555 0123", "Pakistan"), "2135550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+971 4 555 0123", "United Arab Emirates"), "45550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+254 20 555 0123", "Kenya"), "205550123");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+86 130 5006 2025", "China"), "13050062025");
+    // Dummy / repeated / concatenated (>13 digits) rejected
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("00000000", "United Kingdom"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1234567890", "United States Of America"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("63086042106308604211", "United States Of America"), "");
+  });
+
   console.log("\n==========================================================");
   console.log(`  TEST RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 15)`);
   console.log("==========================================================");

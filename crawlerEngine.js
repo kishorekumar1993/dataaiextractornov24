@@ -1558,6 +1558,7 @@ const CrawlerEngine = (() => {
     const collapsedPhoneText = text
       .replace(/[ \t\u00A0]+/g, " ")
       .replace(/(\(\d{2,4}\)\s*\d{3,4})\s*\n+\s*(\d{3,4})\b/g, "$1 $2")
+      .replace(/\b(?:fax|facsimile|reg(?:istered|istration)?(?:\s+in\s+[a-z\s]+)?|company\s+no\.?|vat\s*(?:no\.?)?|gst\s*(?:no\.?)?|abn|acn|crn|cin)\s*(?:no\.?|number)?\s*[:\-]?\s*[+\d()\-\t .]{6,22}/gi, " ")
       .replace(/\b\d+\s*%/g, " ")
       .replace(/\b[A-Z]{2}\s+\d{5}-\d{4}\b/g, " ");
     const isYearRange = (p) => {
