@@ -1,13 +1,18 @@
 // Background Service Worker for Manifest V3
 importScripts("companyNormalizer.js", "addressNormalizer.js", "restrictionValidator.js", "geminiClient.js", "requestQueue.js", "crawlerEngine.js");
 
+const CRAWL_CACHE_VERSION = (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getManifest === "function")
+  ? `v${chrome.runtime.getManifest().version}`
+  : "v1.0.33";
+const CRAWL_CACHE_TTL_MS = 15 * 60 * 1000;
+
 const queueManager = new CrawlerQueueManager({
   concurrency: 1,
   interRequestDelayMs: 1000
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
-  console.log("Site Intelligence Crawler Extension installed / updated.");
+chrome.runtime.onInstalled.addListener(async (details) => {
+  console.log(`Site Intelligence Crawler Extension ${details?.reason || "installed/updated"} (${CRAWL_CACHE_VERSION}).`);
 
   // Set default settings if not already present
   const res = await chrome.storage.local.get(["geminiModel", "fallbackModel", "crawlDepth", "concurrency", "interRequestDelayMs"]);
@@ -32,11 +37,17 @@ chrome.runtime.onInstalled.addListener(async () => {
   }
 
   await queueReady;
+  if (details && details.reason === "update") {
+    await queueManager.clearCompleted();
+  } else {
+    await queueManager.pruneStaleCompleted(CRAWL_CACHE_VERSION, CRAWL_CACHE_TTL_MS);
+  }
 });
 
 // Initialize queue once when service worker wakes up, applying stored concurrency/delay settings
 const queueReady = (async () => {
   await queueManager.init();
+  await queueManager.pruneStaleCompleted(CRAWL_CACHE_VERSION, CRAWL_CACHE_TTL_MS);
   try {
     const cfg = await chrome.storage.local.get(["concurrency", "interRequestDelayMs"]);
     if (cfg && typeof cfg.concurrency === "number" && cfg.concurrency >= 1) {
@@ -130,6 +141,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  // 4b. Clear Crawl Cache
+  if (request.action === "clearCrawlCache") {
+    queueReady
+      .then(() => queueManager.clearCompleted())
+      .then(clearedCount => sendResponse({ success: true, clearedCount }))
+      .catch(err => sendResponse({ success: false, error: err.message }));
+    return true;
+  }
+
   // 5. Direct Gemini Call with retry & fallback
   if (request.action === "callGeminiApi") {
     GeminiClient.callGeminiWithRetryAndFallback(request.options)
@@ -139,23 +159,24 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   // 6. Crawl & Extract for Portal Autofill (orchestrated in background)
-  const CRAWL_CACHE_VERSION = "v173";
   if (request.action === "crawlAndExtractForPortal") {
     (async () => {
       try {
         await queueReady;
-        const cleanKey = request.targetUrl.toLowerCase().split("#")[0].replace(/\/$/, "");
-        const cached = !request.forceRefresh ? queueManager.completedMap[cleanKey] : null;
-        if (cached && cached.cacheVersion === CRAWL_CACHE_VERSION && cached.data && cached.completedAt) {
-          const ageMs = Date.now() - (Date.parse(cached.completedAt) || 0);
-          if (ageMs >= 0 && ageMs < 15 * 60 * 1000) {
-            sendResponse({
-              success: true,
-              data: cached.data,
-              meta: { ...(cached.meta || {}), cached: true }
-            });
-            return;
-          }
+        const cleanKey = queueManager.normalizeCacheKey(request.targetUrl);
+        const cached = !request.forceRefresh
+          ? queueManager.getCompletedResult(cleanKey, {
+              cacheVersion: CRAWL_CACHE_VERSION,
+              maxAgeMs: CRAWL_CACHE_TTL_MS
+            })
+          : null;
+        if (cached && cached.data) {
+          sendResponse({
+            success: true,
+            data: cached.data,
+            meta: { ...(cached.meta || {}), cached: true }
+          });
+          return;
         }
 
         const stored = await chrome.storage.local.get([

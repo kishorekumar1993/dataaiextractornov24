@@ -69,10 +69,19 @@
     }
 
     /**
+     * Normalizes a URL into a consistent cache key across background, popup, and queue.
+     */
+    normalizeCacheKey(url) {
+      if (!url || typeof url !== "string") return "";
+      return url.trim().toLowerCase().split("#")[0].replace(/\/+$/, "");
+    }
+
+    /**
      * Records a completed extraction and evicts oldest entries if above maxCompletedEntries
      */
     recordCompleted(cleanKey, entry) {
-      this.completedMap[cleanKey] = entry;
+      const normalizedKey = this.normalizeCacheKey(cleanKey) || cleanKey;
+      this.completedMap[normalizedKey] = entry;
       const keys = Object.keys(this.completedMap);
       if (keys.length > this.maxCompletedEntries) {
         keys.sort((a, b) => {
@@ -85,6 +94,38 @@
           delete this.completedMap[keys[i]];
         }
       }
+    }
+
+    /**
+     * Clears all cached completed crawl results and persists state.
+     */
+    async clearCompleted() {
+      const clearedCount = Object.keys(this.completedMap).length;
+      this.completedMap = {};
+      await this.saveState();
+      this.notifyListeners("cache_cleared", { clearedCount });
+      return clearedCount;
+    }
+
+    /**
+     * Removes completed entries that do not match expected cacheVersion or exceed maxAgeMs.
+     */
+    async pruneStaleCompleted(cacheVersion, maxAgeMs = 15 * 60 * 1000) {
+      let removed = 0;
+      const now = Date.now();
+      for (const [key, entry] of Object.entries(this.completedMap)) {
+        const versionMismatch = cacheVersion && entry?.cacheVersion !== cacheVersion;
+        const completedTs = Date.parse(entry?.completedAt || 0) || 0;
+        const expired = maxAgeMs > 0 && (!completedTs || (now - completedTs) >= maxAgeMs || (now - completedTs) < 0);
+        if (!entry || !entry.data || versionMismatch || expired) {
+          delete this.completedMap[key];
+          removed++;
+        }
+      }
+      if (removed > 0) {
+        await this.saveState();
+      }
+      return removed;
     }
 
     /**
@@ -204,11 +245,23 @@
     }
 
     /**
-     * Returns completed extraction for a website URL
+     * Returns completed extraction for a website URL (validating optional cacheVersion & maxAgeMs)
      */
-    getCompletedResult(url) {
-      if (!url) return null;
-      return this.completedMap[url.trim().toLowerCase()] || null;
+    getCompletedResult(url, options = {}) {
+      const key = this.normalizeCacheKey(url);
+      if (!key) return null;
+      const entry = this.completedMap[key] || this.completedMap[url.trim().toLowerCase()] || null;
+      if (!entry) return null;
+      if (options.cacheVersion && entry.cacheVersion !== options.cacheVersion) {
+        return null;
+      }
+      if (options.maxAgeMs && options.maxAgeMs > 0) {
+        const ageMs = Date.now() - (Date.parse(entry.completedAt || 0) || 0);
+        if (ageMs < 0 || ageMs >= options.maxAgeMs) {
+          return null;
+        }
+      }
+      return entry;
     }
 
     /**
@@ -280,7 +333,7 @@
         });
 
         // Store completed (bounded by maxCompletedEntries)
-        const cleanKey = item.url.toLowerCase();
+        const cleanKey = this.normalizeCacheKey(item.url);
         this.recordCompleted(cleanKey, {
           data: result.data,
           meta: result.meta,

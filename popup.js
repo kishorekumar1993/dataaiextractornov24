@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Queue Status Elements
   const queueCountLabel = document.getElementById("queueCountLabel");
   const retryFailedBtn = document.getElementById("retryFailedBtn");
+  const clearCacheBtn = document.getElementById("clearCacheBtn");
 
   // Progress
   const progressSection = document.getElementById("progressSection");
@@ -127,6 +128,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (retryFailedBtn) {
     retryFailedBtn.addEventListener("click", handleRetryFailed);
+  }
+  if (clearCacheBtn) {
+    clearCacheBtn.addEventListener("click", handleClearCache);
   }
 
   startCrawlBtn.addEventListener("click", startCrawlAndAnalyze);
@@ -316,12 +320,32 @@ document.addEventListener("DOMContentLoaded", async () => {
         retryFailedBtn.classList.add("hidden");
       }
     }
+
+    if (clearCacheBtn) {
+      if (status.completedCount > 0) {
+        clearCacheBtn.classList.remove("hidden");
+      } else {
+        clearCacheBtn.classList.add("hidden");
+      }
+    }
   }
 
   async function handleRetryFailed() {
     const count = await queueManager.retryAllFailed();
     updateQueueUI();
     alert(`Re-enqueued ${count} failed tasks for processing.`);
+  }
+
+  async function handleClearCache() {
+    try {
+      await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ action: "clearCrawlCache" }, () => resolve());
+      });
+    } catch (_) { }
+    await queueManager.clearCompleted();
+    lastExtractedResult = null;
+    if (resultsSection) resultsSection.classList.add("hidden");
+    updateQueueUI();
   }
 
   // Known QC Portal URL detection
@@ -478,9 +502,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         startCrawlBtnText.textContent = "Start Crawl & Analyze";
       }
 
-      // Check if we already have a successfully processed result for this website
+      // Check if we already have a fresh, current-version result for this website
       const checkUrl = isPortal && portalTargetUrl ? portalTargetUrl : tab.url;
-      const cached = queueManager.getCompletedResult(checkUrl);
+      const manifestVersion = (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getManifest === "function")
+        ? `v${chrome.runtime.getManifest().version}`
+        : "";
+      const cached = queueManager.getCompletedResult(checkUrl, {
+        cacheVersion: manifestVersion || undefined,
+        maxAgeMs: 15 * 60 * 1000
+      });
       if (cached && cached.data) {
         lastExtractedResult = cached.data;
         renderResults(cached.data, cached.meta || { modelUsed: geminiModel, isFallback: false, retriesUsed: 0, cached: true });
@@ -696,7 +726,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const bgResult = await new Promise((resolve, reject) => {
         chrome.runtime.sendMessage({
           action: "crawlAndExtractForPortal",
-          targetUrl: activeCrawlUrl
+          targetUrl: activeCrawlUrl,
+          forceRefresh: true
         }, (res) => {
           if (chrome.runtime && chrome.runtime.lastError) {
             return reject(new Error(chrome.runtime.lastError.message));

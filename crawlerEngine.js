@@ -3396,6 +3396,46 @@ ${context.crawledText}
             return full;
           });
         }
+        // Restore missing comma before trailing State/Province when AI drops it (e.g. "Alameda California" when source has "Alameda, CA")
+        if (context && context.crawledText && cleanedAddr) {
+          const commaRestoreSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
+          const stateRestoreMap = {
+            "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca", "colorado": "co",
+            "connecticut": "ct", "delaware": "de", "florida": "fl", "georgia": "ga", "hawaii": "hi", "idaho": "id",
+            "illinois": "il", "indiana": "in", "iowa": "ia", "kansas": "ks", "kentucky": "ky", "louisiana": "la",
+            "maine": "me", "maryland": "md", "massachusetts": "ma", "michigan": "mi", "minnesota": "mn", "mississippi": "ms",
+            "missouri": "mo", "montana": "mt", "nebraska": "ne", "nevada": "nv", "new hampshire": "nh", "new jersey": "nj",
+            "new mexico": "nm", "new york": "ny", "north carolina": "nc", "north dakota": "nd", "ohio": "oh", "oklahoma": "ok",
+            "oregon": "or", "pennsylvania": "pa", "rhode island": "ri", "south carolina": "sc", "south dakota": "sd",
+            "tennessee": "tn", "texas": "tx", "utah": "ut", "vermont": "vt", "virginia": "va", "washington": "wa",
+            "west virginia": "wv", "wisconsin": "wi", "wyoming": "wy", "district of columbia": "dc",
+            "queensland": "qld", "new south wales": "nsw", "victoria": "vic", "western australia": "wa",
+            "south australia": "sa", "tasmania": "tas", "australian capital territory": "act", "northern territory": "nt",
+            "ontario": "on", "quebec": "qc", "british columbia": "bc", "alberta": "ab", "manitoba": "mb",
+            "saskatchewan": "sk", "nova scotia": "ns", "new brunswick": "nb", "prince edward island": "pe"
+          };
+          const stateAlternation = Object.keys(stateRestoreMap)
+            .sort((a, b) => b.length - a.length)
+            .map(s => s.replace(/\s+/g, "\\s+"))
+            .join("|");
+          const missingCommaMatch = cleanedAddr.match(new RegExp(`^(.*?\\b([A-Za-z0-9.-]+))\\s+(${stateAlternation})$`, "i"));
+          if (missingCommaMatch) {
+            const prefix = missingCommaMatch[1];
+            const prevWord = missingCommaMatch[2];
+            const stateName = missingCommaMatch[3];
+            const stateLow = stateName.toLowerCase().replace(/\s+/g, " ");
+            const abbr = stateRestoreMap[stateLow];
+            const prevEsc = prevWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const stateEsc = stateName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const abbrPat = abbr === "nsw" ? "n\\.?s\\.?w\\.?" : abbr;
+            const statePat = abbrPat ? `(?:${stateEsc}|${abbrPat})` : stateEsc;
+            const hasCommaInSrc = new RegExp(`\\b${prevEsc}\\s*,\\s*${statePat}\\b`, "i").test(commaRestoreSrc);
+            const hasNoCommaInSrc = new RegExp(`\\b${prevEsc}[ \\t]+${statePat}\\b`, "i").test(commaRestoreSrc);
+            if (hasCommaInSrc && !hasNoCommaInSrc) {
+              cleanedAddr = `${prefix}, ${stateName}`;
+            }
+          }
+        }
         // Strip hallucinated trailing State/County added by AI when neither the full name nor its abbreviation exists in crawledText or mapAddresses
         if (context && context.crawledText && cleanedAddr.includes(",")) {
           const addrPartsCheck = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);

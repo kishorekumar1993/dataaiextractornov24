@@ -1232,6 +1232,45 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "6 Edwards Road Dural New South Wales Sydney");
   });
 
+  // 35. ettore.com (USA): Restores comma before State when source has "Alameda, CA" and AI omits it
+  await test("ettore.com (USA): Restores comma before California when source has Alameda, CA 94502", async () => {
+    const homeHtml = `<html><body>
+      <h1>Ettore Products Company</h1>
+      <p>Window cleaning tools and equipment.</p>
+      <a href="/pages/contact">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h3>Worldwide Headquarters</h3>
+      <p>2100 N Loop Road Alameda, CA 94502</p>
+      <p>Email: customerservice@ettore.com</p>
+      <p>Phone: (510) 748-4130</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.ettore.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/pages/contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Ettore Products Company",
+        countryName: "United States Of America",
+        companyAddress: "2100 North Loop Road Alameda California",
+        state: "Available",
+        city: "Available",
+        emailId: "customerservice@ettore.com",
+        secondaryEmailId: "",
+        phoneNumber: "5107484130",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2100 North Loop Road Alameda, California");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

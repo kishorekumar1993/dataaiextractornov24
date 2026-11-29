@@ -88,7 +88,10 @@
       <!-- Queue Status Bar -->
       <div class="queue-status-bar" id="queueStatusBar">
         <span id="queueCountLabel">⚡ Ready</span>
-        <button id="retryFailedBtn" class="text-link-sm hidden">Retry Failed</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="retryFailedBtn" class="text-link-sm hidden">Retry Failed</button>
+          <button id="clearCacheBtn" class="text-link-sm hidden" title="Clear cached crawl results">Clear Cache</button>
+        </div>
       </div>
 
       <!-- Main Action Button -->
