@@ -2716,14 +2716,14 @@ ${context.crawledText}
         // Strip artificial commas inserted by AI when joining multi-line addresses (keep comma ONLY if source had a comma after that token/abbreviation)
         if (context && context.crawledText) {
           const abbrAlias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
-          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+([A-Za-z0-9]+)/g, (full, w1, w2) => {
+          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
             const w1Low = w1.toLowerCase();
             const w1Pat = abbrAlias[w1Low] ? `(?:${w1}|${abbrAlias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const w2Esc = w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Esc}\\b`, "i").test(context.crawledText);
             const hadNoCommaAcrossWords = new RegExp(`\\b${w1Pat}\\s+${w2Esc}\\b`, "i").test(context.crawledText);
             if (!hadCommaInSource && hadNoCommaAcrossWords) {
-              return `${w1} ${w2}`;
+              return `${w1} `;
             }
             return full;
           });
@@ -3195,7 +3195,7 @@ ${context.crawledText}
             british: "(?:british\\s+columbia|bc)", manitoba: "(?:manitoba|mb)", saskatchewan: "(?:saskatchewan|sk)"
           };
           const commaCheckSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
-          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+([A-Za-z0-9]+)/g, (full, w1, w2) => {
+          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
             const w1Low = w1.toLowerCase();
             const w2Low = w2.toLowerCase();
             const w1Pat = w1Alias[w1Low] ? `(?:${w1}|${w1Alias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -3203,7 +3203,7 @@ ${context.crawledText}
             const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(commaCheckSrc);
             const hadNoCommaInSource = new RegExp(`\\b${w1Pat}[ \\t]+${w2Pat}\\b`, "i").test(commaCheckSrc);
             if (!hadCommaInSource && hadNoCommaInSource) {
-              return `${w1} ${w2}`;
+              return `${w1} `;
             }
             return full;
           });
