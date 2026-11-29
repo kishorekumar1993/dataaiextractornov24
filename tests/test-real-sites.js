@@ -628,6 +628,90 @@ async function runTests() {
     assert.strictEqual(res.data.city, "Available");
   });
 
+  // 19. cell-cn.com (China): Switches via /enindex.htm and preserves Number 345 from Add:NO.345
+  await test("cell-cn.com (China): Switches to /enindex.htm and preserves Number 345", async () => {
+    const zhHtml = `<html><body><a href="/enindex.htm">English</a><p>宜兴市晶科光学仪器有限公司</p></body></html>`;
+    const enIndexHtml = `<html><body><p>Yixing Jingke Optical Instrument Co., Ltd.</p><a href="/html/enlxwm/">Contact</a></body></html>`;
+    const enContactHtml = `<html><body><p>Add:NO.345 EZHOUNAN ROAD HEQIAOTOWN YIXINGCITY JIANGSU PROVINCE CHINA</p><p>Email:jingke@cell-cn.com</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.cell-cn.com", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/html/enlxwm/")) return makeHtmlResponse(enContactHtml, u);
+        if (u.includes("/enindex.htm")) return makeHtmlResponse(enIndexHtml, u);
+        return makeHtmlResponse(zhHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Yixing Jingke Optical Instrument Co., Ltd.",
+        countryName: "China",
+        companyAddress: "Add:NO.345 EZHOUNAN ROAD HEQIAOTOWN YIXINGCITY JIANGSU PROVINCE CHINA",
+        state: "Available",
+        city: "Available",
+        emailId: "jingke@cell-cn.com",
+        secondaryEmailId: "",
+        phoneNumber: "51087801818",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert(res.data.companyAddress.startsWith("Number 345 "), `Expected Number 345, got: ${res.data.companyAddress}`);
+  });
+
+  // 20. szelitefurniture.com (China): Restores missing "City" word ("Suzhou" -> "Suzhou City")
+  await test("szelitefurniture.com (China): Restores missing City suffix (Suzhou -> Suzhou City)", async () => {
+    const html = `<html><body><p>Add: Wanli Road, Xiangcheng District, Suzhou City, China.</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.szelitefurniture.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Suzhou Elite Furniture Co., Ltd.",
+        countryName: "China",
+        companyAddress: "Wanli Road, Xiangcheng District, Suzhou",
+        state: "Not Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Wanli Road, Xiangcheng District, Suzhou City");
+  });
+
+  // 21. chinamappower.com (China): Strips "Add: Factory add. :" label cleanly
+  await test("chinamappower.com (China): Strips Add: Factory add. : label cleanly", async () => {
+    const html = `<html><body><p>Add: Factory add. :Southwest of Shanshui Road And Zhanbei Street, Zhuliu Industrial Park,Changle,Weifang,China</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.chinamappower.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Weifang Map Power Co., Ltd.",
+        countryName: "China",
+        companyAddress: "Add: Factory add. :Southwest of Shanshui Road And Zhanbei Street, Zhuliu Industrial Park, Changle, Weifang, China",
+        state: "Not Available",
+        city: "Available",
+        emailId: "cindy@chinamappower.com",
+        secondaryEmailId: "",
+        phoneNumber: "5368502890",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Southwest Of Shanshui Road And Zhanbei Street, Zhuliu Industrial Park, Changle, Weifang");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

@@ -1018,8 +1018,8 @@
           break;
         }
       }
-    } else if (phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
-      // Strip leading 1 on 11-digit NANP numbers even when countryName is unavailable
+    } else if ((!matchedCountry || matchedCountry.code === "1") && phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
+      // Strip leading 1 on 11-digit NANP (US/Canada) numbers ONLY when country is US/Canada or unknown (never strip from China 13x/15x/18x 11-digit mobiles!)
       phone = phone.slice(1);
     } else if (!matchedCountry && /^(?:886|852|853|81|82|86|91|44|49|61|60|65)/.test(phone) && phone.length >= 11) {
       // Strip common international country calling code only when length >= 11 (avoids stripping local 10-digit numbers like Indian 9123456789)

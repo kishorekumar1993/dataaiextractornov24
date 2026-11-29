@@ -1745,8 +1745,9 @@ ${context.crawledText}
     if (!rawAddr || rawAddr === "Not Available") return rawAddr || "";
     let addr = String(rawAddr).trim();
 
-    // 0. Strip leading labels and trailing phone/fax/email/company registration clutter
-    addr = addr.replace(/^(?:address|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:\-]\s*/i, "");
+    // 0. Strip leading labels (including "Add:", "Factory add.:") and trailing phone/fax/email/company registration clutter
+    addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:\-]\s*/gi, "");
+    addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:\-]\s*/gi, "");
     addr = addr.replace(/(?:,?\s*(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
@@ -2024,12 +2025,14 @@ ${context.crawledText}
           const txt = (l.text || "").trim();
           return /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test(txt) ||
             /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(p) ||
+            /^\/(?:en|eng|english)[-_]?index\.(?:html?|php|aspx?)$/i.test(p) ||
+            /^\/index[-_]?(?:en|eng|english)\.(?:html?|php|aspx?)$/i.test(p) ||
             /[?&](?:lang|language|locale)=en(?:[-_](?:us|gb))?(?:&|$)/i.test(q) ||
             (/^(?:en|eng|english)\./i.test(u.hostname) && (p === "/" || /^\/index\./i.test(p)));
         } catch (_) { return false; }
       });
       const hasNonLatinPageText = /[\u0400-\u04FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF]/.test(mainText);
-      if (enHomeLink && (isHtmlNonEnglish || hasNonLatinPageText || enHomeLink.fromSelect || enHomeLink.fromHreflang || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
+      if (enHomeLink && (isHtmlNonEnglish || hasNonLatinPageText || enHomeLink.fromSelect || enHomeLink.fromHreflang || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /^\/(?:en|eng|english)[-_]?index\./i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
         try {
           const enResp = await fetchWithTimeout(fetchFn, enHomeLink.url, 12000);
           if (enResp && enResp.ok) {
@@ -2924,7 +2927,7 @@ ${context.crawledText}
           for (let pi = 0; pi < addrParts.length; pi++) {
             const p = addrParts[pi];
             const m = p.match(/^(.*?\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Circle|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Walk))\s+([A-Z][a-zA-Z\s.-]{2,})$/i);
-            if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard)$/i.test(m[2])) {
+            if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard|And|Of|At|In|On|To|For|Near|Opposite|Behind|Beside)\b/i.test(m[2]) && !/\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way)\s*$/i.test(m[2])) {
               const streetPart = m[1].trim();
               const cityPart = m[2].trim();
               const streetEsc = streetPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
@@ -2942,6 +2945,16 @@ ${context.crawledText}
           }
         }
 
+        // Deterministically restore missing "City" suffix if AI dropped it (e.g. "Suzhou" when source literally has "Suzhou City")
+        if (context && context.crawledText && cleanedAddr) {
+          const lastSegCity = (cleanedAddr.split(",").pop() || "").trim();
+          if (lastSegCity.length >= 3 && !/\b(?:city|county|province|state|district|town|township|prefecture|municipality|shire)\b/i.test(lastSegCity)) {
+            const cityEsc = lastSegCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            if (new RegExp(`\\b${cityEsc}\\s+City\\b`, "i").test(context.crawledText)) {
+              cleanedAddr = cleanedAddr.replace(new RegExp(`\\b${cityEsc}\\s*$`, "i"), `${lastSegCity} City`);
+            }
+          }
+        }
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
         if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
           const lastSeg = (cleanedAddr.split(",").pop() || "").trim();

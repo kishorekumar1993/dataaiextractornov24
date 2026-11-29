@@ -551,6 +551,8 @@ async function runTestSuite() {
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+971 4 555 0123", "United Arab Emirates"), "45550123");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+254 20 555 0123", "Kenya"), "205550123");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+86 130 5006 2025", "China"), "13050062025");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("13231570677", "China"), "13231570677");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+86-13231570677", "China"), "13231570677");
     // Dummy / repeated / concatenated (>13 digits) rejected
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("00000000", "United Kingdom"), "");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("1234567890", "United States Of America"), "");
