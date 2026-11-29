@@ -1049,6 +1049,45 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Grevillea Gardens - Burleigh Heads, Unit 2/16 Ern Harley Drive, Burleigh Heads, Gold Coast, Queensland");
   });
 
+  // 31. humedoors.com.au (Australia): Strips unwanted commas across line-break ("120 Hume Highway\nLansvale NSW 2166")
+  await test("humedoors.com.au (Australia): Strips unwanted AI commas when source has no commas", async () => {
+    const homeHtml = `<html><body>
+      <h1>Hume Doors &amp; Timber</h1>
+      <p>Australia's largest timber door manufacturer and supplier.</p>
+      <a href="/contact">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h3>New South Wales (NSW)</h3>
+      <p>Sydney Office &amp; Showroom</p><p>120 Hume Highway</p><p>Lansvale</p><p>NSW 2166</p>
+      <p>(02) 9794 1111</p>
+      <p>info@humedoors.com.au</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.humedoors.com.au/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Hume Doors & Timber",
+        countryName: "Australia",
+        companyAddress: "120 Hume Highway, Lansvale, New South Wales",
+        state: "Available",
+        city: "Available",
+        emailId: "info@humedoors.com.au",
+        secondaryEmailId: "",
+        phoneNumber: "297941111",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "120 Hume Highway, Lansvale New South Wales");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

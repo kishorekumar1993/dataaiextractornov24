@@ -3185,7 +3185,7 @@ ${context.crawledText}
         }
         // Final global pass: strip any remaining artificial commas between words/states when source had NO comma (e.g. "Henderson WA" -> "Henderson Western Australia")
         if (context && context.crawledText && cleanedAddr) {
-          const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
+          const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", highway: "hwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
           const w2Alias = {
             queensland: "(?:queensland|qld)", victoria: "(?:victoria|vic)", tasmania: "(?:tasmania|tas)",
             western: "(?:western\\s+australia|wa)", south: "(?:south\\s+australia|sa)",
@@ -3201,7 +3201,8 @@ ${context.crawledText}
             const w1Pat = w1Alias[w1Low] ? `(?:${w1}|${w1Alias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const w2Pat = w2Alias[w2Low] ? w2Alias[w2Low] : w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(commaCheckSrc);
-            const hadNoCommaInSource = new RegExp(`\\b${w1Pat}[ \\t]+${w2Pat}\\b`, "i").test(commaCheckSrc);
+            const sepRe = w2Alias[w2Low] ? "\\s+" : "[ \\t]+";
+            const hadNoCommaInSource = new RegExp(`\\b${w1Pat}${sepRe}${w2Pat}\\b`, "i").test(commaCheckSrc);
             if (!hadCommaInSource && hadNoCommaInSource) {
               return `${w1} `;
             }
