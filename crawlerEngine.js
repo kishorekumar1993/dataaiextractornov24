@@ -2810,6 +2810,9 @@ ${context.crawledText}
                 .replace(/['’]s\b/gi, "")
             );
             if (addrNormExpanded.includes(segNoSpace)) continue;
+            // Skip Chinese pinyin administrative segments (e.g. "Ting Hu Qu", "Yan Cheng Shi", "Jiang Su Sheng") when their base name is already in cleanedAddr
+            const pinyinBase = segNoSpace.replace(/(?:qu|shi|sheng|xian|zhen|cun)$/, "");
+            if (pinyinBase !== segNoSpace && pinyinBase.length >= 4 && addrNormExpanded.includes(pinyinBase)) continue;
             if (/^\d{3,6}$/.test(seg) || /^[A-Z]\d[A-Z]\s*\d[A-Z]\d$/i.test(seg) || /^[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}$/i.test(seg)) continue;
             if (/[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\u0400-\u04FF\u0600-\u06FF\uF900-\uFAFF\uFE30-\uFE4F]/.test(seg)) continue;
             if (/\d+號/.test(seg) || (compNorm && compNorm.length >= 4 && segNoSpace.includes(compNorm.slice(0, Math.min(compNorm.length, 10))))) continue;
@@ -2832,6 +2835,19 @@ ${context.crawledText}
               cParts.splice(insertIdx, 0, seg);
               cleanedAddr = cParts.join(", ");
             }
+          }
+        }
+        // Remove Chinese pinyin administrative duplicate segments (e.g. "Ting Hu Qu" alongside "Tinghu District", "Yan Cheng Shi" alongside "Yancheng City", "Jiang Su Sheng" alongside "Jiangsu Province")
+        if (cleanedAddr) {
+          const segsPin = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          const filteredPin = segsPin.filter((seg, idx) => {
+            const segNorm = normNoSpace(seg);
+            const pinBase = segNorm.replace(/(?:qu|shi|sheng|xian|zhen|cun)$/, "");
+            if (pinBase === segNorm || pinBase.length < 4) return true;
+            return !segsPin.some((other, oIdx) => oIdx !== idx && normNoSpace(other).includes(pinBase));
+          });
+          if (filteredPin.length > 0 && filteredPin.length < segsPin.length) {
+            cleanedAddr = filteredPin.join(", ");
           }
         }
         // Also ensure Contact Page City is not dropped if AI adopted Embedded Map sub-locality instead (e.g. "550 Oakdale Road, North York, Ontario" + Contact "550 Oakdale Road, Toronto, ON" -> "550 Oakdale Road, North York, Toronto, Ontario")

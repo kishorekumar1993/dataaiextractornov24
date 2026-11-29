@@ -935,6 +935,44 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Number 7, Louxia Industrial Area Puxin Village, Shipai Town, Dongguan City");
   });
 
+  // 28. ht-heater.com (China): Skips/removes Chinese pinyin map duplicates (Ting Hu Qu, Yan Cheng Shi, Jiang Su Sheng)
+  await test("ht-heater.com (China): Skips pinyin duplicates from embedded map", async () => {
+    const homeHtml = `<html><body>
+      <h1>Yancheng Hongtai Alloy Electric Apparatus Co., Ltd.</h1>
+      <p>We are an industrial electric heater manufacturer and exporter.</p>
+      <a href="/contact-us">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Address: Zhongjian Building, Tinghu District, Yancheng City, Jiangsu Province-China</p>
+      <p>Phone: +8613305101838 | Email: sales@ht-heater.com</p>
+      <iframe src="https://maps.google.com/maps?q=Zhongjian+Building,+Ting+Hu+Qu,+Yan+Cheng+Shi,+Jiang+Su+Sheng,+China"></iframe>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.ht-heater.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact-us")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Yancheng Hongtai Alloy Electric Apparatus Co., Ltd.",
+        countryName: "China",
+        companyAddress: "Zhongjian Building, Tinghu District, Yancheng City, Jiangsu Province",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@ht-heater.com",
+        secondaryEmailId: "",
+        phoneNumber: "13305101838",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Zhongjian Building, Tinghu District, Yancheng City, Jiangsu Province");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
