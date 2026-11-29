@@ -1164,6 +1164,74 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "6 Edwards Road Dural New South Wales Sydney");
   });
 
+  // 34. calair.net.au (Australia): Decodes Hiveware Enkoder JS-obfuscated email without eval
+  await test("calair.net.au (Australia): Decodes Hiveware Enkoder JS-obfuscated email", async () => {
+    const homeHtml = `<html><body>
+      <h1>Calalba Pty Ltd</h1>
+      <p>Calair Pipe Systems is an Australian manufacturer of industrial piping systems.</p>
+      <a href="/contact/">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Head Office:<br>6 Edwards Rd<br>Dural N.S.W. 2158<br>Sydney<br>Australia</p>
+      <p>Telephone: (61-2) 9651 4722<br>Fax: (61-2) 9651 4687<br>email: <script type="text/javascript">
+//<![CDATA[
+function hiveware_enkoder(){var i,j,x,y,x=
+"x=\\"783d22793e233438343a34373433343834383438343637333435343834363737343634" +
+"373435373734363438343434373437373734353437343333653439385d233e793437343537" +
+"37343334333434373634353734343734373436343734333438343934373431343334323437" +
+"34343734343334333439343334363437343537373432343734343437343134353433343834" +
+"3a34373432343734343737343234373434343734323734343737373435343834343737343a" +
+"34373432343734353438343134333433343334343736343634383432343734363733343534" +
+"3834363437343637373436373334333438343a343734323437343434373431343334353438" +
+"34343437343234373435343834363737343737373434343534333433343437363435373434" +
+"3634373434373734353438343a373434333433343437363434343834343438343634373433" +
+"34383435343734353437343234373431343334343737343a34373432343734353737343637" +
+"373436373334333438343a3437343234373434373734323437343434373431343534333438" +
+"343a3437343234373434373734323437343434373436343333333734343134343433373434" +
+"3a343334333433343637343432343734373733343437343436343834323437343637333435" +
+"3438343634373436383a333334653463333a37633439373538383766373637643766333938" +
+"64343a376334313465343a37393333386737373763343833383365343a3863333a33333464" +
+"333a3739333338353834383337363834386633393863333833363338333933363731383237" +
+"34373438363766373638653463333a38636376742f792c282628296671626474666f763e2c" +
+"7a7c2a333e2c6a3c6975686f666d2f793d6a3c313e6a297370673c28283e7a3c5d233a3865" +
+"3863343a7a7e3c2a2a332d6a29737574233c7a3e28283c677073296a3e313c6a3d792f6d66" +
+"6f6875693c6a2c3e37312a7c677073296b3e4e6275692f6e6a6f29792f6d666f6875692d6a" +
+"2c37312a3c2e2e6b3f3e6a3c2a7c7a2c3e792f646962734275296b2a3c7e7e7a3c223b793d" +
+"27273b783d756e6573636170652878293b666f7228693d303b693c782e6c656e6774683b69" +
+"2b2b297b6a3d782e63686172436f646541742869292d313b6966286a3c3332296a2b3d3934" +
+"3b792b3d537472696e672e66726f6d43686172436f6465286a297d79\\";y='';for(i=0;i<" +
+"x.length;i+=2){y+=unescape('%'+x.substr(i,2));}y";
+while(x=eval(x));}hiveware_enkoder();
+//]]>
+</script></p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.calair.net.au/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/contact/")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Calalba Pty Ltd",
+        countryName: "Australia",
+        companyAddress: "6 Edwards Rd, Dural, N.S.W. 2158, Sydney",
+        state: "Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "296514722",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.emailId, "calair@calair.net.au");
+    assert.strictEqual(res.data.companyAddress, "6 Edwards Road Dural New South Wales Sydney");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

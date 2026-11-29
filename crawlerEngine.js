@@ -995,7 +995,7 @@ const CrawlerEngine = (() => {
     if (preserveFooter) {
       footerText = extractFooterText(html);
     }
-    // Decode Cloudflare obfuscated emails (data-cfemail / email-protection) before stripping tags
+    // Decode Cloudflare obfuscated emails (data-cfemail / email-protection) and Hiveware Enkoder scripts before stripping tags
     let text = html.replace(/<a\b[^>]*\bdata-cfemail=["']([0-9a-f]+)["'][^>]*>[\s\S]*?<\/a>/gi, (_, hex) => {
       const dec = decodeCloudflareEmail(hex);
       return dec ? ` ${dec} ` : " ";
@@ -1006,6 +1006,13 @@ const CrawlerEngine = (() => {
       const dec = decodeCloudflareEmail(hex);
       return dec ? ` ${dec} ` : " ";
     });
+    if (/hiveware_enkoder|while\s*\(\s*x\s*=\s*eval\s*\(\s*x\s*\)\s*\)/i.test(text)) {
+      text = text.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (full, body) => {
+        if (!/hiveware_enkoder|while\s*\(\s*x\s*=\s*eval\s*\(\s*x\s*\)\s*\)/i.test(body)) return full;
+        const dec = decodeHivewareEnkoderScript(body);
+        return dec ? ` ${dec} ` : full;
+      });
+    }
     text = text.replace(SCRIPT_STYLE_REGEX, " ");
     text = text.replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|tr|li|h[1-6]|section|article)>/gi, "\n");
@@ -1502,6 +1509,120 @@ const CrawlerEngine = (() => {
     return out.trim();
   }
 
+  /**
+   * Safely parses a JS string literal or `"..." + "..."` concatenation without eval (MV3 CSP-safe).
+   */
+  function parseJsStringConcat(expr) {
+    if (!expr || typeof expr !== "string") return "";
+    let out = "";
+    let i = 0;
+    const n = expr.length;
+    while (i < n) {
+      while (i < n && /[\s+]/.test(expr[i])) i++;
+      if (i >= n) break;
+      const quote = expr[i];
+      if (quote !== '"' && quote !== "'") break;
+      i++;
+      while (i < n && expr[i] !== quote) {
+        if (expr[i] === "\\") {
+          i++;
+          if (i >= n) break;
+          const esc = expr[i];
+          if (esc === "n") out += "\n";
+          else if (esc === "r") out += "\r";
+          else if (esc === "t") out += "\t";
+          else if (esc === "x" && i + 2 < n && /^[0-9a-f]{2}$/i.test(expr.slice(i + 1, i + 3))) {
+            out += String.fromCharCode(parseInt(expr.slice(i + 1, i + 3), 16));
+            i += 2;
+          } else if (esc === "u" && i + 4 < n && /^[0-9a-f]{4}$/i.test(expr.slice(i + 1, i + 5))) {
+            out += String.fromCharCode(parseInt(expr.slice(i + 1, i + 5), 16));
+            i += 4;
+          } else {
+            out += esc;
+          }
+        } else {
+          out += expr[i];
+        }
+        i++;
+      }
+      if (i < n && expr[i] === quote) i++;
+    }
+    return out;
+  }
+
+  /**
+   * Safely decodes Hivelogic / Hiveware Enkoder `<script>` blocks without eval/new Function.
+   */
+  function decodeHivewareEnkoderScript(scriptBody) {
+    if (!scriptBody || !/while\s*\(\s*x\s*=\s*eval\s*\(\s*x\s*\)\s*\)/i.test(scriptBody)) return "";
+    const initMatch = scriptBody.match(/\bx\s*=\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')(?:\s*\+\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))*)\s*;\s*while\b/i);
+    if (!initMatch) return "";
+    let code = parseJsStringConcat(initMatch[1]);
+    if (!code) return "";
+
+    for (let step = 0; step < 20; step++) {
+      const writeMatch = code.match(/document\.write\s*\(\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')(?:\s*\+\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))*)\s*\)/i);
+      if (writeMatch) {
+        return parseJsStringConcat(writeMatch[1]);
+      }
+
+      const stepMatch = code.match(/^\s*x\s*=\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))\s*;([\s\S]+)$/);
+      if (!stepMatch) break;
+      const innerX = parseJsStringConcat(stepMatch[1]);
+      const tail = stepMatch[2];
+      let nextCode = "";
+
+      if (/unescape\s*\(\s*['"]%['"]\s*\+\s*x\.substr\s*\(\s*i\s*,\s*2\s*\)\s*\)/i.test(tail)) {
+        for (let i = 0; i < innerX.length; i += 2) {
+          const hex = innerX.substr(i, 2);
+          if (/^[0-9a-f]{2}$/i.test(hex)) {
+            nextCode += String.fromCharCode(parseInt(hex, 16));
+          } else {
+            nextCode += unescape("%" + hex);
+          }
+        }
+      } else if (/x\.charCodeAt\s*\(\s*i\s*\)\s*-\s*(\d+)/.test(tail)) {
+        const shiftMatch = tail.match(/x\.charCodeAt\s*\(\s*i\s*\)\s*-\s*(\d+)/);
+        const wrapMatch = tail.match(/if\s*\(\s*\w+\s*<\s*(\d+)\s*\)\s*\w+\s*\+=\s*(\d+)/);
+        const shift = parseInt(shiftMatch[1], 10);
+        const minCode = wrapMatch ? parseInt(wrapMatch[1], 10) : 32;
+        const wrapRange = wrapMatch ? parseInt(wrapMatch[2], 10) : 94;
+        const src = unescape(innerX);
+        for (let i = 0; i < src.length; i++) {
+          let j = src.charCodeAt(i) - shift;
+          if (j < minCode) j += wrapRange;
+          nextCode += String.fromCharCode(j);
+        }
+      } else if (/for\s*\(\s*i\s*=\s*0\s*;\s*i\s*<\s*x\.length\s*;\s*i\s*\+=\s*(\d+)\s*\)\s*\{\s*for\s*\(\s*j\s*=\s*Math\.min\s*\(\s*x\.length\s*,\s*i\s*\+\s*\d+\s*\)\s*;\s*--j\s*>=\s*i\s*;\s*\)/.test(tail)) {
+        const chunkMatch = tail.match(/i\s*\+=\s*(\d+)/);
+        const chunk = parseInt(chunkMatch[1], 10);
+        for (let i = 0; i < innerX.length; i += chunk) {
+          for (let j = Math.min(innerX.length, i + chunk); --j >= i;) {
+            nextCode += innerX.charAt(j);
+          }
+        }
+      } else if (/x\.length\s*-\s*1\s*;\s*i\s*>=\s*0\s*;\s*i--|\.reverse\(\)/.test(tail)) {
+        nextCode = innerX.split("").reverse().join("");
+      } else if (/x\.substr\s*\(\s*i\s*\+\s*1\s*,\s*1\s*\)\s*\+\s*x\.substr\s*\(\s*i\s*,\s*1\s*\)/.test(tail)) {
+        for (let i = 0; i < innerX.length - 1; i += 2) {
+          nextCode += innerX.charAt(i + 1) + innerX.charAt(i);
+        }
+        if (innerX.length % 2 === 1) nextCode += innerX.charAt(innerX.length - 1);
+      } else if (/x\.charCodeAt\s*\(\s*i\s*\)\s*\^\s*(\d+)/.test(tail)) {
+        const xorKey = parseInt(tail.match(/x\.charCodeAt\s*\(\s*i\s*\)\s*\^\s*(\d+)/)[1], 10);
+        for (let i = 0; i < innerX.length; i++) {
+          nextCode += String.fromCharCode(innerX.charCodeAt(i) ^ xorKey);
+        }
+      } else {
+        break;
+      }
+
+      if (!nextCode) break;
+      code = nextCode;
+    }
+    return "";
+  }
+
   function isValidCompanyEmail(email) {
     if (!email || typeof email !== "string") return false;
     const lower = email.trim().toLowerCase();
@@ -1542,6 +1663,37 @@ const CrawlerEngine = (() => {
       while ((cm = cfRegex.exec(html)) !== null) {
         const dec = decodeCloudflareEmail(cm[1]).toLowerCase();
         if (isValidCompanyEmail(dec)) emailSet.add(dec);
+      }
+      // Decode Hiveware / Hivelogic Enkoder JS-obfuscated emails
+      if (/hiveware_enkoder|while\s*\(\s*x\s*=\s*eval\s*\(\s*x\s*\)\s*\)/i.test(html)) {
+        const enkoderScripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
+        for (const sc of enkoderScripts) {
+          const dec = decodeHivewareEnkoderScript(sc);
+          if (dec) {
+            (dec.match(EMAIL_REGEX) || []).forEach(em => {
+              const lower = cleanEmailToken(em);
+              if (isValidCompanyEmail(lower)) emailSet.add(lower);
+            });
+            let em;
+            const decMailto = /href=["']mailto:([^"'?#]+)/gi;
+            while ((em = decMailto.exec(dec)) !== null) {
+              try {
+                const decoded = decodeURIComponent(em[1]).trim().toLowerCase();
+                if (isValidCompanyEmail(decoded)) emailSet.add(decoded);
+              } catch (_) { }
+            }
+          }
+        }
+      }
+      // Decode String.fromCharCode(...) obfuscated emails
+      const charCodeRegex = /String\.fromCharCode\s*\(\s*(\d+(?:\s*,\s*\d+){5,})\s*\)/gi;
+      let ccm;
+      while ((ccm = charCodeRegex.exec(html)) !== null) {
+        const decoded = ccm[1].split(",").map(n => String.fromCharCode(parseInt(n.trim(), 10))).join("");
+        (decoded.match(EMAIL_REGEX) || []).forEach(em => {
+          const lower = cleanEmailToken(em);
+          if (isValidCompanyEmail(lower)) emailSet.add(lower);
+        });
       }
       // Decode HTML numeric entities (e.g. &#64; / &#x40; for @) in raw HTML
       if (/&#(?:64|x40);/i.test(html)) {
@@ -2100,9 +2252,12 @@ ${context.crawledText}
           }
           if (!subHtml) return null;
           let subText = cleanHtmlToText(subHtml);
-          // SPA / JS-rendered contact page fallback: if static HTML has sparse text or no contact digits/emails, render in tab
+          // SPA / JS-rendered contact page fallback: if static HTML has sparse text, no contact digits/emails,
+          // or JS-obfuscated email markers without a visible '@'
           if (link.category === "contact" && typeof options.renderTabFallback === "function" &&
-            (subText.length < 250 || (!/@/.test(subText) && !/\b\d{4,}\b/.test(subText)))) {
+            (subText.length < 250 ||
+              (!/@/.test(subText) && !/\b\d{4,}\b/.test(subText)) ||
+              (!/@/.test(subText) && /(?:enkoder|hiveware|String\.fromCharCode|atob\s*\(|mailto:|e-?mail\s*[:\-]\s*(?:<script|<noscript|$))/i.test(subHtml)))) {
             try {
               const renderedSub = await options.renderTabFallback(link.url);
               if (renderedSub && cleanHtmlToText(renderedSub).length > subText.length) {
