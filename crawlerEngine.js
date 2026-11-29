@@ -1745,9 +1745,9 @@ ${context.crawledText}
     if (!rawAddr || rawAddr === "Not Available") return rawAddr || "";
     let addr = String(rawAddr).trim();
 
-    // 0. Strip leading labels (including "Add:", "Factory add.:") and trailing phone/fax/email/company registration clutter
-    addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:\-]\s*/gi, "");
-    addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:\-]\s*/gi, "");
+    // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:") and trailing phone/fax/email/company registration clutter
+    addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
+    addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/(?:,?\s*(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
@@ -2945,14 +2945,37 @@ ${context.crawledText}
           }
         }
 
-        // Deterministically restore missing administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
-        // on ANY segment when AI dropped the suffix that literally appeared in crawledText (e.g. "Zhongshan, Guangdong" -> "Zhongshan City, Guangdong Province")
+        // Deterministically sync administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
+        // ONLY against actual address lines matching this address (never from unrelated About/News paragraphs).
         if (context && context.crawledText && cleanedAddr) {
-          const srcFlat = context.crawledText.replace(/\s+/g, " ");
+          const addrAnchorToks = cleanedAddr.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d+$/.test(t)).slice(0, 3);
+          const candidateAddrLines = [
+            ...contactPages.flatMap(p => (p.textSnippet || "").split(/\n+/)),
+            ...contactPages.flatMap(p => (p.footerText || "").split(/\n+/)),
+            ...(mainFooter ? mainFooter.split(/\n+/) : []),
+            ...allContactMaps,
+            ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")
+          ].map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+          const matchingAddrLines = addrAnchorToks.length > 0
+            ? candidateAddrLines.filter(l => {
+                const low = l.toLowerCase();
+                return addrAnchorToks.filter(t => low.includes(t)).length >= Math.min(2, addrAnchorToks.length);
+              })
+            : [];
+          const srcFlat = (matchingAddrLines.length > 0 ? matchingAddrLines.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;
           for (let si = 0; si < segsSuffix.length; si++) {
             const seg = segsSuffix[si];
+            const cityHallucMatch = seg.match(/^(.{3,}?)\s+City$/i);
+            if (cityHallucMatch) {
+              const baseCityEsc = cityHallucMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              if (!new RegExp(`\\b${baseCityEsc}\\s+City\\b`, "i").test(srcFlat) && new RegExp(`\\b${baseCityEsc}\\b`, "i").test(srcFlat)) {
+                segsSuffix[si] = cityHallucMatch[1].trim();
+                suffixChanged = true;
+              }
+              continue;
+            }
             if (seg.length < 3 || /\b(?:city|county|province|state|district|town|township|prefecture|municipality|shire|road|street|avenue|boulevard|drive|lane|way|park|village|area|zone)\b/i.test(seg)) continue;
             const segEsc = seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
             const sufMatch = srcFlat.match(new RegExp(`\\b${segEsc}\\s+(City|Province|County|Township|District|Prefecture|Municipality)\\b`, "i"));

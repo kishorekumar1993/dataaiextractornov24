@@ -738,6 +738,45 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Number 6 Jingtou Street, Simen Village, Huoju Developing Area, Zhongshan City, Guangdong Province");
   });
 
+  // 23. tjdj.com (China): Switches via /en/default.asp -> /en/contact.asp, strips "Add：" / "Company address :", and never invents City/Province
+  await test("tjdj.com (China): Switches to /en/default.asp -> /en/contact.asp and does not invent City/Province", async () => {
+    const zhHtml = `<html><body><a href="/en/default.asp">English</a><a href="/contact.asp">Contact</a></body></html>`;
+    const enHome = `<html><body><h1>Tianjin Fu Heng Motor Co., Ltd.</h1><a href="/en/contact.asp">Contact us</a></body></html>`;
+    const enContact = `<html><body>
+      <p>Tianjin fu heng motor co., LTD</p>
+      <p>Company address : Liudong Road, Beichen District, Tianjin</p>
+      <p>Add：Liudong Road, Beichen District, Tianjin</p>
+      <p>E-mail:tj-fuheng@126.com | TEL:022-26341383</p>
+    </body></html>`;
+    let crawledEnContact = false;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.tjdj.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/en/contact.asp")) { crawledEnContact = true; return makeHtmlResponse(enContact, u); }
+        if (u.includes("/en/default.asp")) return makeHtmlResponse(enHome, u);
+        return makeHtmlResponse(zhHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Tianjin Fu Heng Motor Co., Ltd.",
+        countryName: "China",
+        companyAddress: "Liudong Road, Beichen District, Tianjin City",
+        state: "Not Available",
+        city: "Available",
+        emailId: "tj-fuheng@126.com",
+        secondaryEmailId: "",
+        phoneNumber: "2226341383",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(crawledEnContact, true);
+    assert.strictEqual(res.data.companyAddress, "Liudong Road, Beichen District, Tianjin");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
