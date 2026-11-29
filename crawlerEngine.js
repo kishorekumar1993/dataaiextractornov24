@@ -2407,15 +2407,29 @@ ${context.crawledText}
                 .slice(0, 3);
               if (addressLines.length) sAddressEvidence = addressLines.join(" | ");
               // Try to extract a structured FB address (for comma cross-check).
-              // Facebook pages often embed address in JSON-LD structured data.
+              // Facebook pages often embed address in JSON-LD structured data or Comet ProfileCometTileContextListViewItem JSON.
               const fbAddrFromJsonLd = sHtml.match(/"streetAddress"\s*:\s*"([^"]+)"/i);
               const fbCity = sHtml.match(/"addressLocality"\s*:\s*"([^"]+)"/i);
               const fbRegion = sHtml.match(/"addressRegion"\s*:\s*"([^"]+)"/i);
+              const fbCometCandidates = [];
+              const cometTextRe = /"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)"(?=\s*\}\}\s*,\s*"associated_page_id"[^}]{0,120}ProfileCometTileContextListViewItem)/gi;
+              let ctm;
+              while ((ctm = cometTextRe.exec(sHtml)) !== null) {
+                try {
+                  const decoded = JSON.parse(`"${ctm[1]}"`).replace(/\s+/g, " ").trim();
+                  if (/\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade)\b/i.test(decoded)) {
+                    fbCometCandidates.push(decoded);
+                  }
+                } catch (_) { }
+              }
               if (fbAddrFromJsonLd && fbAddrFromJsonLd[1]) {
                 let fbAddr = fbAddrFromJsonLd[1].trim();
                 if (fbCity && fbCity[1]) fbAddr += `, ${fbCity[1].trim()}`;
                 if (fbRegion && fbRegion[1]) fbAddr += `, ${fbRegion[1].trim()}`;
                 sFbAddress = fbAddr;
+              } else if (fbCometCandidates.length > 0) {
+                sFbAddress = fbCometCandidates[0];
+                if (!sAddressEvidence) sAddressEvidence = fbCometCandidates[0];
               } else if (addressLines.length) {
                 // Fall back: strip the "Address:" label prefix and use the first line
                 sFbAddress = addressLines[0]
@@ -2894,6 +2908,25 @@ ${context.crawledText}
           }
         }
         // Deterministically merge missing sub-locality/village/area segments from Contact Embedded Map (Scenario 2)
+        const expandStreetForKey = (s) => String(s || "")
+          .replace(/['’]s\b/gi, "")
+          .replace(/\bRd\.?\b/gi, "Road")
+          .replace(/\bSt\.?\b/gi, "Street")
+          .replace(/\bLn\.?\b/gi, "Lane")
+          .replace(/\bAve\.?\b/gi, "Avenue")
+          .replace(/\bDr\.?\b/gi, "Drive")
+          .replace(/\bCt\.?\b/gi, "Court")
+          .replace(/\bBlvd\.?\b/gi, "Boulevard")
+          .replace(/\bPkwy\.?\b/gi, "Parkway")
+          .replace(/\bHwy\.?\b/gi, "Highway")
+          .replace(/\bPl\.?\b/gi, "Place")
+          .replace(/\bN\.?\b/gi, "North")
+          .replace(/\bS\.?\b/gi, "South")
+          .replace(/\bE\.?\b/gi, "East")
+          .replace(/\bW\.?\b/gi, "West")
+          .replace(/\bBtm\.?\b/gi, "Bottom")
+          .replace(/\bInd\.?\b/gi, "Industrial")
+          .replace(/\bEst\.?\b/gi, "Estate");
         const allContactMaps = [
           ...contactPages.flatMap(p => p.mapAddresses || []),
           ...mainMapAddresses
@@ -2915,7 +2948,10 @@ ${context.crawledText}
             );
             const cParts0 = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
             const c0Norm = cParts0[0] ? normNoSpace(cParts0[0]) : "";
-            const isBuildingPrefix = /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block|gardens|garden|terrace|square|mews|grove|arcade|heights|mall|complex)\b/i.test(firstMapSeg);
+            const firstNumMatch = firstMapSeg.match(/^(\d+[A-Za-z]?)\b/);
+            const c0NumMatch = (cParts0[0] || "").match(/^(\d+[A-Za-z]?)\b/);
+            const sameLeadingStreetNum = Boolean(firstNumMatch && c0NumMatch && firstNumMatch[1].toLowerCase() === c0NumMatch[1].toLowerCase());
+            const isBuildingPrefix = !sameLeadingStreetNum && /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block|gardens|garden|terrace|square|mews|grove|arcade|heights|mall|complex)\b/i.test(firstMapSeg);
             const streetMatches = secondMapNorm.length >= 4 && c0Norm.length >= 4 && (c0Norm.includes(secondMapNorm) || secondMapNorm.includes(c0Norm));
             if (
               firstMapNorm.length >= 4 &&
@@ -2938,40 +2974,26 @@ ${context.crawledText}
           }
           for (let mi = 1; mi < mParts.length - 1; mi++) {
             const seg = mParts[mi];
-            const segCore = seg
-              .replace(/\b(?:NSW|VIC|QLD|WA|SA|TAS|ACT|NT|ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b(?:\s+\d{4,5})?$/i, "")
-              .replace(/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/gi, "")
-              .replace(/\b\d{4,6}\b/g, "")
-              .replace(/\bRd\.?\b/gi, "Road")
-              .replace(/\bSt\.?\b/gi, "Street")
-              .replace(/\bLn\.?\b/gi, "Lane")
-              .replace(/\bAve\.?\b/gi, "Avenue")
-              .replace(/\bDr\.?\b/gi, "Drive")
-              .replace(/\bBtm\.?\b/gi, "Bottom")
-              .replace(/\bInd\.?\b/gi, "Industrial")
-              .replace(/\bEst\.?\b/gi, "Estate")
-              .replace(/['’]s\b/gi, "")
-              .trim();
+            const segCore = expandStreetForKey(
+              seg
+                .replace(/\b(?:NSW|VIC|QLD|WA|SA|TAS|ACT|NT|ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b(?:\s+\d{4,5})?$/i, "")
+                .replace(/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/gi, "")
+                .replace(/\b\d{4,6}\b/g, "")
+            ).trim();
             const segNoSpace = normNoSpace(segCore);
             if (!segNoSpace || segNoSpace.length < 4) continue;
-            const addrNormExpanded = normNoSpace(
-              cleanedAddr
-                .replace(/\bBtm\.?\b/gi, "Bottom")
-                .replace(/\bInd\.?\b/gi, "Industrial")
-                .replace(/\bEst\.?\b/gi, "Estate")
-                .replace(/['’]s\b/gi, "")
-            );
+            const addrNormExpanded = normNoSpace(expandStreetForKey(cleanedAddr));
             if (addrNormExpanded.includes(segNoSpace)) continue;
             // If map segment is a prefixed version of an existing segment (e.g. "Unit 2/16 Ern Harley Dr" vs "2/16 Ern Harley Drive"), upgrade in-place instead of inserting a duplicate
             {
               const cPartsCheck = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
               const dupIdx = cPartsCheck.findIndex(cp => {
-                const cpN = normNoSpace(cp.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive"));
+                const cpN = normNoSpace(expandStreetForKey(cp));
                 return cpN.length >= 8 && (segNoSpace.includes(cpN) || cpN.includes(segNoSpace));
               });
               if (dupIdx >= 0) {
                 const unitM = seg.match(/^((?:unit|suite|ste|apt|apartment|block|blk|room|rm))\s+/i);
-                const cpN = normNoSpace(cPartsCheck[dupIdx].replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive"));
+                const cpN = normNoSpace(expandStreetForKey(cPartsCheck[dupIdx]));
                 if (unitM && segNoSpace.endsWith(cpN) && !/^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\b/i.test(cPartsCheck[dupIdx])) {
                   const unitWord = unitM[1].charAt(0).toUpperCase() + unitM[1].slice(1).toLowerCase();
                   cPartsCheck[dupIdx] = `${unitWord} ${cPartsCheck[dupIdx]}`;
@@ -3114,26 +3136,17 @@ ${context.crawledText}
               .replace(/\s+/g, " ")
               .trim();
             const candidate = strippedPart || part;
-            const expandedForKey = candidate
-              .replace(/\bRd\.?\b/gi, "Road")
-              .replace(/\bSt\.?\b/gi, "Street")
-              .replace(/\bLn\.?\b/gi, "Lane")
-              .replace(/\bAve\.?\b/gi, "Avenue")
-              .replace(/\bDr\.?\b/gi, "Drive")
-              .replace(/\bBtm\.?\b/gi, "Bottom")
-              .replace(/\bInd\.?\b/gi, "Industrial")
-              .replace(/\bEst\.?\b/gi, "Estate")
-              .replace(/['’]s\b/gi, "");
+            const expandedForKey = expandStreetForKey(candidate);
             const key = expandedForKey.toLowerCase().replace(/[^a-z0-9]/g, "");
             if (key && seenNorm.has(key)) continue;
             // Deduplicate prefixed street/unit duplicates (e.g. "Unit 2/16 Ern Harley Drive" vs "2/16 Ern Harley Drive"), never dropping suburb/city segments
             if (key && key.length >= 10) {
               const isPrefixedStreetDup = (longerCand, shorterKey) =>
                 /^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\b/i.test(longerCand) &&
-                longerCand.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").toLowerCase().replace(/[^a-z0-9]/g, "").endsWith(shorterKey);
+                expandStreetForKey(longerCand).toLowerCase().replace(/[^a-z0-9]/g, "").endsWith(shorterKey);
               if (cleanedParts.some(cp => isPrefixedStreetDup(cp, key))) continue;
               const subsetIdx = cleanedParts.findIndex(cp => {
-                const ck = cp.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").toLowerCase().replace(/[^a-z0-9]/g, "");
+                const ck = expandStreetForKey(cp).toLowerCase().replace(/[^a-z0-9]/g, "");
                 return ck.length >= 10 && isPrefixedStreetDup(candidate, ck);
               });
               if (subsetIdx >= 0) {

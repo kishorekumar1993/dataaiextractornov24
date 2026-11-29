@@ -1382,6 +1382,44 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "1201 West Culver Road, Knox, Indiana");
   });
 
+  // 39. circlegear.com (USA): Does NOT duplicate "1501 South 55th Court" alongside "1501 S 55th Ct" from map
+  await test("circlegear.com (USA): Does not duplicate 1501 South 55th Court and 1501 S 55th Ct", async () => {
+    const homeHtml = `<html><body>
+      <h1>Circle &amp; Gear Machine Company, Inc.</h1>
+      <a href="/contact.html">Contact Us</a>
+      <footer>1501 South 55th Court,<br>Cicero, IL 60804</footer>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>1501 South 55th Court<br>Cicero, Illinois 60804-1842 U.S.A.</p>
+      <p>Phone: 708-652-1000 | Email: sales@circlegear.com</p>
+      <iframe src="https://maps.google.com/maps?q=1501+South+55th+Court,+1501+S+55th+Ct,+Cicero,+IL+60804"></iframe>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.circlegear.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Circle & Gear Machine Company, Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "1501 S 55th Ct, Cicero, Illinois",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@circlegear.com",
+        secondaryEmailId: "",
+        phoneNumber: "7086521000",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "1501 South 55th Court, Cicero, Illinois");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
