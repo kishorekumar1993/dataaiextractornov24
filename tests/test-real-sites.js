@@ -984,7 +984,7 @@ async function runTests() {
       <p>Call Us +61 7 5593 7720</p>
       <p>Email us info@burleighbars.com.au</p>
       <p>Find us 2/16 Ern Harley Drive, Burleigh Heads 4220, Gold Coast, Australia</p>
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.46!2d153.41!3d-28.10!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6b9103223740bcfb%3A0x60087f9780a73146!2sGrevillea%20Gardens%20-%20Burleigh%20Heads%2C%202%2F16%20Ern%20Harley%20Dr%2C%20Burleigh%20Heads%20QLD%204220%2C%20Australia"></iframe>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.46!2d153.41!3d-28.10!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6b9103223740bcfb%3A0x60087f9780a73146!2sGrevillea%20Gardens%20-%20Burleigh%20Heads%2C%20Unit%202%2F16%20Ern%20Harley%20Dr%2C%20Burleigh%20Heads%20QLD%204220%2C%20Australia"></iframe>
     </body></html>`;
     const res = await CrawlerEngine.crawlAndExtractUrl("http://www.burleighbars.com.au/", {
       apiKey: "test",
@@ -998,7 +998,7 @@ async function runTests() {
         companyProfile: "Available",
         companyName: "Burleigh Bars",
         countryName: "Australia",
-        companyAddress: "2/16 Ern Harley Drive, Burleigh Heads",
+        companyAddress: "2/16 Ern Harley Drive, Burleigh Heads, Gold Coast, Queensland",
         state: "Available",
         city: "Available",
         emailId: "info@burleighbars.com.au",
@@ -1009,7 +1009,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "2/16 Ern Harley Drive, Burleigh Heads, Gold Coast, Queensland");
+    assert.strictEqual(res.data.companyAddress, "Grevillea Gardens - Burleigh Heads, Unit 2/16 Ern Harley Drive, Burleigh Heads, Gold Coast, Queensland");
   });
 
   console.log("==========================================================");

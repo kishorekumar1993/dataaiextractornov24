@@ -2676,7 +2676,7 @@ ${context.crawledText}
         rawPreCleanAddr = rawPreCleanAddr
           .replace(/\b\d+\s*[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F]+[^,]*/g, " ")
           .replace(/[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F]+/g, " ")
-          .replace(/\s*\/\s*[A-Za-z0-9\s.,&'-]*(?:Co\.?|Ltd\.?|Limited|Inc\.?|Incorporated|Corp\.?|Corporation|Industrial|Company)[^,]*/gi, " ")
+          .replace(/\s*\/\s*[A-Za-z0-9\s.&'-]*\b(?:Co\.|Ltd\.?|Limited|Inc\.|Incorporated|Corp\.|Corporation|Company)\b[^,]*/gi, " ")
           .replace(/\s*,\s*,+/g, ", ")
           .replace(/\s+/g, " ").trim();
         let cleanedAddr = cleanAddressCountryAndPostal(rawPreCleanAddr, aiResult.data.countryName);
@@ -2772,15 +2772,24 @@ ${context.crawledText}
             );
             const cParts0 = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
             const c0Norm = cParts0[0] ? normNoSpace(cParts0[0]) : "";
-            const isBuildingPrefix = /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block)\b/i.test(firstMapSeg);
+            const isBuildingPrefix = /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block|gardens|garden|terrace|square|mews|grove|arcade|heights|mall|complex)\b/i.test(firstMapSeg);
+            const streetMatches = secondMapNorm.length >= 4 && c0Norm.length >= 4 && (c0Norm.includes(secondMapNorm) || secondMapNorm.includes(c0Norm));
             if (
               firstMapNorm.length >= 4 &&
               isBuildingPrefix &&
               !normNoSpace(cleanedAddr).includes(firstMapNorm) &&
               (!compNorm || !compNorm.includes(firstMapNorm)) &&
-              secondMapNorm.length >= 4 &&
-              c0Norm.includes(secondMapNorm)
+              streetMatches
             ) {
+              // If mParts[1] also has a leading Unit/Suite/Block prefix (e.g. "Unit 2/16 Ern Harley Dr") missing from cParts0[0] ("2/16 Ern Harley Drive"), preserve it too
+              if (/^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\s+/i.test(mParts[1]) && secondMapNorm.endsWith(c0Norm) && !/^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\b/i.test(cParts0[0])) {
+                const unitPrefixMatch = mParts[1].match(/^((?:unit|suite|ste|apt|apartment|block|blk|room|rm))\s+/i);
+                if (unitPrefixMatch) {
+                  const unitWord = unitPrefixMatch[1].charAt(0).toUpperCase() + unitPrefixMatch[1].slice(1).toLowerCase();
+                  cParts0[0] = `${unitWord} ${cParts0[0]}`;
+                  cleanedAddr = cParts0.join(", ");
+                }
+              }
               cleanedAddr = `${firstMapSeg}, ${cleanedAddr}`;
             }
           }

@@ -139,7 +139,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   // 6. Crawl & Extract for Portal Autofill (orchestrated in background)
-  const CRAWL_CACHE_VERSION = "v164";
+  const CRAWL_CACHE_VERSION = "v166";
   if (request.action === "crawlAndExtractForPortal") {
     (async () => {
       try {
