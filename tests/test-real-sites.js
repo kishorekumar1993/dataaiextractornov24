@@ -403,6 +403,52 @@ async function runTests() {
     assert.strictEqual(res.data.state, "Available");
   });
 
+  // 13. fonray.com (Taiwan): Auto-switches from Chinese homepage to en/index.html -> en/contacts.html
+  await test("fonray.com (Taiwan): Auto-switches to official English version (en/index.html -> en/contacts.html)", async () => {
+    const zhHtml = `<html lang="zh-Hant-TW"><body>
+      <a href="en/index.html">English</a>
+      <p>台中市大里區瑞城一街 125 巷 12 號</p>
+    </body></html>`;
+    const enIndexHtml = `<html lang="en"><body>
+      <h1>FONRAY Enterprise Co., Ltd.</h1>
+      <a href="about.html">About Us</a>
+      <a href="contacts.html">Contact Us</a>
+    </body></html>`;
+    const enContactsHtml = `<html lang="en"><body>
+      <p>Address: No. 12, Ln. 125, Ruicheng 1st St., Dali Dist., Taichung City 412, Taiwan</p>
+      <p>Email: fonray@fonray.com | Tel: +886 4 2496 3308</p>
+    </body></html>`;
+    let crawledEnContacts = false;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.fonray.com", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/en/contacts.html")) { crawledEnContacts = true; return makeHtmlResponse(enContactsHtml, u); }
+        if (u.includes("/en/index.html")) return makeHtmlResponse(enIndexHtml, u);
+        return makeHtmlResponse(zhHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "FONRAY Enterprise Co., Ltd.",
+        countryName: "Taiwan",
+        companyAddress: "No. 12, Ln. 125, Ruicheng 1st St., Dali Dist., Taichung City 412, Taiwan",
+        state: "Not Available",
+        city: "Available",
+        emailId: "fonray@fonray.com",
+        secondaryEmailId: "",
+        phoneNumber: "424963308",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(crawledEnContacts, true, "Must switch to English version and crawl en/contacts.html");
+    assert.strictEqual(res.data.companyAddress, "Number 12, Lane 125, Ruicheng 1st Street, Dali District, Taichung City");
+    assert.strictEqual(res.data.state, "Not Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

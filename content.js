@@ -1759,7 +1759,8 @@
             }
             chrome.runtime.sendMessage({
               action: "crawlAndExtractForPortal",
-              targetUrl: url
+              targetUrl: url,
+              forceRefresh: Boolean(e && e.type === "click")
             }, (res) => {
               if (chrome.runtime && chrome.runtime.lastError) {
                 const errMsg = chrome.runtime.lastError.message || "Communication failed";

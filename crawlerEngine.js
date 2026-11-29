@@ -1103,36 +1103,36 @@ const CrawlerEngine = (() => {
                 }
               }
 
-            // 2. Full place string in [["0x...:0x...", "..."]
-            const placeFullRegex = /\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/gi;
-            while ((m = placeFullRegex.exec(embedHtml)) !== null) {
-              let rawPlace = m[1].trim();
-              rawPlace = rawPlace.replace(/,\s*[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|corp|llc)\b\s*,/i, ",");
-              if (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawPlace) && !/united kingdom|uk\b/i.test(rawPlace)) {
-                addrs.push(`${rawPlace}, United Kingdom`);
+              // 2. Full place string in [["0x...:0x...", "..."]
+              const placeFullRegex = /\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/gi;
+              while ((m = placeFullRegex.exec(embedHtml)) !== null) {
+                let rawPlace = m[1].trim();
+                rawPlace = rawPlace.replace(/,\s*[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|corp|llc)\b\s*,/i, ",");
+                if (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawPlace) && !/united kingdom|uk\b/i.test(rawPlace)) {
+                  addrs.push(`${rawPlace}, United Kingdom`);
+                }
+                addrs.push(rawPlace);
               }
-              addrs.push(rawPlace);
-            }
 
-            // 3. Look for clean full address in quotes with street and postal code (e.g. "No. 2號, Wugong 2nd Rd, ...")
-            const cleanAddrMatch = embedHtml.match(/"(No\.\s*[^",]+,\s*[^"]+)"/i);
-            if (cleanAddrMatch && cleanAddrMatch[1] && cleanAddrMatch[1].length > 10) {
-              addrs.push(cleanAddrMatch[1].trim());
-            }
+              // 3. Look for clean full address in quotes with street and postal code (e.g. "No. 2號, Wugong 2nd Rd, ...")
+              const cleanAddrMatch = embedHtml.match(/"(No\.\s*[^",]+,\s*[^"]+)"/i);
+              if (cleanAddrMatch && cleanAddrMatch[1] && cleanAddrMatch[1].length > 10) {
+                addrs.push(cleanAddrMatch[1].trim());
+              }
 
-            // 4. Look for clean structured address array: ["413, Taichung City, ..."]
-            const cleanArrMatch = embedHtml.match(/\["(\d{3,6},\s*[^"\]]+)"\]/i);
-            if (cleanArrMatch && cleanArrMatch[1] && cleanArrMatch[1].length > 10) {
-              addrs.push(cleanArrMatch[1].trim());
-            }
+              // 4. Look for clean structured address array: ["413, Taichung City, ..."]
+              const cleanArrMatch = embedHtml.match(/\["(\d{3,6},\s*[^"\]]+)"\]/i);
+              if (cleanArrMatch && cleanArrMatch[1] && cleanArrMatch[1].length > 10) {
+                addrs.push(cleanArrMatch[1].trim());
+              }
 
-            // 5. Fallback to placeMatch with trailing company name stripped
-            const placeMatch = embedHtml.match(/\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/i);
-            if (placeMatch && placeMatch[1]) {
-              let cleaned = placeMatch[1].trim();
-              cleaned = cleaned.replace(/\s*[\u4e00-\u9fa5]+\/[^,]+$/i, "").trim();
-              addrs.push(cleaned);
-            }
+              // 5. Fallback to placeMatch with trailing company name stripped
+              const placeMatch = embedHtml.match(/\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/i);
+              if (placeMatch && placeMatch[1]) {
+                let cleaned = placeMatch[1].trim();
+                cleaned = cleaned.replace(/\s*[\u4e00-\u9fa5]+\/[^,]+$/i, "").trim();
+                addrs.push(cleaned);
+              }
             }
           } catch (e) { }
         }
@@ -1155,31 +1155,31 @@ const CrawlerEngine = (() => {
       while ((attrMatch = iframeAttrRegex.exec(tagMatch[0])) !== null) {
         const src = attrMatch[1].replace(/&amp;/g, "&");
         if (/maps\.google|google\.com\/maps|openstreetmap|bing\.com\/maps/i.test(src)) {
-        try {
-          const u = new URL(src.startsWith("//") ? "https:" + src : src);
-          const q = u.searchParams.get("q") || u.searchParams.get("query");
-          if (q) {
-            mapAddresses.push(decodeURIComponent(q).replace(/\+/g, " ").trim());
-          } else {
-            const placeMatch = src.match(/\/place\/([^/@?]+)/i);
-            if (placeMatch) {
-              mapAddresses.push(decodeURIComponent(placeMatch[1]).replace(/\+/g, " ").trim());
+          try {
+            const u = new URL(src.startsWith("//") ? "https:" + src : src);
+            const q = u.searchParams.get("q") || u.searchParams.get("query");
+            if (q) {
+              mapAddresses.push(decodeURIComponent(q).replace(/\+/g, " ").trim());
             } else {
-              const pbMatch = src.match(/!2s([^!]+)/i);
-              if (pbMatch) {
-                const candidate = decodeURIComponent(pbMatch[1]).replace(/\+/g, " ").trim();
-                if (candidate.length > 3 && !/^0x[0-9a-f:]+$/i.test(candidate) && !/^[a-z]{2}(?:-[a-z]{2,})?$/i.test(candidate)) {
-                  mapAddresses.push(candidate);
+              const placeMatch = src.match(/\/place\/([^/@?]+)/i);
+              if (placeMatch) {
+                mapAddresses.push(decodeURIComponent(placeMatch[1]).replace(/\+/g, " ").trim());
+              } else {
+                const pbMatch = src.match(/!2s([^!]+)/i);
+                if (pbMatch) {
+                  const candidate = decodeURIComponent(pbMatch[1]).replace(/\+/g, " ").trim();
+                  if (candidate.length > 3 && !/^0x[0-9a-f:]+$/i.test(candidate) && !/^[a-z]{2}(?:-[a-z]{2,})?$/i.test(candidate)) {
+                    mapAddresses.push(candidate);
+                  }
                 }
               }
             }
+          } catch (e) {
+            const qMatch = src.match(/[?&]q=([^&]+)/i);
+            if (qMatch) {
+              mapAddresses.push(decodeURIComponent(qMatch[1]).replace(/\+/g, " ").trim());
+            }
           }
-        } catch (e) {
-          const qMatch = src.match(/[?&]q=([^&]+)/i);
-          if (qMatch) {
-            mapAddresses.push(decodeURIComponent(qMatch[1]).replace(/\+/g, " ").trim());
-          }
-        }
         }
       }
     }
@@ -1913,9 +1913,9 @@ ${context.crawledText}
     }
 
     // 2. Verified Working website: proceed with extraction using final verified URL
-    const cleanUrl = statusResult.finalUrl.split("#")[0].split("?")[0].replace(/\/$/, "");
+    let cleanUrl = statusResult.finalUrl.split("#")[0].split("?")[0].replace(/\/$/, "");
     const urlObj = new URL(cleanUrl);
-    const origin = urlObj.origin;
+    let origin = urlObj.origin;
     const hostname = urlObj.hostname;
 
     // Pre-API Country Check: reject explicit unsupported country-code TLDs (e.g. .kr, .jp, .de) before fetching subpages or calling Gemini
@@ -1984,8 +1984,48 @@ ${context.crawledText}
       }
     }
 
-    const mainLinks = extractLinks(mainHtml, cleanUrl);
-    const mainContacts = extractContactsAndProducts(mainText, mainHtml);
+    let mainLinks = extractLinks(mainHtml, cleanUrl);
+    let mainContacts = extractContactsAndProducts(mainText, mainHtml);
+
+    // Official English version auto-switch:
+    // If the site's default page has an explicit English language link (e.g. <a href="en/index.html">English</a>,
+    // /en/, /english/, or en. subdomain), switch the crawl base to that English homepage so we crawl
+    // the official English Contact/About/Product pages instead of translating a non-English page.
+    const htmlLangMatch = mainHtml.match(/<html\b[^>]*\blang=["']([^"']+)["']/i);
+    const isHtmlNonEnglish = htmlLangMatch && !/^en(?:[-_]|$)/i.test(htmlLangMatch[1].trim());
+    const alreadyOnEnglishPath = /^\/(?:en|eng|english)(?:\/|$)/i.test(new URL(cleanUrl).pathname) || /^(?:en|eng|english)\./i.test(new URL(cleanUrl).hostname);
+    if (!alreadyOnEnglishPath) {
+      const enHomeLink = mainLinks.find(l => {
+        try {
+          const u = new URL(l.url);
+          if (!areSameRegisteredDomain(u.hostname, hostname)) return false;
+          const p = u.pathname;
+          const q = u.search || "";
+          const txt = (l.text || "").trim();
+          return /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test(txt) ||
+            /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(p) ||
+            /[?&](?:lang|language|locale)=en(?:[-_](?:us|gb))?(?:&|$)/i.test(q) ||
+            (/^(?:en|eng|english)\./i.test(u.hostname) && (p === "/" || /^\/index\./i.test(p)));
+        } catch (_) { return false; }
+      });
+      if (enHomeLink && (isHtmlNonEnglish || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
+        try {
+          const enResp = await fetchWithTimeout(fetchFn, enHomeLink.url, 12000);
+          if (enResp && enResp.ok) {
+            const enHtml = await enResp.text();
+            const enText = cleanHtmlToText(enHtml);
+            if (enText && enText.length >= 20) {
+              mainHtml = enHtml;
+              mainText = enText;
+              cleanUrl = enResp.url || enHomeLink.url;
+              origin = new URL(cleanUrl).origin;
+              mainLinks = extractLinks(mainHtml, cleanUrl);
+              mainContacts = extractContactsAndProducts(mainText, mainHtml);
+            }
+          }
+        } catch (_) { }
+      }
+    }
 
     // 3. Select priority subpages to crawl (with fallback probes if nav links are missing/JS-only)
     const maxPages = options.crawlDepth || 5;
@@ -2034,7 +2074,7 @@ ${context.crawledText}
           let subText = cleanHtmlToText(subHtml);
           // SPA / JS-rendered contact page fallback: if static HTML has sparse text or no contact digits/emails, render in tab
           if (link.category === "contact" && typeof options.renderTabFallback === "function" &&
-              (subText.length < 250 || (!/@/.test(subText) && !/\b\d{4,}\b/.test(subText)))) {
+            (subText.length < 250 || (!/@/.test(subText) && !/\b\d{4,}\b/.test(subText)))) {
             try {
               const renderedSub = await options.renderTabFallback(link.url);
               if (renderedSub && cleanHtmlToText(renderedSub).length > subText.length) {
@@ -2828,6 +2868,7 @@ ${context.crawledText}
             }
           }
         }
+
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
         if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
           const lastSeg = (cleanedAddr.split(",").pop() || "").trim();
