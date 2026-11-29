@@ -777,6 +777,41 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Liudong Road, Beichen District, Tianjin");
   });
 
+  // 24. panshengstone.com (China): Preserves/restores "#" in "1901#" when AI drops it
+  await test("panshengstone.com (China): Preserves and restores '#' in '1901#'", async () => {
+    const homeHtml = `<html><body><h1>China Pansheng Stone Co., Ltd.</h1><a href="/contact-us.html">Contact Us</a></body></html>`;
+    const contactHtml = `<html><body>
+      <h2>Our Office</h2>
+      <p>Phone: 0086-592 5969762</p>
+      <p>Email: Sales@panshengstone.com</p>
+      <p>Address:1901#, NO.7 Building, Kwan-yin Mountain, Business Center, Siming District, Xiamen, China 361008</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.panshengstone.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact-us.html")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "China Pansheng Stone Co., Ltd.",
+        countryName: "China",
+        companyAddress: "1901, NO.7 Building, Kwan-yin Mountain, Business Center, Siming District, Xiamen",
+        state: "Not Available",
+        city: "Available",
+        emailId: "Sales@panshengstone.com",
+        secondaryEmailId: "",
+        phoneNumber: "5925969762",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "1901#, Number 7 Building, Kwan-Yin Mountain, Business Center, Siming District, Xiamen");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

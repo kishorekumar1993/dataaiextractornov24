@@ -1638,7 +1638,7 @@ Analyze the crawled website content and return strictly a raw valid JSON object 
 
 CORE RULE - SPECIAL CHARACTER PRESERVATION:
 - Special characters MUST ALWAYS be kept AS IT IS.
-- NEVER expand or replace "&" with "and" or "And", NEVER expand or replace "@" with "at", NEVER expand or replace "#" with "Number" (keep "#6403", "#101", "#A" exactly as "#6403", "#101", "#A"), and DO NOT remove internal hyphens "-", slashes "/", apostrophes "'", "#" signs, or dots within words/names.
+- NEVER expand or replace "&" with "and" or "And", NEVER expand or replace "@" with "at", NEVER expand or replace "#" with "Number" (keep "#6403", "1901#", "#101", "#A" exactly as "#6403", "1901#", "#101", "#A"), and DO NOT remove internal hyphens "-", slashes "/", apostrophes "'", "#" signs, or dots within words/names.
 - Special characters, hyphens, slashes, ampersands ("&"), hash signs ("#"), and numbers MUST be kept exactly as in the source.
 
 FIELD RULES:
@@ -2986,6 +2986,21 @@ ${context.crawledText}
             }
           }
           if (suffixChanged) cleanedAddr = segsSuffix.join(", ");
+          // Deterministically restore "#" attached to address tokens (e.g. "1901#" or "#6403") if present in matchingAddrLines but dropped by AI
+          if (matchingAddrLines.length > 0) {
+            const addrSrc = matchingAddrLines.join(" | ");
+            cleanedAddr = cleanedAddr.replace(/(^|[\s,(])([A-Za-z0-9]+)(?=$|[\s,);])/g, (full, pre, tok) => {
+              if (pre.includes("#")) return full;
+              const tokEsc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              if (new RegExp(`(?:^|[\\s,:;(])${tokEsc}#(?=$|[\\s,;)])`, "i").test(addrSrc)) {
+                return `${pre}${tok}#`;
+              }
+              if (new RegExp(`(?:^|[\\s,:;(])#${tokEsc}(?=$|[\\s,;)])`, "i").test(addrSrc) && !new RegExp(`\\bNumber\\s+${tokEsc}\\b`, "i").test(cleanedAddr)) {
+                return `${pre}#${tok}`;
+              }
+              return full;
+            });
+          }
         }
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
         if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
