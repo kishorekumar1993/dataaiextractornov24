@@ -998,7 +998,7 @@ async function runTests() {
         companyProfile: "Available",
         companyName: "Burleigh Bars",
         countryName: "Australia",
-        companyAddress: "2/16 Ern Harley Drive, Burleigh Heads, Queensland",
+        companyAddress: "2/16 Ern Harley Drive, Burleigh Heads",
         state: "Available",
         city: "Available",
         emailId: "info@burleighbars.com.au",

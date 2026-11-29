@@ -2867,6 +2867,24 @@ ${context.crawledText}
             }
           }
         }
+        // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
+        // Run BEFORE intermediate-locality recovery so Contact Page cities (e.g. "Gold Coast" between "Burleigh Heads 4220" and "Queensland") are inserted in the right place.
+        if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
+          const lastSeg = (cleanedAddr.split(",").pop() || "").trim();
+          const lastWord = (lastSeg.split(/\s+/).pop() || "").replace(/[^A-Za-z-]/g, "");
+          if (lastWord.length >= 3) {
+            const auStateMap = { QLD: "Queensland", NSW: "New South Wales", VIC: "Victoria", WA: "Western Australia", SA: "South Australia", TAS: "Tasmania", ACT: "Australian Capital Territory", NT: "Northern Territory" };
+            const mState = context.crawledText.match(new RegExp(`\\b${lastWord}\\s*,?\\s*(QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\\b`, "i"));
+            if (mState && mState[1]) {
+              const fullState = auStateMap[mState[1].toUpperCase()];
+              if (fullState) {
+                cleanedAddr = `${cleanedAddr}, ${fullState}`;
+                aiResult.data.state = "Available";
+                aiStateReason = `${fullState} (State)`;
+              }
+            }
+          }
+        }
         // Deterministically recover any intermediate locality/municipality on the Contact Page that AI dropped
         // (e.g. Contact Page has "43709 Summerhill Road\nDublin, Huron East, Ontario, Canada" while AI returned "43709 Summerhill Road, Dublin, Ontario")
         if (contactPages.length > 0 && cleanedAddr && cleanedAddr.includes(",")) {
@@ -3083,23 +3101,6 @@ ${context.crawledText}
                 ) {
                   cleanedAddr = `${cleanedAddr}, ${candidateTrail}`;
                 }
-              }
-            }
-          }
-        }
-        // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
-        if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
-          const lastSeg = (cleanedAddr.split(",").pop() || "").trim();
-          const lastWord = (lastSeg.split(/\s+/).pop() || "").replace(/[^A-Za-z-]/g, "");
-          if (lastWord.length >= 3) {
-            const auStateMap = { QLD: "Queensland", NSW: "New South Wales", VIC: "Victoria", WA: "Western Australia", SA: "South Australia", TAS: "Tasmania", ACT: "Australian Capital Territory", NT: "Northern Territory" };
-            const mState = context.crawledText.match(new RegExp(`\\b${lastWord}\\s*,?\\s*(QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\\b`, "i"));
-            if (mState && mState[1]) {
-              const fullState = auStateMap[mState[1].toUpperCase()];
-              if (fullState) {
-                cleanedAddr = `${cleanedAddr}, ${fullState}`;
-                aiResult.data.state = "Available";
-                aiStateReason = `${fullState} (State)`;
               }
             }
           }
