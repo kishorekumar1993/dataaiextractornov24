@@ -973,6 +973,45 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Zhongjian Building, Tinghu District, Yancheng City, Jiangsu Province");
   });
 
+  // 29. burleighbars.com.au (Australia): Recovers Contact Page City "Gold Coast" between "Burleigh Heads 4220" and "Queensland"
+  await test("burleighbars.com.au (Australia): Recovers Gold Coast alongside Burleigh Heads and Queensland", async () => {
+    const homeHtml = `<html><body>
+      <h1>Burleigh Bars</h1>
+      <p>We are an Australian manufacturer of custom motorcycle handlebars and accessories.</p>
+      <a href="/contact/">Contact</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Call Us +61 7 5593 7720</p>
+      <p>Email us info@burleighbars.com.au</p>
+      <p>Find us 2/16 Ern Harley Drive, Burleigh Heads 4220, Gold Coast, Australia</p>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.46!2d153.41!3d-28.10!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6b9103223740bcfb%3A0x60087f9780a73146!2sGrevillea%20Gardens%20-%20Burleigh%20Heads%2C%202%2F16%20Ern%20Harley%20Dr%2C%20Burleigh%20Heads%20QLD%204220%2C%20Australia"></iframe>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.burleighbars.com.au/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/contact/")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Burleigh Bars",
+        countryName: "Australia",
+        companyAddress: "2/16 Ern Harley Drive, Burleigh Heads, Queensland",
+        state: "Available",
+        city: "Available",
+        emailId: "info@burleighbars.com.au",
+        secondaryEmailId: "",
+        phoneNumber: "755937720",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2/16 Ern Harley Drive, Burleigh Heads, Gold Coast, Queensland");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

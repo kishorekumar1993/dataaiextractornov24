@@ -2876,11 +2876,22 @@ ${context.crawledText}
             for (let li = 1; li < cPartsLoc.length - 1; li++) {
               const prevCityEsc = cPartsLoc[li].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
               const nextStateEsc = cPartsLoc[li + 1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const midMatch = contactTextLoc.match(new RegExp(`\\b${prevCityEsc}\\s*,\\s*([A-Za-z][A-Za-z\\s.-]{1,34})\\s*,\\s*${nextStateEsc}\\b`, "i"));
+              const countryStop = aiResult.data.countryName && aiResult.data.countryName !== "Not Available"
+                ? `|${String(aiResult.data.countryName).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`
+                : "";
+              const midMatch =
+                contactTextLoc.match(new RegExp(`\\b${prevCityEsc}\\s*,\\s*([A-Za-z][A-Za-z\\s.-]{1,34})\\s*,\\s*${nextStateEsc}\\b`, "i")) ||
+                contactTextLoc.match(new RegExp(`\\b${prevCityEsc}(?:\\s+\\d{4,6})?\\s*,\\s*([A-Za-z][A-Za-z\\s.-]{1,34})\\s*,\\s*(?:${nextStateEsc}${countryStop})\\b`, "i"));
               if (midMatch && midMatch[1]) {
                 const midLoc = midMatch[1].trim();
                 const midNorm = normNoSpace(midLoc);
-                if (midNorm.length >= 2 && !normNoSpace(cleanedAddr).includes(midNorm) && !/^(?:usa|uk|canada|taiwan|australia|india|china|tel|fax|email|phone)$/i.test(midLoc)) {
+                if (
+                  midNorm.length >= 2 &&
+                  !normNoSpace(cleanedAddr).includes(midNorm) &&
+                  !midNorm.includes(normNoSpace(cPartsLoc[li + 1])) &&
+                  !normNoSpace(cPartsLoc[li + 1]).includes(midNorm) &&
+                  !/^(?:usa|uk|canada|taiwan|australia|india|china|tel|fax|email|phone)$/i.test(midLoc)
+                ) {
                   const formattedMid = AddressNormalizer && AddressNormalizer.titleCaseToken
                     ? midLoc.split(/\s+/).map(AddressNormalizer.titleCaseToken).join(" ")
                     : midLoc;
