@@ -3169,6 +3169,17 @@ ${context.crawledText}
         //    stripping country/postal) and only re-segment when comma counts differ,
         //    matching each cleanPart to its single best-scoring srcPart.
         if (context && context.crawledText && cleanedAddr) {
+          const stripMetaForSplit = (txt) => String(txt || "")
+            .split(/\n+/)
+            .filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim()))
+            .join("\n");
+          const fbForSplit = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
+          const commaCompareSrc = [
+            ...contactPages.map(p => `${stripMetaForSplit(p.textSnippet)}\n${stripMetaForSplit(p.footerText)}`),
+            stripMetaForSplit(mainFooter),
+            stripMetaForSplit(fbForSplit)
+          ].filter(Boolean).join("\n");
+          const expandedCompareSrc = expandStreetForKey(commaCompareSrc);
           const addrParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           for (let pi = 0; pi < addrParts.length; pi++) {
             const p = addrParts[pi];
@@ -3176,9 +3187,11 @@ ${context.crawledText}
             if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard|And|Of|At|In|On|To|For|Near|Opposite|Behind|Beside)\b/i.test(m[2]) && !/\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way)\s*$/i.test(m[2])) {
               const streetPart = m[1].trim();
               const cityPart = m[2].trim();
-              const streetEsc = streetPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const cityEsc = cityPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const sourceHasComma = new RegExp(`${streetEsc}\\s*,\\s*${cityEsc}`, "i").test(context.crawledText);
+              const cityForMatch = cityPart.replace(/\s+(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming|District\s+of\s+Columbia|Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory|Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island)$/i, "").trim() || cityPart;
+              const streetEsc = expandStreetForKey(streetPart).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const cityEsc = expandStreetForKey(cityForMatch).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const commaRe = new RegExp(`${streetEsc}\\s*,\\s*${cityEsc}`, "i");
+              const sourceHasComma = commaRe.test(commaCompareSrc) || commaRe.test(expandedCompareSrc);
               if (sourceHasComma) {
                 addrParts[pi] = streetPart;
                 addrParts.splice(pi + 1, 0, cityPart);
