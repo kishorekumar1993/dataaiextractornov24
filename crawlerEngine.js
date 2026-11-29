@@ -2901,11 +2901,12 @@ ${context.crawledText}
           const lastWord = (lastSeg.split(/\s+/).pop() || "").replace(/[^A-Za-z-]/g, "");
           if (lastWord.length >= 3) {
             const auStateMap = { QLD: "Queensland", NSW: "New South Wales", VIC: "Victoria", WA: "Western Australia", SA: "South Australia", TAS: "Tasmania", ACT: "Australian Capital Territory", NT: "Northern Territory" };
-            const mState = context.crawledText.match(new RegExp(`\\b${lastWord}\\s*,?\\s*(QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\\b`, "i"));
-            if (mState && mState[1]) {
-              const fullState = auStateMap[mState[1].toUpperCase()];
+            const mState = context.crawledText.match(new RegExp(`\\b${lastWord}(\\s*,\\s*|\\s+)(QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\\b`, "i"));
+            if (mState && mState[2]) {
+              const fullState = auStateMap[mState[2].toUpperCase()];
               if (fullState) {
-                cleanedAddr = `${cleanedAddr}, ${fullState}`;
+                const sep = mState[1].includes(",") ? ", " : " ";
+                cleanedAddr = `${cleanedAddr}${sep}${fullState}`;
                 aiResult.data.state = "Available";
                 aiStateReason = `${fullState} (State)`;
               }
@@ -3181,6 +3182,31 @@ ${context.crawledText}
             aiResult.data.state = "Available";
             aiStateReason = `${fullC} (County)`;
           }
+        }
+        // Final global pass: strip any remaining artificial commas between words/states when source had NO comma (e.g. "Henderson WA" -> "Henderson Western Australia")
+        if (context && context.crawledText && cleanedAddr) {
+          const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
+          const w2Alias = {
+            queensland: "(?:queensland|qld)", victoria: "(?:victoria|vic)", tasmania: "(?:tasmania|tas)",
+            western: "(?:western\\s+australia|wa)", south: "(?:south\\s+australia|sa)",
+            northern: "(?:northern\\s+territory|nt)", australian: "(?:australian\\s+capital\\s+territory|act)",
+            new: "(?:new\\s+south\\s+wales|nsw|new\\s+brunswick|nb)",
+            ontario: "(?:ontario|on)", quebec: "(?:quebec|qc)", alberta: "(?:alberta|ab)",
+            british: "(?:british\\s+columbia|bc)", manitoba: "(?:manitoba|mb)", saskatchewan: "(?:saskatchewan|sk)"
+          };
+          const commaCheckSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
+          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+([A-Za-z0-9]+)/g, (full, w1, w2) => {
+            const w1Low = w1.toLowerCase();
+            const w2Low = w2.toLowerCase();
+            const w1Pat = w1Alias[w1Low] ? `(?:${w1}|${w1Alias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const w2Pat = w2Alias[w2Low] ? w2Alias[w2Low] : w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(commaCheckSrc);
+            const hadNoCommaInSource = new RegExp(`\\b${w1Pat}[ \\t]+${w2Pat}\\b`, "i").test(commaCheckSrc);
+            if (!hadCommaInSource && hadNoCommaInSource) {
+              return `${w1} ${w2}`;
+            }
+            return full;
+          });
         }
         // Strip hallucinated trailing State/County added by AI when neither the full name nor its abbreviation exists in crawledText or mapAddresses
         if (context && context.crawledText && cleanedAddr.includes(",")) {

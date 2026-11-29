@@ -207,7 +207,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "38-46 Sparks Road, Henderson, Western Australia");
+    assert.strictEqual(res.data.companyAddress, "38-46 Sparks Road, Henderson Western Australia");
     assert.strictEqual(res.data.companyName, "WF Energy Controls Proprietary Limited");
   });
 
