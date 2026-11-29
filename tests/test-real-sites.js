@@ -851,6 +851,50 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "Number 2-9 Qilihe Road, Licheng District, Jinan, Shandong");
   });
 
+  // 26. xinyun-stone.com (China): Restores "2nd" when AI spells it out as "Second"
+  await test("xinyun-stone.com (China): Keeps '2nd' and restores it if AI outputs 'Second'", async () => {
+    const zhHomeHtml = `<html><body>
+      <h1>新云石业（云浮）有限公司</h1>
+      <a href="https://xinyun.xinyun-stone.com/">EN/英</a>
+      <a href="/contact/">联系我们</a>
+    </body></html>`;
+    const enHomeHtml = `<html><body>
+      <h1>Xinyun Stone Industry Yunfu Co., Ltd.</h1>
+      <p>We are a leading artificial quartz stone manufacturer and exporter with modern automated production lines.</p>
+      <a href="/contact/">Contact Us</a>
+      <footer><p>Address：North 2nd Road, Hekou Chucheng Industrial Zone, Yuncheng District, Yunfu City, Guangdong Province, China</p></footer>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Address：North 2nd Road, Hekou Chucheng Industrial Zone, Yuncheng District, Yunfu City, Guangdong Province, China</p>
+      <p>Mailbox：master@xinyun-stone.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.xinyun-stone.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("xinyun.xinyun-stone.com") && u.includes("/contact/")) return makeHtmlResponse(contactHtml, u);
+        if (u.includes("xinyun.xinyun-stone.com")) return makeHtmlResponse(enHomeHtml, u);
+        return makeHtmlResponse(zhHomeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Xinyun Stone Industry Yunfu Co., Ltd.",
+        countryName: "China",
+        companyAddress: "North Second Road, Hekou Chucheng Industrial Zone, Yuncheng District, Yunfu City, Guangdong Province",
+        state: "Available",
+        city: "Available",
+        emailId: "master@xinyun-stone.com",
+        secondaryEmailId: "",
+        phoneNumber: "7668557301",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "North 2nd Road, Hekou Chucheng Industrial Zone, Yuncheng District, Yunfu City, Guangdong Province");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

@@ -1680,6 +1680,7 @@ FIELD RULES:
      * Directional prefixes attached to numbers: "N173" -> "North173", "W21640" -> "West21640", N/S/E/W -> North/South/East/West.
      * Floor Designations: Expand any floor abbreviation while preserving "/" if present ("7/F." -> "7/Floor", "12/F." -> "12/Floor", "1F" -> "1Floor", "3f.-6" -> "3Floor - 6", "1st F"/"1st Fl." -> "1st Floor"). NEVER remove "/" from "7/F." or "12/F."!
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" with a space and NO dot (e.g. "No.2" -> "Number 2", "No. 10" -> "Number 10", NEVER "Number.2") ONLY if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
+     * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words (keep "1st", "2nd", "3rd", "4th", "10th", "2-9" as "1st", "2nd", "3rd", "4th", "10th", "2-9" — NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
      * Commas: Preserve source commas exactly; NEVER insert artificial commas (e.g., before State/Province or when joining multi-line addresses). When the website and its linked Facebook page show the same address with different punctuation, prefer the website's component order and use a comma between each verified address component; remove duplicate commas and repeated province/state names.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
@@ -3010,6 +3011,19 @@ ${context.crawledText}
               const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)\\s*${numEsc}${nextEsc}`, "i");
               if (exactAddrNoRe.test(addrSrc)) {
                 return `${pre}Number ${num}`;
+              }
+              return full;
+            });
+            // Deterministically restore numeric ordinals (e.g. "2nd" -> never "Second") if AI spelled them out while source has "2nd"
+            const ordinalWordToNum = {
+              first: "1st", second: "2nd", third: "3rd", fourth: "4th", fifth: "5th",
+              sixth: "6th", seventh: "7th", eighth: "8th", ninth: "9th", tenth: "10th",
+              eleventh: "11th", twelfth: "12th"
+            };
+            cleanedAddr = cleanedAddr.replace(/\b(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth)\b/gi, (full, word) => {
+              const numOrd = ordinalWordToNum[word.toLowerCase()];
+              if (numOrd && !new RegExp(`\\b${word}\\b`, "i").test(addrSrc) && new RegExp(`\\b${numOrd}\\b`, "i").test(addrSrc)) {
+                return numOrd;
               }
               return full;
             });
