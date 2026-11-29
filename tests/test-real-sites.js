@@ -812,6 +812,45 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "1901#, Number 7 Building, Kwan-Yin Mountain, Business Center, Siming District, Xiamen");
   });
 
+  // 25. victorytest.com (China): Restores "Number 2-9" and trailing "Shandong" from Contact Us even if AI drops No. or picks shorter footer
+  await test("victorytest.com (China): Restores Number 2-9 and Shandong from Contact Us", async () => {
+    const homeHtml = `<html><body>
+      <h1>Jinan Victory Instrument Co., Ltd.</h1>
+      <a href="/contact-us/">Contact Us</a>
+      <footer><p>Address: No. 2-9 Qilihe Road, Licheng District, Jinan, China</p></footer>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>JINAN VICTORY INSTRUMENT CO., LTD</p>
+      <p>Add: No. 2-9 Qilihe Road, Licheng District, Jinan, Shandong, China. Post Code: 250100</p>
+      <p>Tel: +86-531-68656375</p>
+      <p>E-mail: sales@victorytest.com, info@victorytest.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.victorytest.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact-us")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Jinan Victory Instrument Co., Ltd.",
+        countryName: "China",
+        companyAddress: "2-9 Qilihe Road, Licheng District, Jinan",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@victorytest.com",
+        secondaryEmailId: "info@victorytest.com",
+        phoneNumber: "53168656375",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Number 2-9 Qilihe Road, Licheng District, Jinan, Shandong");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

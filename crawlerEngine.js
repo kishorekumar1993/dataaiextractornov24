@@ -3000,6 +3000,41 @@ ${context.crawledText}
               }
               return full;
             });
+            // Deterministically restore "Number " before numbers/ranges (e.g. "No. 2-9 Qilihe" -> "Number 2-9 Qilihe") ONLY if the website's matching address line literally has "No."/"Number" at that exact position
+            cleanedAddr = cleanedAddr.replace(/(^|,\s*|\s+)(\d+(?:-\d+)?)(?=$|[\s,);])/g, (full, pre, num, offset) => {
+              const before = cleanedAddr.slice(0, offset);
+              if (/\bNumber\s*$/i.test(before) || /[#\/]\s*$/.test(before)) return full;
+              const afterWords = cleanedAddr.slice(offset + full.length).trim().split(/[\s,;)]+/)[0] || "";
+              const numEsc = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const nextEsc = afterWords ? `\\s+${afterWords.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b` : "(?=$|[\\s,;)])";
+              const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)\\s*${numEsc}${nextEsc}`, "i");
+              if (exactAddrNoRe.test(addrSrc)) {
+                return `${pre}Number ${num}`;
+              }
+              return full;
+            });
+            // Deterministically recover trailing state/province from Contact Page matching lines when AI picked a shorter footer address
+            const lastSegTrail = (cleanedAddr.split(",").pop() || "").trim();
+            if (lastSegTrail.length >= 3 && contactPages.length > 0) {
+              const lastEsc = lastSegTrail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const contactMatchingLines = contactPages
+                .flatMap(p => (p.textSnippet || "").split(/\n+/))
+                .map(l => l.replace(/\s+/g, " ").trim())
+                .filter(l => addrAnchorToks.length > 0 && addrAnchorToks.filter(t => l.toLowerCase().includes(t)).length >= Math.min(2, addrAnchorToks.length));
+              const contactSrc = contactMatchingLines.join(" | ");
+              const trailMatch = contactSrc.match(new RegExp(`,\\s*${lastEsc}\\s*,\\s*([A-Za-z][A-Za-z\\s.-]{2,30})(?=\\s*(?:,|\\.|\\||$|\\b(?:china|taiwan|india|usa|united\\s+states|uk|united\\s+kingdom|post\\s*code|zip|tel|phone|fax|email)\\b))`, "i"));
+              if (trailMatch && trailMatch[1]) {
+                const candidateTrail = cleanAddressCountryAndPostal(trailMatch[1].trim(), aiResult.data.countryName);
+                if (
+                  candidateTrail &&
+                  candidateTrail.length >= 3 &&
+                  !/\b(?:china|taiwan|india|usa|united\s+states|united\s+kingdom|uk|england|scotland|wales|canada|australia|singapore|malaysia|thailand|post\s*code|postcode|zip|tel|phone|fax|email)\b/i.test(candidateTrail) &&
+                  !new RegExp(`\\b${candidateTrail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cleanedAddr)
+                ) {
+                  cleanedAddr = `${cleanedAddr}, ${candidateTrail}`;
+                }
+              }
+            }
           }
         }
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
