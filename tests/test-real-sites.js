@@ -82,8 +82,8 @@ async function runTests() {
     assert.strictEqual(res.data.city, "Available");
   });
 
-  // 2. mcmachinery.com — <select> country list stripped & multi-line <Thoroughfare> <City> split
-  await test("mcmachinery.com: Strips <select> dropdown noise and splits multi-line street/city", async () => {
+  // 2. mcmachinery.com — <select> country list stripped & no artificial comma on multi-line <Thoroughfare>\n<City>
+  await test("mcmachinery.com: Strips <select> dropdown noise and preserves source-only commas", async () => {
     const optionsHtml = Array.from({ length: 240 }, (_, i) => `<option value="${i}">Country ${i}</option>`).join("");
     const html = `<html><body>
       <form><select name="country">${optionsHtml}</select></form>
@@ -114,7 +114,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "85 Northwest Point Boulevard, Elk Grove Village, Illinois");
+    assert.strictEqual(res.data.companyAddress, "85 Northwest Point Boulevard Elk Grove Village, Illinois");
   });
 
   // 3. anson-hyd.com — CJK company fragments stripped from address
@@ -477,7 +477,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "43709 Summerhill Road, Dublin, Huron East, Ontario");
+    assert.strictEqual(res.data.companyAddress, "43709 Summerhill Road Dublin, Huron East, Ontario");
     assert.strictEqual(res.data.state, "Available");
     assert.strictEqual(res.data.city, "Available");
   });
@@ -1269,6 +1269,44 @@ while(x=eval(x));}hiveware_enkoder();
       })
     });
     assert.strictEqual(res.data.companyAddress, "2100 North Loop Road Alameda, California");
+  });
+
+  // 36. berridge.com (USA): Does NOT insert unwanted comma after Road when visible Contact/Footer has newline only
+  await test("berridge.com (USA): No unwanted comma after Road when Contact Page has newline only", async () => {
+    const homeHtml = `<html><body>
+      <h1>Berridge Manufacturing Company</h1>
+      <p>Architectural metal roofing and wall panels.</p>
+      <a href="/contact-berridge/">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <a href="https://www.google.com/maps/place/2610+Harry+Wurzbach+Rd,+San+Antonio,+TX+78209">Map</a>
+      <div><span>2610 Harry Wurzbach Road</span><br /><span>San Antonio, Texas 78209</span></div>
+      <p>info@berridge.com | sales@berridge.com | (210) 650-3050</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.berridge.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("/contact-berridge/")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Berridge Manufacturing Company",
+        countryName: "United States Of America",
+        companyAddress: "2610 Harry Wurzbach Road, San Antonio, Texas",
+        state: "Available",
+        city: "Available",
+        emailId: "info@berridge.com",
+        secondaryEmailId: "sales@berridge.com",
+        phoneNumber: "2106503050",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2610 Harry Wurzbach Road San Antonio, Texas");
   });
 
   console.log("==========================================================");

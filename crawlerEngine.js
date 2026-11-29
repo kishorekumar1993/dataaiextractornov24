@@ -3326,7 +3326,8 @@ ${context.crawledText}
                     !/\b(?:australia|china|taiwan|india|canada|united\s+states|usa|united\s+kingdom|uk|new\s+zealand|singapore|malaysia|thailand|ireland|south\s+africa|tel|telephone|phone|fax|email|e-mail|mobile|box|po\s+box|directions|enquire|enquiry|submit|copyright)\b/i.test(nextL) &&
                     !new RegExp(`\\b${nextL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i").test(cleanedAddr)
                   ) {
-                    cleanedAddr = `${cleanedAddr}, ${nextL}`;
+                    const prevLineHasComma = /,\s*$/.test(cLines[blkLast]);
+                    cleanedAddr = prevLineHasComma ? `${cleanedAddr}, ${nextL}` : `${cleanedAddr} ${nextL}`;
                     break;
                   }
                 }
@@ -3341,7 +3342,8 @@ ${context.crawledText}
           const normalizedSrc = context.crawledText.replace(/\s+/g, " ");
           const twMatch = normalizedSrc.match(new RegExp(`\\b${lastPat}\\s*,?\\s+([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?\\s+(?:County|City))\\b`));
           if (twMatch && twMatch[1] && !new RegExp(`\\b${twMatch[1].replace(/\s+/g, "\\s+")}\\b`, "i").test(cleanedAddr)) {
-            cleanedAddr = `${cleanedAddr}, ${twMatch[1]}`;
+            const hasTwComma = new RegExp(`\\b${lastPat}\\s*,\\s*`, "i").test(twMatch[0]);
+            cleanedAddr = hasTwComma ? `${cleanedAddr}, ${twMatch[1]}` : `${cleanedAddr} ${twMatch[1]}`;
           }
         }
         // Deterministically recover explicit UK county (or standard UK county abbreviation like Worc/Worcs/Beds/Berks)
@@ -3379,14 +3381,18 @@ ${context.crawledText}
             ontario: "(?:ontario|on)", quebec: "(?:quebec|qc)", alberta: "(?:alberta|ab)",
             british: "(?:british\\s+columbia|bc)", manitoba: "(?:manitoba|mb)", saskatchewan: "(?:saskatchewan|sk)"
           };
+          const visiblePageSrc = [
+            ...contactPages.map(p => `${p.textSnippet || ""}\n${p.footerText || ""}`),
+            mainFooter || ""
+          ].filter(Boolean).join("\n");
           const commaCheckSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
           cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
             const w1Low = w1.toLowerCase();
             const w2Low = w2.toLowerCase();
             const w1Pat = w1Alias[w1Low] ? `(?:${w1}|${w1Alias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const w2Pat = w2Alias[w2Low] ? w2Alias[w2Low] : w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const hadCommaInVisibleSrc = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(context.crawledText);
-            const hadNoCommaInVisibleSrc = new RegExp(`\\b${w1Pat}\\s+${w2Pat}\\b`, "i").test(context.crawledText);
+            const hadCommaInVisibleSrc = visiblePageSrc ? new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(visiblePageSrc) : false;
+            const hadNoCommaInVisibleSrc = visiblePageSrc ? new RegExp(`\\b${w1Pat}\\s+${w2Pat}\\b`, "i").test(visiblePageSrc) : false;
             if (!hadCommaInVisibleSrc && hadNoCommaInVisibleSrc) {
               return `${w1} `;
             }
@@ -3563,7 +3569,9 @@ ${context.crawledText}
         // Singapore alone keeps "Singapore" in companyAddress and marks both City and State = Available
         if (String(aiResult.data.countryName || "").trim().toLowerCase() === "singapore") {
           if (!/\bsingapore\b/i.test(aiResult.data.companyAddress)) {
-            aiResult.data.companyAddress = `${aiResult.data.companyAddress.replace(/,\s*$/, "")}, Singapore`;
+            const hadCommaInSgSrc = context && context.crawledText && /,\s*singapore\b/i.test(context.crawledText);
+            const sep = (hadCommaInSgSrc || /,/.test(aiResult.data.companyAddress)) ? ", " : " ";
+            aiResult.data.companyAddress = `${aiResult.data.companyAddress.replace(/,\s*$/, "")}${sep}Singapore`;
           }
           aiResult.data.state = "Available";
           aiResult.data.city = "Available";
