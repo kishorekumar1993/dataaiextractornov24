@@ -2819,6 +2819,24 @@ ${context.crawledText}
                 .replace(/['’]s\b/gi, "")
             );
             if (addrNormExpanded.includes(segNoSpace)) continue;
+            // If map segment is a prefixed version of an existing segment (e.g. "Unit 2/16 Ern Harley Dr" vs "2/16 Ern Harley Drive"), upgrade in-place instead of inserting a duplicate
+            {
+              const cPartsCheck = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+              const dupIdx = cPartsCheck.findIndex(cp => {
+                const cpN = normNoSpace(cp.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive"));
+                return cpN.length >= 8 && (segNoSpace.includes(cpN) || cpN.includes(segNoSpace));
+              });
+              if (dupIdx >= 0) {
+                const unitM = seg.match(/^((?:unit|suite|ste|apt|apartment|block|blk|room|rm))\s+/i);
+                const cpN = normNoSpace(cPartsCheck[dupIdx].replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive"));
+                if (unitM && segNoSpace.endsWith(cpN) && !/^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\b/i.test(cPartsCheck[dupIdx])) {
+                  const unitWord = unitM[1].charAt(0).toUpperCase() + unitM[1].slice(1).toLowerCase();
+                  cPartsCheck[dupIdx] = `${unitWord} ${cPartsCheck[dupIdx]}`;
+                  cleanedAddr = cPartsCheck.join(", ");
+                }
+                continue;
+              }
+            }
             // Skip Chinese pinyin administrative segments (e.g. "Ting Hu Qu", "Yan Cheng Shi", "Jiang Su Sheng") when their base name is already in cleanedAddr
             const pinyinBase = segNoSpace.replace(/(?:qu|shi|sheng|xian|zhen|cun)$/, "");
             if (pinyinBase !== segNoSpace && pinyinBase.length >= 4 && addrNormExpanded.includes(pinyinBase)) continue;
@@ -2964,6 +2982,22 @@ ${context.crawledText}
               .replace(/['’]s\b/gi, "");
             const key = expandedForKey.toLowerCase().replace(/[^a-z0-9]/g, "");
             if (key && seenNorm.has(key)) continue;
+            // Deduplicate prefixed street/unit duplicates (e.g. "Unit 2/16 Ern Harley Drive" vs "2/16 Ern Harley Drive"), never dropping suburb/city segments
+            if (key && key.length >= 10) {
+              const isPrefixedStreetDup = (longerCand, shorterKey) =>
+                /^(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\b/i.test(longerCand) &&
+                longerCand.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").toLowerCase().replace(/[^a-z0-9]/g, "").endsWith(shorterKey);
+              if (cleanedParts.some(cp => isPrefixedStreetDup(cp, key))) continue;
+              const subsetIdx = cleanedParts.findIndex(cp => {
+                const ck = cp.replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bLn\.?\b/gi, "Lane").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").toLowerCase().replace(/[^a-z0-9]/g, "");
+                return ck.length >= 10 && isPrefixedStreetDup(candidate, ck);
+              });
+              if (subsetIdx >= 0) {
+                cleanedParts[subsetIdx] = candidate;
+                seenNorm.add(key);
+                continue;
+              }
+            }
             if (key) seenNorm.add(key);
             cleanedParts.push(candidate);
           }
