@@ -248,8 +248,8 @@ const AddressNormalizer = (() => {
       if (word && protectedNumPrefix.test(word)) return full;
       return word || "";
     });
-    // Leading detached postal code (e.g. "413, Taichung City...")
-    addr = addr.replace(/^\b\d{3,6}\b,\s*/, "");
+    // Leading detached postal code (e.g. "413, Taichung City...") — never strip room/unit numbers followed by Building/No./Street/etc.
+    addr = addr.replace(/^\b\d{3,6}\b,\s*(?!\s*(?:no\.?|number|building|bldg|unit|suite|ste|room|rm|floor|fl|block|blk|house|lot|plot|apt|apartment|tower|plaza|center|centre|road|rd|street|st|avenue|ave)\b)/i, "");
     // Trailing 5-digit US zip with optional 4-digit extension at end of string
     addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5})(?:-\d{4})?\s*$/, (full, word) => {
       if (word && protectedNumPrefix.test(word)) return full;
