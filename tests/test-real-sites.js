@@ -1309,6 +1309,43 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "2610 Harry Wurzbach Road San Antonio, Texas");
   });
 
+  // 37. kruzinc.com (USA): Preserves comma in "Knox, Indiana" from Contact/Footer ("Knox , IN 46534") despite "Knox Indiana" in page title
+  await test("kruzinc.com (USA): Preserves comma before Indiana when Contact/Footer has Knox , IN 46534", async () => {
+    const homeHtml = `<html><head><title>Dealership Information | Kruz Inc. | Knox Indiana</title></head><body>
+      <h1>Kruz Inc.</h1>
+      <a href="/contact-email-trailers-dealership--xcontact">Contact</a>
+      <footer>1201 W Culver Rd<br>Knox, IN 46534</footer>
+    </body></html>`;
+    const contactHtml = `<html><head><title>Contact | Kruz Inc. | Knox Indiana</title></head><body>
+      <p>1201 W Culver Rd<br>Knox , IN 46534<br>US</p>
+      <p>Phone: 574-772-6673 | Email: acollins@kruzinc.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://kruzinc.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Kruz Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "1201 West Culver Road Knox, Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "acollins@kruzinc.com",
+        secondaryEmailId: "",
+        phoneNumber: "5747726673",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "1201 West Culver Road Knox, Indiana");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

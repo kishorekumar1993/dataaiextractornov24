@@ -2871,21 +2871,6 @@ ${context.crawledText}
             }
           }
         }
-        // Strip artificial commas inserted by AI when joining multi-line addresses (keep comma ONLY if source had a comma after that token/abbreviation)
-        if (context && context.crawledText) {
-          const abbrAlias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
-          cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
-            const w1Low = w1.toLowerCase();
-            const w1Pat = abbrAlias[w1Low] ? `(?:${w1}|${abbrAlias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const w2Esc = w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Esc}\\b`, "i").test(context.crawledText);
-            const hadNoCommaAcrossWords = new RegExp(`\\b${w1Pat}\\s+${w2Esc}\\b`, "i").test(context.crawledText);
-            if (!hadCommaInSource && hadNoCommaAcrossWords) {
-              return `${w1} `;
-            }
-            return full;
-          });
-        }
         // Strip hallucinated "/" in "12/Floor" if the crawled website text had "12F" without a slash
         if (context && context.crawledText) {
           cleanedAddr = cleanedAddr.replace(/\b(\d+)\/Floor\b/gi, (full, fNum) => {
@@ -3374,18 +3359,36 @@ ${context.crawledText}
         if (context && context.crawledText && cleanedAddr) {
           const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", highway: "hwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
           const w2Alias = {
+            alabama: "(?:alabama|al)", alaska: "(?:alaska|ak)", arizona: "(?:arizona|az)", arkansas: "(?:arkansas|ar)",
+            california: "(?:california|ca)", colorado: "(?:colorado|co)", connecticut: "(?:connecticut|ct)", delaware: "(?:delaware|de)",
+            florida: "(?:florida|fl)", georgia: "(?:georgia|ga)", hawaii: "(?:hawaii|hi)", idaho: "(?:idaho|id)",
+            illinois: "(?:illinois|il)", indiana: "(?:indiana|in)", iowa: "(?:iowa|ia)", kansas: "(?:kansas|ks)",
+            kentucky: "(?:kentucky|ky)", louisiana: "(?:louisiana|la)", maine: "(?:maine|me)", maryland: "(?:maryland|md)",
+            massachusetts: "(?:massachusetts|ma)", michigan: "(?:michigan|mi)", minnesota: "(?:minnesota|mn)", mississippi: "(?:mississippi|ms)",
+            missouri: "(?:missouri|mo)", montana: "(?:montana|mt)", nebraska: "(?:nebraska|ne)", nevada: "(?:nevada|nv)",
+            ohio: "(?:ohio|oh)", oklahoma: "(?:oklahoma|ok)", oregon: "(?:oregon|or)", pennsylvania: "(?:pennsylvania|pa)",
+            tennessee: "(?:tennessee|tn)", texas: "(?:texas|tx)", utah: "(?:utah|ut)", vermont: "(?:vermont|vt)",
+            virginia: "(?:virginia|va)", washington: "(?:washington|wa)", wisconsin: "(?:wisconsin|wi)", wyoming: "(?:wyoming|wy)",
+            north: "(?:north\\s+carolina|nc|north\\s+dakota|nd)",
+            rhode: "(?:rhode\\s+island|ri)",
+            west: "(?:west\\s+virginia|wv)",
             queensland: "(?:queensland|qld)", victoria: "(?:victoria|vic)", tasmania: "(?:tasmania|tas)",
-            western: "(?:western\\s+australia|wa)", south: "(?:south\\s+australia|sa)",
+            western: "(?:western\\s+australia|wa)",
+            south: "(?:south\\s+australia|sa|south\\s+carolina|sc|south\\s+dakota|sd)",
             northern: "(?:northern\\s+territory|nt)", australian: "(?:australian\\s+capital\\s+territory|act)",
-            new: "(?:new\\s+south\\s+wales|nsw|new\\s+brunswick|nb)",
+            new: "(?:new\\s+south\\s+wales|nsw|new\\s+brunswick|nb|new\\s+york|ny|new\\s+jersey|nj|new\\s+mexico|nm|new\\s+hampshire|nh)",
             ontario: "(?:ontario|on)", quebec: "(?:quebec|qc)", alberta: "(?:alberta|ab)",
             british: "(?:british\\s+columbia|bc)", manitoba: "(?:manitoba|mb)", saskatchewan: "(?:saskatchewan|sk)"
           };
+          const stripMetaTitleLines = (txt) => String(txt || "")
+            .split(/\n+/)
+            .filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim()))
+            .join("\n");
           const visiblePageSrc = [
-            ...contactPages.map(p => `${p.textSnippet || ""}\n${p.footerText || ""}`),
-            mainFooter || ""
+            ...contactPages.map(p => `${stripMetaTitleLines(p.textSnippet)}\n${stripMetaTitleLines(p.footerText)}`),
+            stripMetaTitleLines(mainFooter)
           ].filter(Boolean).join("\n");
-          const commaCheckSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
+          const commaCheckSrc = `${stripMetaTitleLines(context.crawledText)}\n${allContactMaps.join("\n")}`;
           cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
             const w1Low = w1.toLowerCase();
             const w2Low = w2.toLowerCase();
@@ -3407,7 +3410,11 @@ ${context.crawledText}
         }
         // Restore missing comma before trailing State/Province when AI drops it (e.g. "Alameda California" when source has "Alameda, CA")
         if (context && context.crawledText && cleanedAddr) {
-          const commaRestoreSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`;
+          const visibleRestoreSrc = [
+            ...contactPages.map(p => `${String(p.textSnippet || "").split(/\n+/).filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim())).join("\n")}\n${p.footerText || ""}`),
+            mainFooter || ""
+          ].filter(Boolean).join("\n");
+          const commaRestoreSrc = visibleRestoreSrc || `${String(context.crawledText).split(/\n+/).filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim())).join("\n")}\n${allContactMaps.join("\n")}`;
           const stateRestoreMap = {
             "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca", "colorado": "co",
             "connecticut": "ct", "delaware": "de", "florida": "fl", "georgia": "ga", "hawaii": "hi", "idaho": "id",
@@ -3439,8 +3446,7 @@ ${context.crawledText}
             const abbrPat = abbr === "nsw" ? "n\\.?s\\.?w\\.?" : abbr;
             const statePat = abbrPat ? `(?:${stateEsc}|${abbrPat})` : stateEsc;
             const hasCommaInSrc = new RegExp(`\\b${prevEsc}\\s*,\\s*${statePat}\\b`, "i").test(commaRestoreSrc);
-            const hasNoCommaInSrc = new RegExp(`\\b${prevEsc}[ \\t]+${statePat}\\b`, "i").test(commaRestoreSrc);
-            if (hasCommaInSrc && !hasNoCommaInSrc) {
+            if (hasCommaInSrc) {
               cleanedAddr = `${prefix}, ${stateName}`;
             }
           }
