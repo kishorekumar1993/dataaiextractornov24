@@ -3180,10 +3180,8 @@ ${context.crawledText}
               const cityPart = m[2].trim();
               const streetEsc = streetPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
               const cityEsc = cityPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const sourceHasNewline = new RegExp(`${streetEsc}[.,;]?[ \\t]*[\\r\\n]+[ \\t]*${cityEsc}`, "i").test(context.crawledText);
               const sourceHasComma = new RegExp(`${streetEsc}\\s*,\\s*${cityEsc}`, "i").test(context.crawledText);
-              const isFollowedByState = pi < addrParts.length - 1;
-              if (sourceHasNewline || sourceHasComma || isFollowedByState) {
+              if (sourceHasComma) {
                 addrParts[pi] = streetPart;
                 addrParts.splice(pi + 1, 0, cityPart);
                 cleanedAddr = addrParts.join(", ");
@@ -3387,7 +3385,12 @@ ${context.crawledText}
             const w2Low = w2.toLowerCase();
             const w1Pat = w1Alias[w1Low] ? `(?:${w1}|${w1Alias[w1Low]})` : w1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const w2Pat = w2Alias[w2Low] ? w2Alias[w2Low] : w2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const hadCommaInSource = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(commaCheckSrc);
+            const hadCommaInVisibleSrc = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(context.crawledText);
+            const hadNoCommaInVisibleSrc = new RegExp(`\\b${w1Pat}\\s+${w2Pat}\\b`, "i").test(context.crawledText);
+            if (!hadCommaInVisibleSrc && hadNoCommaInVisibleSrc) {
+              return `${w1} `;
+            }
+            const hadCommaInSource = hadCommaInVisibleSrc || new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i").test(commaCheckSrc);
             const sepRe = w2Alias[w2Low] ? "\\s+" : "[ \\t]+";
             const hadNoCommaInSource = new RegExp(`\\b${w1Pat}${sepRe}${w2Pat}\\b`, "i").test(commaCheckSrc);
             if (!hadCommaInSource && hadNoCommaInSource) {
