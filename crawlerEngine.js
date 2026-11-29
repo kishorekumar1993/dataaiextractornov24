@@ -2024,7 +2024,7 @@ ${context.crawledText}
           const p = u.pathname;
           const q = u.search || "";
           const txt = (l.text || "").trim();
-          return /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test(txt) ||
+          return /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)(?:\s*\/\s*[^\x00-\x7F]+)?$/i.test(txt) ||
             /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(p) ||
             /^\/(?:en|eng|english)[-_]?index\.(?:html?|php|aspx?)$/i.test(p) ||
             /^\/index[-_]?(?:en|eng|english)\.(?:html?|php|aspx?)$/i.test(p) ||
@@ -2033,7 +2033,7 @@ ${context.crawledText}
         } catch (_) { return false; }
       });
       const hasNonLatinPageText = /[\u0400-\u04FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF]/.test(mainText);
-      if (enHomeLink && (isHtmlNonEnglish || hasNonLatinPageText || enHomeLink.fromSelect || enHomeLink.fromHreflang || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /^\/(?:en|eng|english)[-_]?index\./i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
+      if (enHomeLink && (isHtmlNonEnglish || hasNonLatinPageText || enHomeLink.fromSelect || enHomeLink.fromHreflang || /^(?:english(?:\s+version)?|en|eng|en-us|en-gb)(?:\s*\/\s*[^\x00-\x7F]+)?$/i.test((enHomeLink.text || "").trim()) || /^\/(?:en|eng|english|en[-_](?:us|gb))(?:\/index\.(?:html?|php|aspx?))?\/?$/i.test(new URL(enHomeLink.url).pathname) || /^\/(?:en|eng|english)[-_]?index\./i.test(new URL(enHomeLink.url).pathname) || /[?&](?:lang|language|locale)=en/i.test(new URL(enHomeLink.url).search || ""))) {
         try {
           const enResp = await fetchWithTimeout(fetchFn, enHomeLink.url, 12000);
           if (enResp && enResp.ok) {
@@ -2949,20 +2949,29 @@ ${context.crawledText}
         // Deterministically sync administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
         // ONLY against actual address lines matching this address (never from unrelated About/News paragraphs).
         if (context && context.crawledText && cleanedAddr) {
-          const addrAnchorToks = cleanedAddr.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d+$/.test(t)).slice(0, 3);
-          const candidateAddrLines = [
-            ...contactPages.flatMap(p => (p.textSnippet || "").split(/\n+/)),
-            ...contactPages.flatMap(p => (p.footerText || "").split(/\n+/)),
-            ...(mainFooter ? mainFooter.split(/\n+/) : []),
-            ...allContactMaps,
-            ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")
-          ].map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
-          const matchingAddrLines = addrAnchorToks.length > 0
-            ? candidateAddrLines.filter(l => {
-                const low = l.toLowerCase();
-                return addrAnchorToks.filter(t => low.includes(t)).length >= Math.min(2, addrAnchorToks.length);
-              })
-            : [];
+          const addrAnchorToks = cleanedAddr.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => (t.length >= 4 && t !== "number") || /^\d+$/.test(t));
+          const matchingAddrLines = [];
+          const collectMatchingBlockLines = (rawText) => {
+            if (!rawText || addrAnchorToks.length === 0) return;
+            const lines = String(rawText).split(/\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+            let lastMatchedIdx = -10;
+            for (let li = 0; li < lines.length; li++) {
+              const low = lines[li].toLowerCase();
+              const hits = addrAnchorToks.filter(t => low.includes(t)).length;
+              if (hits >= Math.min(2, addrAnchorToks.length) || (li - lastMatchedIdx <= 3 && hits >= 1 && lines[li].length <= 150)) {
+                matchingAddrLines.push(lines[li]);
+                lastMatchedIdx = li;
+              }
+            }
+          };
+          for (const p of contactPages) {
+            collectMatchingBlockLines(p.textSnippet);
+            collectMatchingBlockLines(p.footerText);
+          }
+          collectMatchingBlockLines(mainFooter);
+          for (const mLine of [...allContactMaps, ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")]) {
+            collectMatchingBlockLines(mLine);
+          }
           const srcFlat = (matchingAddrLines.length > 0 ? matchingAddrLines.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;

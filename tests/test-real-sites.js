@@ -895,6 +895,46 @@ async function runTests() {
     assert.strictEqual(res.data.companyAddress, "North 2nd Road, Hekou Chucheng Industrial Zone, Yuncheng District, Yunfu City, Guangdong Province");
   });
 
+  // 27. craftoy.com (China): Preserves "Dongguan City" across multi-line <br> address blocks on Contact Page
+  await test("craftoy.com (China): Preserves Dongguan City across multi-line <br> address block", async () => {
+    const homeHtml = `<html><body>
+      <h1>Redshift Industries Ltd</h1>
+      <p>We are a precision toy and craft manufacturer and exporter.</p>
+      <a href="/contact.html">Contact Us</a>
+      <footer><p>Dongguan, China</p></footer>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h3>China Factory</h3>
+      <p>No. 7, Louxia Industrial Area<br>Puxin Village, Shipai Town,<br>Dongguan City, China</p>
+      <p>+852 22426116</p>
+      <p>sales@rs-in.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.craftoy.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact.html")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Redshift Industries Ltd",
+        countryName: "China",
+        companyAddress: "Number 7, Louxia Industrial Area Puxin Village, Shipai Town, Dongguan City",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@rs-in.com",
+        secondaryEmailId: "",
+        phoneNumber: "85222426116",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Number 7, Louxia Industrial Area Puxin Village, Shipai Town, Dongguan City");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
