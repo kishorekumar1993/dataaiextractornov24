@@ -845,6 +845,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       { key: "emailId", label: "Email ID" },
       { key: "secondaryEmailId", label: "Secondary Email" },
       { key: "phoneNumber", label: "Phone Number" },
+      { key: "additionalContact", label: "Additional Contact", isMetaContact: true },
       { key: "numberOfProducts", label: "Number of Products" },
       { key: "productImages", label: "Product Images" },
       { key: "numberOfProductDescriptions", label: "Product Descriptions" }
@@ -867,8 +868,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     keyLabels.forEach(item => {
-      const val = data[item.key];
-      const srcUrl = fieldSources[item.key] || "";
+      const metaAddl = item.isMetaContact && meta && meta.additionalContact ? meta.additionalContact : null;
+      const val = item.isMetaContact ? (metaAddl ? metaAddl.value : "") : data[item.key];
+      const srcUrl = item.isMetaContact ? (metaAddl ? metaAddl.sourceUrl : "") : (fieldSources[item.key] || "");
       const reasonText = fieldReasons[item.key] || "";
       const tr = document.createElement("tr");
 

@@ -3356,7 +3356,7 @@ ${context.crawledText}
       ...contactPages.map(p => ({ url: p.url, category: p.category, text: `${p.textSnippet || ""}\n${p.footerText || ""}\n${(p.mapAddresses || []).join(" ")}`, html: p.html || "" })),
       { url: cleanUrl, category: "home", text: `${mainText}\n${mainFooter || ""}\n${mainMapAddresses.join(" ")}`, html: mainHtml || "" },
       ...otherPages.map(p => ({ url: p.url, category: p.category, text: `${p.textSnippet || ""}\n${p.footerText || ""}\n${(p.mapAddresses || []).join(" ")}`, html: p.html || "" })),
-      ...socialProfilesInfo.map(sp => ({ url: sp.url, category: "social", text: `${sp.title || ""} ${(sp.emails || []).join(" ")}`, html: "" }))
+      ...socialProfilesInfo.map(sp => ({ url: sp.url, category: "social", text: `${sp.title || ""} ${(sp.emails || []).join(" ")} ${(sp.phones || []).join(" ")} ${sp.fbAddress || ""}`, html: "" }))
     ];
     const findSourceByEmail = (em) => {
       if (!em) return "";
@@ -3496,10 +3496,22 @@ ${context.crawledText}
       city: cityReason
     };
 
+    const primaryPhoneDigits = String(dObj.phoneNumber || "").replace(/\D/g, "");
+    const primaryPhoneTail = primaryPhoneDigits.length >= 6 ? primaryPhoneDigits.slice(-7) : primaryPhoneDigits;
+    const extraPhones = Array.from(allPhones).filter(p => {
+      const pd = String(p || "").replace(/\D/g, "");
+      if (pd.length < 7) return false;
+      if (primaryPhoneTail && pd.includes(primaryPhoneTail)) return false;
+      return true;
+    }).slice(0, 2);
+    const additionalContactValue = extraPhones.join(", ");
+    const additionalContactSource = extraPhones.length > 0 ? findSourceByPhone(extraPhones[0]) : "";
+
     aiResult.meta = {
       ...(aiResult.meta || {}),
       sources: fieldSources,
       reasons: fieldReasons,
+      additionalContact: additionalContactValue ? { value: additionalContactValue, sourceUrl: additionalContactSource } : null,
       evidence: {
         crawledPages: crawledPages.map(p => ({ url: p.url, category: p.category })),
         contactPagesCount: contactPages.length,
