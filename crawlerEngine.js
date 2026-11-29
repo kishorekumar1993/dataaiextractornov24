@@ -3384,11 +3384,13 @@ ${context.crawledText}
             .split(/\n+/)
             .filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim()))
             .join("\n");
+          const fbAddrSrc = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
           const visiblePageSrc = [
             ...contactPages.map(p => `${stripMetaTitleLines(p.textSnippet)}\n${stripMetaTitleLines(p.footerText)}`),
-            stripMetaTitleLines(mainFooter)
+            stripMetaTitleLines(mainFooter),
+            stripMetaTitleLines(fbAddrSrc)
           ].filter(Boolean).join("\n");
-          const commaCheckSrc = `${stripMetaTitleLines(context.crawledText)}\n${allContactMaps.join("\n")}`;
+          const commaCheckSrc = `${stripMetaTitleLines(context.crawledText)}\n${allContactMaps.join("\n")}\n${fbAddrSrc}`;
           cleanedAddr = cleanedAddr.replace(/\b([A-Za-z0-9]+),\s+(?=([A-Za-z0-9]+))/g, (full, w1, w2) => {
             const w1Low = w1.toLowerCase();
             const w2Low = w2.toLowerCase();
@@ -3410,11 +3412,13 @@ ${context.crawledText}
         }
         // Restore missing comma before trailing State/Province when AI drops it (e.g. "Alameda California" when source has "Alameda, CA")
         if (context && context.crawledText && cleanedAddr) {
+          const fbRestoreSrc = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
           const visibleRestoreSrc = [
             ...contactPages.map(p => `${String(p.textSnippet || "").split(/\n+/).filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim())).join("\n")}\n${p.footerText || ""}`),
-            mainFooter || ""
+            mainFooter || "",
+            fbRestoreSrc
           ].filter(Boolean).join("\n");
-          const commaRestoreSrc = visibleRestoreSrc || `${String(context.crawledText).split(/\n+/).filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim())).join("\n")}\n${allContactMaps.join("\n")}`;
+          const commaRestoreSrc = visibleRestoreSrc || `${String(context.crawledText).split(/\n+/).filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim())).join("\n")}\n${allContactMaps.join("\n")}\n${fbRestoreSrc}`;
           const stateRestoreMap = {
             "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca", "colorado": "co",
             "connecticut": "ct", "delaware": "de", "florida": "fl", "georgia": "ga", "hawaii": "hi", "idaho": "id",

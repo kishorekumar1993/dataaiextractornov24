@@ -1346,6 +1346,42 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "1201 West Culver Road Knox, Indiana");
   });
 
+  // 38. Linked Facebook comma corroboration: preserves comma when FB address has "Road, Knox, IN" even if site footer has newline
+  await test("Facebook comma comparison: Preserves comma when linked Facebook page has comma", async () => {
+    const homeHtml = `<html><body>
+      <h1>Kruz Inc.</h1>
+      <a href="https://www.facebook.com/kruztrailers/">Facebook</a>
+      <footer>1201 W Culver Rd<br>Knox IN 46534</footer>
+    </body></html>`;
+    const fbHtml = `<html><head><title>Kruz Inc. | Facebook</title>
+      <script type="application/ld+json">{"@type":"LocalBusiness","address":{"@type":"PostalAddress","streetAddress":"1201 W Culver Rd","addressLocality":"Knox","addressRegion":"IN"}}</script>
+      </head><body><p>Address: 1201 W Culver Rd, Knox, IN</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://kruzinc-fb-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("facebook.com")) return makeHtmlResponse(fbHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Kruz Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "1201 West Culver Road, Knox, Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "5747726673",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "1201 West Culver Road, Knox, Indiana");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
