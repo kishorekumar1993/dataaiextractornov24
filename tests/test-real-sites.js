@@ -1455,6 +1455,46 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "1501 South 55th Court, Cicero, Illinois");
   });
 
+  // 41. reelcraft.com (USA): Corroborates FB address and preserves/restores comma before Columbia City (Highway 30, Columbia City)
+  await test("reelcraft.com (USA): Corroborates FB address and restores comma in Highway 30, Columbia City", async () => {
+    const homeHtml = `<html><body>
+      <h1>Reelcraft Industries, Inc.</h1>
+      <a href="/general-contact/">Contact</a>
+      <a href="https://www.facebook.com/reelcraft.industries">Facebook</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Global Corporate Headquarters<br>2842 E. Business Hwy. 30<br>Columbia City, IN 46725</p>
+      <p>Customer Service: 1-855-634-9109 | feedback@reelcraft.com</p>
+    </body></html>`;
+    const fbHtml = `<html><head><title>Reelcraft Industries | Facebook</title></head>
+      <body><script type="application/json">{"require":[["ProfileCometTileContextListViewItem",{"associated_page_id":"160156204078339","text":"2842 E Business 30, Columbia City, IN, United States, Indiana"}]]}</script></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.reelcraft.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("facebook.com")) return makeHtmlResponse(fbHtml, u);
+        if (u.includes("general-contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Reelcraft Industries, Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "2842 East Business Highway 30 Columbia City, Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "feedback@reelcraft.com",
+        secondaryEmailId: "",
+        phoneNumber: "2602488188",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2842 East Business Highway 30, Columbia City, Indiana");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

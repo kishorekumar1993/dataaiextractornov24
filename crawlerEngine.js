@@ -2403,7 +2403,8 @@ ${context.crawledText}
                 .map(line => line.replace(/\s+/g, " ").trim())
                 .filter(line => line.length >= 8 && line.length <= 240 &&
                   (/(?:address|location|located at)\s*[:\-]/i.test(line) ||
-                    /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,5}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|crescent|parade)\b/i.test(line)))
+                    /\b\d{1,5}\s+[\w.'’–#-]+(?:\s+[\w.'’–#-]+){0,7},\s*[A-Za-z\s.-]+,\s*(?:[A-Z]{2}|[A-Za-z\s]+)\b/i.test(line) ||
+                    /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade|route|rt|business|loop|pike|turnpike|trail|run|place|pl|circle|cir)\b/i.test(line)))
                 .slice(0, 3);
               if (addressLines.length) sAddressEvidence = addressLines.join(" | ");
               // Try to extract a structured FB address (for comma cross-check).
@@ -2412,12 +2413,17 @@ ${context.crawledText}
               const fbCity = sHtml.match(/"addressLocality"\s*:\s*"([^"]+)"/i);
               const fbRegion = sHtml.match(/"addressRegion"\s*:\s*"([^"]+)"/i);
               const fbCometCandidates = [];
-              const cometTextRe = /"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)"(?=\s*\}\}\s*,\s*"associated_page_id"[^}]{0,120}ProfileCometTileContextListViewItem)/gi;
+              const cometTextRe = /(?:"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)"(?=[\s\S]{0,250}ProfileCometTileContextListViewItem)|ProfileCometTileContextListViewItem[\s\S]{0,250}?"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)")/gi;
               let ctm;
               while ((ctm = cometTextRe.exec(sHtml)) !== null) {
                 try {
-                  const decoded = JSON.parse(`"${ctm[1]}"`).replace(/\s+/g, " ").trim();
-                  if (/\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade)\b/i.test(decoded)) {
+                  const rawVal = ctm[1] || ctm[2];
+                  if (!rawVal) continue;
+                  const decoded = JSON.parse(`"${rawVal}"`).replace(/\s+/g, " ").trim();
+                  if (
+                    /\b\d{1,5}\s+[\w.'’–#-]+(?:\s+[\w.'’–#-]+){0,7},\s*[A-Za-z\s.-]+,\s*(?:[A-Z]{2}|[A-Za-z\s]+)\b/i.test(decoded) ||
+                    /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,7}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade|route|rt|business|loop|pike|turnpike|trail|run|place|pl|circle|cir|terrace|walk|path)\b/i.test(decoded)
+                  ) {
                     fbCometCandidates.push(decoded);
                   }
                 } catch (_) { }
@@ -3183,7 +3189,7 @@ ${context.crawledText}
           const addrParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           for (let pi = 0; pi < addrParts.length; pi++) {
             const p = addrParts[pi];
-            const m = p.match(/^(.*?\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Circle|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Walk))\s+([A-Z][a-zA-Z\s.-]{2,})$/i);
+            const m = p.match(/^(.*?\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Circle|Parkway|Highway|Hwy|Route|Rt|Way|Terrace|Crescent|Close|Parade|Walk|Trail|Turnpike|Loop|Run)(?:\s+\d+[A-Za-z]?)?)\s+([A-Z][a-zA-Z\s.-]{2,})$/i);
             if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard|And|Of|At|In|On|To|For|Near|Opposite|Behind|Beside)\b/i.test(m[2]) && !/\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way)\s*$/i.test(m[2])) {
               const streetPart = m[1].trim();
               const cityPart = m[2].trim();
@@ -3197,6 +3203,56 @@ ${context.crawledText}
                 addrParts.splice(pi + 1, 0, cityPart);
                 cleanedAddr = addrParts.join(", ");
                 break;
+              }
+            }
+          }
+        }
+
+        // Facebook address component & comma comparison:
+        // When Facebook has comma-separated components (Street, City, State), verify and align comma placement
+        if (cleanedAddr && Array.isArray(socialProfilesInfo) && socialProfilesInfo.length > 0) {
+          for (const sp of socialProfilesInfo) {
+            const rawFb = sp.fbAddress || sp.addressEvidence || "";
+            if (!rawFb || !rawFb.includes(",")) continue;
+            const fbSegs = rawFb.split(",").map(s => s.trim()).filter(Boolean);
+            if (fbSegs.length < 2) continue;
+            const fbStreet = fbSegs[0];
+            const fbCity = fbSegs[1];
+            if (!fbCity || fbCity.length < 3 || /^(?:united\s+states|usa|canada|australia|uk|united\s+kingdom)$/i.test(fbCity)) continue;
+            
+            const fbNumMatch = fbStreet.match(/^(\d+[A-Za-z]?)\b/);
+            const addrNumMatch = cleanedAddr.match(/^(\d+[A-Za-z]?)\b/);
+            const streetMatches = (fbNumMatch && addrNumMatch && fbNumMatch[1].toLowerCase() === addrNumMatch[1].toLowerCase()) ||
+              normNoSpace(expandStreetForKey(fbStreet)).includes(normNoSpace(expandStreetForKey(cleanedAddr.split(",")[0] || ""))) ||
+              normNoSpace(expandStreetForKey(cleanedAddr.split(",")[0] || "")).includes(normNoSpace(expandStreetForKey(fbStreet)));
+              
+            if (streetMatches) {
+              const cityEsc = fbCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const noCommaCityRe = new RegExp(`(^|[^,])\\s+(${cityEsc})\\b`, "i");
+              if (noCommaCityRe.test(cleanedAddr)) {
+                cleanedAddr = cleanedAddr.replace(noCommaCityRe, (match, prefix, city) => `${prefix}, ${city}`).replace(/\s+/g, " ").trim();
+              }
+              if (fbSegs.length >= 3) {
+                const fbState = fbSegs[2].trim();
+                const stateRestoreMap = {
+                  "al": "Alabama", "ak": "Alaska", "az": "Arizona", "ar": "Arkansas", "ca": "California", "co": "Colorado",
+                  "ct": "Connecticut", "de": "Delaware", "fl": "Florida", "ga": "Georgia", "hi": "Hawaii", "id": "Idaho",
+                  "il": "Illinois", "in": "Indiana", "ia": "Iowa", "ks": "Kansas", "ky": "Kentucky", "la": "Louisiana",
+                  "me": "Maine", "md": "Maryland", "ma": "Massachusetts", "mi": "Michigan", "mn": "Minnesota", "ms": "Mississippi",
+                  "mo": "Missouri", "mt": "Montana", "ne": "Nebraska", "nv": "Nevada", "nh": "New Hampshire", "nj": "New Jersey",
+                  "nm": "New Mexico", "ny": "New York", "nc": "North Carolina", "nd": "North Dakota", "oh": "Ohio", "ok": "Oklahoma",
+                  "or": "Oregon", "pa": "Pennsylvania", "ri": "Rhode Island", "sc": "South Carolina", "sd": "South Dakota",
+                  "tn": "Tennessee", "tx": "Texas", "ut": "Utah", "vt": "Vermont", "va": "Virginia", "wa": "Washington",
+                  "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming"
+                };
+                const fullFbState = stateRestoreMap[fbState.toLowerCase()] || (fbSegs[4] ? fbSegs[4].trim() : "");
+                if (fullFbState) {
+                  const stateEsc = fullFbState.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const noCommaStateRe = new RegExp(`(^|[^,])\\s+(${stateEsc})\\b`, "i");
+                  if (noCommaStateRe.test(cleanedAddr)) {
+                    cleanedAddr = cleanedAddr.replace(noCommaStateRe, (match, prefix, st) => `${prefix}, ${st}`).replace(/\s+/g, " ").trim();
+                  }
+                }
               }
             }
           }
