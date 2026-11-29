@@ -449,6 +449,71 @@ async function runTests() {
     assert.strictEqual(res.data.city, "Available");
   });
 
+  // 14. dwyermfg.com (Canada): Recovers Contact Page intermediate municipality "Huron East" dropped by Footer/Map
+  await test("dwyermfg.com (Canada): Recovers intermediate municipality Huron East from Contact Page", async () => {
+    const mainHtml = `<html><body><a href="/contact">Contact</a><footer>43709 Summerhill Road\nDublin, Ontario N0K 1E0 Canada</footer></body></html>`;
+    const contactHtml = `<html><body>
+      <p>43709 Summerhill Road\nDublin, Huron East, Ontario, Canada</p>
+      <p>info@dwyermfg.com | 519-527-2285</p>
+      <iframe src="https://maps.google.com/maps?q=43709+Summerhill+Rd,+Dublin,+ON+N0K+1E0"></iframe>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.dwyermfg.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(u.includes("/contact") ? contactHtml : mainHtml, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Dwyer Manufacturing Limited",
+        countryName: "Canada",
+        companyAddress: "43709 Summerhill Road, Dublin, Ontario",
+        state: "Available",
+        city: "Available",
+        emailId: "info@dwyermfg.com",
+        secondaryEmailId: "",
+        phoneNumber: "5195272285",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "43709 Summerhill Road, Dublin, Huron East, Ontario");
+    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
+  // 15. mipuk.com (UK): Ignores "Registered in England No.4215217" boilerplate and keeps countryName = "United Kingdom"
+  await test("mipuk.com (UK): Ignores 'Registered in England' boilerplate and keeps United Kingdom", async () => {
+    const html = `<html><body>
+      <p>Morton Industrial Plastics Ltd</p>
+      <p>Yorkshire-based and serving customers across the UK. All products designed and manufactured in the UK.</p>
+      <p>Unit 1, Heckmondwike, WF16 9JG</p>
+      <footer>Registered in England No.4215217 | mail@mipuk.com</footer>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.mipuk.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Morton Industrial Plastics Limited",
+        countryName: "England",
+        companyAddress: "Unit 1, Heckmondwike, WF16 9JG",
+        state: "Not Available",
+        city: "Available",
+        emailId: "mail@mipuk.com",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.countryName, "United Kingdom");
+    assert.strictEqual(res.data.companyAddress, "Unit 1, Heckmondwike");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

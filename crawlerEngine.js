@@ -1658,8 +1658,8 @@ FIELD RULES:
     - OFFICIAL ENGLISH VERSION PRIORITY: If an official English version of the site (/en or en. subdomain) is crawled alongside a non-English page, ALWAYS prefer the official English company name and English address from the English page (e.g. "PAT NBK CO., LTD." -> "Pat Nbk Company, Limited") instead of translating the non-English name/address yourself.
 5. "countryName": Full official English name in Title Case. Always use "United States Of America" (never "USA"/"United States"), "United Arab Emirates", etc.
    - UK / LOCALITY RULE (STRICT 3-CASE ORDER):
-     (1) If "England", "Wales", "Scotland", or "Northern Ireland" IS explicitly mentioned on the website or in LINKED SOCIAL PROFILES (even if "United Kingdom"/"UK" is also mentioned), you MUST use that constituent country (e.g. "England") as "countryName".
-     (2) If "United Kingdom" or "UK" IS explicitly mentioned on the website or in LINKED SOCIAL PROFILES, and "England"/"Wales"/"Scotland"/"Northern Ireland" is NOT mentioned, you MUST use "United Kingdom" (NEVER guess or replace "United Kingdom" with "England").
+     (1) If "England", "Wales", "Scotland", or "Northern Ireland" IS explicitly mentioned in the physical address (IGNORE legal boilerplate like "Registered in England No. ..." or "Registered in England and Wales"), you MUST use that constituent country (e.g. "England") as "countryName".
+     (2) If "United Kingdom" or "UK" IS explicitly mentioned on the website or in LINKED SOCIAL PROFILES, and "England"/"Wales"/"Scotland"/"Northern Ireland" is NOT in the physical address, you MUST use "United Kingdom" (NEVER replace "United Kingdom" with "England" from "Registered in England").
      (3) ONLY if NEITHER "United Kingdom"/"UK" NOR "England"/"Wales"/"Scotland"/"Northern Ireland" is available on the website or social media, infer the constituent country/locality (e.g. "England") from the city and state/county name.
 
 6. "companyAddress" — Contact Page, Footer and Map Address Comparison:
@@ -2556,16 +2556,18 @@ ${context.crawledText}
         }
       }
       // UK locality rule:
-      // (1) If United Kingdom and England/Wales/Scotland/Northern Ireland are BOTH mentioned -> take constituent country
-      // (2) If AI returned England/Scotland/Wales/Northern Ireland when ONLY United Kingdom/UK was mentioned -> keep United Kingdom
+      // Only use England/Scotland/Wales/Northern Ireland when it appears in the physical address (NOT "Registered in England No. ...").
+      // If the physical address does not mention a constituent country and UK/United Kingdom is present, keep "United Kingdom".
       if (context && context.crawledText) {
-        const ukLocalityMatch = context.crawledText.match(/(?<!\bNew\s+)(?<!\bNew\s+South\s+)\b(England|Scotland|Wales|Northern\s+Ireland)\b(?!\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way)\b)/i);
+        const rawAddrForUk = String(aiResult.data.companyAddress || "");
+        const ukConstituentRe = /(?<!\bNew\s+)(?<!\bNew\s+South\s+)(?<!\bRegistered\s+in\s+)\b(England|Scotland|Wales|Northern\s+Ireland)\b(?!\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way|No\.?|Number|&|and\s+Wales)\b)/i;
+        const ukAddrMatch = rawAddrForUk.match(ukConstituentRe);
         const hasUkMention = /\b(?:United\s+Kingdom|U\.?K\.?)\b/i.test(context.crawledText);
         const cLow = String(aiResult.data.countryName || "").trim().toLowerCase();
-        if (cLow === "united kingdom" && ukLocalityMatch && ukLocalityMatch[1]) {
-          const loc = ukLocalityMatch[1].trim().toLowerCase();
+        if (cLow === "united kingdom" && ukAddrMatch && ukAddrMatch[1]) {
+          const loc = ukAddrMatch[1].trim().toLowerCase();
           aiResult.data.countryName = loc === "northern ireland" ? "Northern Ireland" : loc.charAt(0).toUpperCase() + loc.slice(1);
-        } else if (/^(?:england|scotland|wales|northern\s+ireland)$/.test(cLow) && !ukLocalityMatch && hasUkMention) {
+        } else if (/^(?:england|scotland|wales|northern\s+ireland)$/.test(cLow) && !ukAddrMatch && hasUkMention) {
           aiResult.data.countryName = "United Kingdom";
         }
       }
@@ -2805,6 +2807,31 @@ ${context.crawledText}
               if (ccNorm.length >= 3 && !normNoSpace(cleanedAddr).includes(ccNorm) && !/^(?:usa|uk|canada|taiwan|australia|india|china|on|ny|ca|tx|wi)$/i.test(contactCity)) {
                 cPartsNow.splice(cPartsNow.length - 1, 0, AddressNormalizer && AddressNormalizer.titleCaseToken ? contactCity.split(/\s+/).map(AddressNormalizer.titleCaseToken).join(" ") : contactCity);
                 cleanedAddr = cPartsNow.join(", ");
+              }
+            }
+          }
+        }
+        // Deterministically recover any intermediate locality/municipality on the Contact Page that AI dropped
+        // (e.g. Contact Page has "43709 Summerhill Road\nDublin, Huron East, Ontario, Canada" while AI returned "43709 Summerhill Road, Dublin, Ontario")
+        if (contactPages.length > 0 && cleanedAddr && cleanedAddr.includes(",")) {
+          const cPartsLoc = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          if (cPartsLoc.length >= 3) {
+            const contactTextLoc = contactPages.map(p => p.textSnippet || "").join("\n").replace(/\s+/g, " ");
+            for (let li = 1; li < cPartsLoc.length - 1; li++) {
+              const prevCityEsc = cPartsLoc[li].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const nextStateEsc = cPartsLoc[li + 1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const midMatch = contactTextLoc.match(new RegExp(`\\b${prevCityEsc}\\s*,\\s*([A-Za-z][A-Za-z\\s.-]{1,34})\\s*,\\s*${nextStateEsc}\\b`, "i"));
+              if (midMatch && midMatch[1]) {
+                const midLoc = midMatch[1].trim();
+                const midNorm = normNoSpace(midLoc);
+                if (midNorm.length >= 2 && !normNoSpace(cleanedAddr).includes(midNorm) && !/^(?:usa|uk|canada|taiwan|australia|india|china|tel|fax|email|phone)$/i.test(midLoc)) {
+                  const formattedMid = AddressNormalizer && AddressNormalizer.titleCaseToken
+                    ? midLoc.split(/\s+/).map(AddressNormalizer.titleCaseToken).join(" ")
+                    : midLoc;
+                  cPartsLoc.splice(li + 1, 0, formattedMid);
+                  cleanedAddr = cPartsLoc.join(", ");
+                  break;
+                }
               }
             }
           }
