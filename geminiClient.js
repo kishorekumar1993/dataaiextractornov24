@@ -834,9 +834,10 @@
     }
     if (clean.companyAddress) {
       clean.companyAddress = clean.companyAddress.trim();
-      // Deterministic source-evidence verification: when real crawledText is available,
+      // Deterministic source-evidence verification: when real Latin crawledText is available,
       // reject 100% hallucinated addresses that share zero key tokens with the crawled site.
-      if (clean.companyAddress.toLowerCase() !== "not available" && context && typeof context.crawledText === "string" && context.crawledText.length > 30) {
+      const hasNonLatinScript = context && typeof context.crawledText === "string" && /[\u0400-\u04FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF]/.test(context.crawledText);
+      if (!hasNonLatinScript && clean.companyAddress.toLowerCase() !== "not available" && context && typeof context.crawledText === "string" && context.crawledText.length > 30) {
         const srcLow = context.crawledText.toLowerCase();
         const addrToks = clean.companyAddress.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d+$/.test(t));
         if (addrToks.length >= 2 && !addrToks.some(t => srcLow.includes(t))) {
