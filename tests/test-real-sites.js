@@ -347,6 +347,62 @@ async function runTests() {
     assert.strictEqual(res.data.state, "Available");
   });
 
+  // 11. johnbeavan.com (UK) variant A: AI returns "Parsons Hall, Kyre, Tenbury Wells" -> recovers Farm + Worc -> Worcestershire
+  await test("johnbeavan.com (UK) variant A: Recovers Farm qualifier and Worc -> Worcestershire", async () => {
+    const mainHtml = `<html><body><p>John Beavan Ltd, Parsons Hall, Kyre, Tenbury Wells, Worc WR15 8RW</p><a href="/contact/">Contact</a></body></html>`;
+    const contactHtml = `<html><body><p>Address: John Beavan Cabinet Makers, Parsons Hall Farm, Tenbury Wells WR15 8RW</p><p>John Beavan Ltd, Parsons Hall, Kyre, Tenbury Wells, Worc WR15 8RW</p><p>info@johnbeavan.com | 01885 410549</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.johnbeavan.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(u.includes("/contact") ? contactHtml : mainHtml, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "John Beavan Limited",
+        countryName: "United Kingdom",
+        companyAddress: "Parsons Hall, Kyre, Tenbury Wells",
+        state: "Not Available",
+        city: "Available",
+        emailId: "info@johnbeavan.com",
+        secondaryEmailId: "",
+        phoneNumber: "1885410549",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Parsons Hall Farm, Kyre, Tenbury Wells, Worcestershire");
+    assert.strictEqual(res.data.state, "Available");
+  });
+
+  // 12. johnbeavan.com (UK) variant B: AI returns Contact Page "Parsons Hall Farm, Tenbury Wells" -> Map merges Kyre + Worc -> Worcestershire
+  await test("johnbeavan.com (UK) variant B: Contact Farm + Map Kyre/Worc merges to complete UK address", async () => {
+    const mainHtml = `<html><body><p>John Beavan Ltd, Parsons Hall, Kyre, Tenbury Wells, Worc WR15 8RW</p><a href="/contact/">Contact</a></body></html>`;
+    const contactHtml = `<html><body><p>Address: John Beavan Cabinet Makers, Parsons Hall Farm, Tenbury Wells WR15 8RW</p><p>John Beavan Ltd, Parsons Hall, Kyre, Tenbury Wells, Worc WR15 8RW</p><iframe src="https://maps.google.com/maps?q=John+Beavan+Ltd,+Parsons+Hall,+Kyre,+Tenbury+Wells,+Worc+WR15+8RW"></iframe></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.johnbeavan.com", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(u.includes("/contact") ? contactHtml : mainHtml, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "John Beavan Limited",
+        countryName: "United Kingdom",
+        companyAddress: "Parsons Hall Farm, Tenbury Wells",
+        state: "Not Available",
+        city: "Available",
+        emailId: "info@johnbeavan.com",
+        secondaryEmailId: "",
+        phoneNumber: "1885410549",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Parsons Hall Farm, Kyre, Tenbury Wells, Worcestershire");
+    assert.strictEqual(res.data.state, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

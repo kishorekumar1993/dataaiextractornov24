@@ -1821,6 +1821,19 @@ ${context.crawledText}
       };
       addr = addr.replace(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b(?=\s*(?:,|$))/gi, (_, code) => auStates[code.toUpperCase()] || code);
     }
+    if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(countryName || "").trim())) {
+      const ukCountyAbbrs = {
+        WORC: "Worcestershire", WORCS: "Worcestershire", BEDS: "Bedfordshire", BERKS: "Berkshire",
+        BUCKS: "Buckinghamshire", CAMBS: "Cambridgeshire", GLOS: "Gloucestershire", HANTS: "Hampshire",
+        HERTS: "Hertfordshire", LANCS: "Lancashire", LEICS: "Leicestershire", LINCS: "Lincolnshire",
+        MIDDX: "Middlesex", NORTHANTS: "Northamptonshire", NOTTS: "Nottinghamshire", OXON: "Oxfordshire",
+        SALOP: "Shropshire", STAFFS: "Staffordshire", WARWICKS: "Warwickshire", WARKS: "Warwickshire",
+        WILTS: "Wiltshire", YORKS: "Yorkshire"
+      };
+      addr = addr.replace(/\b(Worcs?|Beds|Berks|Bucks|Cambs|Glos|Hants|Herts|Lancs|Leics|Lincs|Middx|Northants|Notts|Oxon|Salop|Staffs|Warwicks|Warks|Wilts|Yorks)\.?(?=\s*(?:,|$|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b))/gi,
+        (_, code) => ukCountyAbbrs[code.toUpperCase()] || code
+      );
+    }
 
     // 3. Strip postal/ZIP/Indian pincodes while protecting P.O. Box, Lane, Alley, Section, Suite, Unit, Floor, Number
     const protectedPrefixRe = /\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box|post\s+bag|box|number|no\.?|lane|alley|sec(?:tion)?|sector|phase|suite|ste\.?|unit|apt\.?|room|rm\.?|block|blk\.?|floor|fl\.?|plot|lot|h\.?\s*no\.?)\s*$/i;
@@ -2651,6 +2664,21 @@ ${context.crawledText}
             return hadSlash ? full : `${fNum}Floor`;
           });
         }
+        // Deterministically recover missing building/property qualifier (e.g. "Parsons Hall" -> "Parsons Hall Farm")
+        // when the Contact Page has "<FirstSegment> <Qualifier>" and the Map/AI omitted the trailing qualifier.
+        if (contactPages.length > 0 && cleanedAddr) {
+          const firstSegQ = (cleanedAddr.split(",")[0] || "").trim();
+          const contactBlobQ = contactPages.map(p => p.textSnippet || "").join("\n").replace(/\s+/g, " ");
+          if (firstSegQ.length >= 4 && !/\b(?:farm|estate|works|mill|industrial)\s*$/i.test(firstSegQ)) {
+            const firstEscQ = firstSegQ.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const qualMatch = contactBlobQ.match(new RegExp(`\\b(${firstEscQ}\\s+(?:Farm|House|Estate|Works|Mill|Court|Manor|Centre|Center|Park|Plaza|Tower))\\b`, "i"));
+            if (qualMatch && qualMatch[1] && qualMatch[1].trim().toLowerCase() !== firstSegQ.toLowerCase()) {
+              const partsQ = cleanedAddr.split(",");
+              partsQ[0] = qualMatch[1].trim();
+              cleanedAddr = partsQ.join(",");
+            }
+          }
+        }
         // Deterministically merge missing sub-locality/village/area segments from Contact Embedded Map (Scenario 2)
         const allContactMaps = [
           ...contactPages.flatMap(p => p.mapAddresses || []),
@@ -2799,85 +2827,6 @@ ${context.crawledText}
               }
             }
           }
-
-          const addrKeyTokens = cleanedAddr.toLowerCase()
-            .replace(/[^a-z0-9\s]/g, " ")
-            .split(/\s+/)
-            .filter(t => t.length >= 3 || /^\d+$/.test(t));
-
-          if (addrKeyTokens.length >= 3) {
-            const fbAddresses = (socialProfilesInfo || []).map(sp => sp.fbAddress || "").filter(Boolean);
-            const contactTextBlob = [
-              context.crawledText,
-              ...contactPages.map(p => p.textSnippet || ""),
-              ...contactPages.map(p => p.footerText || ""),
-              mainFooter || "",
-              ...fbAddresses
-            ].join("\n");
-
-            const sourceLines = contactTextBlob
-              .replace(/\r\n/g, "\n")
-              .split(/\n+/)
-              .map(l => l.trim())
-              .filter(l => l.length >= 10 && l.length <= 400);
-
-            let bestLine = null;
-            let bestOverlap = 0;
-
-            for (const line of sourceLines) {
-              if (/^[\d\s\-+().]{6,}$/.test(line) || /https?:\/\//i.test(line)) continue;
-              const lineToks = line.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 3 || /^\d+$/.test(t));
-              const overlap = addrKeyTokens.filter(t => lineToks.includes(t)).length;
-              const ratio = overlap / addrKeyTokens.length;
-              if (ratio >= 0.6 && overlap > bestOverlap) {
-                bestOverlap = overlap;
-                bestLine = line;
-              }
-            }
-
-            if (bestLine && bestLine.includes(",")) {
-              const cleanedBestLine = cleanAddressCountryAndPostal(bestLine, aiResult.data.countryName);
-              const srcParts = cleanedBestLine.split(",").map(s => s.trim()).filter(Boolean);
-              const cleanParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
-
-              if (srcParts.length >= 2 && srcParts.length !== cleanParts.length) {
-                // Assign each cleanPart to its single best-matching srcPart (never merge unrelated parts)
-                const partBuckets = srcParts.map(() => []);
-                const unmatchedClean = [];
-
-                for (let ci = 0; ci < cleanParts.length; ci++) {
-                  const cpNorm = normNoSpace(cleanParts[ci]);
-                  const cpToks = cleanParts[ci].toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 3 || /^\d+$/.test(t));
-                  let bestSi = -1;
-                  let bestPartScore = 0;
-                  for (let si = 0; si < srcParts.length; si++) {
-                    const srcPartNorm = normNoSpace(srcParts[si]);
-                    if (!srcPartNorm || srcPartNorm.length < 2) continue;
-                    const srcToks = srcParts[si].toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 3 || /^\d+$/.test(t));
-                    const sharedToks = cpToks.filter(t => srcToks.includes(t)).length;
-                    const exactBonus = (cpNorm && srcPartNorm === cpNorm) ? 10 : ((srcPartNorm.length >= 4 && (srcPartNorm.includes(cpNorm) || cpNorm.includes(srcPartNorm))) ? 2 : 0);
-                    const score = sharedToks * 3 + exactBonus;
-                    if (score > bestPartScore) {
-                      bestPartScore = score;
-                      bestSi = si;
-                    }
-                  }
-                  if (bestSi >= 0 && bestPartScore >= 3) {
-                    partBuckets[bestSi].push(cleanParts[ci]);
-                  } else {
-                    unmatchedClean.push(cleanParts[ci]);
-                  }
-                }
-
-                const reSegmented = partBuckets.filter(b => b.length > 0).map(b => b.join(" "));
-                for (const u of unmatchedClean) reSegmented.push(u);
-
-                if (reSegmented.length >= 2 && reSegmented.length >= cleanParts.length) {
-                  cleanedAddr = reSegmented.join(", ");
-                }
-              }
-            }
-          }
         }
         // Deterministically recover missing Australian state if AI omitted it (e.g. "59 Railway Parade, Rocklea" when source has "Rocklea, QLD 4106")
         if (/australia/i.test(String(aiResult.data.countryName || "")) && context && context.crawledText && !/\b(?:Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cleanedAddr)) {
@@ -2906,7 +2855,30 @@ ${context.crawledText}
             cleanedAddr = `${cleanedAddr}, ${twMatch[1]}`;
           }
         }
-        // Do not infer or append UK counties. Keep a county only when the extracted address explicitly contains it; unrelated mentions in crawled text may refer to another location or branch.
+        // Deterministically recover explicit UK county (or standard UK county abbreviation like Worc/Worcs/Beds/Berks)
+        // ONLY when it immediately follows the extracted last city/town in crawledText or mapAddresses.
+        if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(aiResult.data.countryName || "").trim()) && context && context.crawledText && !/(?:shire|norfolk|suffolk|kent|essex|surrey|sussex|cornwall|devon|dorset|somerset|cumbria|durham|northumberland|rutland|greater\s+london|greater\s+manchester|west\s+midlands|tyne\s+and\s+wear|merseyside)$/i.test(cleanedAddr)) {
+          const lastSegUk = (cleanedAddr.split(",").pop() || "").trim();
+          const lastUkPat = lastSegUk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+          const ukSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`.replace(/\s+/g, " ");
+          const ukCountyRecoveryMap = {
+            worc: "Worcestershire", worcs: "Worcestershire", beds: "Bedfordshire", berks: "Berkshire",
+            bucks: "Buckinghamshire", cambs: "Cambridgeshire", glos: "Gloucestershire", hants: "Hampshire",
+            herts: "Hertfordshire", lancs: "Lancashire", leics: "Leicestershire", lincs: "Lincolnshire",
+            middx: "Middlesex", northants: "Northamptonshire", notts: "Nottinghamshire", oxon: "Oxfordshire",
+            salop: "Shropshire", staffs: "Staffordshire", warwicks: "Warwickshire", warks: "Warwickshire",
+            wilts: "Wiltshire", yorks: "Yorkshire"
+          };
+          const ukCountyFullRe = "(?:Worcestershire|Worcs?|Bedfordshire|Beds|Berkshire|Berks|Buckinghamshire|Bucks|Cambridgeshire|Cambs|Cheshire|Cornwall|Cumbria|Derbyshire|Devon|Dorset|Durham|East\\s+Sussex|West\\s+Sussex|Essex|Gloucestershire|Glos|Greater\\s+London|Greater\\s+Manchester|Hampshire|Hants|Herefordshire|Hertfordshire|Herts|Kent|Lancashire|Lancs|Leicestershire|Leics|Lincolnshire|Lincs|Merseyside|Middlesex|Middx|Norfolk|Northamptonshire|Northants|Northumberland|Nottinghamshire|Notts|Oxfordshire|Oxon|Rutland|Shropshire|Salop|Somerset|Staffordshire|Staffs|Suffolk|Surrey|Tyne\\s+and\\s+Wear|Warwickshire|Warwicks|Warks|West\\s+Midlands|Wiltshire|Wilts|North\\s+Yorkshire|West\\s+Yorkshire|South\\s+Yorkshire|East\\s+Yorkshire|Yorkshire)";
+          const ukMatch = lastSegUk.length >= 3 ? ukSrc.match(new RegExp(`\\b${lastUkPat}\\s*,\\s*(${ukCountyFullRe})\\.?\\b`, "i")) : null;
+          if (ukMatch && ukMatch[1]) {
+            const rawC = ukMatch[1].replace(/\.$/, "").trim();
+            const fullC = ukCountyRecoveryMap[rawC.toLowerCase()] || rawC;
+            cleanedAddr = `${cleanedAddr}, ${fullC}`;
+            aiResult.data.state = "Available";
+            aiStateReason = `${fullC} (County)`;
+          }
+        }
         // Strip hallucinated trailing State/County added by AI when neither the full name nor its abbreviation exists in crawledText or mapAddresses
         if (context && context.crawledText && cleanedAddr.includes(",")) {
           const addrPartsCheck = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
@@ -2937,16 +2909,32 @@ ${context.crawledText}
           const isUkAddress = /^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(aiResult.data.countryName || "").trim());
           const previousAddressPart = addrPartsCheck[addrPartsCheck.length - 2] || "";
           const escapeAddressPattern = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+          const ukCountyAbbrReverse = {
+            "worcestershire": "(?:Worcestershire|Worcs?\\.?)", "bedfordshire": "(?:Bedfordshire|Beds\\.?)",
+            "berkshire": "(?:Berkshire|Berks\\.?)", "buckinghamshire": "(?:Buckinghamshire|Bucks\\.?)",
+            "cambridgeshire": "(?:Cambridgeshire|Cambs\\.?)", "gloucestershire": "(?:Gloucestershire|Glos\\.?)",
+            "hampshire": "(?:Hampshire|Hants\\.?)", "hertfordshire": "(?:Hertfordshire|Herts\\.?)",
+            "lancashire": "(?:Lancashire|Lancs\\.?)", "leicestershire": "(?:Leicestershire|Leics\\.?)",
+            "lincolnshire": "(?:Lincolnshire|Lincs\\.?)", "middlesex": "(?:Middlesex|Middx\\.?)",
+            "northamptonshire": "(?:Northamptonshire|Northants\\.?)", "nottinghamshire": "(?:Nottinghamshire|Notts\\.?)",
+            "oxfordshire": "(?:Oxfordshire|Oxon\\.?)", "shropshire": "(?:Shropshire|Salop\\.?)",
+            "staffordshire": "(?:Staffordshire|Staffs\\.?)", "warwickshire": "(?:Warwickshire|Warwicks\\.?|Warks\\.?)",
+            "wiltshire": "(?:Wiltshire|Wilts\\.?)", "yorkshire": "(?:Yorkshire|Yorks\\.?)"
+          };
+          const ukSuffixPat = ukCountyAbbrReverse[lastLow] || escapeAddressPattern(lastSegCheck);
           const explicitUkAddressSuffix = isUkAddress && previousAddressPart
-            ? new RegExp(`\\b${escapeAddressPattern(previousAddressPart)}[,\\s]+${escapeAddressPattern(lastSegCheck)}\\b`, "i").test(combinedSource)
+            ? new RegExp(`\\b${escapeAddressPattern(previousAddressPart)}[,\\s]+${ukSuffixPat}\\b`, "i").test(combinedSource)
             : true;
           const unsupportedUkSuffix = isUkAddress && !explicitUkAddressSuffix;
           const isKnownStateOrCounty = Boolean(abbr) || /\b(?:county|province|state|prefecture)\b/i.test(lastSegCheck) || (isUkAddress && /shire$/i.test(lastLow));
-          if (isKnownStateOrCounty && lastSegCheck.length >= 3 && ((!hasFullInSource && !hasAbbrInSource && !matchedEmbeddedStateAbbr) || unsupportedUkSuffix) && lastLow !== "singapore" && !lastLow.includes("|")) {
+          if (isKnownStateOrCounty && lastSegCheck.length >= 3 && ((!hasFullInSource && !hasAbbrInSource && !matchedEmbeddedStateAbbr && !(isUkAddress && explicitUkAddressSuffix)) || unsupportedUkSuffix) && lastLow !== "singapore" && !lastLow.includes("|")) {
             addrPartsCheck.pop();
             cleanedAddr = addrPartsCheck.join(", ");
             aiResult.data.state = "Not Available";
             aiStateReason = "No State/County/Province in address";
+          } else if (isUkAddress && isKnownStateOrCounty && explicitUkAddressSuffix && String(aiResult.data.state || "").toLowerCase() !== "available") {
+            aiResult.data.state = "Available";
+            aiStateReason = `${lastSegCheck} (County)`;
           }
         }
         aiResult.data.companyAddress = cleanedAddr;
