@@ -978,9 +978,9 @@
     // Check toll-free prefixes before stripping punctuation (handles +1 (800), (800), 1-833, 0800, 0808, 0500, 00800, 1800, 1860, 0120, 400)
     if (
       /^(?:\+?1[-.\s]?)?\(?(?:800|888|877|866|855|844|833)\)?[-.\s]?\d/.test(phone) ||
-      /^(?:0800|0808|0500|00800|1800|1860|0120|400)[-.\s]?\d/.test(phone) ||
+      /^(?:0800|0808|0500|00800|1800|1850|1890|1860|0120|400)[-.\s]?\d/.test(phone) ||
       /^1?(?:800|888|877|866|855|844|833)\d{7}$/.test(rawDigits) ||
-      /^(?:0800|0808|0500|00800|1800|1860|0120)\d{5,}$/.test(rawDigits)
+      /^(?:0800|0808|0500|00800|1800|1850|1890|1860|0120)\d{5,}$/.test(rawDigits)
     ) {
       return "";
     }
@@ -1001,6 +1001,7 @@
     //  (b) total digits exceed the country's domestic number length (so local numbers starting with 91/44/65/61 are never corrupted)
     const minLenWithCode = (code) => {
       if (code === "1") return 11; // USA, Canada
+      if (code === "7") return 12; // Russia, Kazakhstan (avoid stripping local mobile prefixes)
       if (code === "65") return 10; // Singapore
       if (code === "60" || code === "64" || code === "66" || code === "353") return 10; // Malaysia, New Zealand, Thailand, Ireland
       if (code === "27" || code === "44" || code === "61" || code === "92" || code === "852" || code === "853" || code === "886" || code === "971") return 11; // ZA, UK, AU, PK, HK, MO, TW, UAE
@@ -1041,7 +1042,10 @@
     }
 
     // Final toll-free check on cleaned digits (catches +44 800..., +49 800..., +1 800..., 400...)
-    if (/^(?:800|888|877|866|855|844|833)\d{6,7}$/.test(phone) || /^(?:400|1800|1860)\d{6,}$/.test(phone)) {
+    if (
+      /^(?:800|888|877|866|855|844|833)\d{6,7}$/.test(phone) ||
+      /^(?:400|1800|1850|1890|1860)\d{6,}$/.test(phone)
+    ) {
       return "";
     }
 

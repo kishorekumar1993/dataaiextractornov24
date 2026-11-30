@@ -527,8 +527,11 @@ async function runTestSuite() {
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("91234-56789", "India"), "9123456789");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+91 91234 56789", "India"), "9123456789");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("1800-123-4567", "India"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1850-123-456", "Ireland"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("1890 123 456", "Ireland"), "");
     // UK / Wales / England: +44 (0) stripped cleanly
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+44 (0) 1422 310800", "United Kingdom"), "1422310800");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("0044 20 7946 0958", "United Kingdom"), "2079460958");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("01873 852742", "Wales"), "1873852742");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("0800 123 4567", "England"), "");
     // Australia: 1300 kept, 1800 toll-free rejected, +61 (0) stripped
