@@ -786,25 +786,26 @@ const CrawlerEngine = (() => {
     const exact = PORTAL_BUSINESS_TYPES.find(p => p.toLowerCase() === str);
     if (exact) return exact;
 
-    // Semantic normalization to official portal dropdown options:
-    if (str.includes("manufactur")) return "Manufacturer";
-    if (str.includes("industrial service") || str.includes("industrial")) return "Industrial Services";
-    if (str.includes("export")) return "Exporter";
-    if (str.includes("trade") || str.includes("trading")) return "Trader";
-    if (str.includes("distribut")) return "Distributer";
-    if (str.includes("suppl")) return "Supplier";
-    if (str.includes("wholesale")) return "Wholesaler";
-
-    // Ineligible categories (marked Not Working):
     if (str.includes("retail") || str.includes("shopping") || str.includes("store") || str.includes("shop") || str.includes("ecommerce") || str.includes("e-commerce") || str.includes("marketplace")) {
       return "Online Shopping";
     }
     if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
       return "Restricted Site";
     }
-    if (str.includes("service")) {
+    if (str.includes("service") && !str.includes("industrial")) {
       return "Service Provider";
     }
+
+    // Semantic normalization to official portal dropdown options:
+    if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg)$/i.test(str) || str.includes("manufactur")) return "Manufacturer";
+    if (str.includes("industrial service")) return "Industrial Services";
+    if (str.includes("wholesale")) return "Wholesaler";
+    if (str.includes("distribut")) return "Distributer";
+    if (str.includes("export")) return "Exporter";
+    if (str.includes("trade") || str.includes("trading")) return "Trader";
+    if (str.includes("suppl")) return "Supplier";
+    if (str.includes("industrial")) return "Industrial Services";
+
     return "Other";
   }
 
@@ -812,6 +813,52 @@ const CrawlerEngine = (() => {
     if (!businessType) return false;
     const b = String(businessType).toLowerCase().trim();
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
+  }
+
+  function inferBusinessTypeFromText(html = "", crawledText = "") {
+    const text = `${String(html || "")} ${String(crawledText || "")}`
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+
+    if (!text.trim()) return "Other";
+
+    const scores = {
+      "Manufacturer": 0,
+      "Industrial Services": 0,
+      "Exporter": 0,
+      "Trader": 0,
+      "Distributer": 0,
+      "Supplier": 0,
+      "Wholesaler": 0,
+      "Online Shopping": 0,
+      "Service Provider": 0
+    };
+
+    const add = (type, pattern, points) => {
+      if (pattern.test(text)) scores[type] += points;
+    };
+
+    add("Manufacturer", /\b(?:manufacturers?|manufacturing|manufactured|factory|fabrication|producing|production (?:facility|company|plant)|we manufacture|our factory)\b/i, 6);
+    add("Manufacturer", /\b(?:mfg\.?|maker|built by|own (?:factory|manufacturing))\b/i, 4);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor))\b/i, 5);
+    add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 5);
+    add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 5);
+    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor)\b/i, 5);
+    add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 4);
+    add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 3);
+    add("Online Shopping", /\b(?:add to cart|buy now|checkout|online (?:shopping|store)|e-commerce|payment gateway)\b/i, 6);
+    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide (?:services?|solutions?))\b/i, 5);
+
+    let inferred = "Other";
+    let highest = 0;
+    for (const [type, score] of Object.entries(scores)) {
+      if (score > highest) {
+        highest = score;
+        inferred = type;
+      }
+    }
+    return highest > 0 ? inferred : "Other";
   }
 
   const ALLOWED_COUNTRIES = new Set([
@@ -953,11 +1000,27 @@ const CrawlerEngine = (() => {
     if (!data) return data;
     const rawType = String(data.businessType || "").trim();
     const currentStatus = data.websiteStatus || "Working";
+    const crawledText = Array.isArray(crawledPages)
+      ? crawledPages.map(page => `${page?.html || ""} ${page?.text || page?.textSnippet || ""}`).join(" ")
+      : "";
+    const inferredType = inferBusinessTypeFromText(html, crawledText);
+    const normalizedRawType = normalizeBusinessType(rawType);
+    const normalizedEvidenceType = normalizedRawType === "Other" ||
+      normalizedRawType === "Restricted Site" ||
+      normalizedRawType === "Online Shopping";
+    const correctedType = inferredType !== "Other" &&
+      (normalizedEvidenceType ||
+        inferredType === "Manufacturer" ||
+        inferredType === "Industrial Services" ||
+        isEligibleWorkingBusinessType(inferredType))
+      ? inferredType
+      : normalizedRawType;
+    data.businessType = correctedType;
 
     // Use Centralized RestrictionValidator if available
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.validateFinalQC) {
       const qcResult = RestrictionValidator.validateFinalQC(data, crawledPages, { initialHtml: html });
-      qcResult.businessType = normalizeBusinessType(rawType);
+      qcResult.businessType = normalizeBusinessType(correctedType);
       return applyUnsupportedCountryRule(qcResult);
     }
 
@@ -2794,14 +2857,12 @@ ${context.crawledText}
       const iCount = "3";
       const dCount = "3";
 
-      let bType = "Manufacturer";
-      const fullTxt = ((htmlSource || "") + " " + (ctx?.crawledText || "")).toLowerCase();
-      if (fullTxt.includes("manufactur") || fullTxt.includes("factory") || fullTxt.includes("machin") || fullTxt.includes("produc")) {
-        bType = "Manufacturer";
-      } else if (fullTxt.includes("wholesal") || fullTxt.includes("distribut")) {
-        bType = "Wholesaler";
-      } else if (fullTxt.includes("export")) {
-        bType = "Exporter";
+      const fallbackText = ((htmlSource || "") + " " + (ctx?.crawledText || ""));
+      let bType = inferBusinessTypeFromText(htmlSource, ctx?.crawledText || "");
+      if (bType === "Other" || bType === "Online Shopping") {
+        bType = /\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)
+          ? "Manufacturer"
+          : "Supplier";
       }
 
       const hasValidAddr = Boolean(cAddress && cAddress !== "Not Available" && cAddress.trim().length > 5 && /[a-zA-Z]/.test(cAddress));
@@ -4142,6 +4203,7 @@ ${context.crawledText}
     applyUnsupportedCountryRule,
     ELIGIBLE_WORKING_BUSINESS_TYPES,
     isEligibleWorkingBusinessType,
+    inferBusinessTypeFromText,
     applyBusinessTypeEligibilityRule,
     getHostname,
     parseDomain,

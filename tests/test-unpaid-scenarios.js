@@ -88,6 +88,23 @@ async function runUnpaidWebsiteTests() {
     assert(checked.notWorkingReason.includes("Ineligible Business Type"));
   });
 
+  await test("Business Type: Mixed and official classifications are normalized consistently", () => {
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Wholesale Trader"), "Wholesaler");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Industrial Manufacturer"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Authorized Distributor"), "Distributer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Retailer and Supplier"), "Online Shopping");
+  });
+
+  await test("Business Type: Crawled evidence corrects an incorrect AI classification", () => {
+    const data = {
+      websiteStatus: "Working",
+      businessType: "Supplier"
+    };
+    const html = `<html><body><h1>Precision Engineering Company</h1><p>We are a manufacturer and operate our own production factory.</p></body></html>`;
+    const checked = CrawlerEngine.applyBusinessTypeEligibilityRule(data, html);
+    assert.strictEqual(checked.businessType, "Manufacturer");
+  });
+
   // Rule 5: Hacking services
   await test("Rule 5: Hacking services or hacking information -> Not Working", async () => {
     const fetchFn = async (url) => {
