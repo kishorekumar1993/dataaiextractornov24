@@ -97,7 +97,8 @@ const AddressNormalizer = (() => {
 
   // Uncertain / Ambiguous abbreviations that MUST be preserved as-is without guessing
   const UNCERTAIN_PRESERVE = new Set([
-    "apo", "fpo", "dpo", "hq", "n/a", "co", "corp", "inc", "ltd", "llc", "llp", "gmbh", "plc"
+    "apo", "fpo", "dpo", "hq", "n/a", "co", "corp", "inc", "ltd", "llc", "llp", "gmbh", "plc",
+    "midc", "sez", "gst", "cin"
   ]);
 
   const INDIAN_STATES = {

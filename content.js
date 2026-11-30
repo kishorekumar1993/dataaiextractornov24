@@ -164,10 +164,20 @@
     if (!str || typeof str !== "string") return false;
     const clean = str.trim();
     if (/^\d+$/.test(clean)) return false; // reject pure numbers/IDs like "538611", "538613"
-    if (/^https?:\/\//i.test(clean)) return true;
-    if (/^www\.[a-z0-9-]+/i.test(clean)) return true;
-    if (/[a-z0-9-]+\.(?:com|org|net|co|io|biz|info|us|uk|ca|in|de|cn|jp|fr|au|nl|ru|tw|hk|site|online|tech|co\.uk)\b/i.test(clean)) return true;
-    return false;
+    if (/\s/.test(clean) || /[\u0000-\u001f]/.test(clean)) return false;
+    try {
+      const normalized = /^https?:\/\//i.test(clean) ? clean : "http://" + clean;
+      const url = new URL(normalized);
+      if (!["http:", "https:"].includes(url.protocol)) return false;
+      const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+      if (!hostname.includes(".") || /^\d+$/.test(hostname)) return false;
+      if (!/^(?:localhost|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/i.test(hostname)) {
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function isVisibleTextInput(el) {
@@ -388,6 +398,13 @@
       targetUrl = targetUrl.trim();
       if (!/^https?:\/\//i.test(targetUrl) && targetUrl.includes(".")) {
         targetUrl = "http://" + targetUrl;
+      }
+      try {
+        const target = new URL(targetUrl);
+        target.hash = "";
+        targetUrl = target.href.replace(/\/$/, "");
+      } catch (_) {
+        targetUrl = "";
       }
     }
     if (!isValidUrlOrDomain(targetUrl)) {

@@ -1021,6 +1021,20 @@ const CrawlerEngine = (() => {
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.validateFinalQC) {
       const qcResult = RestrictionValidator.validateFinalQC(data, crawledPages, { initialHtml: html });
       qcResult.businessType = normalizeBusinessType(correctedType);
+      if (
+        currentStatus === "Working" &&
+        (normalizedRawType === "Online Shopping" || normalizedRawType === "Service Provider" || normalizedRawType === "Other") &&
+        (
+          qcResult.websiteStatus === "Working" ||
+          String(qcResult.notWorkingReason || qcResult.nonWorkingReason || "").includes("Ineligible Business Type")
+        )
+      ) {
+        const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
+        qcResult.websiteStatus = "Not Working";
+        qcResult.notWorkingReason = reason;
+        qcResult.nonWorkingReason = reason;
+        qcResult.businessType = normalizeBusinessType(correctedType);
+      }
       return applyUnsupportedCountryRule(qcResult);
     }
 

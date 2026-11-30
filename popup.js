@@ -84,10 +84,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!str || typeof str !== "string") return false;
     const clean = str.trim();
     if (/^\d+$/.test(clean)) return false; // reject pure numbers/IDs like "538611", "538613"
-    if (/^https?:\/\//i.test(clean)) return true;
-    if (/^www\.[a-z0-9-]+/i.test(clean)) return true;
-    if (/[a-z0-9-]+\.(?:com|org|net|co|io|biz|info|us|uk|ca|in|de|cn|jp|fr|au|nl|ru|tw|hk|site|online|tech|co\.uk)\b/i.test(clean)) return true;
-    return false;
+    if (/\s/.test(clean) || /[\u0000-\u001f]/.test(clean)) return false;
+    try {
+      const normalized = /^https?:\/\//i.test(clean) ? clean : "http://" + clean;
+      const url = new URL(normalized);
+      if (!["http:", "https:"].includes(url.protocol)) return false;
+      const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+      if (!hostname.includes(".") || /^\d+$/.test(hostname)) return false;
+      if (!/^(?:localhost|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/i.test(hostname)) {
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function normalizeTargetUrl(str) {
+    if (!isValidUrlOrDomain(str)) return "";
+    const clean = str.trim();
+    try {
+      const url = new URL(/^https?:\/\//i.test(clean) ? clean : "http://" + clean);
+      url.hash = "";
+      return url.href.replace(/\/$/, "");
+    } catch (_) {
+      return "";
+    }
   }
 
   // Initialize Queue Manager
@@ -717,9 +739,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
       // Delegate full crawl & AI extraction to background service worker so closing popup does not abort it
-      let activeCrawlUrl = isPortalDetected ? portalTargetUrl : (currentTab ? currentTab.url : "");
-      if (!/^https?:\/\//i.test(activeCrawlUrl)) {
-        activeCrawlUrl = "http://" + activeCrawlUrl;
+      let activeCrawlUrl = isPortalDetected ? normalizeTargetUrl(portalTargetUrl) : (currentTab ? currentTab.url : "");
+      if (!activeCrawlUrl) {
+        throw new Error("Please enter a valid website URL in the Website Name field.");
       }
 
       updateProgress(20, "Crawling & Analyzing in Background...", activeCrawlUrl);
