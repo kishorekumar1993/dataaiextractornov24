@@ -938,7 +938,7 @@ const CrawlerEngine = (() => {
     "tt": "Trinidad And Tobago", "tn": "Tunisia", "tr": "Turkey", "com.tr": "Turkey",
     "tm": "Turkmenistan", "tv": "Tuvalu", "ug": "Uganda", "ua": "Ukraine", "com.ua": "Ukraine",
     "ae": "United Arab Emirates", "com.ae": "United Arab Emirates",
-    "uk": "United Kingdom", "co.uk": "United Kingdom", "us": "United States Of America",
+    "uk": "United Kingdom", "co.uk": "United Kingdom", "wales": "Wales", "cymru": "Wales", "us": "United States Of America",
     "uy": "Uruguay", "com.uy": "Uruguay", "uz": "Uzbekistan", "vu": "Vanuatu", "va": "Vatican City",
     "ve": "Venezuela", "com.ve": "Venezuela", "vn": "Vietnam", "com.vn": "Vietnam",
     "ye": "Yemen", "zm": "Zambia", "zw": "Zimbabwe"
@@ -1893,10 +1893,9 @@ FIELD RULES:
     - LINKED SOCIAL (FACEBOOK/LINKEDIN) TITLE & SLUG: If the website text/footer/header only shows a short/trade name without a legal suffix (Inc, LLC, Ltd, Corp, etc.), check the linked on-site Facebook/LinkedIn URL slug or page title in LINKED SOCIAL PROFILES for the full legal company name (preserving "&" if present in the brand/title).
     - OFFICIAL ENGLISH VERSION PRIORITY: If an official English version of the site (/en or en. subdomain) is crawled alongside a non-English page, ALWAYS prefer the official English company name and English address from the English page (e.g. "PAT NBK CO., LTD." -> "Pat Nbk Company, Limited") instead of translating the non-English name/address yourself.
 5. "countryName": Full official English name in Title Case. Always use "United States Of America" (never "USA"/"United States"), "United Arab Emirates", etc.
-   - UK / LOCALITY RULE (STRICT 3-CASE ORDER):
-     (1) If "England", "Wales", "Scotland", or "Northern Ireland" IS explicitly mentioned in the physical address (IGNORE legal boilerplate like "Registered in England No. ..." or "Registered in England and Wales"), you MUST use that constituent country (e.g. "England") as "countryName".
-     (2) If "United Kingdom" or "UK" IS explicitly mentioned on the website or in LINKED SOCIAL PROFILES, and "England"/"Wales"/"Scotland"/"Northern Ireland" is NOT in the physical address, you MUST use "United Kingdom" (NEVER replace "United Kingdom" with "England" from "Registered in England").
-     (3) ONLY if NEITHER "United Kingdom"/"UK" NOR "England"/"Wales"/"Scotland"/"Northern Ireland" is available on the website or social media, infer the constituent country/locality (e.g. "England") from the city and state/county name.
+   - UK & WALES COUNTRY RULE (STRICT):
+     * If "Wales" (or "South Wales", "North Wales", "Mid Wales", "West Wales") is available in the physical address (or both UK and Wales are available), you MUST use "Wales" as "countryName".
+     * ELSE for any other United Kingdom / British company (including England, Scotland, Northern Ireland, or generic UK), you MUST use "United Kingdom" (UK only). NEVER use "England", "Scotland", or "Northern Ireland" as countryName — use "United Kingdom" unless "Wales" is explicitly available in the physical address!
 
 6. "companyAddress" — HEADQUARTERS (HQ) ABSOLUTE PRIORITY & Source Selection:
    - HEADQUARTERS IS ALWAYS TOP PRIORITY: The physical HQ (Headquarters) address is always first priority over any Factory, Plant, Works, Manufacturing Facility, Workshop, Warehouse, Distribution Center, Branch Office, Regional Office, Sales Office, Service Center, Showroom, or Registered Office.
@@ -2000,7 +1999,7 @@ ${context.crawledText}
       /,?\s*\bP\.?R\.?C\.?\s*$/i,
       /,?\s*\bU\.?S\.?A\.?\s*$/i,
       /,?\s*\bUnited\s+States(?:\s+Of\s+America)?\s*$/i,
-      /,?\s*\b(?:United\s+Kingdom|Great\s+Britain|U\.?K\.?|England|Scotland|(?<!\bNew\s+South\s+)Wales|Northern\s+Ireland)\s*$/i
+      /,?\s*\b(?:United\s+Kingdom|Great\s+Britain|U\.?K\.?|England|Scotland|(?<!\bNew\s+)(?:(?:South|North|Mid|West)\s+)?Wales|Northern\s+Ireland)\s*$/i
     ];
     for (let pass = 0; pass < 2; pass++) {
       for (const pat of countryPatterns) {
@@ -2010,7 +2009,8 @@ ${context.crawledText}
         const escapedCountry = String(countryName).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (escapedCountry) {
           const prefixGuard = /^australia$/i.test(String(countryName).trim()) ? "(?<!\\bWestern\\s+)(?<!\\bSouth\\s+)" : "";
-          addr = addr.replace(new RegExp(`,?\\s*${prefixGuard}\\b${escapedCountry}\\b\\s*$`, "i"), "");
+          const walesGuard = /^wales$/i.test(String(countryName).trim()) ? "(?:(?:South|North|Mid|West)\\s+)?" : "";
+          addr = addr.replace(new RegExp(`,?\\s*${prefixGuard}\\b${walesGuard}${escapedCountry}\\b\\s*$`, "i"), "");
         }
       }
     }
@@ -2025,7 +2025,8 @@ ${context.crawledText}
       const escapedCountry = String(countryName).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (escapedCountry) {
         const prefixGuard = /^australia$/i.test(String(countryName).trim()) ? "(?<!\\bWestern\\s+)(?<!\\bSouth\\s+)" : "";
-        addr = addr.replace(new RegExp(`,?\\s*${prefixGuard}\\b${escapedCountry}\\b[\\s,.]*$`, "i"), "");
+        const walesGuard = /^wales$/i.test(String(countryName).trim()) ? "(?:(?:South|North|Mid|West)\\s+)?" : "";
+        addr = addr.replace(new RegExp(`,?\\s*${prefixGuard}\\b${walesGuard}${escapedCountry}\\b[\\s,.]*$`, "i"), "");
       }
     }
     if (String(countryName || "").trim().toLowerCase() === "canada") {
@@ -3018,24 +3019,49 @@ ${context.crawledText}
           aiResult.data.countryName = "Ireland";
         }
       }
-      // UK locality rule:
-      // (1) If England/Scotland/Wales/Northern Ireland appears in physical address or Contact/crawledText -> use that constituent country
-      //     (even if Gemini returned "United Kingdom" OR wrongly guessed "England" for a Wales/Scotland address!)
-      // (2) Ignore legal registration boilerplate ("Registered in England No. ...", "Registered in England and Wales")
-      // (3) Otherwise if UK/United Kingdom is mentioned -> keep "United Kingdom"
+      // UK & Wales country rule:
+      // If in website / address UK and Wales are available -> take "Wales"
+      // Else -> take "United Kingdom" only (never "England", "Scotland", or "Northern Ireland")
       if (context && context.crawledText) {
         const rawAddrForUk = String(aiResult.data.companyAddress || "");
         const contactUkText = contactPages.map(p => p.textSnippet || "").join("\n");
-        const ukConstituentRe = /(?<!\bNew\s+)(?<!\bNew\s+South\s+)(?<!\bRegistered\s+in\s+)\b(England|Scotland|Wales|Northern\s+Ireland)\b(?!\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way|No\.?|Number|&|and\s+Wales)\b)/i;
-        const ukLocalityMatch = rawAddrForUk.match(ukConstituentRe) || contactUkText.match(ukConstituentRe) || context.crawledText.match(ukConstituentRe);
-        const hasUkMention = /\b(?:United\s+Kingdom|U\.?K\.?)\b/i.test(context.crawledText);
+        const footerUkText = contactPages.map(p => p.footerText || "").join("\n") + "\n" + (mainFooter || "");
+        const mapUkText = [
+          ...contactPages.flatMap(p => p.mapAddresses || []),
+          ...(mainMapAddresses || [])
+        ].join("\n");
+        const fbUkText = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).join("\n");
         const cLow = String(aiResult.data.countryName || "").trim().toLowerCase();
-        const isUkFamily = /^(?:united\s+kingdom|uk|england|scotland|wales|northern\s+ireland)$/.test(cLow);
-        if (isUkFamily && ukLocalityMatch && ukLocalityMatch[1]) {
-          const loc = ukLocalityMatch[1].trim().toLowerCase();
-          aiResult.data.countryName = loc === "northern ireland" ? "Northern Ireland" : loc.charAt(0).toUpperCase() + loc.slice(1);
-        } else if (/^(?:england|scotland|wales|northern\s+ireland)$/.test(cLow) && !ukLocalityMatch && hasUkMention) {
-          aiResult.data.countryName = "United Kingdom";
+        const isUkFamily = /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow) ||
+          /\.co\.uk|\.org\.uk|\.gov\.uk|\.ac\.uk|\.wales|\.cymru|\.uk\b/i.test(cleanUrl || "") ||
+          /\b(?:United\s+Kingdom|U\.?K\.?|Great\s+Britain)\b/i.test(context.crawledText) ||
+          /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawAddrForUk || context.crawledText);
+
+        if (isUkFamily) {
+          // Check if Wales is available in the physical address / contact / map / footer / social
+          // (exclude Australian "New South Wales", legal registration boilerplate like "Registered in England and Wales", and street names like "Wales Road")
+          const checkWalesInAddress = (txt) => {
+            if (!txt) return false;
+            const stripped = String(txt)
+              .replace(/\bNew\s+South\s+Wales\b/gi, "")
+              .replace(/\bRegistered\s+in\s+(?:England\s+and\s+)?Wales\b/gi, "")
+              .replace(/\bPrince\s+of\s+Wales\b/gi, "")
+              .replace(/\bWales\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way|Court|Ct|Parkway|Pkwy|Close|Crescent|Walk|Place)\b/gi, "");
+            return /\b(?:(?:South|North|Mid|West)\s+)?Wales\b/i.test(stripped);
+          };
+
+          const hasWalesInAddress = checkWalesInAddress(rawAddrForUk) ||
+            checkWalesInAddress(contactUkText) ||
+            checkWalesInAddress(footerUkText) ||
+            checkWalesInAddress(mapUkText) ||
+            checkWalesInAddress(fbUkText) ||
+            checkWalesInAddress(context.crawledText);
+
+          if (hasWalesInAddress) {
+            aiResult.data.countryName = "Wales";
+          } else {
+            aiResult.data.countryName = "United Kingdom";
+          }
         }
       }
       if (aiResult.data.companyName && aiResult.data.companyName !== "Not Available") {
