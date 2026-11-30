@@ -390,8 +390,35 @@ const AddressNormalizer = (() => {
       return normalizedTokens.join(" ");
     });
 
+    // Deduplicate adjacent or repeated identical/equivalent address segments (e.g. "1501 South 55th Court, 1501 S 55th Ct" -> "1501 South 55th Court")
+    const normKey = (s) => String(s || "")
+      .toLowerCase()
+      .replace(/\b(street|st\.?)\b/g, "street")
+      .replace(/\b(road|rd\.?)\b/g, "road")
+      .replace(/\b(avenue|ave\.?)\b/g, "avenue")
+      .replace(/\b(drive|dr\.?)\b/g, "drive")
+      .replace(/\b(court|ct\.?)\b/g, "court")
+      .replace(/\b(boulevard|blvd\.?)\b/g, "boulevard")
+      .replace(/\b(lane|ln\.?)\b/g, "lane")
+      .replace(/\b(highway|hwy\.?)\b/g, "highway")
+      .replace(/\b(south|s\.?)\b/g, "south")
+      .replace(/\b(north|n\.?)\b/g, "north")
+      .replace(/\b(east|e\.?)\b/g, "east")
+      .replace(/\b(west|w\.?)\b/g, "west")
+      .replace(/[^a-z0-9]/g, "");
+
+    const dedupedSegments = [];
+    const seenSegKeys = new Set();
+    for (const seg of normalizedSegments) {
+      if (!seg || !seg.trim()) continue;
+      const key = normKey(seg);
+      if (key && seenSegKeys.has(key)) continue;
+      if (key) seenSegKeys.add(key);
+      dedupedSegments.push(seg.trim());
+    }
+
     // Rejoin segments with original commas
-    let result = normalizedSegments.filter(Boolean).join(", ");
+    let result = dedupedSegments.filter(Boolean).join(", ");
 
     // Clean up spacing around punctuation while preserving tight hyphens (like Barton-Le-Clay) and spaced hyphens (like Phase - II)
     result = result.replace(/\s*,\s*/g, ", ")

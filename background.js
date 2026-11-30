@@ -3,8 +3,68 @@ importScripts("companyNormalizer.js", "addressNormalizer.js", "restrictionValida
 
 const CRAWL_CACHE_VERSION = (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getManifest === "function")
   ? `v${chrome.runtime.getManifest().version}`
-  : "v1.0.33";
+  : "v1.0.35";
 const CRAWL_CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function setupDeclarativeRules() {
+  if (typeof chrome !== "undefined" && chrome.declarativeNetRequest && chrome.declarativeNetRequest.updateDynamicRules) {
+    try {
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: [1001, 1002],
+        addRules: [
+          {
+            id: 1001,
+            priority: 1,
+            action: {
+              type: "modifyHeaders",
+              requestHeaders: [
+                {
+                  header: "User-Agent",
+                  operation: "set",
+                  value: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+                },
+                {
+                  header: "Accept-Language",
+                  operation: "set",
+                  value: "en-US,en;q=0.9"
+                }
+              ]
+            },
+            condition: {
+              urlFilter: "||facebook.com/",
+              resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "other"]
+            }
+          },
+          {
+            id: 1002,
+            priority: 1,
+            action: {
+              type: "modifyHeaders",
+              requestHeaders: [
+                {
+                  header: "User-Agent",
+                  operation: "set",
+                  value: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+                },
+                {
+                  header: "Accept-Language",
+                  operation: "set",
+                  value: "en-US,en;q=0.9"
+                }
+              ]
+            },
+            condition: {
+              urlFilter: "||fb.com/",
+              resourceTypes: ["main_frame", "sub_frame", "xmlhttprequest", "other"]
+            }
+          }
+        ]
+      });
+    } catch (err) {
+      console.warn("Failed to configure declarativeNetRequest rules for Facebook:", err);
+    }
+  }
+}
 
 const queueManager = new CrawlerQueueManager({
   concurrency: 1,
@@ -13,6 +73,7 @@ const queueManager = new CrawlerQueueManager({
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   console.log(`Site Intelligence Crawler Extension ${details?.reason || "installed/updated"} (${CRAWL_CACHE_VERSION}).`);
+  await setupDeclarativeRules();
 
   // Set default settings if not already present
   const res = await chrome.storage.local.get(["geminiModel", "fallbackModel", "crawlDepth", "concurrency", "interRequestDelayMs"]);
@@ -46,6 +107,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 // Initialize queue once when service worker wakes up, applying stored concurrency/delay settings
 const queueReady = (async () => {
+  await setupDeclarativeRules();
   await queueManager.init();
   await queueManager.pruneStaleCompleted(CRAWL_CACHE_VERSION, CRAWL_CACHE_TTL_MS);
   try {
@@ -215,15 +277,23 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 if (id === tabId && info.status === "complete") {
                   clearTimeout(timer);
                   chrome.tabs.onUpdated.removeListener(onUpdated);
-                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 1600 : 800); // allow SPA / Maps card hydration
+                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 1600 : (/(?:facebook\.com|fb\.com)/i.test(url) ? 2200 : 800)); // allow SPA / Maps card / Facebook hydration
                 }
               };
               chrome.tabs.onUpdated.addListener(onUpdated);
             });
             const [res] = await chrome.scripting.executeScript({
               target: { tabId },
-              func: async (isMapsUrl) => {
-                if (!isMapsUrl) {
+              func: async (isMapsUrl, isFbUrl) => {
+                if (isFbUrl) {
+                  for (let i = 0; i < 15; i++) {
+                    const text = (document.body && document.body.innerText ? document.body.innerText : "");
+                    if (/(?:intro|about|united states|\+\d|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|court|ct)\b)/i.test(text) && text.length >= 400) {
+                      break;
+                    }
+                    await new Promise(r => setTimeout(r, 200));
+                  }
+                } else if (!isMapsUrl) {
                   // Wait briefly for SPA hydration if body text is still empty
                   for (let i = 0; i < 8; i++) {
                     const len = (document.body && document.body.innerText ? document.body.innerText.trim().length : 0);
@@ -233,7 +303,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 }
                 return document.documentElement ? document.documentElement.outerHTML : "";
               },
-              args: [/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))]
+              args: [
+                /google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)),
+                /(?:facebook\.com|fb\.com)/i.test(url)
+              ]
             });
             return res && res.result ? res.result : "";
           } catch (_) {

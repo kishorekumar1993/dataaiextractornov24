@@ -477,7 +477,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "43709 Summerhill Road Dublin, Huron East, Ontario");
+    assert.strictEqual(res.data.companyAddress, "43709 Summerhill Road, Dublin, Huron East, Ontario");
     assert.strictEqual(res.data.state, "Available");
     assert.strictEqual(res.data.city, "Available");
   });
@@ -1306,7 +1306,7 @@ while(x=eval(x));}hiveware_enkoder();
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "2610 Harry Wurzbach Road San Antonio, Texas");
+    assert.strictEqual(res.data.companyAddress, "2610 Harry Wurzbach Road, San Antonio, Texas");
   });
 
   // 37. kruzinc.com (USA): Preserves comma in "Knox, Indiana" from Contact/Footer ("Knox , IN 46534") despite "Knox Indiana" in page title
@@ -1493,6 +1493,180 @@ while(x=eval(x));}hiveware_enkoder();
       })
     });
     assert.strictEqual(res.data.companyAddress, "2842 East Business Highway 30, Columbia City, Indiana");
+  });
+
+  // 42. reelcraft.com (USA): Recovers FB address via embedded Google Maps link query in FB HTML
+  await test("reelcraft.com (USA): Recovers FB address via embedded Google Maps link query in FB HTML", async () => {
+    const homeHtml = `<html><body>
+      <h1>Reelcraft Industries, Inc.</h1>
+      <a href="/general-contact/">Contact</a>
+      <a href="https://www.facebook.com/reelcraft.industries">Facebook</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>Global Corporate Headquarters<br>2842 E. Business Hwy. 30<br>Columbia City, IN 46725</p>
+      <p>feedback@reelcraft.com</p>
+    </body></html>`;
+    const fbHtml = `<html><head><title>Reelcraft Industries | Facebook</title></head>
+      <body><a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fmaps.google.com%2Fmaps%3Fq%3D41.13901100%2C-85.43640600%282842+E+Business+30%2C+Columbia+City%2C+IN%2C+United+States%2C+Indiana%29&hl=en">Map</a></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.reelcraft-maplink-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("facebook.com")) return makeHtmlResponse(fbHtml, u);
+        if (u.includes("general-contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Reelcraft Industries, Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "2842 East Business Highway 30 Columbia City, Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "feedback@reelcraft.com",
+        secondaryEmailId: "",
+        phoneNumber: "2602488188",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2842 East Business Highway 30, Columbia City, Indiana");
+  });
+
+  // 43. kruzinc.com (USA): Recovers full comma formatting (Road, Knox, Indiana) from FB Comet JSON
+  await test("kruzinc.com (USA): Recovers Road, Knox, Indiana from linked FB Comet JSON", async () => {
+    const homeHtml = `<html><body>
+      <h1>Kruz Inc.</h1>
+      <a href="https://www.facebook.com/kruztrailers/">Facebook</a>
+      <a href="/contact">Contact</a>
+      <footer>1201 W Culver Rd<br>Knox, IN 46534</footer>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>1201 W Culver Rd<br>Knox , IN 46534<br>US</p>
+      <p>acollins@kruzinc.com</p>
+    </body></html>`;
+    const fbHtml = `<html><head><title>Kruz Inc. | Facebook</title></head>
+      <body><script type="application/json">{"require":[["ProfileCometTileContextListViewItem",{"associated_page_id":"499655953419315","text":"1201 W Culver Rd, Knox, IN, United States, Indiana"}]]}</script></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://kruzinc-comet-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("facebook.com")) return makeHtmlResponse(fbHtml, u);
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Kruz Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "1201 West Culver Road Knox Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "acollins@kruzinc.com",
+        secondaryEmailId: "",
+        phoneNumber: "5747726673",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "1201 West Culver Road, Knox, Indiana");
+  });
+
+  // 44. HQ Priority: Factory vs Corporate Headquarters on Contact Page
+  await test("HQ Priority: Strictly selects Corporate Headquarters address over Factory/Plant", async () => {
+    const homeHtml = `<html><body>
+      <h1>Industrial Equipment Corp</h1>
+      <a href="/contact">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h2>Our Locations</h2>
+      <div class="facility">
+        <h3>Factory:</h3>
+        <p>500 Industrial Parkway<br>Akron, OH 44301</p>
+        <p>Tel: 330-555-0100</p>
+      </div>
+      <div class="facility">
+        <h3>Corporate Headquarters:</h3>
+        <p>100 Main Street, Suite 500<br>Chicago, IL 60601</p>
+        <p>Tel: 312-555-0200</p>
+      </div>
+      <p>info@industrialequip.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.industrial-hq-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Industrial Equipment Corporation",
+        countryName: "United States Of America",
+        companyAddress: "500 Industrial Parkway, Akron, Ohio", // AI picked factory first
+        state: "Available",
+        city: "Available",
+        emailId: "info@industrialequip.com",
+        secondaryEmailId: "",
+        phoneNumber: "3305550100",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "100 Main Street, Suite 500, Chicago, Illinois");
+    assert.strictEqual(res.data.phoneNumber, "3125550200");
+  });
+
+  // 45. HQ Priority: Branch Office vs Head Office with landline phone
+  await test("HQ Priority: Strictly selects Head Office over Branch Office and recovers HQ phone", async () => {
+    const homeHtml = `<html><body>
+      <h1>Global Automation Ltd</h1>
+      <a href="/contact-us">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <div class="location">
+        <h3>Branch Office:</h3>
+        <p>12 Market Street, Leeds, LS1 6BG</p>
+        <p>Tel: 0113 555 0199</p>
+      </div>
+      <div class="location">
+        <h3>Head Office:</h3>
+        <p>45 Victoria Embankment, London, EC4Y 0JP</p>
+        <p>Tel: 020 7123 4567</p>
+      </div>
+      <p>sales@globalautomation.co.uk</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.global-automation-hq-test.co.uk/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Global Automation Limited",
+        countryName: "United Kingdom",
+        companyAddress: "12 Market Street, Leeds", // AI picked branch
+        state: "Available",
+        city: "Available",
+        emailId: "sales@globalautomation.co.uk",
+        secondaryEmailId: "",
+        phoneNumber: "01135550199",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "45 Victoria Embankment, London");
+    assert.strictEqual(res.data.phoneNumber, "02071234567");
   });
 
   console.log("==========================================================");
