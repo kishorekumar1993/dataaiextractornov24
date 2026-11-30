@@ -1929,8 +1929,8 @@ FIELD RULES:
    - Non-capital cities & ordinary municipalities alone (e.g. Manchester, Birmingham, Milton Keynes, Shenzhen, Pune, Sydney, Auckland, Durban, or Taiwan's New Taipei City, Taoyuan, Taichung, Kaohsiung, Tainan, Hsinchu City, Chiayi City, Keelung, and old merged Hsien) -> "Not Available" unless a State/County/Province/Prefecture/Capital is also present. (In Taiwan, only the 13 active Counties — Changhua, Chiayi, Hsinchu, Hualien, Kinmen, Lienchiang, Miaoli, Nantou, Penghu, Pingtung, Taitung, Yilan, Yunlin County — and Taipei City capital qualify as State = "Available".)
 8. "city": Strictly "Available" or "Not Available".
    - QUALIFYING ONLY: Mark "Available" ONLY if the named place is an official incorporated City, Town (including UK/international towns and burghs), District, Municipality, or Country Capital. (If a country's capital is mentioned in the address, both City and State = "Available".)
-   - DISQUALIFYING (MUST BE "Not Available"): Hamlet, unincorporated community, census-designated place (CDP), village, suburb, exurb, neighborhood, residential colony, or industrial estate/park alone.
-   - POSTAL LOCALITY TRAP (CRITICAL): In postal/mailing addresses ("Street, Locality, State/Province ZIP"), the locality name before the State/Postcode is frequently a mailing-only hamlet, CDP, or unincorporated community rather than an incorporated municipality. NEVER assume a postal locality is a City by its position in the address! Verify its actual municipal status; if it is a hamlet, CDP, unincorporated community, village, suburb, exurb, or not a verified incorporated City/Town/District/Municipality, you MUST output "Not Available".
+   - DISQUALIFYING (MUST BE "Not Available"): Hamlet (especially New York / US postal hamlets such as Chappaqua, Ashville, Armonk, Melville, Jericho, Bedford Hills, etc.), unincorporated community, census-designated place (CDP), village, suburb, exurb, neighborhood, residential colony, or industrial estate/park alone.
+   - POSTAL LOCALITY TRAP (CRITICAL): In postal/mailing addresses ("Street, Locality, State/Province ZIP"), the locality name before the State/Postcode is frequently a mailing-only hamlet, CDP, or unincorporated community rather than an incorporated municipality. NEVER assume a postal locality is a City by its position in the address! First determine its actual legal municipal status in "cityReason"; if it is a hamlet, CDP, unincorporated community, village, suburb, exurb, or not a verified incorporated City/Town/District/Municipality, you MUST output "Not Available" for "city".
 9. "emailId" / "secondaryEmailId": Real business emails explicitly present in crawled text OR on linked on-site Facebook/LinkedIn profiles; never fabricate. Return "" if none. Priority for "emailId" (Primary): Contact Page top/main company or sales email > Footer/Header email. Put the second distinct business email (from Contact Page, Footer, other pages, or linked Facebook/LinkedIn) in "secondaryEmailId".
 10. "phoneNumber": Complete digits-only phone number matching the selected HQ address. Remove country code (+1, +44, +61, +91, +86, +886, etc.), special characters, spaces, and extensions. Do NOT take toll-free numbers (1800, 800, 888, 877, 866, 855, 844, 833, 0800, 0808, 400; note Australian 1300 is local-rate and valid). Do NOT output numbers starting with 0 (strip leading zeros). Prefer the main Office/Tel landline and pick the secondary direct/local phone if main is toll-free.
 11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Default to "3" for all three fields ("3" for 3 or more, "2" for 2, "1" for 1). Never output "0" unless all images are prohibited.
@@ -1999,7 +1999,7 @@ ${context.crawledText}
       /,?\s*\bP\.?R\.?C\.?\s*$/i,
       /,?\s*\bU\.?S\.?A\.?\s*$/i,
       /,?\s*\bUnited\s+States(?:\s+Of\s+America)?\s*$/i,
-      /,?\s*\b(?:United\s+Kingdom|Great\s+Britain|U\.?K\.?|England|Scotland|(?<!\bNew\s+)(?:(?:South|North|Mid|West)\s+)?Wales|Northern\s+Ireland)\s*$/i
+      /,?\s*\b(?:United\s+Kingdom|Great\s+Britain|U\.?K\.?|England|Scotland|(?<!\bNew\s+)(?:(?:South|North|Mid|West)\s+)?(?<!\bNew\s+South\s+)Wales|Northern\s+Ireland)\s*$/i
     ];
     for (let pass = 0; pass < 2; pass++) {
       for (const pat of countryPatterns) {
@@ -4031,6 +4031,29 @@ ${context.crawledText}
             const capName = capMatch[1].trim();
             aiStateReason = `${capName} (Capital)`;
             aiCityReason = `${capName} (Capital)`;
+          } else if (
+            String(aiResult.data.city || "").toLowerCase() === "available" &&
+            aiCityReason &&
+            /\b(?:hamlet|unincorporated|census-designated|cdp|village|suburb|exurb|neighborhood|neighbourhood|residential\s+colony|industrial\s+(?:estate|park)|no\s+official|not\s+official|not\s+an\s+official)\b/i.test(aiCityReason) &&
+            !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)
+          ) {
+            // If AI's own cityReason identifies a hamlet, CDP, village, suburb, or unincorporated community,
+            // never allow city to remain "Available".
+            aiResult.data.city = "Not Available";
+          } else if (
+            String(aiResult.data.city || "").toLowerCase() === "available" &&
+            context && context.crawledText
+          ) {
+            const addrPartsForHamlet = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
+            const locCandidate = addrPartsForHamlet.length >= 2 ? addrPartsForHamlet[addrPartsForHamlet.length - 2] : "";
+            if (locCandidate && locCandidate.length >= 3) {
+              const locEsc = locCandidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const hamletMentionRe = new RegExp(`(?:\\bhamlet\\s+of\\s+${locEsc}\\b|\\b${locEsc}\\s+(?:is\\s+a|hamlet|unincorporated\\s+community|census-designated\\s+place)\\b)`, "i");
+              if (hamletMentionRe.test(context.crawledText)) {
+                aiResult.data.city = "Not Available";
+                aiCityReason = `${locCandidate} (Hamlet / Unincorporated community)`;
+              }
+            }
           }
         }
       }

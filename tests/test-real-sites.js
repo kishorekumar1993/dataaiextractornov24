@@ -1669,6 +1669,38 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.phoneNumber, "02071234567");
   });
 
+  // 45. decorativehardwarestudio.com (USA): Hamlet (Chappaqua, NY) must be marked City = Not Available
+  await test("decorativehardwarestudio.com (USA): Hamlet (Chappaqua) overrides contradictory Available city to Not Available", async () => {
+    const html = `<html><body>
+      <h1>Decorative Hardware Studio</h1>
+      <p>180 Joan Corwin Way, Chappaqua, NY 10514</p>
+      <p>Email: dhshardware@gmail.com | Phone: 914-238-5251</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.decorativehardwarestudio.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Decorative Hardware Studio",
+        countryName: "United States Of America",
+        companyAddress: "180 Joan Corwin Way, Chappaqua, New York",
+        state: "Available",
+        city: "Available",
+        cityReason: "Chappaqua (Hamlet in Town of New Castle)",
+        emailId: "dhshardware@gmail.com",
+        secondaryEmailId: "",
+        phoneNumber: "9142385251",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.city, "Not Available");
+    assert.strictEqual(res.data.state, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
