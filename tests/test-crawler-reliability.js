@@ -560,6 +560,9 @@ async function runTestSuite() {
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("00000000", "United Kingdom"), "");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("1234567890", "United States Of America"), "");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("63086042106308604211", "United States Of America"), "");
+    assert.strictEqual(GeminiClient.normalizeCountryName("IND"), "India");
+    assert.strictEqual(GeminiClient.normalizeCountryName("BHARAT"), "India");
+    assert.strictEqual(GeminiClient.normalizeCountryName("Republic Of India"), "India");
   });
 
   console.log("\n==========================================================");

@@ -2043,6 +2043,32 @@ ${context.crawledText}
         return sep + (usStates[code.toUpperCase()] || code);
       });
     }
+    if (/^india$/i.test(String(countryName || "").trim()) || /\b(?:India|Republic of India|Bharat)\b/i.test(addr)) {
+      const indianStates = {
+        AP: "Andhra Pradesh", AR: "Arunachal Pradesh", AS: "Assam", BR: "Bihar",
+        CG: "Chhattisgarh", CT: "Chhattisgarh", GA: "Goa", GJ: "Gujarat",
+        HR: "Haryana", HP: "Himachal Pradesh", JH: "Jharkhand", KA: "Karnataka",
+        KL: "Kerala", MP: "Madhya Pradesh", MH: "Maharashtra", MN: "Manipur",
+        ML: "Meghalaya", MZ: "Mizoram", NL: "Nagaland", OR: "Odisha",
+        PB: "Punjab", RJ: "Rajasthan", SK: "Sikkim", TN: "Tamil Nadu",
+        TS: "Telangana", TR: "Tripura", UP: "Uttar Pradesh", UK: "Uttarakhand",
+        UA: "Uttarakhand", WB: "West Bengal",
+        AN: "Andaman and Nicobar Islands", CH: "Chandigarh", DH: "Dadra and Nagar Haveli and Daman and Diu",
+        DD: "Daman and Diu", DL: "Delhi", JK: "Jammu and Kashmir", LA: "Ladakh",
+        LD: "Lakshadweep", PY: "Puducherry"
+      };
+      addr = addr.replace(/\b(AP|AR|AS|BR|CG|CT|GA|GJ|HR|HP|JH|KA|KL|MP|MH|MN|ML|MZ|NL|OR|PB|RJ|SK|TN|TS|TR|UP|UK|UA|WB|AN|CH|DH|DD|DL|JK|LA|LD|PY)\b(?=\s*(?:,|$|\d{3}\s?\d{3}\b))/gi, (full, code) => {
+        return indianStates[code.toUpperCase()] || full;
+      });
+
+      // Remove duplicate abbreviation/expanded-name pairs produced by the source or AI.
+      for (const [code, expanded] of Object.entries(indianStates)) {
+        const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escapedExpanded = expanded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        addr = addr.replace(new RegExp(`\\b${escapedCode}\\b\\s*,\\s*${escapedExpanded}\\b`, "gi"), expanded);
+        addr = addr.replace(new RegExp(`\\b${escapedExpanded}\\b\\s*,\\s*${escapedCode}\\b`, "gi"), expanded);
+      }
+    }
     if (/australia/i.test(String(countryName || ""))) {
       const auStates = {
         NSW: "New South Wales", VIC: "Victoria", QLD: "Queensland",

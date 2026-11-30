@@ -23,6 +23,8 @@ const AddressNormalizer = (() => {
     "blvd": "Boulevard", "blvd.": "Boulevard",
     "dr": "Drive", "dr.": "Drive",
     "ln": "Lane", "ln.": "Lane",
+    "marg": "Marg", "marg.": "Marg",
+    "gali": "Gali", "gali.": "Gali",
     "ct": "Court", "ct.": "Court",
     "pl": "Place", "pl.": "Place",
     "cir": "Circle", "cir.": "Circle",
@@ -69,6 +71,7 @@ const AddressNormalizer = (() => {
     "plz": "Plaza", "plz.": "Plaza",
     "ctr": "Center", "ctr.": "Center", "ctre": "Centre", "ctre.": "Centre",
     "no": "Number", "no.": "Number",
+    "plot": "Plot", "plot.": "Plot",
     "vil": "Village", "vil.": "Village",
     "twp": "Township", "twp.": "Township",
     "subdist": "Subdistrict", "subdist.": "Subdistrict",
@@ -96,6 +99,21 @@ const AddressNormalizer = (() => {
   const UNCERTAIN_PRESERVE = new Set([
     "apo", "fpo", "dpo", "hq", "n/a", "co", "corp", "inc", "ltd", "llc", "llp", "gmbh", "plc"
   ]);
+
+  const INDIAN_STATES = {
+    AP: "Andhra Pradesh", AR: "Arunachal Pradesh", AS: "Assam", BR: "Bihar",
+    CG: "Chhattisgarh", CT: "Chhattisgarh", GA: "Goa", GJ: "Gujarat",
+    HR: "Haryana", HP: "Himachal Pradesh", JH: "Jharkhand", KA: "Karnataka",
+    KL: "Kerala", MP: "Madhya Pradesh", MH: "Maharashtra", MN: "Manipur",
+    ML: "Meghalaya", MZ: "Mizoram", NL: "Nagaland", OR: "Odisha",
+    PB: "Punjab", RJ: "Rajasthan", SK: "Sikkim", TN: "Tamil Nadu",
+    TS: "Telangana", TR: "Tripura", UP: "Uttar Pradesh", UK: "Uttarakhand",
+    UA: "Uttarakhand", WB: "West Bengal",
+    AN: "Andaman and Nicobar Islands", CH: "Chandigarh",
+    DH: "Dadra And Nagar Haveli And Daman And Diu", DD: "Daman And Diu",
+    DL: "Delhi", JK: "Jammu And Kashmir", LA: "Ladakh",
+    LD: "Lakshadweep", PY: "Puducherry"
+  };
 
   /**
    * Applies proper Title Case to an alphanumeric token while respecting
@@ -216,6 +234,14 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     addr = addr.replace(/,\s*\n/g, ", ").replace(/\n+/g, " ");
     addr = addr.replace(/[ \t]+/g, " ").trim();
+
+    // Expand Indian state/union-territory codes only in an Indian address context.
+    if (/^india$/i.test(String(options.countryName || "").trim()) || /\b(?:india|republic of india|bharat)\b/i.test(addr)) {
+      const codes = Object.keys(INDIAN_STATES).join("|");
+      addr = addr.replace(new RegExp(`\\b(${codes})\\b(?=\\s*(?:,|$|\\d{3}\\s?\\d{3}\\b))`, "gi"), (full, code) => {
+        return INDIAN_STATES[code.toUpperCase()] || full;
+      });
+    }
 
     // 1. Clean Chinese 號 character on building numbers (e.g. "No. 2號" -> "Number 2", "2號" -> "2")
     addr = addr.replace(/\bNo\.\s*(\d+)號/gi, "Number $1");

@@ -871,6 +871,11 @@
   }
 
   const COUNTRY_ALIASES = {
+    "in": "India",
+    "ind": "India",
+    "bharat": "India",
+    "hindustan": "India",
+    "republic of india": "India",
     "usa": "United States Of America",
     "u.s.a.": "United States Of America",
     "u.s.a": "United States Of America",

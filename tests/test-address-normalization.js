@@ -213,6 +213,22 @@ test("Protect US state Georgia, Highway numbers, and single-letter Block/Avenue 
   );
 });
 
+// 11. Indian address and state/territory expansion
+test("Expand Indian state codes and Indian administrative abbreviations", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Plot 45, MIDC Rd, Pune, MH 411019, India"),
+    "Plot 45, MIDC Road, Pune, Maharashtra"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("No. 12, Gali 5, Margao, GA, India"),
+    "Number 12, Gali 5, Margao, Goa"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Block 3, Sec 18, Gurugram, HR, India"),
+    "Block 3, Section 18, Gurugram, Haryana"
+  );
+});
+
 console.log("==========================================================");
 console.log(`  ADDRESS NORMALIZATION RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
 console.log("==========================================================");
