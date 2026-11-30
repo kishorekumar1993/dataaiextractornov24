@@ -1701,6 +1701,47 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.state, "Available");
   });
 
+  // 46. LinkedIn company page comma comparison: restores/preserves comma when LinkedIn has comma-separated address
+  await test("LinkedIn comma comparison: Corroborates LinkedIn company address and restores comma after street", async () => {
+    const homeHtml = `<html><body>
+      <h1>Acme Gear Inc.</h1>
+      <a href="/contact">Contact</a>
+      <a href="https://www.linkedin.com/company/acme-gear/">LinkedIn</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>2842 E. Business Hwy. 30<br>Columbia City, IN 46725</p>
+      <p>Email: sales@acmegear.com | Phone: 260-248-8188</p>
+    </body></html>`;
+    const linkedinHtml = `<html><head><title>Acme Gear Inc. | LinkedIn</title>
+      <script type="application/ld+json">{"@type":"Organization","name":"Acme Gear Inc.","address":{"@type":"PostalAddress","streetAddress":"2842 E Business 30","addressLocality":"Columbia City","addressRegion":"IN","postalCode":"46725","addressCountry":"US"}}</script>
+      </head><body><p>Headquarters: Columbia City, IN</p></body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.acmegear-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("linkedin.com")) return makeHtmlResponse(linkedinHtml, u);
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Acme Gear Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "2842 East Business Highway 30 Columbia City, Indiana",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@acmegear.com",
+        secondaryEmailId: "",
+        phoneNumber: "2602488188",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "2842 East Business Highway 30, Columbia City, Indiana");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

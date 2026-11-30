@@ -1904,7 +1904,7 @@ FIELD RULES:
      * If the Contact Page only shows a Branch Office, Regional Office, or Factory/Plant, but the Footer or About Us lists the Corporate Office / Headquarters / Head Office, YOU MUST SELECT THE CORPORATE OFFICE / HEADQUARTERS ADDRESS.
      * NEVER select a Branch, Factory, Plant, Works, Warehouse, Sales Office, or Registered Office if a Headquarters / Head Office / Corporate Office / Main Office address is available anywhere on the website.
      * The "phoneNumber" field MUST also be the phone number corresponding to the selected HQ address.
-   - STRICT PRIORITY ORDER: (1) Visible Contact Page – Primary Source + Embedded Map – Additional Address Verification Source (ABSOLUTE HIGHEST PRIORITY); (2) Visible Website Footer – Secondary Source (ONLY use Footer if Contact Page + Map have NO address, or if Footer explicitly has Corporate Office/HQ while Contact Page only lists a Registered/Branch Office); (3) A Facebook page linked directly from the company website is a corroboration source only. If its address clearly matches the website address, use it to verify/correct address component order and comma placement, and add only missing details that agree with the same location. Never let Facebook override a conflicting website HQ address or introduce a branch address; (4) Hidden JSON-LD / Schema metadata is ONLY a fallback — if visible Contact Page or Footer shows a different address, ALWAYS use the visible Contact Page / Footer address (JSON-LD often holds stale/outdated addresses).
+   - STRICT PRIORITY ORDER: (1) Visible Contact Page – Primary Source + Embedded Map – Additional Address Verification Source (ABSOLUTE HIGHEST PRIORITY); (2) Visible Website Footer – Secondary Source (ONLY use Footer if Contact Page + Map have NO address, or if Footer explicitly has Corporate Office/HQ while Contact Page only lists a Registered/Branch Office); (3) A Facebook or LinkedIn company page linked directly from the company website is a corroboration source only. If its address clearly matches the website address, use it to verify/correct address component order and comma placement, and add only missing details that agree with the same location. Never let Facebook or LinkedIn override a conflicting website HQ address or introduce a branch address; (4) Hidden JSON-LD / Schema metadata is ONLY a fallback — if visible Contact Page or Footer shows a different address, ALWAYS use the visible Contact Page / Footer address (JSON-LD often holds stale/outdated addresses).
    - Current Active Address Priority (CRITICAL): NEVER select former, historical, or previous addresses ("prior to", "formerly located at", "relocated from").
    - Contact Page, Footer and Map Address Comparison:
      * Scenario 1: All Three Addresses Are Identical -> Select Contact Page address.
@@ -2553,14 +2553,18 @@ ${context.crawledText}
         let sFbPhone = "";
         const sEmails = [];
         try {
-          if (/(?:facebook\.com|fb\.com)/i.test(sUrl)) {
+          const isFb = /(?:facebook\.com|fb\.com)/i.test(sUrl);
+          const isLinkedin = /linkedin\.com\/company/i.test(sUrl);
+          if (isFb || isLinkedin) {
             const sHeaders = {
               "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
               "Accept-Language": "en-US,en;q=0.9"
             };
-            try {
-              sHeaders["User-Agent"] = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
-            } catch (_) {}
+            if (isFb) {
+              try {
+                sHeaders["User-Agent"] = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+              } catch (_) {}
+            }
             let sHtml = "";
             if (fetchFn) {
               try {
@@ -2570,7 +2574,9 @@ ${context.crawledText}
                 }
               } catch (_) {}
             }
-            if ((!sHtml || sHtml.length < 5000 || !/ProfileCometTileContextListViewItem|maps\.google\.com[^\s"']*[?&]q=/i.test(sHtml) || /facebook\.com\/login|login_form/i.test(sHtml)) && typeof options.renderTabFallback === "function") {
+            const needsFbFallback = isFb && (!sHtml || sHtml.length < 5000 || !/ProfileCometTileContextListViewItem|maps\.google\.com[^\s"']*[?&]q=/i.test(sHtml) || /facebook\.com\/login|login_form/i.test(sHtml));
+            const needsLiFallback = isLinkedin && (!sHtml || sHtml.length < 3000 || (!/"streetAddress"/i.test(sHtml) && /authwall|linkedin\.com\/uas\/login|checkpoint/i.test(sHtml)));
+            if ((needsFbFallback || needsLiFallback) && typeof options.renderTabFallback === "function") {
               try {
                 const rendered = await options.renderTabFallback(sUrl);
                 if (rendered && rendered.length > 500) sHtml = rendered;
@@ -2584,22 +2590,24 @@ ${context.crawledText}
               const ogT = sHtml.match(/property=["']og:title["'][^>]*content=["']([^"']+)["']/i)
                 || sHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
               if (ogT && ogT[1] && !/^error$/i.test(ogT[1].trim())) {
-                sTitle = ogT[1].replace(/\s*\|\s*Facebook\s*$/i, "").trim();
+                sTitle = ogT[1].replace(/\s*\|\s*(?:Facebook|LinkedIn)\s*$/i, "").trim();
               }
-              // Facebook often exposes the business address in page metadata, Comet JSON,
-              // or embedded maps queries. Keep a small evidence excerpt for AI cross-checking.
+              // Facebook and LinkedIn often expose the business address in page metadata, JSON-LD,
+              // Comet JSON, or embedded maps queries. Keep a small evidence excerpt for AI cross-checking & comma comparison.
               const metaDescription = sHtml.match(/<meta\b[^>]*(?:name|property)=["'](?:description|og:description)["'][^>]*content=["']([^"']+)["'][^>]*>/i)?.[1] || "";
               const socialText = `${cleanHtmlToText(sHtml, false)}\n${cleanHtmlToText(metaDescription, false)}`;
               const addressLines = socialText.split(/[\r\n]+/)
                 .map(line => line.replace(/\s+/g, " ").trim())
                 .filter(line => line.length >= 8 && line.length <= 240 &&
-                  (/(?:address|location|located at)\s*[:\-]/i.test(line) ||
+                  !/(?:sign\s+in|join\s+now|cookie|privacy\s+policy|followers|employees\s+on\s+linkedin)/i.test(line) &&
+                  (/(?:address|location|located at|headquarters)\s*[:\-]/i.test(line) ||
                     /\b\d{1,5}\s+[\w.'’–#-]+(?:\s+[\w.'’–#-]+){0,7},\s*[A-Za-z\s.-]+,\s*(?:[A-Z]{2}|[A-Za-z\s]+)\b/i.test(line) ||
                     /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade|route|rt|business|loop|pike|turnpike|trail|run|place|pl|circle|cir)\b/i.test(line)))
                 .slice(0, 3);
               if (addressLines.length) sAddressEvidence = addressLines.join(" | ");
-              // Try to extract a structured FB address (for comma cross-check).
+              // Try to extract a structured social address (for comma cross-check).
               // Facebook pages often embed address in Comet ProfileCometTileContextListViewItem JSON, embedded Google Maps URLs, or JSON-LD.
+              // LinkedIn company pages often embed address in JSON-LD PostalAddress ("streetAddress", "addressLocality", "addressRegion") or visible HQ/Locations lines.
               const fbAddrFromJsonLd = sHtml.match(/"streetAddress"\s*:\s*"([^"]+)"/i);
               const fbCity = sHtml.match(/"addressLocality"\s*:\s*"([^"]+)"/i);
               const fbRegion = sHtml.match(/"addressRegion"\s*:\s*"([^"]+)"/i);
@@ -2666,13 +2674,14 @@ ${context.crawledText}
                 if (!sAddressEvidence) sAddressEvidence = fbMapAddress;
               } else if (fbAddrFromJsonLd && fbAddrFromJsonLd[1]) {
                 let fbAddr = fbAddrFromJsonLd[1].trim();
-                if (fbCity && fbCity[1]) fbAddr += `, ${fbCity[1].trim()}`;
-                if (fbRegion && fbRegion[1]) fbAddr += `, ${fbRegion[1].trim()}`;
+                if (fbCity && fbCity[1] && !fbAddr.toLowerCase().includes(fbCity[1].trim().toLowerCase())) fbAddr += `, ${fbCity[1].trim()}`;
+                if (fbRegion && fbRegion[1] && !fbAddr.toLowerCase().includes(fbRegion[1].trim().toLowerCase())) fbAddr += `, ${fbRegion[1].trim()}`;
                 sFbAddress = fbAddr;
+                if (!sAddressEvidence) sAddressEvidence = fbAddr;
               } else if (addressLines.length) {
-                // Fall back: strip the "Address:" label prefix and use the first line
+                // Fall back: strip the "Address:" / "Headquarters:" label prefix and use the first line
                 sFbAddress = addressLines[0]
-                  .replace(/^(?:address|location|located at)\s*[:\-]\s*/i, "")
+                  .replace(/^(?:address|location|located at|headquarters)\s*[:\-]\s*/i, "")
                   .trim();
               }
               const fbPhoneMatch = sHtml.match(/"telephone"\s*:\s*"([^"]+)"/i) ||
@@ -2754,9 +2763,10 @@ ${context.crawledText}
     if (socialProfilesInfo.length > 0) {
       pagesText += `\n--- LINKED SOCIAL PROFILES (ON-SITE LINKS) ---\n`;
       for (const sp of socialProfilesInfo) {
+        const spLabel = /linkedin\.com/i.test(sp.url || "") ? "LinkedIn" : "Facebook";
         pagesText += `URL: ${sp.url}${sp.title ? ` | Title: ${sp.title}` : ""}${sp.emails.length > 0 ? ` | Emails: ${sp.emails.join(", ")}` : ""}\n`;
-        if (sp.fbAddress || sp.addressEvidence) pagesText += `Facebook address evidence (cross-check only): ${sp.fbAddress || sp.addressEvidence}\n`;
-        if (sp.fbPhone) pagesText += `Facebook phone: ${sp.fbPhone}\n`;
+        if (sp.fbAddress || sp.addressEvidence) pagesText += `${spLabel} address evidence (cross-check only): ${sp.fbAddress || sp.addressEvidence}\n`;
+        if (sp.fbPhone) pagesText += `${spLabel} phone: ${sp.fbPhone}\n`;
       }
     }
     pagesText += "\n";
