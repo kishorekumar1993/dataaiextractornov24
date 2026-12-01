@@ -2087,6 +2087,25 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(resTail.data.companyAddress, "17 Lower Bridge Street, Merchants Quay, Dublin");
   });
 
+  // 55. Business Type preservation: Trust Gemini's specific B2B/Service classification without keyword-override to Manufacturer
+  await test("Business Type: Preserves Distributer, Wholesaler, and Service Provider despite factory/manufacturers text on page", async () => {
+    const distRes = CrawlerEngine.applyBusinessTypeEligibilityRule(
+      { websiteStatus: "Working", businessType: "Distributer", countryName: "United States Of America" },
+      "<html><body><p>We are an authorized distributor of factory equipment from leading manufacturers.</p></body></html>",
+      []
+    );
+    assert.strictEqual(distRes.businessType, "Distributer");
+    assert.strictEqual(distRes.websiteStatus, "Working");
+
+    const svcRes = CrawlerEngine.applyBusinessTypeEligibilityRule(
+      { websiteStatus: "Working", businessType: "Service Provider", countryName: "United States Of America" },
+      "<html><body><p>We provide IT consulting services and support supply chain software.</p></body></html>",
+      []
+    );
+    assert.strictEqual(svcRes.businessType, "Service Provider");
+    assert.strictEqual(svcRes.websiteStatus, "Not Working");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

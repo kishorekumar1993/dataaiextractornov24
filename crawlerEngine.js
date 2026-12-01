@@ -905,17 +905,18 @@ const CrawlerEngine = (() => {
       if (pattern.test(text)) scores[type] += points;
     };
 
-    add("Manufacturer", /\b(?:manufacturers?|manufacturing|manufactured|factory|fabrication|producing|production (?:facility|company|plant)|we manufacture|our factory)\b/i, 6);
-    add("Manufacturer", /\b(?:mfg\.?|maker|built by|own (?:factory|manufacturing)|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b|厂家|制造|生产|工厂/i, 4);
+    add("Manufacturer", /\b(?:we manufacture|our factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|fabrication)\b/i, 7);
+    add("Manufacturer", /\b(?:manufacturer|manufacturing|factory|producing)\b|厂家|制造|生产|工厂/i, 5);
+    add("Manufacturer", /\b(?:mfg\.?|maker|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 4);
     add("Manufacturer", /\bspecializ(?:e|es|ing)\s+in\b[\s\S]{0,60}\b(?:transformers?|regulators?|power\s+suppl(?:y|ies)|inverters?|machinery|equipment|valves?|pumps?|motors?|components?)\b/i, 4);
-    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor))\b/i, 5);
-    add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 5);
-    add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 5);
-    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor)\b/i, 5);
-    add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 4);
-    add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 3);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor))\b/i, 6);
+    add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
+    add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
+    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor)\b/i, 6);
+    add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 5);
+    add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 4);
     add("Online Shopping", /\b(?:add to cart|buy now|checkout|online (?:shopping|store)|e-commerce|payment gateway)\b/i, 6);
-    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide (?:services?|solutions?))\b/i, 5);
+    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide (?:services?|solutions?))\b/i, 6);
 
     let inferred = "Other";
     let highest = 0;
@@ -1072,16 +1073,14 @@ const CrawlerEngine = (() => {
       : "";
     const inferredType = inferBusinessTypeFromText(html, crawledText);
     const normalizedRawType = normalizeBusinessType(rawType);
-    const normalizedEvidenceType = normalizedRawType === "Other" ||
+    // Trust Gemini's specific businessType classification; only fall back to keyword inference
+    // when Gemini returned "Other" / "Restricted Site" or misclassified an explicit Manufacturer as "Online Shopping".
+    const shouldOverrideWithInferred = inferredType !== "Other" && (
+      normalizedRawType === "Other" ||
       normalizedRawType === "Restricted Site" ||
-      normalizedRawType === "Online Shopping";
-    const correctedType = inferredType !== "Other" &&
-      (normalizedEvidenceType ||
-        inferredType === "Manufacturer" ||
-        inferredType === "Industrial Services" ||
-        isEligibleWorkingBusinessType(inferredType))
-      ? inferredType
-      : normalizedRawType;
+      (normalizedRawType === "Online Shopping" && inferredType === "Manufacturer")
+    );
+    const correctedType = shouldOverrideWithInferred ? inferredType : normalizedRawType;
     data.businessType = correctedType;
 
     // Use Centralized RestrictionValidator if available
