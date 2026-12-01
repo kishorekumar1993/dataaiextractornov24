@@ -1584,11 +1584,14 @@ const CrawlerEngine = (() => {
     if (pathname === "/" || pathname === "" || text === "home") {
       return "home";
     }
+    let decodedUrl = "";
+    try { decodedUrl = decodeURIComponent(url || "").toLowerCase(); } catch (_) { decodedUrl = String(url || "").toLowerCase(); }
     const isProductPath = /^\/products?(?:\/|$)/i.test(pathname);
     if (!isProductPath && (
       /(?:^|[\/_-])(?:contact|contact-us|contactus|reach-us|get-in-touch|locate-us|locate|customer-care|customer-service|customer-support|feedback|location|imprint|impressum|headquarters|offices|branches|find-us|where-to-buy|enquir|inquir)(?:[\/_.-]|$)/i.test(pathname) ||
       /(?:^|\/)support(?:\/|$)/i.test(pathname) ||
-      /contact|reach us|touch with us|locate us|find us|our offices|headquarters|customer care|customer service|imprint|impressum/i.test(text)
+      /[?&]route=information\/contact\b/i.test(decodedUrl) ||
+      /contact|reach us|touch with us|locate us|find us|our offices|headquarters|customer care|customer service|imprint|impressum|聯絡我們|聯繫我們|联系我们/i.test(text)
     )) {
       return "contact";
     }
@@ -2354,8 +2357,12 @@ ${context.crawledText}
       }
     }
     if (addrLines.length === 0) return null;
+    const joinedHqAddr = addrLines.join(", ");
+    if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
+      return null;
+    }
     return {
-      address: addrLines.join(", "),
+      address: joinedHqAddr,
       phone: phone || ""
     };
   }

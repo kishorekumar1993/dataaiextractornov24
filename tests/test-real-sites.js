@@ -2143,6 +2143,49 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.phoneNumber, "3125550142");
   });
 
+  // 57. tckw.com.tw (Taiwan): Ignores OpenCart template footer "Head Office: 12345 Street name, California, USA" and classifies route=information%2Fcontact
+  await test("tckw.com.tw (Taiwan): Ignores theme demo placeholder Head Office and keeps Taiwan address", async () => {
+    const links = CrawlerEngine.extractLinks(
+      `<a href="http://www.tckw.com.tw/index.php?route=information%2Fcontact">聯絡我們</a>`,
+      "http://www.tckw.com.tw/"
+    );
+    assert.strictEqual(links[0].category, "contact");
+
+    const html = `<html><body>
+      <h1>鐵金鋼金屬工業有限公司</h1>
+      <p>No. 37, Minseng 6th St., Kuei Jen Dist., Tainan City 711, Taiwan(R.O.C.)</p>
+      <p>服務電話: 06-3309000 | Email: sales5@tckw.com.tw</p>
+      <footer>
+        <p>Head Office: 12345 Street name, California, USA</p>
+        <p>Phone: (+084) 0123 456 789 | Email: pavo_shop@gmail.com</p>
+      </footer>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.tckw.com.tw/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "TCKW Metal Industrial Co., Ltd.",
+        countryName: "Taiwan",
+        companyAddress: "No. 37, Minseng 6th St., Kuei Jen Dist., Tainan City 711, Taiwan(R.O.C.)",
+        state: "Not Available",
+        city: "Available",
+        emailId: "sales5@tckw.com.tw",
+        secondaryEmailId: "",
+        phoneNumber: "06-3309000",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.countryName, "Taiwan");
+    assert.strictEqual(res.data.companyAddress, "Number 37, Minseng 6th Street, Kuei Jen District, Tainan City");
+    assert.strictEqual(res.data.state, "Not Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
