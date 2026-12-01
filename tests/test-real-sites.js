@@ -1916,6 +1916,39 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(resAiUk.data.city, "Available");
   });
 
+  // 51. QC Rules 7 & 8: State (County/Province/Prefecture), City (Town/District/Municipality), Capital rule
+  await test("QC Rules 7 & 8: County/Province/Prefecture -> State=Available, Town/District/Municipality -> City=Available, Capital -> Both Available", async () => {
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("100 Sakura Ave, Osaka Prefecture", "Japan"), { state: "Available", city: "Not Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("88 Zhongshan Road, Zhongzheng District", "Taiwan"), { state: "Not Available", city: "Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("45 Victoria Embankment, London", "United Kingdom"), { state: "Available", city: "Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("100 King Street, London, Ontario", "Canada"), { state: "Available", city: "Not Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("200 County Road", "United States Of America"), { state: "Not Available", city: "Not Available" });
+
+    // End-to-end override when AI returns Not Available for Province/District on an allowed country
+    const resPref = await CrawlerEngine.crawlAndExtractUrl("http://www.province-district-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(`<html><body><h1>Kansai Mfg Co</h1><p>88 Zhongshan Road, Zhongzheng District, Guangdong Province</p></body></html>`, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Kansai Mfg Co",
+        countryName: "China",
+        companyAddress: "88 Zhongshan Road, Zhongzheng District, Guangdong Province",
+        state: "Not Available",
+        city: "Not Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resPref.data.state, "Available");
+    assert.strictEqual(resPref.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

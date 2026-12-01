@@ -2051,10 +2051,12 @@ ${context.crawledText}
     }
 
     const streetStripRe = /\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi;
-    const addrNonStreet = addr.replace(streetStripRe, " ");
+    const adminStreetStripRe = /\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi;
+    const addrNonStreet = addr.replace(streetStripRe, " ").replace(adminStreetStripRe, " ");
 
     const capitalRe = /\b(?:singapore|taipei|tokyo|bangkok|seoul|kuala\s+lumpur|london|paris|berlin|dublin|beijing|new\s+delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|bern|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\s+city|amman|beirut|cairo|nairobi|pretoria|brasilia|mexico\s+city|buenos\s+aires|santiago|bogota|lima|washington\s*,?\s*d\.?c\.?)\b/i;
-    const isCapital = capitalRe.test(addrNonStreet) && !/\bnew\s+taipei\b/i.test(addrNonStreet);
+    const isForeignNamesakeCapital = /\b(?:london\s*,\s*ontario|paris\s*,\s*(?:texas|ontario|tennessee|illinois|kentucky)|dublin\s*,\s*(?:ohio|california|georgia)|berlin\s*,\s*(?:wisconsin|new\s+hampshire|connecticut|maryland)|rome\s*,\s*(?:georgia|new\s+york)|athens\s*,\s*(?:georgia|ohio|tennessee|texas))\b/i.test(addrNonStreet);
+    const isCapital = capitalRe.test(addrNonStreet) && !/\bnew\s+taipei\b/i.test(addrNonStreet) && !isForeignNamesakeCapital;
 
     const usStatesRe = /\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming|District\s+of\s+Columbia)\b/i;
     const caProvincesRe = /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island|Newfoundland\s+and\s+Labrador)\b/i;
@@ -4196,34 +4198,47 @@ ${context.crawledText}
         } else {
           // Universal Capital rule: if a country's capital is mentioned in the address (not as a street name), both City and State = Available
           const capitalRe = /\b(singapore|taipei|tokyo|bangkok|seoul|kuala\s+lumpur|london|paris|berlin|dublin|beijing|new\s+delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|bern|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\s+city|amman|beirut|cairo|nairobi|pretoria|brasilia|mexico\s+city|buenos\s+aires|santiago|bogota|lima|washington\s*,?\s*d\.?c\.?)\b(?!\s+(?:road|rd|street|st|avenue|ave|drive|dr|lane|ln|boulevard|blvd|way|court|ct|place|pl|parkway|pkwy)\b)/i;
+          const isForeignNamesakeCap = /\b(?:london\s*,\s*ontario|paris\s*,\s*(?:texas|ontario|tennessee|illinois|kentucky)|dublin\s*,\s*(?:ohio|california|georgia)|berlin\s*,\s*(?:wisconsin|new\s+hampshire|connecticut|maryland)|rome\s*,\s*(?:georgia|new\s+york)|athens\s*,\s*(?:georgia|ohio|tennessee|texas))\b/i.test(aiResult.data.companyAddress);
           const capMatch = aiResult.data.companyAddress.match(capitalRe);
-          if (capMatch && !/\bnew\s+taipei\b/i.test(aiResult.data.companyAddress)) {
+          if (capMatch && !/\bnew\s+taipei\b/i.test(aiResult.data.companyAddress) && !isForeignNamesakeCap) {
             aiResult.data.state = "Available";
             aiResult.data.city = "Available";
             const capName = capMatch[1].trim();
             aiStateReason = `${capName} (Capital)`;
             aiCityReason = `${capName} (Capital)`;
-          } else if (
-            String(aiResult.data.city || "").toLowerCase() === "available" &&
-            aiCityReason &&
-            /\b(?:hamlet|unincorporated|census-designated|cdp|village|suburb|exurb|neighborhood|neighbourhood|residential\s+colony|industrial\s+(?:estate|park)|no\s+official|not\s+official|not\s+an\s+official)\b/i.test(aiCityReason) &&
-            !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)
-          ) {
-            // If AI's own cityReason identifies a hamlet, CDP, village, suburb, or unincorporated community,
-            // never allow city to remain "Available".
-            aiResult.data.city = "Not Available";
-          } else if (
-            String(aiResult.data.city || "").toLowerCase() === "available" &&
-            context && context.crawledText
-          ) {
-            const addrPartsForHamlet = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
-            const locCandidate = addrPartsForHamlet.length >= 2 ? addrPartsForHamlet[addrPartsForHamlet.length - 2] : "";
-            if (locCandidate && locCandidate.length >= 3) {
-              const locEsc = locCandidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const hamletMentionRe = new RegExp(`(?:\\bhamlet\\s+of\\s+${locEsc}\\b|\\b${locEsc}\\s+(?:is\\s+a|hamlet|unincorporated\\s+community|census-designated\\s+place)\\b)`, "i");
-              if (hamletMentionRe.test(context.crawledText)) {
-                aiResult.data.city = "Not Available";
-                aiCityReason = `${locCandidate} (Hamlet / Unincorporated community)`;
+          } else {
+            // Deterministic QC floor: State includes County/Province/Prefecture; City includes Town/District/Municipality
+            const geoCheck = classifyStateAndCityFromAddress(aiResult.data.companyAddress, aiResult.data.countryName);
+            if (String(aiResult.data.state || "").toLowerCase() !== "available" && geoCheck.state === "Available") {
+              aiResult.data.state = "Available";
+              if (!aiStateReason) aiStateReason = "State / County / Province / Prefecture in address";
+            }
+            if (String(aiResult.data.city || "").toLowerCase() !== "available" && geoCheck.city === "Available") {
+              aiResult.data.city = "Available";
+              if (!aiCityReason) aiCityReason = "City / Town / District / Municipality in address";
+            }
+            if (
+              String(aiResult.data.city || "").toLowerCase() === "available" &&
+              aiCityReason &&
+              /\b(?:hamlet|unincorporated|census-designated|cdp|village|suburb|exurb|neighborhood|neighbourhood|residential\s+colony|industrial\s+(?:estate|park)|no\s+official|not\s+official|not\s+an\s+official)\b/i.test(aiCityReason) &&
+              !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)
+            ) {
+              // If AI's own cityReason identifies a hamlet, CDP, village, suburb, or unincorporated community,
+              // never allow city to remain "Available".
+              aiResult.data.city = "Not Available";
+            } else if (
+              String(aiResult.data.city || "").toLowerCase() === "available" &&
+              context && context.crawledText
+            ) {
+              const addrPartsForHamlet = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
+              const locCandidate = addrPartsForHamlet.length >= 2 ? addrPartsForHamlet[addrPartsForHamlet.length - 2] : "";
+              if (locCandidate && locCandidate.length >= 3) {
+                const locEsc = locCandidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+                const hamletMentionRe = new RegExp(`(?:\\bhamlet\\s+of\\s+${locEsc}\\b|\\b${locEsc}\\s+(?:is\\s+a|hamlet|unincorporated\\s+community|census-designated\\s+place)\\b)`, "i");
+                if (hamletMentionRe.test(context.crawledText)) {
+                  aiResult.data.city = "Not Available";
+                  aiCityReason = `${locCandidate} (Hamlet / Unincorporated community)`;
+                }
               }
             }
           }
