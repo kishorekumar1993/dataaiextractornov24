@@ -2044,6 +2044,27 @@ ${context.crawledText}
 </untrusted_website_data>`;
   }
 
+  function isCountryCapitalInAddress(rawAddr, countryName = "") {
+    const addr = String(rawAddr || "").trim();
+    if (!addr || /\bnew\s+taipei\b/i.test(addr)) return null;
+    const isForeignNamesake = /\b(?:london\s*,\s*ontario|paris\s*,\s*(?:texas|ontario|tennessee|illinois|kentucky)|dublin\s*,\s*(?:ohio|california|georgia)|berlin\s*,\s*(?:wisconsin|new\s+hampshire|connecticut|maryland)|rome\s*,\s*(?:georgia|new\s+york)|athens\s*,\s*(?:georgia|ohio|tennessee|texas)|kingston\s*,\s*(?:ontario|new\s+york)|victoria\s*,\s*(?:british\s+columbia|texas))\b/i.test(addr);
+    if (isForeignNamesake) return null;
+    const cLow = String(countryName || "").trim().toLowerCase();
+    const streetSuffixGuard = "(?!\\s+(?:road|rd|street|st|avenue|ave|drive|dr|lane|ln|boulevard|blvd|way|court|ct|place|pl|parkway|pkwy)\\b)";
+    const capitalRe = new RegExp(`\\b(singapore|taipei|tokyo|bangkok|seoul|kuala\\s+lumpur|putrajaya|london|paris|berlin|dublin|beijing|new\\s+delhi|delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|berne?|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\\s+city|amman|beirut|cairo|nairobi|pretoria|cape\\s+town|bloemfontein|brasilia|mexico\\s+city|buenos\\s+aires|santiago|bogota|lima|washington\\s*,?\\s*d\\.?c\\.?|jerusalem|rabat|tunis|algiers|abuja|addis\\s+ababa|accra|kampala|astana|tashkent|baku|tbilisi|yerevan|ljubljana|bratislava|vilnius|riga|tallinn|luxembourg|valletta|nicosia|phnom\\s+penh|vientiane|ulaanbaatar|panama\\s+city|montevideo|asuncion|quito|caracas|havana|santo\\s+domingo|kingston)\\b${streetSuffixGuard}`, "i");
+    const m = addr.match(capitalRe);
+    if (m) return m[1].trim();
+    if (cLow === "wales") {
+      const walesCap = addr.match(new RegExp(`\\b(cardiff)\\b${streetSuffixGuard}`, "i"));
+      if (walesCap) return walesCap[1].trim();
+    }
+    if (cLow === "costa rica") {
+      const crCap = addr.match(new RegExp(`\\b(san\\s+jose)\\b${streetSuffixGuard}`, "i"));
+      if (crCap) return crCap[1].trim();
+    }
+    return null;
+  }
+
   function classifyStateAndCityFromAddress(rawAddr, countryName = "") {
     const addr = String(rawAddr || "").trim();
     if (!addr || addr.toLowerCase() === "not available" || addr.length <= 5 || !/[a-zA-Z]/.test(addr)) {
@@ -2054,9 +2075,7 @@ ${context.crawledText}
     const adminStreetStripRe = /\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi;
     const addrNonStreet = addr.replace(streetStripRe, " ").replace(adminStreetStripRe, " ");
 
-    const capitalRe = /\b(?:singapore|taipei|tokyo|bangkok|seoul|kuala\s+lumpur|london|paris|berlin|dublin|beijing|new\s+delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|bern|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\s+city|amman|beirut|cairo|nairobi|pretoria|brasilia|mexico\s+city|buenos\s+aires|santiago|bogota|lima|washington\s*,?\s*d\.?c\.?)\b/i;
-    const isForeignNamesakeCapital = /\b(?:london\s*,\s*ontario|paris\s*,\s*(?:texas|ontario|tennessee|illinois|kentucky)|dublin\s*,\s*(?:ohio|california|georgia)|berlin\s*,\s*(?:wisconsin|new\s+hampshire|connecticut|maryland)|rome\s*,\s*(?:georgia|new\s+york)|athens\s*,\s*(?:georgia|ohio|tennessee|texas))\b/i.test(addrNonStreet);
-    const isCapital = capitalRe.test(addrNonStreet) && !/\bnew\s+taipei\b/i.test(addrNonStreet) && !isForeignNamesakeCapital;
+    const isCapital = Boolean(isCountryCapitalInAddress(addrNonStreet, countryName));
 
     const usStatesRe = /\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming|District\s+of\s+Columbia)\b/i;
     const caProvincesRe = /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island|Newfoundland\s+and\s+Labrador)\b/i;
@@ -4197,13 +4216,10 @@ ${context.crawledText}
           aiCityReason = "Singapore (Capital)";
         } else {
           // Universal Capital rule: if a country's capital is mentioned in the address (not as a street name), both City and State = Available
-          const capitalRe = /\b(singapore|taipei|tokyo|bangkok|seoul|kuala\s+lumpur|london|paris|berlin|dublin|beijing|new\s+delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|bern|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\s+city|amman|beirut|cairo|nairobi|pretoria|brasilia|mexico\s+city|buenos\s+aires|santiago|bogota|lima|washington\s*,?\s*d\.?c\.?)\b(?!\s+(?:road|rd|street|st|avenue|ave|drive|dr|lane|ln|boulevard|blvd|way|court|ct|place|pl|parkway|pkwy)\b)/i;
-          const isForeignNamesakeCap = /\b(?:london\s*,\s*ontario|paris\s*,\s*(?:texas|ontario|tennessee|illinois|kentucky)|dublin\s*,\s*(?:ohio|california|georgia)|berlin\s*,\s*(?:wisconsin|new\s+hampshire|connecticut|maryland)|rome\s*,\s*(?:georgia|new\s+york)|athens\s*,\s*(?:georgia|ohio|tennessee|texas))\b/i.test(aiResult.data.companyAddress);
-          const capMatch = aiResult.data.companyAddress.match(capitalRe);
-          if (capMatch && !/\bnew\s+taipei\b/i.test(aiResult.data.companyAddress) && !isForeignNamesakeCap) {
+          const capName = isCountryCapitalInAddress(aiResult.data.companyAddress, aiResult.data.countryName);
+          if (capName) {
             aiResult.data.state = "Available";
             aiResult.data.city = "Available";
-            const capName = capMatch[1].trim();
             aiStateReason = `${capName} (Capital)`;
             aiCityReason = `${capName} (Capital)`;
           } else {

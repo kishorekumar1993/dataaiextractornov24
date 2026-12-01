@@ -1925,6 +1925,8 @@ while(x=eval(x));}hiveware_enkoder();
     assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("200 County Road", "United States Of America"), { state: "Not Available", city: "Not Available" });
     assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("100 Pudong Road, Shanghai", "China"), { state: "Not Available", city: "Available" });
     assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("100 Main Street, Dubai Emirate", "United Arab Emirates"), { state: "Not Available", city: "Not Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("50 Queen Street, Cardiff", "Wales"), { state: "Available", city: "Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("10 Connaught Place, New Delhi", "India"), { state: "Available", city: "Available" });
 
     // End-to-end override when AI returns Not Available for Province/District on an allowed country
     const resPref = await CrawlerEngine.crawlAndExtractUrl("http://www.province-district-test.com/", {
