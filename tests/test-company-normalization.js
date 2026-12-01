@@ -131,6 +131,42 @@ test("Expand extended industry/business abbreviations (Bros., Assoc., Mach., Mgm
   );
 });
 
+// 8. Legal-form /i flags, trailing dots, CO, LTD, dotted acronyms, apostrophes, stopwords, and bare industry abbreviations
+test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dotted acronyms, apostrophes, and stopwords", () => {
+  // Issue 1 & 4: AG, SA, SL case-insensitive + trailing-dot legal forms
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("SIEMENS AG"), "Siemens Aktiengesellschaft");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME AG."), "Acme Aktiengesellschaft");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME S.A."), "Acme Société Anonyme");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME SA"), "Acme Société Anonyme");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("IBERIA S.L."), "Iberia Sociedad Limitada");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME LLC."), "Acme Limited Liability Company");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME GMBH."), "Acme Gesellschaft mit Beschränkter Haftung");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME PLC."), "Acme Public Limited Company");
+
+  // Issue 2: Dotted acronyms
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME U.S.A."), "Acme U.S.A.");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ I.B.M."), "XYZ I.B.M.");
+
+  // Issue 3: Apostrophe names in all-caps source
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("JOHN O'CONNOR"), "John O'Connor");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("D'ANGELO INDUSTRIES"), "D'Angelo Industries");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("O'REILLY AUTO PARTS"), "O'Reilly Automotive Parts");
+
+  // Issue 5: CO, LTD (comma, no dot)
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME CO, LTD"), "Acme Company, Limited");
+
+  // Issue 6: Stopwords & 2-4 letter uppercase words in mixed-case source
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("John's AUTO Repair"), "John's Automotive Repair");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("Smith AND Sons"), "Smith And Sons");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("Best HOME Deals"), "Best Home Deals");
+
+  // Issue 7: Bare industry abbreviations without dot
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ FIN SERVICES"), "Xyz Financial Services");
+
+  // Issue 8 & 9: &nbsp; trim and entity decode before isAllCapsSource
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("&nbsp;ACME &amp; CORP&nbsp;"), "Acme & Corporation");
+});
+
 console.log("==========================================================");
 console.log(`  COMPANY NAME RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
 console.log("==========================================================");

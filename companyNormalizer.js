@@ -12,7 +12,7 @@ const CompanyNormalizer = (() => {
   // Common corporate legal suffixes mapped to their complete expanded form
   const LEGAL_ENTITY_EXPANSIONS = [
     // Multi-part compound types first (preserve comma ONLY if comma existed in source)
-    { regex: /\b(?:co\.,\s*ltd\.?|co\.,ltd\.?)\b/gi, replacement: "Company, Limited" },
+    { regex: /\b(?:co\.,\s*ltd\.?|co\.,ltd\.?|co,\s*ltd\.?)\b/gi, replacement: "Company, Limited" },
     { regex: /\b(?:co\.\s+ltd\.?|co\s+ltd\.?)\b/gi, replacement: "Company Limited" },
     { regex: /\b(?:pvt\.,?\s*ltd\.?|pvt\s+ltd\.?|private\s+ltd\.?)\b/gi, replacement: "Private Limited" },
     { regex: /\b(?:pte\.,?\s*ltd\.?|pte\s+ltd\.?)\b/gi, replacement: "Private Limited" },
@@ -28,29 +28,29 @@ const CompanyNormalizer = (() => {
     { regex: /\b(?:pvt\.|pvt|pte\.|pte)(?=\s|,|$)/gi, replacement: "Private" },
     { regex: /\b(?:inc\.|inc)(?=\s|,|$)/gi, replacement: "Incorporated" },
     { regex: /\b(?:corp\.|corp)(?=\s|,|$)/gi, replacement: "Corporation" },
-    { regex: /\b(?:p\.l\.l\.c\.|pllc)(?=\s|,|$)/gi, replacement: "Professional Limited Liability Company" },
-    { regex: /\b(?:l\.l\.c\.|llc)(?=\s|,|$)/gi, replacement: "Limited Liability Company" },
-    { regex: /\b(?:l\.l\.p\.|llp)(?=\s|,|$)/gi, replacement: "Limited Liability Partnership" },
-    { regex: /\b(?:p\.l\.c\.|plc)(?=\s|,|$)/gi, replacement: "Public Limited Company" },
+    { regex: /\b(?:p\.l\.l\.c\.|pllc\.?)(?=\s|,|$)/gi, replacement: "Professional Limited Liability Company" },
+    { regex: /\b(?:l\.l\.c\.|llc\.?)(?=\s|,|$)/gi, replacement: "Limited Liability Company" },
+    { regex: /\b(?:l\.l\.p\.|llp\.?)(?=\s|,|$)/gi, replacement: "Limited Liability Partnership" },
+    { regex: /\b(?:p\.l\.c\.|plc\.?)(?=\s|,|$)/gi, replacement: "Public Limited Company" },
     { regex: /\b(?:p\.c\.)(?=\s|,|$)/gi, replacement: "Professional Corporation" },
     { regex: /\b(?:p\.a\.)(?=\s|,|$)/gi, replacement: "Professional Association" },
     { regex: /\b(?:l\.p\.)(?=\s|,|$)/gi, replacement: "Limited Partnership" },
     { regex: /\b(?:bhd\.|bhd)(?=\s|,|$)/gi, replacement: "Berhad" },
-    { regex: /\b(?:gmbh)(?=\s|,|$)/gi, replacement: "Gesellschaft Mit Beschränkter Haftung" },
-    { regex: /\b(?:ag)(?=\s|,|$)/g, replacement: "Aktiengesellschaft" },
-    { regex: /\b(?:s\.a\.r\.l\.|sarl)(?=\s|,|$)/gi, replacement: "Société À Responsabilité Limitée" },
-    { regex: /\b(?:s\.a\.s\.|sas)(?=\s|,|$)/gi, replacement: "Société Par Actions Simplifiée" },
-    { regex: /\b(?:s\.a\.c\.)(?=\s|,|$)/gi, replacement: "Sociedad Anónima Cerrada" },
-    { regex: /\b(?:s\.a\.|sa)(?=\s|,|$)/g, replacement: "Société Anonyme" },
-    { regex: /\b(?:s\.p\.a\.|spa)(?=\s|,|$)/gi, replacement: "Società Per Azioni" },
-    { regex: /\b(?:s\.r\.l\.|srl)(?=\s|,|$)/gi, replacement: "Società A Responsabilità Limitata" },
-    { regex: /\b(?:s\.r\.o\.|sro)(?=\s|,|$)/gi, replacement: "Společnost S Ručením Omezeným" },
+    { regex: /\b(?:gmbh\.?)(?=\s|,|$)/gi, replacement: "Gesellschaft Mit Beschränkter Haftung" },
+    { regex: /\b(?:ag\.?)(?=\s|,|$)/gi, replacement: "Aktiengesellschaft" },
+    { regex: /\b(?:s\.a\.r\.l\.|sarl\.?)(?=\s|,|$)/gi, replacement: "Société À Responsabilité Limitée" },
+    { regex: /\b(?:s\.a\.s\.|sas\.?)(?=\s|,|$)/gi, replacement: "Société Par Actions Simplifiée" },
+    { regex: /\b(?:s\.a\.c\.|sac\.?)(?=\s|,|$)/gi, replacement: "Sociedad Anónima Cerrada" },
+    { regex: /\b(?:s\.a\.|sa\.?)(?=\s|,|$)/gi, replacement: "Société Anonyme" },
+    { regex: /\b(?:s\.p\.a\.|spa\.?)(?=\s|,|$)/gi, replacement: "Società Per Azioni" },
+    { regex: /\b(?:s\.r\.l\.|srl\.?)(?=\s|,|$)/gi, replacement: "Società A Responsabilità Limitata" },
+    { regex: /\b(?:s\.r\.o\.|sro\.?)(?=\s|,|$)/gi, replacement: "Společnost S Ručením Omezeným" },
     { regex: /\b(?:sp\.\s*z\s*o\.o\.)(?=\s|,|$)/gi, replacement: "Spółka Z Ograniczoną Odpowiedzialnością" },
     { regex: /\b(?:d\.o\.o\.)(?=\s|,|$)/gi, replacement: "Društvo S Ograničenom Odgovornošću" },
     { regex: /\b(?:ltda\.|ltda|lda\.|lda)(?=\s|,|$)/gi, replacement: "Limitada" },
-    { regex: /\b(?:s\.l\.|sl)(?=\s|,|$)/g, replacement: "Sociedad Limitada" },
-    { regex: /\b(?:b\.v\.|bv)(?=\s|,|$)/gi, replacement: "Besloten Vennootschap" },
-    { regex: /\b(?:n\.v\.|nv)(?=\s|,|$)/gi, replacement: "Naamloze Vennootschap" },
+    { regex: /\b(?:s\.l\.|sl\.?)(?=\s|,|$)/gi, replacement: "Sociedad Limitada" },
+    { regex: /\b(?:b\.v\.|bv\.?)(?=\s|,|$)/gi, replacement: "Besloten Vennootschap" },
+    { regex: /\b(?:n\.v\.|nv\.?)(?=\s|,|$)/gi, replacement: "Naamloze Vennootschap" },
     { regex: /\b(?:k\.k\.)(?=\s|,|$)/gi, replacement: "Kabushiki Kaisha" },
     { regex: /\b(?:y\.k\.)(?=\s|,|$)/gi, replacement: "Yūgen Kaisha" }
   ];
@@ -71,21 +71,21 @@ const CompanyNormalizer = (() => {
     { regex: /\b(?:sys\.|sys)(?=\s|,|&|\/|$)/gi, replacement: "Systems" },
     { regex: /\b(?:serv\.|svc\.|svcs\.|svcs)(?=\s|,|&|\/|$)/gi, replacement: "Services" },
     { regex: /\b(?:prod\.|prods\.|prods)(?=\s|,|&|\/|$)/gi, replacement: "Products" },
-    { regex: /\b(?:dev\.)(?=\s|,|&|\/|$)/gi, replacement: "Development" },
+    { regex: /\b(?:dev\.?)(?=\s|,|&|\/|$)/gi, replacement: "Development" },
     { regex: /\b(?:chem\.)(?=\s|,|&|\/|$)/gi, replacement: "Chemical" },
     { regex: /\b(?:equip\.|equip|eqpt\.|eqpt)(?=\s|,|&|\/|$)/gi, replacement: "Equipment" },
     { regex: /\b(?:assoc\.|assoc)(?=\s|,|&|\/|$)/gi, replacement: "Associates" },
     { regex: /\b(?:bros\.|bros)(?=\s|,|&|\/|$)/gi, replacement: "Brothers" },
-    { regex: /\b(?:const\.|constr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Construction" },
+    { regex: /\b(?:const\.?|constr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Construction" },
     { regex: /\b(?:comm\.|comms\.)(?=\s|,|&|\/|$)/gi, replacement: "Communications" },
     { regex: /\b(?:coml\.|comml\.)(?=\s|,|&|\/|$)/gi, replacement: "Commercial" },
     { regex: /\b(?:dist\.|distr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Distribution" },
-    { regex: /\b(?:elec\.)(?=\s|,|&|\/|$)/gi, replacement: "Electrical" },
+    { regex: /\b(?:elec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electrical" },
     { regex: /\b(?:electr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electronics" },
     { regex: /\b(?:fab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Fabrication" },
     { regex: /\b(?:instr\.?|instrs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Instruments" },
-    { regex: /\b(?:lab\.)(?=\s|,|&|\/|$)/gi, replacement: "Laboratory" },
-    { regex: /\b(?:labs\.)(?=\s|,|&|\/|$)/gi, replacement: "Laboratories" },
+    { regex: /\b(?:lab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratory" },
+    { regex: /\b(?:labs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratories" },
     { regex: /\b(?:mach\.?)(?=\s|,|&|\/|$)/gi, replacement: "Machinery" },
     { regex: /\b(?:mat\.|matl\.?)(?=\s|,|&|\/|$)/gi, replacement: "Material" },
     { regex: /\b(?:matls\.?)(?=\s|,|&|\/|$)/gi, replacement: "Materials" },
@@ -94,27 +94,27 @@ const CompanyNormalizer = (() => {
     { regex: /\b(?:natl\.?|nat'l)(?=\s|,|&|\/|$)/gi, replacement: "National" },
     { regex: /\b(?:pkg\.?)(?=\s|,|&|\/|$)/gi, replacement: "Packaging" },
     { regex: /\b(?:prec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Precision" },
-    { regex: /\b(?:sci\.)(?=\s|,|&|\/|$)/gi, replacement: "Scientific" },
-    { regex: /\b(?:std\.)(?=\s|,|&|\/|$)/gi, replacement: "Standard" },
+    { regex: /\b(?:sci\.?)(?=\s|,|&|\/|$)/gi, replacement: "Scientific" },
+    { regex: /\b(?:std\.?)(?=\s|,|&|\/|$)/gi, replacement: "Standard" },
     { regex: /\b(?:struct\.?)(?=\s|,|&|\/|$)/gi, replacement: "Structural" },
     { regex: /\b(?:telecom\.?|telecomm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Telecommunications" },
     { regex: /\b(?:transp\.?)(?=\s|,|&|\/|$)/gi, replacement: "Transportation" },
     { regex: /\b(?:whsle\.?)(?=\s|,|&|\/|$)/gi, replacement: "Wholesale" },
     { regex: /\b(?:hdwe\.?|hdw\.?)(?=\s|,|&|\/|$)/gi, replacement: "Hardware" },
-    { regex: /\b(?:auto\.)(?=\s|,|&|\/|$)/gi, replacement: "Automotive" },
-    { regex: /\b(?:aero\.)(?=\s|,|&|\/|$)/gi, replacement: "Aerospace" },
-    { regex: /\b(?:agri\.)(?=\s|,|&|\/|$)/gi, replacement: "Agricultural" },
-    { regex: /\b(?:env\.)(?=\s|,|&|\/|$)/gi, replacement: "Environmental" },
-    { regex: /\b(?:fin\.)(?=\s|,|&|\/|$)/gi, replacement: "Financial" },
-    { regex: /\b(?:gen\.)(?=\s|,|&|\/|$)/gi, replacement: "General" },
-    { regex: /\b(?:log\.)(?=\s|,|&|\/|$)/gi, replacement: "Logistics" },
-    { regex: /\b(?:med\.)(?=\s|,|&|\/|$)/gi, replacement: "Medical" },
-    { regex: /\b(?:pharm\.)(?=\s|,|&|\/|$)/gi, replacement: "Pharmaceutical" },
+    { regex: /\b(?:auto\.?)(?=\s|,|&|\/|$)/gi, replacement: "Automotive" },
+    { regex: /\b(?:aero\.?)(?=\s|,|&|\/|$)/gi, replacement: "Aerospace" },
+    { regex: /\b(?:agri\.?)(?=\s|,|&|\/|$)/gi, replacement: "Agricultural" },
+    { regex: /\b(?:env\.?)(?=\s|,|&|\/|$)/gi, replacement: "Environmental" },
+    { regex: /\b(?:fin\.?)(?=\s|,|&|\/|$)/gi, replacement: "Financial" },
+    { regex: /\b(?:gen\.?)(?=\s|,|&|\/|$)/gi, replacement: "General" },
+    { regex: /\b(?:log\.?)(?=\s|,|&|\/|$)/gi, replacement: "Logistics" },
+    { regex: /\b(?:med\.?)(?=\s|,|&|\/|$)/gi, replacement: "Medical" },
+    { regex: /\b(?:pharm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Pharmaceutical" },
     { regex: /\b(?:mktg\.|mktg)(?=\s|,|&|\/|$)/gi, replacement: "Marketing" },
-    { regex: /\b(?:ops\.)(?=\s|,|&|\/|$)/gi, replacement: "Operations" },
-    { regex: /\b(?:dept\.)(?=\s|,|&|\/|$)/gi, replacement: "Department" },
-    { regex: /\b(?:div\.)(?=\s|,|&|\/|$)/gi, replacement: "Division" },
-    { regex: /\b(?:coop\.)(?=\s|,|&|\/|$)/gi, replacement: "Cooperative" }
+    { regex: /\b(?:ops\.?)(?=\s|,|&|\/|$)/gi, replacement: "Operations" },
+    { regex: /\b(?:dept\.?)(?=\s|,|&|\/|$)/gi, replacement: "Department" },
+    { regex: /\b(?:div\.?)(?=\s|,|&|\/|$)/gi, replacement: "Division" },
+    { regex: /\b(?:coop\.?)(?=\s|,|&|\/|$)/gi, replacement: "Cooperative" }
   ];
 
   const KNOWN_ACRONYMS = new Set([
@@ -124,15 +124,21 @@ const CompanyNormalizer = (() => {
     "AG", "KG", "SA", "SL", "BV", "NV", "KK", "AB", "AS", "OY", "CV", "PT"
   ]);
 
+  const ENGLISH_STOPWORDS = new Set(["AND", "FOR", "THE", "OF", "ON", "AT", "BY", "TO", "IN", "IS", "OR", "AS"]);
+
   /**
    * Title cases a single token while preserving acronyms and numbers
    */
   function titleCaseToken(token, isAllCapsSource = false) {
     if (!token) return "";
-    // Preserve known acronyms, consonant-only 2-4 letter acronyms (e.g. KPT, SMC), or 2-4 uppercase chars when not all-caps
-    if (token === token.toUpperCase() && /^[A-Z0-9&+-]+$/.test(token)) {
-      const isConsonantAcronym = token.length >= 2 && token.length <= 4 && !/[AEIOUY]/.test(token);
-      if (KNOWN_ACRONYMS.has(token) || isConsonantAcronym || token.length <= 2 || (!isAllCapsSource && token.length <= 4)) {
+    // Preserve known acronyms (including dotted acronyms like U.S.A., I.B.M., P.V.T.) and consonant-only 2-4 letter acronyms
+    const tokenNoDots = token.replace(/\./g, "");
+    if (tokenNoDots && tokenNoDots === tokenNoDots.toUpperCase() && /^[A-Z0-9&+-]+$/.test(tokenNoDots)) {
+      if (ENGLISH_STOPWORDS.has(tokenNoDots)) {
+        return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+      }
+      const isConsonantAcronym = tokenNoDots.length >= 2 && tokenNoDots.length <= 4 && !/[AEIOUY]/.test(tokenNoDots);
+      if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || tokenNoDots.length <= 2) {
         return token;
       }
     }
@@ -152,7 +158,9 @@ const CompanyNormalizer = (() => {
     if (token.length > 1 && token.includes("-")) {
       return token.split("-").map(part => part ? titleCaseToken(part, isAllCapsSource) : "").join("-");
     }
-    return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+    // Apostrophe names in all-caps/mixed-case (e.g. "O'CONNOR" -> "O'Connor", "D'ANGELO" -> "D'Angelo"), while keeping possessive 's lowercase
+    const lowerRest = token.slice(1).toLowerCase();
+    return token.charAt(0).toUpperCase() + lowerRest.replace(/(['’])([a-z])(?=[a-z])/g, (_, a, c) => a + c.toUpperCase());
   }
 
   /**
@@ -163,9 +171,8 @@ const CompanyNormalizer = (() => {
 
     let raw = name.trim();
     if (!raw || raw.toLowerCase() === "not available") return "Not Available";
-    const isAllCapsSource = raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.split(/\s+/).length >= 2;
 
-    // 1. Decode HTML entities
+    // 1. Decode HTML entities and re-trim non-ASCII whitespace before computing isAllCapsSource
     raw = raw.replace(/&nbsp;/g, " ")
              .replace(/&amp;/g, "&")
              .replace(/&lt;/g, "<")
@@ -178,7 +185,10 @@ const CompanyNormalizer = (() => {
              .replace(/&#8221;/g, '"')
              .replace(/&#8211;/g, "-")
              .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
-             .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
+             .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)))
+             .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, "");
+    if (!raw || raw.toLowerCase() === "not available") return "Not Available";
+    const isAllCapsSource = raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.split(/\s+/).length >= 2;
 
     // 2. Strip copyright headers and common trailing clutter
     // e.g. "© 2024 Lamb's Signs Ltd. All rights reserved." -> "Lamb's Signs Ltd"
