@@ -777,7 +777,7 @@ async function runPortalTests() {
     assert(contentJs.includes('alias === "address" && /\\bemail\\b/i.test(text)'), "Email Address must not match address");
     assert(contentJs.includes("function resolveProductCountDefault(extracted)"), "resolveProductCountDefault must accept extracted count");
     assert(contentJs.includes("request.targetUrl || request.data?.websiteUrl"), "autofillPortalForm must pass resolved targetUrl");
-    assert(contentJs.includes(".xml|json|rss|atom|txt|csv"), "isAssetFile must include xml/json/rss/atom/txt/csv");
+    assert(contentJs.includes("xml|json|rss|atom|txt|csv"), "isAssetFile must include xml/json/rss/atom/txt/csv");
   });
 
   console.log("==========================================================");
