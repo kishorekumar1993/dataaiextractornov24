@@ -4359,6 +4359,7 @@ ${context.crawledText}
     extractMapAddresses,
     extractFooterText,
     extractStructuredMetadata,
+    isAssetFile,
     buildSystemInstruction,
     buildUserPrompt,
     normalizeAddress: (raw) => (AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(raw) : raw),
