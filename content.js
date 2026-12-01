@@ -523,23 +523,28 @@
     // Check exact portal match first
     const exact = PORTAL_BUSINESS_TYPES.find(p => p.toLowerCase() === str);
     if (exact) return exact;
+    if (str === "distributor") return "Distributer";
 
-    // Semantic normalization to official portal dropdown options:
-    if (str.includes("manufactur")) return "Manufacturer";
-    if (str.includes("industrial service") || str.includes("industrial")) return "Industrial Services";
-    if (str.includes("export")) return "Exporter";
-    if (str.includes("trade") || str.includes("trading")) return "Trader";
-    if (str.includes("distribut")) return "Distributer";
-    if (str.includes("suppl")) return "Supplier";
-    if (str.includes("wholesale")) return "Wholesaler";
+    // Manufacturer first
+    if (str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) return "Manufacturer";
 
-    // Ineligible categories (marked Not Working):
+    // Ineligible retail/restricted before non-manufacturer commercial types
     if (str.includes("retail") || str.includes("shopping") || str.includes("store") || str.includes("shop") || str.includes("ecommerce") || str.includes("e-commerce") || str.includes("marketplace")) {
       return "Online Shopping";
     }
     if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
       return "Restricted Site";
     }
+
+    // Eligible B2B types (specific before generic "service", Wholesaler before Trader)
+    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) return "Industrial Services";
+    if (str.includes("wholesale")) return "Wholesaler";
+    if (str.includes("distribut")) return "Distributer";
+    if (str.includes("export") || str.includes("importer")) return "Exporter";
+    if (str.includes("trade") || str.includes("trading") || str.includes("merchant")) return "Trader";
+    if (str.includes("suppl") || str.includes("dealer") || str.includes("stockist") || str.includes("vendor")) return "Supplier";
+    if (str.includes("industrial")) return "Industrial Services";
+
     if (str.includes("service")) {
       return "Service Provider";
     }

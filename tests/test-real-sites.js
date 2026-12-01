@@ -1742,6 +1742,38 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "2842 East Business Highway 30, Columbia City, Indiana");
   });
 
+  // 47. CrawlerEngine hardening: normalizeBusinessType consistency, Non-English lang="zh-CN", JSON-LD "CA" state, IP phone filter, map ?q= filter, asset extensions
+  await test("CrawlerEngine hardening: businessType, Non-English zh-CN, JSON-LD CA state, IP phone, map ?q=, asset extensions", async () => {
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Manufacturing Services"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Distribution Services"), "Distributer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Export Services"), "Exporter");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Engineering Services"), "Industrial Services");
+
+    const zhStatus = CrawlerEngine.classifyWebsiteStatus({
+      originalUrl: "http://www.cn-test.com",
+      finalUrl: "http://www.cn-test.com",
+      httpStatus: 200,
+      finalHtml: "<html lang='zh-CN'><head><meta charset=\"UTF-8\"></head><body><h1>精密機械製造有限公司</h1><p>我們是一家專業製造工廠，提供高品質工業設備與零件。</p></body></html>",
+      redirectChain: []
+    });
+    assert.strictEqual(zhStatus.websiteStatus, "Non English");
+
+    const meta = CrawlerEngine.extractStructuredMetadata(`<script type="application/ld+json">{"@type":"Organization","address":{"@type":"PostalAddress","streetAddress":"100 Main St","addressLocality":"Los Angeles","addressRegion":"CA","addressCountry":"US"}}</script>`);
+    assert.strictEqual(meta.jsonLd[0].address, "100 Main St, Los Angeles, CA");
+
+    const contacts = CrawlerEngine.extractContactsAndProducts("Server IP 192.168.1.1 | Tel: (312) 555-0199", "");
+    assert(!contacts.phones.some(p => p.includes("192.168")), "IPv4 should not be captured as phone");
+    assert(contacts.phones.some(p => p.includes("312")), "Real phone should be captured");
+
+    const maps = CrawlerEngine.extractMapAddresses('<a href="https://www.google.com/maps?q=New+York">Map</a><a href="https://www.google.com/maps?q=100+Main+St,+Chicago,+IL">HQ</a>');
+    assert(!maps.includes("New York"), "Generic city name ?q=New+York should be filtered");
+    assert(maps.includes("100 Main St, Chicago, IL"), "Real street address should be kept");
+
+    assert.strictEqual(CrawlerEngine.isAssetFile("/sitemap.xml"), true);
+    assert.strictEqual(CrawlerEngine.isAssetFile("/data.json"), true);
+    assert.strictEqual(CrawlerEngine.isAssetFile("/feed.rss"), true);
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

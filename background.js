@@ -329,7 +329,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
 
         if (result && result.data && CrawlerEngine.applyBusinessTypeEligibilityRule) {
-          result.data = CrawlerEngine.applyBusinessTypeEligibilityRule(result.data);
+          result.data = CrawlerEngine.applyBusinessTypeEligibilityRule(
+            result.data,
+            result._qcContext?.finalHtml || "",
+            result._qcContext?.crawledPages || []
+          );
+          if (result._qcContext) delete result._qcContext;
         }
 
         // Cache completed result (bounded)

@@ -350,22 +350,19 @@ const CrawlerEngine = (() => {
       visitedUrls.add(normKey);
 
       let resp;
+      const fetchOpts = {
+        method: "GET",
+        redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+        }
+      };
       try {
-        if (options.fetchFn) {
+        try {
+          resp = await fetchFn(currentUrl, fetchOpts);
+        } catch (fetchErr) {
           resp = await fetchFn(currentUrl);
-        } else {
-          try {
-            resp = await fetchFn(currentUrl, {
-              method: "GET",
-              redirect: "manual",
-              headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-              }
-            });
-          } catch (fetchErr) {
-            resp = await fetchFn(currentUrl);
-          }
         }
       } catch (err) {
         caughtError = err;
@@ -697,14 +694,26 @@ const CrawlerEngine = (() => {
       websiteStatus = "Redirect Site";
       nonWorkingReason = `External Domain Redirect to ${finalDomain} (${finalUrl}).`;
     }
-    // 15. Non English (if explicit indicators and zero English content)
-    else if (
-      (htmlLower.includes("lang=\"zh\"") || htmlLower.includes("lang=\"ja\"") || htmlLower.includes("lang=\"ko\"") || htmlLower.includes("lang=\"ru\"")) &&
-      !htmlLower.includes("english") && !htmlLower.includes("en-us") && !htmlLower.includes("en-gb") &&
-      !/[a-z]{4,}\s+[a-z]{4,}\s+[a-z]{4,}/i.test(finalHtml)
-    ) {
-      websiteStatus = "Non English";
-      nonWorkingReason = "Website content is not in English and no English version is accessible.";
+    // 15. Non English (if explicit non-English lang attribute and high non-Latin script ratio without English text)
+    else if (/\blang\s*=\s*["'](?:zh|ja|ko|ru|ar|he|th)\b/i.test(htmlLower)) {
+      const cleanStatusText = cleanHtmlToText(finalHtml, false);
+      const nonLatinCount = (cleanStatusText.match(/[\u4E00-\u9FFF\uAC00-\uD7AF\u3040-\u30FF\u0400-\u04FF\u0600-\u06FF\u0590-\u05FF\u0E00-\u0E7F]/g) || []).length;
+      const nonLatinRatio = cleanStatusText.length > 0 ? nonLatinCount / cleanStatusText.length : 0;
+      const hasEnglishToggleOrText = /\b(?:english|en-us|en-gb)\b/i.test(cleanStatusText) || /[a-z]{4,}\s+[a-z]{4,}\s+[a-z]{4,}/i.test(cleanStatusText);
+      if (nonLatinRatio > 0.2 && !hasEnglishToggleOrText) {
+        websiteStatus = "Non English";
+        nonWorkingReason = "Website content is not in English and no English version is accessible.";
+      } else {
+        const unpaidReason = checkUnpaidWebsiteContent(finalHtml, finalUrl);
+        if (unpaidReason) {
+          websiteStatus = "Not Working";
+          nonWorkingReason = unpaidReason;
+        } else {
+          websiteStatus = "Working";
+          nonWorkingReason = "";
+          isEligibleForExtraction = true;
+        }
+      }
     }
     // 15b. Unpaid Category: Free Hosting Platforms (Rule 9)
     else if (isFreeHostingPlatform(finalDomain) || isFreeHostingPlatform(finalUrl)) {
@@ -782,29 +791,39 @@ const CrawlerEngine = (() => {
     if (!raw) return "Other";
     const str = String(raw).trim().toLowerCase();
 
-    // Check exact portal match first
+    // 1. Check exact portal match first
     const exact = PORTAL_BUSINESS_TYPES.find(p => p.toLowerCase() === str);
     if (exact) return exact;
+    if (str === "distributor") return "Distributer";
 
+    // 2. Manufacturer first (Manufacturers are eligible even with online selling or service phrasing)
+    if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg)$/i.test(str) || str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) {
+      return "Manufacturer";
+    }
+
+    // 3. Ineligible retail/restricted before non-manufacturer commercial types (e.g. "Retailer and Supplier" -> "Online Shopping")
     if (str.includes("retail") || str.includes("shopping") || str.includes("store") || str.includes("shop") || str.includes("ecommerce") || str.includes("e-commerce") || str.includes("marketplace")) {
       return "Online Shopping";
     }
     if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
       return "Restricted Site";
     }
-    if (str.includes("service") && !str.includes("industrial")) {
-      return "Service Provider";
-    }
 
-    // Semantic normalization to official portal dropdown options:
-    if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg)$/i.test(str) || str.includes("manufactur")) return "Manufacturer";
-    if (str.includes("industrial service")) return "Industrial Services";
+    // 4. Eligible B2B types (specific before generic "service", and Wholesaler before Trader for "Wholesale Trader")
+    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) {
+      return "Industrial Services";
+    }
     if (str.includes("wholesale")) return "Wholesaler";
     if (str.includes("distribut")) return "Distributer";
-    if (str.includes("export")) return "Exporter";
-    if (str.includes("trade") || str.includes("trading")) return "Trader";
-    if (str.includes("suppl")) return "Supplier";
+    if (str.includes("export") || str.includes("importer")) return "Exporter";
+    if (str.includes("trade") || str.includes("trading") || str.includes("merchant")) return "Trader";
+    if (str.includes("suppl") || str.includes("dealer") || str.includes("stockist") || str.includes("vendor")) return "Supplier";
     if (str.includes("industrial")) return "Industrial Services";
+
+    // 5. Generic non-industrial Service Provider LAST
+    if (str.includes("service")) {
+      return "Service Provider";
+    }
 
     return "Other";
   }
@@ -1303,7 +1322,13 @@ const CrawlerEngine = (() => {
 
     return Array.from(new Set(mapAddresses.filter(Boolean)))
       .map(addr => addr.trim())
-      .filter(addr => addr.length > 3 && !/^0x[0-9a-f:]+$/i.test(addr) && !/^[a-z]{2}(?:-[a-z]{2,})?$/i.test(addr));
+      .filter(addr =>
+        addr.length > 3 &&
+        !/^0x[0-9a-f:]+$/i.test(addr) &&
+        !/^[a-z]{2}(?:-[a-z]{2,})?$/i.test(addr) &&
+        !/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(addr) &&
+        !(addr.split(/\s+/).length <= 3 && !/[\d,]/.test(addr))
+      );
   }
 
   function extractStructuredMetadata(html) {
@@ -1336,14 +1361,23 @@ const CrawlerEngine = (() => {
             if (typeof addr === "string") {
               addrStr = addr;
             } else if (addr && typeof addr === "object") {
-              const rawParts = [addr.streetAddress, addr.addressLocality, addr.addressRegion, addr.postalCode, addr.addressCountry]
-                .map(v => (typeof v === "object" && v !== null ? v.name : v))
-                .map(v => String(v || "").trim())
-                .filter(Boolean);
+              const rawEntries = [
+                { val: addr.streetAddress, isCountry: false },
+                { val: addr.addressLocality, isCountry: false },
+                { val: addr.addressRegion, isCountry: false },
+                { val: addr.postalCode, isCountry: false },
+                { val: addr.addressCountry, isCountry: true }
+              ]
+                .map(entry => ({
+                  val: String((typeof entry.val === "object" && entry.val !== null ? entry.val.name : entry.val) || "").trim(),
+                  isCountry: entry.isCountry
+                }))
+                .filter(entry => entry.val);
               const dedupedLd = [];
-              for (const part of rawParts) {
+              for (const entry of rawEntries) {
+                const part = entry.val;
                 const lower = part.toLowerCase();
-                if (/^[a-z]{2,3}$/i.test(part) && dedupedLd.length > 0) continue; // skip ISO/TXQ codes
+                if (((entry.isCountry && /^[a-z]{2,3}$/i.test(part)) || /^txq$/i.test(part)) && dedupedLd.length > 0) continue; // skip ISO country codes and TXQ placeholder, never skip US/CA/AU state codes
                 if (dedupedLd.some(existing => existing.toLowerCase().includes(lower))) continue;
                 dedupedLd.push(part);
               }
@@ -1527,7 +1561,7 @@ const CrawlerEngine = (() => {
   }
 
   function isAssetFile(path) {
-    return /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|rar|tar|gz|mp4|webm|mp3|wav|woff|woff2|ttf|eot)$/i.test(path);
+    return /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|rar|tar|gz|mp4|webm|mp3|wav|woff|woff2|ttf|eot|xml|json|rss|atom|txt|csv)$/i.test(path);
   }
 
   function selectPriorityPages(internalLinks, baseCleanUrl, maxPages = 5) {
@@ -1801,8 +1835,9 @@ const CrawlerEngine = (() => {
       return /^(?:19|20)\d{2}\s*[-–—\/]\s*(?:19|20)\d{2}$/.test(p.trim()) || /^(?:19|20)\d{2}(?:19|20)\d{2}$/.test(digits);
     };
     const isZipPlus4 = (p) => /^\d{5}-\d{4}$/.test(p.trim());
+    const isIpOrVersion = (p) => /^\d{1,3}(?:\.\d{1,3}){2,3}$/.test(p.trim());
     const phones = Array.from(new Set(collapsedPhoneText.match(PHONE_REGEX) || []))
-      .filter(p => !isYearRange(p) && !isZipPlus4(p) && p.replace(/\D/g, "").length >= 7 && p.replace(/\D/g, "").length <= 15);
+      .filter(p => !isYearRange(p) && !isZipPlus4(p) && !isIpOrVersion(p) && p.replace(/\D/g, "").length >= 7 && p.replace(/\D/g, "").length <= 15);
 
     if (html) {
       const telRegex = /href=["']tel:([^"']+)["']/gi;
@@ -4268,6 +4303,11 @@ ${context.crawledText}
         detectedEmailsCount: allEmails.size,
         detectedPhonesCount: allPhones.size
       }
+    };
+
+    aiResult._qcContext = {
+      finalHtml: mainHtml,
+      crawledPages: crawledPages.map(p => ({ url: p.url, category: p.category, textSnippet: p.textSnippet }))
     };
 
     aiResult.qcValidation = {
