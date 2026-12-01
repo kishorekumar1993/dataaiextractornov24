@@ -3586,6 +3586,7 @@ ${context.crawledText}
             if (/^\d{3,6}$/.test(seg) || /^[A-Z]\d[A-Z]\s*\d[A-Z]\d$/i.test(seg) || /^[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}$/i.test(seg)) continue;
             if (/[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\u0400-\u04FF\u0600-\u06FF\uF900-\uFAFF\uFE30-\uFE4F]/.test(seg)) continue;
             if (/\d+號/.test(seg) || (compNorm && compNorm.length >= 4 && segNoSpace.includes(compNorm.slice(0, Math.min(compNorm.length, 10))))) continue;
+            if (/^\d+[A-Za-z]?(?:-\d+)?\s+.*\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|court|ct\.?|way|boulevard|blvd\.?|place|pl\.?|parkway|pkwy|highway|hwy)\b/i.test(seg)) continue;
             if (/\b(?:taiwan|india|china|canada|australia|singapore|united\s+states|united\s+kingdom|usa|uk|co\.?|company|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt|pte|bhd)\b/i.test(seg)) continue;
             const prevSeg = mParts[mi - 1];
             const prevClean = prevSeg.replace(/\b(?:rd\.?|road|st\.?|street|ave\.?|avenue|blvd\.?|boulevard|dr\.?|drive|ln\.?|lane)\b/gi, "");
@@ -3604,6 +3605,25 @@ ${context.crawledText}
             if (insertIdx > 0 && insertIdx <= cParts.length) {
               cParts.splice(insertIdx, 0, seg);
               cleanedAddr = cParts.join(", ");
+            }
+          }
+        }
+        // Global duplicate-address guard: if two full street-numbered addresses were concatenated
+        // (e.g. "17 Lower Bridge Street, Merchants Quay, Dublin, 17 Bridge St. Lower, Usher's Quay, Dublin 8"
+        // or pipe-separated "Addr1 | Addr2"), keep only the primary first address.
+        if (cleanedAddr) {
+          if (/\s+\|\s+/.test(cleanedAddr)) {
+            const pipeParts = cleanedAddr.split(/\s+\|\s+/).map(s => s.trim()).filter(Boolean);
+            const firstStreetPipe = pipeParts.find(p => /\d/.test(p) && p.length >= 8) || pipeParts[0];
+            if (firstStreetPipe) cleanedAddr = firstStreetPipe;
+          }
+          const dupSegs = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          if (dupSegs.length >= 3 && /^\d+[A-Za-z]?(?:-\d+)?\s+/.test(dupSegs[0])) {
+            const secondStreetIdx = dupSegs.findIndex((seg, idx) =>
+              idx >= 1 && /^\d+[A-Za-z]?(?:-\d+)?\s+.*\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|court|ct\.?|way|boulevard|blvd\.?|place|pl\.?|parkway|pkwy|highway|hwy)\b/i.test(seg)
+            );
+            if (secondStreetIdx >= 1) {
+              cleanedAddr = dupSegs.slice(0, secondStreetIdx).join(", ");
             }
           }
         }

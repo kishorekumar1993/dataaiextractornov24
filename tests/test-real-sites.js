@@ -2033,6 +2033,37 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.city, "Available");
   });
 
+  // 54. hickenlighting.com (Ireland): Deduplicates concatenated duplicate street addresses globally
+  await test("hickenlighting.com (Ireland): Truncates concatenated duplicate street address and keeps Bridge Street Lower", async () => {
+    const html = `<html><body>
+      <h1>Hicken Lighting</h1>
+      <p>17 Lower Bridge Street, Merchants Quay, Dublin</p>
+      <p>Email: sales@hickenlighting.com | Tel: +353 1 677 7882</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.hickenlighting.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Hicken Lighting",
+        countryName: "Ireland",
+        companyAddress: "17 Lower Bridge Street, Merchants Quay, Dublin, 17 Bridge St. Lower, Usher's Quay, Dublin 8",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@hickenlighting.com",
+        secondaryEmailId: "",
+        phoneNumber: "16777882",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "17 Lower Bridge Street, Merchants Quay, Dublin");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("17 Bridge St. Lower, Dublin", { countryName: "Ireland" }), "17 Bridge Street Lower, Dublin");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

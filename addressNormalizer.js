@@ -391,7 +391,7 @@ const AddressNormalizer = (() => {
             !DIRECTIONALS[nextCore] &&
             !UNITS[nextCore] &&
             !THOROUGHFARES[nextCore] &&
-            !/^(?:suite|unit|apartment|room|floor|building|box|lot|block|section)$/i.test(nextCore);
+            !/^(?:suite|unit|apartment|room|floor|building|box|lot|block|section|lower|upper)$/i.test(nextCore);
           const s = (suffix === ".") ? "" : suffix;
           return prefix + (isNextSaintName ? "Saint" : "Street") + s;
         }
