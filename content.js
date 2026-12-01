@@ -76,7 +76,7 @@
     },
     {
       key: "numberOfProducts",
-      labels: ["number of product", "no. of product", "product count", "number of products"],
+      labels: ["number of product", "number of products", "product count"],
       placeholders: ["number of product"],
       type: "select"
     },
@@ -148,7 +148,8 @@
         const fillResult = prefillPortalForm(request.data);
         renderWidgetDetails(request.data, request.meta);
         const statusLine = document.getElementById("site-intel-status-line");
-        triggerAutoSubmitIfNotWorking(request.data, request.data?.websiteName || "", statusLine);
+        const targetUrl = request.targetUrl || request.data?.websiteUrl || request.data?.websiteName || detectPortalForm().targetUrl || "";
+        triggerAutoSubmitIfNotWorking(request.data, targetUrl, statusLine);
         sendResponse({ success: true, ...fillResult });
       } catch (err) {
         sendResponse({ success: false, error: err.message });
@@ -170,7 +171,7 @@
       const url = new URL(normalized);
       if (!["http:", "https:"].includes(url.protocol)) return false;
       const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
-      if (!hostname.includes(".") || /^\d+$/.test(hostname)) return false;
+      if ((!hostname.includes(".") && hostname !== "localhost") || /^\d+$/.test(hostname)) return false;
       if (!/^(?:localhost|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/i.test(hostname)) {
         return false;
       }
@@ -178,22 +179,6 @@
     } catch (_) {
       return false;
     }
-  }
-
-  function isVisibleTextInput(el) {
-    if (!el || el.tagName.toLowerCase() !== "input") return false;
-    const type = (el.getAttribute("type") || "text").toLowerCase();
-    if (type === "hidden" || type === "button" || type === "submit" || type === "checkbox" || type === "radio" || type === "image" || type === "file") {
-      return false;
-    }
-    const val = (el.value || "").trim();
-    if (/^\d+$/.test(val)) return false; // Pure number like 538619 is an ID, NEVER a website URL!
-    const name = (el.getAttribute("name") || "").toLowerCase();
-    const id = (el.getAttribute("id") || "").toLowerCase();
-    if (name.endsWith("_id") || name === "id" || id.endsWith("_id") || id === "id") {
-      return false;
-    }
-    return true;
   }
 
   // Cache for findWebsiteInputElement to avoid repeated expensive DOM queries
@@ -356,10 +341,11 @@
   function detectPortalForm() {
     const fieldMap = {};
     let matchedCount = 0;
+    const cachedLabels = Array.from(document.querySelectorAll("label, span, div, p, strong, b"));
 
     for (const spec of PORTAL_FIELD_SPECS) {
       if (spec.key === "websiteUrl") continue;
-      const el = findFieldElement(spec);
+      const el = findFieldElement(spec, cachedLabels);
       if (el) {
         fieldMap[spec.key] = el;
         matchedCount++;
@@ -423,32 +409,56 @@
     };
   }
 
-  function findFieldElement(spec) {
-    // 1. Search by associated labels / text containers
-    const allLabels = Array.from(document.querySelectorAll("label, span, div, p, strong, b"));
-    for (const lbl of allLabels) {
-      const text = (lbl.innerText || lbl.textContent || "").trim().toLowerCase().replace(/[:*]/g, "").trim();
-      if (text && spec.labels.some(alias => text === alias || text.startsWith(alias) || text.endsWith(alias))) {
-        // A. Check for 'for' attribute
-        if (lbl.htmlFor) {
-          const target = document.getElementById(lbl.htmlFor);
-          if (target && isInputField(target)) return target;
-        }
+  function findFieldElement(spec, cachedLabels = null) {
+    const matchesAlias = (text, alias) => {
+      if (!text || !alias) return false;
+      if (text === alias) return true;
+      const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`^${esc}(?:\\b|$)|(?:^|\\b)${esc}$`, "i").test(text)) {
+        return false;
+      }
+      if (alias === "address" && /\bemail\b/i.test(text)) return false;
+      if (alias === "state" && /\bcountry\b/i.test(text) && !/^state/i.test(text)) return false;
+      return true;
+    };
 
-        // B. Check inside the same parent or container
-        const container = lbl.closest(".form-group, .field, .form-item, .col, .row, div") || lbl.parentElement;
-        if (container) {
-          const input = container.querySelector("input, textarea, select, [role='combobox'], [role='listbox']");
-          if (input && isInputField(input)) return input;
-        }
+    // 1. Search by associated labels / text containers (exact match pass first, then word-boundary prefix/suffix)
+    const allLabels = cachedLabels || Array.from(document.querySelectorAll("label, span, div, p, strong, b"));
+    const resolveForLabel = (lbl) => {
+      // A. Check for 'for' attribute
+      if (lbl.htmlFor) {
+        const target = document.getElementById(lbl.htmlFor);
+        if (target && isInputField(target)) return target;
+      }
 
-        // C. Check next element sibling
-        let next = lbl.nextElementSibling;
-        while (next) {
-          if (isInputField(next)) return next;
-          const nestedInput = next.querySelector("input, textarea, select, [role='combobox']");
-          if (nestedInput) return nestedInput;
-          next = next.nextElementSibling;
+      // B. Check inside the same parent or container
+      const container = lbl.closest(".form-group, .field, .form-item, .col, .row, div") || lbl.parentElement;
+      if (container) {
+        const input = container.querySelector("input, textarea, select, [role='combobox'], [role='listbox']");
+        if (input && isInputField(input)) return input;
+      }
+
+      // C. Check next element sibling
+      let next = lbl.nextElementSibling;
+      while (next) {
+        if (isInputField(next)) return next;
+        const nestedInput = next.querySelector("input, textarea, select, [role='combobox']");
+        if (nestedInput) return nestedInput;
+        next = next.nextElementSibling;
+      }
+      return null;
+    };
+
+    for (const exactOnly of [true, false]) {
+      for (const lbl of allLabels) {
+        const text = (lbl.innerText || lbl.textContent || "").trim().toLowerCase().replace(/[:*]/g, "").trim();
+        if (!text) continue;
+        const matched = exactOnly
+          ? spec.labels.some(alias => text === alias)
+          : spec.labels.some(alias => matchesAlias(text, alias));
+        if (matched) {
+          const found = resolveForLabel(lbl);
+          if (found) return found;
         }
       }
     }
@@ -536,13 +546,13 @@
       return "Restricted Site";
     }
 
-    // Eligible B2B types (specific before generic "service", Wholesaler before Trader)
-    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) return "Industrial Services";
+    // Specific commercial B2B types first (so "Machine Distributor" -> "Distributer", "Machinery Supplier" -> "Supplier")
     if (str.includes("wholesale")) return "Wholesaler";
     if (str.includes("distribut")) return "Distributer";
     if (str.includes("export") || str.includes("importer")) return "Exporter";
     if (str.includes("trade") || str.includes("trading") || str.includes("merchant")) return "Trader";
     if (str.includes("suppl") || str.includes("dealer") || str.includes("stockist") || str.includes("vendor")) return "Supplier";
+    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) return "Industrial Services";
     if (str.includes("industrial")) return "Industrial Services";
 
     if (str.includes("service")) {
@@ -641,7 +651,9 @@
       return aliases[c.toLowerCase()] || c;
     }
 
-    function resolveProductCountDefault() {
+    function resolveProductCountDefault(extracted) {
+      const val = String(extracted === undefined || extracted === null ? "" : extracted).trim();
+      if (/^\d+$/.test(val)) return val;
       return "3";
     }
 
@@ -680,11 +692,12 @@
         { key: "numberOfProductDescriptions", value: resolveProductCountDefault(data.numberOfProductDescriptions) }
       ];
 
+    const cachedLabels = Array.from(document.querySelectorAll("label, span, div, p, strong, b"));
     for (const item of fillPlan) {
       const spec = PORTAL_FIELD_SPECS.find(s => s.key === item.key);
       if (!spec) continue;
 
-      const el = findFieldElement(spec);
+      const el = findFieldElement(spec, cachedLabels);
       if (el) {
         try {
           const success = setFieldValue(el, item.value, spec.type);
@@ -846,24 +859,32 @@
 
   function setCustomDropdownValue(el, value) {
     const strVal = String(value).trim();
+    let updated = false;
     // Look for hidden input inside parent or container
     const container = el.closest(".dropdown, .select, [class*='select'], [class*='dropdown']") || el.parentElement;
     if (container) {
       const hiddenInput = container.querySelector("input[type='hidden'], input");
       if (hiddenInput && hiddenInput !== el) {
         setNativeInputValue(hiddenInput, strVal);
+        updated = true;
       }
     }
 
     // Update visible text node inside dropdown trigger
-    const textNode = el.querySelector(".selected-value, .label, span, div") || el;
+    const textNode = el.querySelector(".selected-value, .label, span, div");
     if (textNode) {
       textNode.textContent = strVal;
+      updated = true;
+    } else if (el.getAttribute("role") === "combobox" || el.getAttribute("role") === "listbox") {
+      el.textContent = strVal;
+      updated = true;
     }
 
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    return true;
+    if (updated) {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    return updated;
   }
 
   function flashHighlight(el) {
@@ -2023,7 +2044,7 @@
   }
 
   function isAssetFile(path) {
-    return /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|rar|tar|gz|mp4|webm|mp3|wav|woff|woff2|ttf|eot)$/i.test(path);
+    return /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|rar|tar|gz|mp4|webm|mp3|wav|woff|woff2|ttf|eot|xml|json|rss|atom|txt|csv)$/i.test(path);
   }
 
   function detectProducts() {
@@ -2056,7 +2077,11 @@
     }
 
     if (productImagesCount === 0 && (window.location.pathname.includes("product") || window.location.pathname.includes("catalog"))) {
-      productImagesCount = document.querySelectorAll("main img, .content img, article img").length;
+      productImagesCount = Array.from(document.querySelectorAll("main img, .content img, article img"))
+        .filter(img => {
+          const w = img.naturalWidth || img.width || 0;
+          return w === 0 || w >= 100;
+        }).length;
     }
 
     const descSelectors = [

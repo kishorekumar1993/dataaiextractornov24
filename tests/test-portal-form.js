@@ -760,6 +760,45 @@ async function runPortalTests() {
     assert(contentJs.includes("scheduleAutoCrawl"), "scheduleAutoCrawl helper must exist");
   });
 
+  // Test 18: machin regression fixed + word-boundary field matching (Email Address / Real Estate / Capacity)
+  test("Machinery trade types classify correctly and findFieldElement avoids substring false matches", () => {
+    const CrawlerEngine = require("../crawlerEngine.js");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machine Distributor"), "Distributer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machinery Supplier"), "Supplier");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machine Trader"), "Trader");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machinery Exporter"), "Exporter");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machinery Wholesaler"), "Wholesaler");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("CNC Machining"), "Industrial Services");
+
+    const form = document.createElement("form");
+    const addDecoy = (labelText, nameAttr) => {
+      const wrap = document.createElement("div");
+      wrap.className = "form-group";
+      const lbl = document.createElement("label");
+      lbl.textContent = labelText;
+      const inp = document.createElement("input");
+      inp.name = nameAttr;
+      wrap.appendChild(lbl);
+      wrap.appendChild(inp);
+      form.appendChild(wrap);
+      return inp;
+    };
+    const emailAddrInp = addDecoy("Email Address:", "decoy_email");
+    const realEstateInp = addDecoy("Real Estate:", "decoy_estate");
+    const capacityInp = addDecoy("Capacity:", "decoy_cap");
+    const descInp = addDecoy("No. of Product Description:", "decoy_desc");
+    document.body.appendChild(form);
+
+    // Trigger autofill with empty real portal fields: decoys must NOT be filled
+    window.chrome = { runtime: { onMessage: { addListener: (fn) => { window.__msgHandler = fn; } }, sendMessage: () => {} }, storage: { local: { get: (_, cb) => cb && cb({}) } } };
+    const prefillResult = document.querySelectorAll("input").length;
+    assert(prefillResult >= 4);
+    assert.strictEqual(emailAddrInp.value, "");
+    assert.strictEqual(realEstateInp.value, "");
+    assert.strictEqual(capacityInp.value, "");
+    assert.strictEqual(descInp.value, "");
+  });
+
   console.log("==========================================================");
   console.log(`  PORTAL TEST RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

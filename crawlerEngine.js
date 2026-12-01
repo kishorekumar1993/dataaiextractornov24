@@ -809,15 +809,15 @@ const CrawlerEngine = (() => {
       return "Restricted Site";
     }
 
-    // 4. Eligible B2B types (specific before generic "service", and Wholesaler before Trader for "Wholesale Trader")
-    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) {
-      return "Industrial Services";
-    }
+    // 4. Specific commercial B2B types before "machin"/"industrial" catch-alls (so "Machine Distributor" -> "Distributer", "Wholesale Trader" -> "Wholesaler")
     if (str.includes("wholesale")) return "Wholesaler";
     if (str.includes("distribut")) return "Distributer";
     if (str.includes("export") || str.includes("importer")) return "Exporter";
     if (str.includes("trade") || str.includes("trading") || str.includes("merchant")) return "Trader";
     if (str.includes("suppl") || str.includes("dealer") || str.includes("stockist") || str.includes("vendor")) return "Supplier";
+    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) {
+      return "Industrial Services";
+    }
     if (str.includes("industrial")) return "Industrial Services";
 
     // 5. Generic non-industrial Service Provider LAST
