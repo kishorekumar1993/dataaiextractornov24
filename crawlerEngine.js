@@ -2328,7 +2328,7 @@ ${context.crawledText}
       if (/^(?:main\s*\/\s*initial\s+page|crawled\s+subpage|content:|navigation|menu|footer|copyright|all\s+rights|follow\s+us|quick\s+links)\b/i.test(line)) {
         break;
       }
-      if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us|fax|tel|telephone|phone)\b/i.test(line) ||
+      if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us|fax)\b/i.test(line) ||
         /\b(?:products|expertise|services|solutions|capabilities)\s*$/i.test(line) ||
         /@/.test(line)) {
         reachedEnd = true;
