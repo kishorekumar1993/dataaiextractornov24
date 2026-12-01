@@ -5,91 +5,91 @@
 const AddressNormalizer = (() => {
   // Directional abbreviations (contextually expanded when not part of an alphanumeric code)
   const DIRECTIONALS = {
-    "n": "North", "n.": "North",
-    "s": "South", "s.": "South",
-    "e": "East", "e.": "East",
-    "w": "West", "w.": "West",
-    "ne": "Northeast", "ne.": "Northeast",
-    "nw": "Northwest", "nw.": "Northwest",
-    "se": "Southeast", "se.": "Southeast",
-    "sw": "Southwest", "sw.": "Southwest"
+    "n": "North",
+    "s": "South",
+    "e": "East",
+    "w": "West",
+    "ne": "Northeast",
+    "nw": "Northwest",
+    "se": "Southeast",
+    "sw": "Southwest"
   };
 
   // Thoroughfare abbreviations (contextually expanded in street position)
   const THOROUGHFARES = {
-    "rd": "Road", "rd.": "Road",
-    "st": "Street", "st.": "Street",
-    "ave": "Avenue", "ave.": "Avenue", "av": "Avenue", "av.": "Avenue",
-    "blvd": "Boulevard", "blvd.": "Boulevard",
-    "dr": "Drive", "dr.": "Drive",
-    "ln": "Lane", "ln.": "Lane",
-    "marg": "Marg", "marg.": "Marg",
-    "gali": "Gali", "gali.": "Gali",
-    "ct": "Court", "ct.": "Court",
-    "pl": "Place", "pl.": "Place",
-    "cir": "Circle", "cir.": "Circle",
-    "pkwy": "Parkway", "pkwy.": "Parkway", "pky": "Parkway",
-    "hwy": "Highway", "hwy.": "Highway",
-    "ter": "Terrace", "ter.": "Terrace", "terr": "Terrace", "terr.": "Terrace",
-    "sq": "Square", "sq.": "Square",
+    "rd": "Road",
+    "st": "Street",
+    "ave": "Avenue", "av": "Avenue",
+    "blvd": "Boulevard",
+    "dr": "Drive",
+    "ln": "Lane",
+    "marg": "Marg",
+    "gali": "Gali",
+    "ct": "Court",
+    "pl": "Place",
+    "cir": "Circle",
+    "pkwy": "Parkway", "pky": "Parkway",
+    "hwy": "Highway",
+    "ter": "Terrace", "terr": "Terrace",
+    "sq": "Square",
     "expy": "Expressway", "exp": "Expressway",
-    "cres": "Crescent", "cres.": "Crescent",
-    "cl": "Close", "cl.": "Close",
-    "esp": "Esplanade", "esp.": "Esplanade",
-    "aly": "Alley", "aly.": "Alley",
-    "brg": "Bridge", "brg.": "Bridge",
-    "rdg": "Ridge", "rdg.": "Ridge",
-    "tpke": "Turnpike", "tpke.": "Turnpike", "tpk": "Turnpike",
-    "fwy": "Freeway", "fwy.": "Freeway",
-    "trl": "Trail", "trl.": "Trail",
-    "ext": "Extension", "ext.": "Extension",
-    "jct": "Junction", "jct.": "Junction",
-    "xing": "Crossing", "xing.": "Crossing",
-    "wy": "Way", "wy.": "Way",
-    "hts": "Heights", "hts.": "Heights",
-    "vly": "Valley", "vly.": "Valley",
-    "gdns": "Gardens", "gdns.": "Gardens",
-    "grv": "Grove", "grv.": "Grove",
+    "cres": "Crescent",
+    "cl": "Close",
+    "esp": "Esplanade",
+    "aly": "Alley",
+    "brg": "Bridge",
+    "rdg": "Ridge",
+    "tpke": "Turnpike", "tpk": "Turnpike",
+    "fwy": "Freeway",
+    "trl": "Trail",
+    "ext": "Extension",
+    "jct": "Junction",
+    "xing": "Crossing",
+    "wy": "Way",
+    "hts": "Heights",
+    "vly": "Valley",
+    "gdns": "Gardens",
+    "grv": "Grove",
     "mdw": "Meadow", "mdws": "Meadows",
-    "byp": "Bypass", "byp.": "Bypass",
-    "cswy": "Causeway", "cswy.": "Causeway",
-    "jl": "Jalan", "jl.": "Jalan", "jln": "Jalan", "jln.": "Jalan"
+    "byp": "Bypass",
+    "cswy": "Causeway",
+    "jl": "Jalan", "jln": "Jalan"
   };
 
   // Unit, Division & Building abbreviations
   const UNITS = {
-    "ste": "Suite", "ste.": "Suite",
-    "apt": "Apartment", "apt.": "Apartment",
-    "rm": "Room", "rm.": "Room",
-    "fl": "Floor", "fl.": "Floor", "flr": "Floor", "flr.": "Floor",
-    "bldg": "Building", "bldg.": "Building",
-    "blk": "Block", "blk.": "Block",
-    "sec": "Section", "sec.": "Section",
-    "dist": "District", "dist.": "District",
-    "ind": "Industrial", "ind.": "Industrial",
-    "indl": "Industrial", "indl.": "Industrial",
-    "plz": "Plaza", "plz.": "Plaza",
-    "ctr": "Center", "ctr.": "Center", "ctre": "Centre", "ctre.": "Centre",
-    "no": "Number", "no.": "Number",
-    "plot": "Plot", "plot.": "Plot",
-    "vil": "Village", "vil.": "Village",
-    "twp": "Township", "twp.": "Township",
-    "subdist": "Subdistrict", "subdist.": "Subdistrict",
-    "dept": "Department", "dept.": "Department",
-    "div": "Division", "div.": "Division",
-    "opp": "Opposite", "opp.": "Opposite",
-    "nr": "Near", "nr.": "Near",
-    "mkt": "Market", "mkt.": "Market",
-    "stn": "Station", "stn.": "Station",
-    "twr": "Tower", "twr.": "Tower", "twrs": "Towers",
-    "cplx": "Complex", "cplx.": "Complex",
-    "est": "Estate", "est.": "Estate",
-    "cnty": "County", "cnty.": "County",
-    "prov": "Province", "prov.": "Province",
-    "pref": "Prefecture", "pref.": "Prefecture",
-    "intl": "International", "intl.": "International",
-    "natl": "National", "natl.": "National",
-    "mfg": "Manufacturing", "mfg.": "Manufacturing"
+    "ste": "Suite",
+    "apt": "Apartment",
+    "rm": "Room",
+    "fl": "Floor", "flr": "Floor",
+    "bldg": "Building",
+    "blk": "Block",
+    "sec": "Section",
+    "dist": "District",
+    "ind": "Industrial",
+    "indl": "Industrial",
+    "plz": "Plaza",
+    "ctr": "Center", "ctre": "Centre",
+    "no": "Number",
+    "plot": "Plot",
+    "vil": "Village",
+    "twp": "Township",
+    "subdist": "Subdistrict",
+    "dept": "Department",
+    "div": "Division",
+    "opp": "Opposite",
+    "nr": "Near",
+    "mkt": "Market",
+    "stn": "Station",
+    "twr": "Tower", "twrs": "Towers",
+    "cplx": "Complex",
+    "est": "Estate",
+    "cnty": "County",
+    "prov": "Province",
+    "pref": "Prefecture",
+    "intl": "International",
+    "natl": "National",
+    "mfg": "Manufacturing"
   };
 
   // Roman numerals that should stay uppercase
@@ -255,7 +255,8 @@ const AddressNormalizer = (() => {
     // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3...")
     addr = addr.replace(/^[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|incorporated|corp|corporation|llc|llp|gmbh|pvt\s+ltd|pte\s+ltd)\b\s*,\s*/i, "");
 
-    // 4. Remove trailing company registration names (e.g. /ANSON Hydraulics... or native Chinese characters without wiping trailing English text)
+    // 4. Remove trailing company registration names and CJK characters
+    // (CJK characters are removed by design; the portal accepts English-only addresses)
     addr = addr.replace(/\/[a-zA-Z0-9\s.,&\-]+(?:Co\.|Ltd\.|Inc\.|Corp\.|Limited|Company)[^,]*$/i, "").trim();
     addr = addr.replace(/[\u4e00-\u9fa5]+/g, " ").replace(/\s+/g, " ").trim();
 
@@ -266,7 +267,8 @@ const AddressNormalizer = (() => {
     // Dutch postcodes (e.g. 1012 JS)
     addr = addr.replace(/(?:,\s*|\s+)\b\d{4}\s*[A-Z]{2}\b/gi, "");
     // Hyphenated postal codes attached to city/locality (e.g. Ghaziabad-201010 or Delhi - 110091)
-    addr = addr.replace(/(?:,\s*|\s*)-\s*\d{5,6}\b/g, "");
+    // Require a letter before the hyphen so numeric ranges/IDs like 12345-67890 or 1-23456 are preserved
+    addr = addr.replace(/([A-Za-z])\s*-\s*\d{5,6}\b/g, "$1");
     // Labeled postal codes (e.g. PIN: 201010, ZIP: 90210)
     addr = addr.replace(/(?:,\s*|\s+)\b(?:postal\s+code|postcode|zip\s*code|zip|pincode|pin)\s*:?\s*\b\d{5,6}\b/gi, "");
     // Expand dotted Australian N.S.W. -> New South Wales and strip 4-digit postcode immediately following Australian state
@@ -286,8 +288,10 @@ const AddressNormalizer = (() => {
       return word || "";
     });
 
-    // 6. Remove country names at the end of the address (protecting "Western Australia", "South Australia", "Georgia" US state, and "Singapore")
-    addr = addr.replace(/(?:,\s*|\s+)\b(?!(?:Australia)\b(?<=Western\s+Australia|South\s+Australia))(?:Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|(?<!\bWestern\s+|\bSouth\s+)Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macedonia|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent|Samoa|San Marino|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|UAE|United Kingdom|UK|U\.K\.|United States|United States of America|USA|U\.S\.A\.|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe)\s*$/i, "");
+    // 6. Remove country names at the end of the address (Georgia and Singapore are intentionally preserved; Western/South Australia protected via marker)
+    addr = addr.replace(/\b(Western|South)\s+Australia\b/gi, "$1 \u0000Australia\u0000");
+    addr = addr.replace(/(?:,\s*|\s+)\b(?:Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macedonia|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent|Samoa|San Marino|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|UAE|United Kingdom|UK|U\.K\.|United States|United States of America|USA|U\.S\.A\.|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe)\s*$/i, "");
+    addr = addr.replace(/\u0000Australia\u0000/g, "Australia");
 
     // Remove trailing unwanted punctuation at the end of the entire address
     addr = addr.replace(/,\s*,/g, ",").replace(/[,;.\-:]+$/, "").trim();
@@ -410,7 +414,12 @@ const AddressNormalizer = (() => {
           return prefix + DIRECTIONALS[lower] + s;
         }
 
-        // 6. Default to intelligent Title Case preserving alphanumeric IDs and numbers
+        // 6. Preserve uppercase alphanumeric #unit IDs (e.g. "Unit #8A", "Suite #VC2", "Unit #ABC")
+        if (prefix === "#" && /^[A-Za-z0-9]+$/.test(coreToken)) {
+          return "#" + coreToken.toUpperCase() + suffix;
+        }
+
+        // 7. Default to intelligent Title Case preserving alphanumeric IDs and numbers
         return prefix + titleCaseToken(coreToken) + suffix;
       });
 

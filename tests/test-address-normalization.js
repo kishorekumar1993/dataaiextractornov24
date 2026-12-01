@@ -229,6 +229,26 @@ test("Expand Indian state codes and Indian administrative abbreviations", () => 
   );
 });
 
+// 12. Issue 1 & Issue 2 & Issue 5: #unit casing, non-postal hyphenated numbers, and Australia marker
+test("Preserve #unit alphanumeric casing, non-postal hyphenated numbers, and Western/South Australia", () => {
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Unit #8A, 100 Main St"), "Unit #8A, 100 Main Street");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Unit #ABC"), "Unit #ABC");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Suite #VC2"), "Suite #VC2");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Apt #12B"), "Apartment #12B");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Unit #8"), "Unit #8");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Unit #A-12"), "Unit #A-12");
+
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Ghaziabad-201010"), "Ghaziabad");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Delhi - 110091"), "Delhi");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Unit 12345-67890, 50 Main St"), "Unit 12345-67890, 50 Main Street");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Highway 1-23456"), "Highway 1-23456");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Part 99999-12345"), "Part 99999-12345");
+
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Adelaide, South Australia, Australia"), "Adelaide, South Australia");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Sydney, New South Wales, Australia"), "Sydney, New South Wales");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("Orchard Rd, Singapore"), "Orchard Road, Singapore");
+});
+
 console.log("==========================================================");
 console.log(`  ADDRESS NORMALIZATION RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
 console.log("==========================================================");
