@@ -1885,6 +1885,35 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.companyAddress, "980 Rock Avenue, San Jose, California");
     assert.strictEqual(res.data.state, "Available");
     assert.strictEqual(res.data.city, "Available");
+
+    // Also verify recovery if Gemini itself mistakenly returned United Kingdom with US HQ address
+    const resAiUk = await CrawlerEngine.crawlAndExtractUrl("http://www.supermicro-uk-mistake-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Super Micro Computer, Incorporated",
+        countryName: "United Kingdom",
+        companyAddress: "980 Rock Avenue, San Jose, CA 95131",
+        state: "Available",
+        city: "Available",
+        emailId: "sales-usa@supermicro.com",
+        secondaryEmailId: "",
+        phoneNumber: "4085038000",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resAiUk.data.countryName, "United States Of America");
+    assert.strictEqual(resAiUk.data.companyAddress, "980 Rock Avenue, San Jose, California");
+    assert.strictEqual(resAiUk.data.state, "Available");
+    assert.strictEqual(resAiUk.data.city, "Available");
   });
 
   console.log("==========================================================");

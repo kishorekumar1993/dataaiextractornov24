@@ -3162,21 +3162,36 @@ ${context.crawledText}
         if (gemini && gemini.normalizeCountryName) {
           aiResult.data.countryName = gemini.normalizeCountryName(aiResult.data.countryName);
         }
-      } else if (aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
-        // Infer country from state/province/city in companyAddress if omitted
-        const addrForCountry = aiResult.data.companyAddress;
-        if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "United States Of America";
-        } else if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "Canada";
-        } else if (/\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "Australia";
-        } else if (/\bSingapore\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "Singapore";
-        } else if (/\b(?:Taipei|Taichung|Kaohsiung|Tainan|Taoyuan|Hsinchu|Changhua|Miaoli)\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "Taiwan";
-        } else if (/\bDublin\b/i.test(addrForCountry)) {
-          aiResult.data.countryName = "Ireland";
+      }
+      // Guard: if countryName is missing OR was misclassified as United Kingdom on a non-UK domain
+      // while the physical HQ address clearly contains a US State (full name or 2-letter code + 5-digit ZIP),
+      // Canada province, Australia state, Singapore, Taiwan, or Ireland, correct countryName deterministically.
+      if (aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
+        const addrForCountry = String(aiResult.data.companyAddress || "");
+        let curHostForCountry = "";
+        try { curHostForCountry = new URL(cleanUrl).hostname; } catch (_) {}
+        const isUkDomainHost = /\.(?:co|org|gov|ac|ltd|plc|me|net)\.uk\b|\.wales\b|\.cymru\b|\.uk\b/i.test(curHostForCountry);
+        const curCountryLow = String(aiResult.data.countryName || "").trim().toLowerCase();
+        const isMissingCountry = !curCountryLow || curCountryLow === "not available";
+        const isMisclassifiedUk = !isUkDomainHost && /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|northern\s+ireland)$/.test(curCountryLow) &&
+          !/\b(?:United\s+Kingdom|Great\s+Britain|England|Scotland|Northern\s+Ireland)\b/i.test(addrForCountry) &&
+          !/\b[A-Z]{1,2}\d[A-Z0-9]?\s+\d[A-Z]{2}\b/.test(addrForCountry);
+        if (isMissingCountry || isMisclassifiedUk) {
+          if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(addrForCountry) ||
+            /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(addrForCountry) ||
+            (isMissingCountry && /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WV|WI|WY|DC)\s*$/.test(addrForCountry))) {
+            aiResult.data.countryName = "United States Of America";
+          } else if (isMissingCountry && /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Canada";
+          } else if (isMissingCountry && /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Australia";
+          } else if (isMissingCountry && /\bSingapore\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Singapore";
+          } else if (isMissingCountry && /\b(?:Taipei|Taichung|Kaohsiung|Tainan|Taoyuan|Hsinchu|Changhua|Miaoli)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Taiwan";
+          } else if (isMissingCountry && /\bDublin\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Ireland";
+          }
         }
       }
       // UK & Wales country rule:
