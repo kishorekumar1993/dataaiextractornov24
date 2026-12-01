@@ -1845,6 +1845,48 @@ while(x=eval(x));}hiveware_enkoder();
     assert(fetchedUrls.every(u => /^https?:\/\//i.test(u)), `Direct mailto: was passed to fetchFn: ${fetchedUrls.join(", ")}`);
   });
 
+  // 50. supermicro.com (USA): Mentioning "United Kingdom" or product codes like X13SAE on page must NOT hijack US countryName or strip California
+  await test("supermicro.com (USA): Preserves United States Of America, California, and State=Available despite UK region links", async () => {
+    const homeHtml = `<html><body>
+      <h1>Super Micro Computer, Inc.</h1>
+      <p>Global manufacturer of server systems including X13SAE and H12SSL motherboards.</p>
+      <div class="region-selector">Regions: United States | United Kingdom | Germany | Japan</div>
+      <a href="/en/about/contact">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h3>Corporate Headquarters</h3>
+      <p>980 Rock Avenue<br>San Jose, CA 95131</p>
+      <p>Tel: +1-408-503-8000 | Email: sales-usa@supermicro.com</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.supermicro.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Super Micro Computer, Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "980 Rock Avenue, San Jose, CA",
+        state: "Available",
+        city: "Available",
+        emailId: "sales-usa@supermicro.com",
+        secondaryEmailId: "",
+        phoneNumber: "4085038000",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.countryName, "United States Of America");
+    assert.strictEqual(res.data.companyAddress, "980 Rock Avenue, San Jose, California");
+    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

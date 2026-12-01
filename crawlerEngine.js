@@ -321,8 +321,8 @@ const CrawlerEngine = (() => {
     const fetchFn = options.fetchFn || (typeof fetch !== "undefined" ? fetch : null);
     const maxRedirects = options.maxRedirects || 5;
 
-    let normalizedStart = startUrl;
-    if (!/^https?:\/\//i.test(normalizedStart)) {
+    let normalizedStart = String(startUrl || "").trim();
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(normalizedStart)) {
       normalizedStart = "http://" + normalizedStart;
     }
 
@@ -3191,11 +3191,15 @@ ${context.crawledText}
           ...(mainMapAddresses || [])
         ].join("\n");
         const fbUkText = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).join("\n");
+        let cleanHostnameForUk = "";
+        try { cleanHostnameForUk = new URL(cleanUrl).hostname; } catch (_) {}
         const cLow = String(aiResult.data.countryName || "").trim().toLowerCase();
-        const isUkFamily = /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow) ||
-          /\.co\.uk|\.org\.uk|\.gov\.uk|\.ac\.uk|\.wales|\.cymru|\.uk\b/i.test(cleanUrl || "") ||
-          /\b(?:United\s+Kingdom|U\.?K\.?|Great\s+Britain)\b/i.test(context.crawledText) ||
-          /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawAddrForUk || context.crawledText);
+        const hasExplicitUkCountry = /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow);
+        const hasUkDomain = /\.(?:co|org|gov|ac|ltd|plc|me|net)\.uk\b|\.wales\b|\.cymru\b|\.uk\b/i.test(cleanHostnameForUk);
+        const hasUkInHqAddr = /\b(?:United\s+Kingdom|Great\s+Britain|England|Scotland|Northern\s+Ireland|(?<!\bNew\s+South\s+)Wales)\b/i.test(rawAddrForUk) ||
+          /\b[A-Z]{1,2}\d[A-Z0-9]?\s+\d[A-Z]{2}\b/.test(rawAddrForUk);
+        const isUkFamily = hasExplicitUkCountry || hasUkDomain ||
+          ((!cLow || cLow === "not available") && hasUkInHqAddr);
 
         if (isUkFamily) {
           // Check if Wales is available in the physical address / contact / map / footer / social
