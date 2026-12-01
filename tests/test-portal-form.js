@@ -790,9 +790,25 @@ async function runPortalTests() {
     document.body.appendChild(form);
 
     // Trigger autofill with empty real portal fields: decoys must NOT be filled
-    window.chrome = { runtime: { onMessage: { addListener: (fn) => { window.__msgHandler = fn; } }, sendMessage: () => {} }, storage: { local: { get: (_, cb) => cb && cb({}) } } };
-    const prefillResult = document.querySelectorAll("input").length;
-    assert(prefillResult >= 4);
+    messageListener({
+      action: "autofillPortalForm",
+      data: {
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Decoy Test Co",
+        companyAddress: "100 Main St",
+        countryName: "United States Of America",
+        state: "Available",
+        city: "Available",
+        emailId: "a@b.com",
+        secondaryEmailId: "",
+        phoneNumber: "3125550199",
+        numberOfProducts: "2",
+        productImages: "2",
+        numberOfProductDescriptions: "3"
+      }
+    }, {}, () => {});
     assert.strictEqual(emailAddrInp.value, "");
     assert.strictEqual(realEstateInp.value, "");
     assert.strictEqual(capacityInp.value, "");
