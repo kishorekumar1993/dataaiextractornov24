@@ -350,15 +350,27 @@ const CrawlerEngine = (() => {
       visitedUrls.add(normKey);
 
       let resp;
-      // Strip any embedded URL credentials (user:pass@host) because Chrome fetch() throws TypeError on URLs with credentials
+      // Reject non-HTTP(S) schemes (e.g., mailto:, tel:, javascript:) before calling fetch()
       try {
         const parsedFetchUrl = new URL(currentUrl);
+        if (parsedFetchUrl.protocol !== "http:" && parsedFetchUrl.protocol !== "https:") {
+          if (hopCount === 0) {
+            caughtError = new Error(`Unsupported URL scheme: ${parsedFetchUrl.protocol}`);
+          }
+          break;
+        }
+        // Strip any embedded URL credentials (user:pass@host) because Chrome fetch() throws TypeError on URLs with credentials
         if (parsedFetchUrl.username || parsedFetchUrl.password) {
           parsedFetchUrl.username = "";
           parsedFetchUrl.password = "";
           currentUrl = parsedFetchUrl.href;
         }
-      } catch (_) {}
+      } catch (_) {
+        if (hopCount === 0) {
+          caughtError = new Error(`Invalid URL: ${currentUrl}`);
+        }
+        break;
+      }
       const fetchOpts = {
         method: "GET",
         redirect: "manual",
@@ -409,10 +421,16 @@ const CrawlerEngine = (() => {
 
         if (location) {
           let nextUrl;
+          let isHttpTarget = false;
           try {
-            nextUrl = new URL(location, currentUrl).href;
+            const parsedLoc = new URL(location, currentUrl);
+            nextUrl = parsedLoc.href;
+            isHttpTarget = parsedLoc.protocol === "http:" || parsedLoc.protocol === "https:";
           } catch (e) {
             nextUrl = location;
+          }
+          if (!isHttpTarget) {
+            break;
           }
 
           // If location points to the exact same URL (self-redirect), stop following to avoid false loop
@@ -473,9 +491,15 @@ const CrawlerEngine = (() => {
           finalHtml.match(/<meta\s+[^>]*?content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?[^>]*?http-equiv=["']?refresh["']?/i);
         if (metaMatch && metaMatch[1]) {
           let nextUrl = metaMatch[1].trim();
+          let isHttpTarget = false;
           try {
-            nextUrl = new URL(nextUrl, currentUrl).href;
+            const parsedMeta = new URL(nextUrl, currentUrl);
+            nextUrl = parsedMeta.href;
+            isHttpTarget = parsedMeta.protocol === "http:" || parsedMeta.protocol === "https:";
           } catch (e) { }
+          if (!isHttpTarget) {
+            break;
+          }
 
           hopCount++;
           redirectChain.push({
@@ -1182,6 +1206,7 @@ const CrawlerEngine = (() => {
               .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
               .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
             const fullUrl = cleanSrc.startsWith("//") ? "https:" + cleanSrc : cleanSrc;
+            if (!/^https?:\/\//i.test(fullUrl)) continue;
 
             // If running in the extension with renderTabFallback, render the 1st HQ map embed to capture JS-loaded sub-localities
             if (typeof renderTabFallback === "function" && seenSrcs.size === 1) {
@@ -2066,12 +2091,17 @@ ${context.crawledText}
     let safeUrl = url;
     try {
       const parsedSafe = new URL(url);
+      if (parsedSafe.protocol !== "http:" && parsedSafe.protocol !== "https:") {
+        return null;
+      }
       if (parsedSafe.username || parsedSafe.password) {
         parsedSafe.username = "";
         parsedSafe.password = "";
         safeUrl = parsedSafe.href;
       }
-    } catch (_) {}
+    } catch (_) {
+      return null;
+    }
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let timer = null;
     try {
@@ -2397,8 +2427,8 @@ ${context.crawledText}
     let mainHtml = statusResult.finalHtml;
     if (!mainHtml) {
       const mainResp = await fetchWithTimeout(fetchFn, cleanUrl, options.subpageTimeoutMs || 15000);
-      if (!mainResp.ok) {
-        throw new Error(`Failed to fetch ${cleanUrl}: HTTP ${mainResp.status}`);
+      if (!mainResp || !mainResp.ok) {
+        throw new Error(`Failed to fetch ${cleanUrl}: HTTP ${mainResp ? mainResp.status : "unsupported URL"}`);
       }
       mainHtml = await mainResp.text();
     }
@@ -2450,6 +2480,7 @@ ${context.crawledText}
       const enHomeLink = enCandidates.find(l => {
         try {
           const u = new URL(l.url);
+          if (u.protocol !== "http:" && u.protocol !== "https:") return false;
           if (!areSameRegisteredDomain(u.hostname, hostname)) return false;
           const p = u.pathname;
           const q = u.search || "";

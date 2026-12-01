@@ -1799,6 +1799,52 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(opaqueRes.finalUrl, "https://www.opaque-test.com/");
   });
 
+  // 49. Non-HTTP(S) URL scheme guard: mailto:/tel:/javascript: must NEVER be passed to fetch()
+  await test("Non-HTTP(S) scheme guard: mailto: in meta-refresh, Location, or direct input never hits fetchFn", async () => {
+    const fetchedUrls = [];
+    const guardingFetch = async (u) => {
+      fetchedUrls.push(u);
+      if (!/^https?:\/\//i.test(u)) {
+        throw new TypeError(`Fetch API cannot load ${u}. URL scheme is not supported.`);
+      }
+      return makeHtmlResponse(
+        `<html><head><meta http-equiv="refresh" content="0;url=mailto:sales@example.com"></head><body><h1>Test Mfg Co</h1><p>100 Main St, Chicago, IL</p><a href="mailto:info@example.com">English</a></body></html>`,
+        u
+      );
+    };
+
+    const res1 = await CrawlerEngine.crawlAndExtractUrl("http://www.mailto-meta-test.com/", {
+      apiKey: "test",
+      fetchFn: guardingFetch,
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Test Mfg Co",
+        countryName: "United States Of America",
+        companyAddress: "100 Main Street, Chicago, Illinois",
+        state: "Available",
+        city: "Available",
+        emailId: "info@example.com",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res1.data.websiteStatus, "Working");
+    assert(fetchedUrls.every(u => /^https?:\/\//i.test(u)), `Non-HTTP URL was passed to fetchFn: ${fetchedUrls.join(", ")}`);
+
+    // Direct mailto: input should be classified Not Working cleanly without calling fetchFn
+    const directRes = await CrawlerEngine.crawlAndExtractUrl("mailto:", {
+      apiKey: "test",
+      fetchFn: guardingFetch
+    });
+    assert.strictEqual(directRes.data.websiteStatus, "Not Working");
+    assert(fetchedUrls.every(u => /^https?:\/\//i.test(u)), `Direct mailto: was passed to fetchFn: ${fetchedUrls.join(", ")}`);
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
