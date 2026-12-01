@@ -873,7 +873,8 @@ const CrawlerEngine = (() => {
     };
 
     add("Manufacturer", /\b(?:manufacturers?|manufacturing|manufactured|factory|fabrication|producing|production (?:facility|company|plant)|we manufacture|our factory)\b/i, 6);
-    add("Manufacturer", /\b(?:mfg\.?|maker|built by|own (?:factory|manufacturing))\b/i, 4);
+    add("Manufacturer", /\b(?:mfg\.?|maker|built by|own (?:factory|manufacturing)|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b|厂家|制造|生产|工厂/i, 4);
+    add("Manufacturer", /\bspecializ(?:e|es|ing)\s+in\b[\s\S]{0,60}\b(?:transformers?|regulators?|power\s+suppl(?:y|ies)|inverters?|machinery|equipment|valves?|pumps?|motors?|components?)\b/i, 4);
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor))\b/i, 5);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 5);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 5);
@@ -1054,19 +1055,20 @@ const CrawlerEngine = (() => {
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.validateFinalQC) {
       const qcResult = RestrictionValidator.validateFinalQC(data, crawledPages, { initialHtml: html });
       qcResult.businessType = normalizeBusinessType(correctedType);
+      const normalizedCorrectedType = normalizeBusinessType(correctedType);
       if (
         currentStatus === "Working" &&
-        (normalizedRawType === "Online Shopping" || normalizedRawType === "Service Provider" || normalizedRawType === "Other") &&
+        (normalizedCorrectedType === "Online Shopping" || normalizedCorrectedType === "Service Provider" || normalizedCorrectedType === "Other") &&
         (
           qcResult.websiteStatus === "Working" ||
           String(qcResult.notWorkingReason || qcResult.nonWorkingReason || "").includes("Ineligible Business Type")
         )
       ) {
-        const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
+        const reason = `Ineligible Business Type: "${correctedType || rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
         qcResult.websiteStatus = "Not Working";
         qcResult.notWorkingReason = reason;
         qcResult.nonWorkingReason = reason;
-        qcResult.businessType = normalizeBusinessType(correctedType);
+        qcResult.businessType = normalizedCorrectedType;
       }
       return applyUnsupportedCountryRule(qcResult);
     }
