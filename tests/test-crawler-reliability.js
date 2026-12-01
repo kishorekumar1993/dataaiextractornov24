@@ -566,7 +566,7 @@ async function runTestSuite() {
   });
 
   // Scenario 18: Chinese mobile preservation without country, sequential placeholders, prose-prefixed JSON, empty detectedEmails, and proxy retry
-  await runTest("Scenario 18: Chinese 11-digit mobile, 9-digit placeholder, prose JSON, empty detectedEmails, and proxy retry", async () => {
+  await test("Scenario 18: Chinese 11-digit mobile, 9-digit placeholder, prose JSON, empty detectedEmails, and proxy retry", async () => {
     // 1. 11-digit Chinese mobile preserved when country is unknown; US 1+10 still strips 1 when country is US
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("13912345678", ""), "13912345678");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("18612345678", ""), "18612345678");
