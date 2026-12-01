@@ -1953,6 +1953,41 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(resPref.data.city, "Available");
   });
 
+  // 52. ksa.co.za/contact-us.php (South Africa): Prefers physical footer street address over Postnet/Private Bag, strips 3629, and marks Kwa-Zulu Natal State=Available
+  await test("ksa.co.za/contact-us.php (South Africa): Prefers physical street address over Private Bag and strips 3629", async () => {
+    const html = `<html><body>
+      <h1>Contact the Kitchen Specialists Association (KSA)</h1>
+      <p>Gauteng<br>Postnet Suite #722<br>Private Bag X15<br>Somerset West<br>7129</p>
+      <p>E-mail: gauteng@ksa.co.za | Cell: 076 411 9638</p>
+      <footer>
+        <p>Address: 41 Westville Rd (Saltfleet Rd entrance), Westville, 3629, Kwa-Zulu Natal.</p>
+      </footer>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.ksa.co.za/contact-us.php", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Kitchen Specialists Association",
+        countryName: "South Africa",
+        companyAddress: "Postnet Suite #722, Private Bag X15, Somerset West",
+        state: "Not Available",
+        city: "Not Available",
+        emailId: "gauteng@ksa.co.za",
+        secondaryEmailId: "",
+        phoneNumber: "764119638",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.countryName, "South Africa");
+    assert.strictEqual(res.data.companyAddress, "41 Westville Road Saltfleet Road Entrance, Westville, Kwa-Zulu Natal");
+    assert.strictEqual(res.data.state, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

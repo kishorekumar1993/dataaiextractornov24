@@ -2081,13 +2081,14 @@ ${context.crawledText}
     const caProvincesRe = /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island|Newfoundland\s+and\s+Labrador)\b/i;
     const auStatesRe = /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i;
     const inStatesRe = /\b(?:Andhra\s+Pradesh|Arunachal\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s+Nadu|Telangana|Tripura|Uttar\s+Pradesh|Uttarakhand|West\s+Bengal|Chandigarh|Delhi|Jammu\s+and\s+Kashmir|Ladakh|Puducherry)\b/i;
+    const zaProvincesRe = /\b(?:Kwa-?Zulu[- ]Natal|Gauteng|Western\s+Cape|Eastern\s+Cape|Free\s+State|Limpopo|Mpumalanga|Northern\s+Cape|North\s+West)\b/i;
     const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
     const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
     let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
-      auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) ||
-      adminDivRe.test(addrNonStreet);
+      auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || zaProvincesRe.test(addrNonStreet) ||
+      ukCountiesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
 
     if (/^taiwan$/i.test(String(countryName || "").trim())) {
       const twActiveCountiesRe = /\b(?:Changhua|Chiayi|Hsinchu|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)\s+County\b/i;
@@ -2296,6 +2297,13 @@ ${context.crawledText}
       const before = addr.slice(0, offset);
       if (protectedPrefixRe.test(before)) return full;
       return sep.includes(",") ? ", " : " ";
+    });
+    // Strip 4-6 digit postal code surrounded by commas (e.g. "Westville, 3629, Kwa-Zulu Natal" -> "Westville, Kwa-Zulu Natal")
+    addr = addr.replace(/,\s*(\d{4,6})(?=\s*,\s*[A-Za-z])/g, (full, digits, offset) => {
+      if (offset === 0) return full;
+      const before = addr.slice(0, offset);
+      if (protectedPrefixRe.test(before)) return full;
+      return "";
     });
 
     // Clean stray commas/spaces
@@ -3022,6 +3030,12 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
+        const explicitAddrMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location)\s*[:：\-]\s*([^\r\n]{10,220})/i);
+        if (explicitAddrMatch && explicitAddrMatch[1] && !/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(explicitAddrMatch[1].trim())) {
+          cAddress = explicitAddrMatch[1].trim();
+        }
+      }
+      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
         const mapMatch = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/i);
         if (mapMatch && mapMatch[1] && mapMatch[1].trim().length > 5) {
           cAddress = mapMatch[1].trim();
@@ -3330,6 +3344,22 @@ ${context.crawledText}
           const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0800|0808)/.test(curPh);
           if (addressWasOverriddenToHq || isCurPhMissingOrTollFree) {
             aiResult.data.phoneNumber = explicitHq.phone;
+          }
+        }
+      }
+      // Physical street address over P.O. Box / Private Bag / Postnet Suite safety net:
+      // If AI picked a postal box/bag or returned Not Available while crawledText has an explicit physical "Address: ..." street line, prefer the physical address.
+      if (context && context.crawledText) {
+        const curAddrBoxCheck = String(aiResult.data.companyAddress || "").trim();
+        const isPostalOnly = !curAddrBoxCheck || curAddrBoxCheck === "Not Available" ||
+          /\b(?:postnet\s+suite|private\s+bag|p\.?\s*o\.?\s*box|post\s+office\s+box)\b/i.test(curAddrBoxCheck);
+        if (isPostalOnly) {
+          const physMatch = context.crawledText.match(/(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location)\s*[:：\-]\s*([^\r\n]{10,220})/i);
+          if (physMatch && physMatch[1]) {
+            const physCand = physMatch[1].trim();
+            if (!/\b(?:postnet\s+suite|private\s+bag|p\.?\s*o\.?\s*box|post\s+office\s+box)\b/i.test(physCand) && /\d/.test(physCand)) {
+              aiResult.data.companyAddress = physCand;
+            }
           }
         }
       }
