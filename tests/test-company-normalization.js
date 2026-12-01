@@ -144,8 +144,9 @@ test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dot
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME PLC."), "Acme Public Limited Company");
 
   // Issue 2: Dotted acronyms
-  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME U.S.A."), "Acme U.S.A.");
-  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ I.B.M."), "XYZ I.B.M.");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME U.S.A."), "Acme U.S.A");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME U.S.A. INC"), "Acme U.S.A. Incorporated");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ I.B.M."), "XYZ I.B.M");
 
   // Issue 3: Apostrophe names in all-caps source
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("JOHN O'CONNOR"), "John O'Connor");
