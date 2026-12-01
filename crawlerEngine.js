@@ -2336,10 +2336,11 @@ ${context.crawledText}
       const phMatch = line.match(/(?:(?:tel|telephone|phone|ph|fax|direct|call|international(?:\s*calls)?|office)\s*[:\-]?\s*)?(\+?[0-9][0-9\s().\-\u2013\u2014]{7,20}\d)/i);
       if (phMatch) {
         reachedEnd = true;
-        const candidatePh = phMatch[1].replace(/[^0-9]/g, "");
-        const isTollFree = /^(?:1?8(?:00|88|77|66|55|44|33)|400|0800|0808)/.test(candidatePh);
-        if (!phone || (!isTollFree && /^(?:1?8(?:00|88|77|66|55|44|33)|400|0800|0808)/.test(phone))) {
-          phone = candidatePh;
+        const rawCandidatePh = phMatch[1].trim();
+        const candidatePh = rawCandidatePh.replace(/[^0-9]/g, "");
+        const isTollFree = /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(candidatePh);
+        if (!phone || (!isTollFree && /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(phone.replace(/[^0-9]/g, "")))) {
+          phone = rawCandidatePh;
         }
       }
       if (!reachedEnd) {
@@ -3373,9 +3374,14 @@ ${context.crawledText}
         }
         if (explicitHq.phone) {
           const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
-          const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0800|0808)/.test(curPh);
+          const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
           if (addressWasOverriddenToHq || isCurPhMissingOrTollFree) {
-            aiResult.data.phoneNumber = explicitHq.phone;
+            const cleanHqPh = (gemini && gemini.sanitizePhoneNumber)
+              ? gemini.sanitizePhoneNumber(explicitHq.phone, aiResult.data.countryName)
+              : explicitHq.phone.replace(/[^0-9]/g, "");
+            if (cleanHqPh) {
+              aiResult.data.phoneNumber = cleanHqPh;
+            }
           }
         }
       }
@@ -3881,9 +3887,14 @@ ${context.crawledText}
               }
               if (sp.fbPhone) {
                 const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
-                const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0800|0808)/.test(curPh);
+                const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
                 if (isCurPhMissingOrTollFree) {
-                  aiResult.data.phoneNumber = sp.fbPhone;
+                  const cleanFbPh = (gemini && gemini.sanitizePhoneNumber)
+                    ? gemini.sanitizePhoneNumber(sp.fbPhone, aiResult.data.countryName)
+                    : sp.fbPhone.replace(/[^0-9]/g, "");
+                  if (cleanFbPh) {
+                    aiResult.data.phoneNumber = cleanFbPh;
+                  }
                 }
               }
             }
@@ -4355,6 +4366,20 @@ ${context.crawledText}
         }
       }
       if (String(aiResult.data.websiteStatus || "").trim().toLowerCase() === "working") {
+        // Final phone sanitization pass with finalized countryName (strips country codes & rejects toll-free numbers)
+        if (gemini && gemini.sanitizePhoneNumber) {
+          let finalPh = gemini.sanitizePhoneNumber(aiResult.data.phoneNumber, aiResult.data.countryName);
+          if (!finalPh && context && Array.isArray(context.detectedPhones)) {
+            for (const rawCand of context.detectedPhones) {
+              const cleanCand = gemini.sanitizePhoneNumber(rawCand, aiResult.data.countryName);
+              if (cleanCand && cleanCand.length >= 7 && cleanCand.length <= 15) {
+                finalPh = cleanCand;
+                break;
+              }
+            }
+          }
+          aiResult.data.phoneNumber = finalPh || "";
+        }
         // Deterministically backfill emailId / secondaryEmailId from all crawled pages & linked social emails
         const validDetectedEmails = Array.from(new Set(
           (context && Array.isArray(context.detectedEmails) ? context.detectedEmails : [])

@@ -1023,7 +1023,8 @@
     if (!rawPhone) return "";
     let phone = String(rawPhone).trim();
 
-    // Strip trailing extension suffixes (e.g. "ext. 102", "extension 45", "x123")
+    // Strip leading labels (e.g. "Tel:", "Phone:", "Ph:", "Call:", "Office:") and trailing extension suffixes (e.g. "ext. 102", "extension 45", "x123")
+    phone = phone.replace(/^(?:tel|telephone|phone|ph|call|office|direct)\s*[:\-]\s*/i, "").trim();
     phone = phone.replace(/(?:\s*(?:ext\.?|extension|x)\s*\d+)\s*$/i, "").trim();
 
     // Reject copyright/date year ranges (e.g. "2006-2025", "2005-2026") and DDMMYYYY/MMDDYYYY dates (e.g. "12-10-2025", "12102025")
@@ -1054,10 +1055,10 @@
       lowerCountry === c.name ||
       new RegExp(`(?:^|\\b)${c.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\b|$)`, "i").test(lowerCountry)
     );
-    const hasIntlPrefix = /^\s*(?:\+|00|\(\+\d+\))/.test(phone);
+    const hasIntlPrefix = /^\s*(?:\+|00|\(\s*\+\d+\s*\))/.test(phone);
 
     // Normalize (+886) / + / 00 international prefixes before extracting digits
-    phone = phone.replace(/^\s*(?:\+|00)/, "").replace(/\D/g, "");
+    phone = phone.replace(/^\s*(?:\+|00|\(\s*\+)/, "").replace(/\D/g, "");
 
     // Strip country code ONLY when:
     //  (a) an explicit + / 00 international prefix was present, OR
@@ -1085,8 +1086,8 @@
     } else if (((matchedCountry && matchedCountry.code === "1") || (!matchedCountry && !/^1[3-9]\d{9}$/.test(phone))) && phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
       // Strip leading 1 on 11-digit NANP (US/Canada) numbers, while never stripping China 13x-19x 11-digit mobiles when country is unknown
       phone = phone.slice(1);
-    } else if (!matchedCountry && /^(?:886|852|853|81|82|86|91|44|49|61|60|65)/.test(phone) && phone.length >= 11) {
-      // Strip common international country calling code only when length >= 11 (avoids stripping local 10-digit numbers like Indian 9123456789)
+    } else if (!matchedCountry && /^(?:971|966|886|852|853|353|81|82|84|86|90|91|92|27|31|33|34|39|41|44|46|47|48|49|52|55|60|61|62|63|64|65|66)/.test(phone) && phone.length >= 11) {
+      // Strip common international country calling code only when length >= minLenWithCode (avoids stripping local 10-digit numbers like Indian 9123456789)
       const sortedCodes = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length);
       for (const item of sortedCodes) {
         if (phone.startsWith(item.code) && phone.length >= minLenWithCode(item.code)) {
@@ -1104,10 +1105,11 @@
       phone = phone.slice(matchedCountry.code.length).replace(/^0+/, "");
     }
 
-    // Final toll-free check on cleaned digits (catches +44 800..., +49 800..., +1 800..., 400...)
+    // Final toll-free check on cleaned digits (catches +44 800..., +49 800..., +1 800..., 0808..., 0500..., 400..., +61 1800..., +81 0120...)
     if (
-      /^(?:800|888|877|866|855|844|833)\d{6,7}$/.test(phone) ||
-      /^(?:400|1800|1850|1890|1860)\d{6,}$/.test(phone)
+      /^(?:800|888|877|866|855|844|833)\d{5,8}$/.test(phone) ||
+      /^(?:808|500)\d{5,7}$/.test(phone) ||
+      /^(?:400|1800|1850|1890|1860|120)\d{5,}$/.test(phone)
     ) {
       return "";
     }

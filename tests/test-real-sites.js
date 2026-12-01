@@ -1666,7 +1666,7 @@ while(x=eval(x));}hiveware_enkoder();
       })
     });
     assert.strictEqual(res.data.companyAddress, "45 Victoria Embankment, London");
-    assert.strictEqual(res.data.phoneNumber, "02071234567");
+    assert.strictEqual(res.data.phoneNumber, "2071234567");
   });
 
   // 45. decorativehardwarestudio.com (USA): Hamlet (Chappaqua, NY) must be marked City = Not Available
@@ -2104,6 +2104,43 @@ while(x=eval(x));}hiveware_enkoder();
     );
     assert.strictEqual(svcRes.businessType, "Service Provider");
     assert.strictEqual(svcRes.websiteStatus, "Not Working");
+  });
+
+  // 56. Phone sanitization: Country code removal (even without +) and strict toll-free rejection
+  await test("Phone sanitization: Strips country codes (UAE/UK/US/IE) and rejects all toll-free numbers", async () => {
+    const GeminiClient = require("../geminiClient.js");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("97145547137", "United Arab Emirates"), "45547137");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("97145547137", ""), "45547137");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+44 (0) 20 7123 4567", "United Kingdom"), "2071234567");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+44 800 123 456", "United Kingdom"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+44 0808 123 4567", "United Kingdom"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+1 (800) 555-1234", "United States Of America"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("86 400-888-1234", "China"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+61 1800 123 456", "Australia"), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("+61 1300 123 456", "Australia"), "1300123456");
+
+    // End-to-end: AI returns toll-free +1-800 and HQ/detectedPhones has local landline with +1 country code
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.phone-tollfree-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(`<html><body><h1>Apex Mfg Inc.</h1><p>100 Main St, Chicago, IL</p><p>Toll Free: +1 800 555 0199 | Office: +1 (312) 555-0142</p></body></html>`, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Apex Mfg Inc.",
+        countryName: "United States Of America",
+        companyAddress: "100 Main Street, Chicago, Illinois",
+        state: "Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "+1 800 555 0199",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.phoneNumber, "3125550142");
   });
 
   console.log("==========================================================");
