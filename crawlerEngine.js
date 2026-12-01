@@ -2157,8 +2157,8 @@ ${context.crawledText}
     // 1. Strip trailing country names & common political/constituent suffixes
     addr = addr.replace(/[\s,.]+$/, "");
     const countryPatterns = [
-      /,?\s*\bTaiwan\s*,?\s*R\.?O\.?C\.?\s*$/i,
-      /,?\s*\bR\.?O\.?C\.?\s*$/i,
+      /,?\s*\bTaiwan\s*,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
+      /,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
       /,?\s*\bP\.?R\.?C\.?\s*$/i,
       /,?\s*\bU\.?S\.?A\.?\s*$/i,
       /,?\s*\bUnited\s+States(?:\s+Of\s+America)?\s*$/i,

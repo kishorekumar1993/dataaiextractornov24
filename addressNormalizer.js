@@ -276,22 +276,73 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/\b(New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania|Australian Capital Territory|Northern Territory|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\s+\d{4}\b/gi, "$1");
     // Postal code at end of string or preceding a country name (protecting units/boxes/suites/numbers/roads/blocks)
     const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|highway|hwy|route|rte|km|kilometer|mile)$/i;
-    addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5,6})\b(?=\s*(?:,|$|\b(?:india|usa|united states|taiwan|malaysia|singapore|china|australia|canada)\b))/gi, (full, word) => {
+    addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5,6})(?:-\d{4})?\b(?=\s*(?:,|$|\b(?:india|usa|united states|taiwan|malaysia|singapore|china|australia|canada)\b))/gi, (full, word) => {
       if (word && protectedNumPrefix.test(word)) return full;
       return word || "";
     });
-    // Leading detached postal code (e.g. "413, Taichung City...") — never strip room/unit numbers followed by Building/No./Street/etc.
-    addr = addr.replace(/^\b\d{3,6}\b,\s*(?!\s*(?:no\.?|number|building|bldg|unit|suite|ste|room|rm|floor|fl|block|blk|house|lot|plot|apt|apartment|tower|plaza|center|centre|road|rd|street|st|avenue|ave)\b)/i, "");
-    // Trailing 5-digit US zip with optional 4-digit extension at end of string
+    // Leading detached postal code (e.g. "413, Taichung City...") — only strip when followed by a Taiwan/city/district/county name, never a street address like "123, Anna Salai"
+    addr = addr.replace(/^\b\d{3,6}\b,\s*(?=(?:taichung|taipei|kaohsiung|tainan|taoyuan|hsinchu|keelung|chiayi|changhua|miaoli|nantou|yunlin|pingtung|yilan|hualien|taitung|penghu|city|district|county)\b)/i, "");
+    // Trailing 5-digit US zip with optional 4-digit extension at end of string (or 3-5 digit Taiwan postal code when Taiwan context applies)
     addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5})(?:-\d{4})?\s*$/, (full, word) => {
       if (word && protectedNumPrefix.test(word)) return full;
       return word || "";
     });
 
     // 6. Remove country names at the end of the address (Georgia and Singapore are intentionally preserved; Western/South Australia protected via marker)
+    const hadTaiwanCountry = /\btaiwan\b/i.test(String(options.countryName || "")) || /\btaiwan(?:\s*,?\s*\(?\s*r\.?o\.?c\.?\s*\)?)?\s*$/i.test(addr);
+    addr = addr.replace(/(?:,\s*|\s+)\bTaiwan\s*,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i, "");
+    addr = addr.replace(/(?:,\s*|\s+)\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i, "");
     addr = addr.replace(/\b(Western|South)\s+Australia\b/gi, "$1 \u0000Australia\u0000");
     addr = addr.replace(/(?:,\s*|\s+)\b(?:Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macedonia|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent|Samoa|San Marino|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|UAE|United Kingdom|UK|U\.K\.|United States|United States of America|USA|U\.S\.A\.|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe)\s*$/i, "");
     addr = addr.replace(/\u0000Australia\u0000/g, "Australia");
+    if (hadTaiwanCountry) {
+      addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{3,5})\s*$/, (full, word) => {
+        if (word && protectedNumPrefix.test(word)) return full;
+        return word || "";
+      });
+    }
+    const optCountryLow = String(options.countryName || "").trim().toLowerCase();
+    if (/united\s+states|\busa\b/.test(optCountryLow)) {
+      const usStateExp = {
+        AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
+        CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho",
+        IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana",
+        ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi",
+        MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey",
+        NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma",
+        OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+        TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
+        WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", DC: "District of Columbia"
+      };
+      addr = addr.replace(/(?:,\s*|\s+)\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b(?=\s*(?:,|$|\d{5}(?:-\d{4})?\b))/g, (full, code) => {
+        return (full.startsWith(",") ? ", " : " ") + (usStateExp[code.toUpperCase()] || code);
+      });
+      addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5})(?:-\d{4})?\s*$/, (full, word) => {
+        if (word && protectedNumPrefix.test(word)) return full;
+        return word || "";
+      });
+    } else if (optCountryLow === "canada") {
+      const caProvExp = {
+        NB: "New Brunswick", ON: "Ontario", QC: "Quebec", AB: "Alberta",
+        BC: "British Columbia", MB: "Manitoba", SK: "Saskatchewan",
+        NS: "Nova Scotia", NL: "Newfoundland and Labrador", PE: "Prince Edward Island"
+      };
+      addr = addr.replace(/(?:,\s*|\s+)\b(NB|ON|QC|AB|BC|MB|SK|NS|NL|PE)\b(?=\s*(?:,|$))/g, (full, code) => {
+        return (full.startsWith(",") ? ", " : " ") + (caProvExp[code.toUpperCase()] || code);
+      });
+    } else if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/.test(optCountryLow)) {
+      const ukCountyExp = {
+        WORC: "Worcestershire", WORCS: "Worcestershire", BEDS: "Bedfordshire", BERKS: "Berkshire",
+        BUCKS: "Buckinghamshire", CAMBS: "Cambridgeshire", GLOS: "Gloucestershire", HANTS: "Hampshire",
+        HERTS: "Hertfordshire", LANCS: "Lancashire", LEICS: "Leicestershire", LINCS: "Lincolnshire",
+        MIDDX: "Middlesex", NORTHANTS: "Northamptonshire", NOTTS: "Nottinghamshire", OXON: "Oxfordshire",
+        SALOP: "Shropshire", STAFFS: "Staffordshire", WARWICKS: "Warwickshire", WARKS: "Warwickshire",
+        WILTS: "Wiltshire", YORKS: "Yorkshire"
+      };
+      addr = addr.replace(/\b(Worcs?|Beds|Berks|Bucks|Cambs|Glos|Hants|Herts|Lancs|Leics|Lincs|Middx|Northants|Notts|Oxon|Salop|Staffs|Warwicks|Warks|Wilts|Yorks)\.?(?=\s*(?:,|$))/gi,
+        (_, code) => ukCountyExp[code.toUpperCase()] || code
+      );
+    }
 
     // Remove trailing unwanted punctuation at the end of the entire address
     addr = addr.replace(/,\s*,/g, ",").replace(/[,;.\-:]+$/, "").trim();
