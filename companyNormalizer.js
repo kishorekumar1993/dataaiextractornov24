@@ -138,7 +138,10 @@ const CompanyNormalizer = (() => {
         return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
       }
       const isConsonantAcronym = tokenNoDots.length >= 2 && tokenNoDots.length <= 4 && !/[AEIOUY]/.test(tokenNoDots);
-      if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || tokenNoDots.length <= 2) {
+      const isUnpronounceableMixedAcronym = !isAllCapsSource && tokenNoDots.length >= 3 && tokenNoDots.length <= 5 &&
+        /[BCDFGHJKLMNPQRSTVWXZ]{3,}/.test(tokenNoDots) &&
+        !/^(?:WORLD|NORTH|FIRST|WORKS|PARTS|LIGHT|RIGHT|NIGHT|SIGHT|MIGHT|FIGHT|TIGHT|EIGHT|PATCH|WATCH|MATCH|EARTH|WORTH|BIRTH|MONTH|DEPTH|WIDTH|SIXTH|FIFTH|NINTH|TENTH)$/i.test(tokenNoDots);
+      if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || isUnpronounceableMixedAcronym || tokenNoDots.length <= 2) {
         return token;
       }
     }

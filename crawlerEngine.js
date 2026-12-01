@@ -2325,14 +2325,16 @@ ${context.crawledText}
     for (let line of rawLines) {
       line = line.replace(/\s+/g, " ").trim();
       if (!line) continue;
-      if (/^(?:main\s*\/\s*initial\s+page|crawled\s+subpage|content:|navigation|menu|footer|copyright|all\s+rights)\b/i.test(line)) {
+      if (/^(?:main\s*\/\s*initial\s+page|crawled\s+subpage|content:|navigation|menu|footer|copyright|all\s+rights|follow\s+us|quick\s+links)\b/i.test(line)) {
         break;
       }
-      if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us)\b/i.test(line) || /@/.test(line)) {
+      if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us|fax|tel|telephone|phone)\b/i.test(line) ||
+        /\b(?:products|expertise|services|solutions|capabilities)\s*$/i.test(line) ||
+        /@/.test(line)) {
         reachedEnd = true;
         continue;
       }
-      const phMatch = line.match(/(?:(?:tel|phone|ph|direct|call|international(?:\s*calls)?|office)\s*[:\-]?\s*)?(\+?[0-9][0-9\s().-]{7,20}\d)/i);
+      const phMatch = line.match(/(?:(?:tel|telephone|phone|ph|fax|direct|call|international(?:\s*calls)?|office)\s*[:\-]?\s*)?(\+?[0-9][0-9\s().\-\u2013\u2014]{7,20}\d)/i);
       if (phMatch) {
         reachedEnd = true;
         const candidatePh = phMatch[1].replace(/[^0-9]/g, "");
@@ -3322,6 +3324,17 @@ ${context.crawledText}
             }
           }
         }
+        // Preserve comma before legal suffix when the source text uses a comma (e.g. "ICSN, Inc." -> "ICSN, Incorporated")
+        if (context && context.crawledText) {
+          const suffixCommaMatch = compNameClean.match(/^(.+?)\s+(Incorporated|Limited|Corporation|Company|Proprietary\s+Limited|Private\s+Limited|LLC|LLP|PLC|GmbH|Inc\.?|Ltd\.?|Corp\.?)$/i);
+          if (suffixCommaMatch && !suffixCommaMatch[1].trim().endsWith(",")) {
+            const stemEsc = suffixCommaMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const hasCommaInSrc = new RegExp(`\\b${stemEsc}\\s*,\\s*(?:Inc\\.?|Incorporated|Ltd\\.?|Limited|Corp\\.?|Corporation|Co\\.?|Pty\\.?|Pvt\\.?|LLC|LLP|PLC|GmbH)\\b`, "i").test(context.crawledText);
+            if (hasCommaInSrc) {
+              compNameClean = `${suffixCommaMatch[1].trim()}, ${suffixCommaMatch[2]}`;
+            }
+          }
+        }
         aiResult.data.companyName = compNameClean;
       }
       // Explicit Headquarters / Corporate Office deterministic safety net:
@@ -3333,7 +3346,8 @@ ${context.crawledText}
         const isCurAddrNonHqFacility = /^(?:factory|plant|works|workshop|manufacturing|branch|sales|registered|warehouse|showroom)\b/i.test(curAddr) ||
           new RegExp(`(?:^|[\\r\\n•|])\\s*(?:factory|plant|works|workshop|manufacturing|branch|sales\\s+office|warehouse|showroom)\\s*[:\\-–—/ ]*\\s*[\\s\\S]{0,100}?\\b${normNoSpace(curAddr.slice(0, 15))}`, "i").test(pagesText || context?.crawledText || "");
         const curAddrHasNoHqLabel = !/\b(?:headquarters|head\s+office|corporate\s+office|main\s+office|\bhq\b)\b/i.test(curAddr);
-        const curAddrDiffersFromHq = curAddr && !normNoSpace(curAddr).includes(normNoSpace(explicitHq.address.slice(0, 20))) && !normNoSpace(explicitHq.address).includes(normNoSpace(curAddr.slice(0, 20)));
+        const expandCmp = s => normNoSpace(String(s || "").replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bCt\.?\b/gi, "Court").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").replace(/\bLn\.?\b/gi, "Lane").replace(/\bBlvd\.?\b/gi, "Boulevard"));
+        const curAddrDiffersFromHq = curAddr && !expandCmp(curAddr).includes(expandCmp(explicitHq.address.slice(0, 20))) && !expandCmp(explicitHq.address).includes(expandCmp(curAddr.slice(0, 20)));
         
         const addressWasOverriddenToHq = (isCurAddrMissing || isCurAddrNonHqFacility || (curAddrDiffersFromHq && curAddrHasNoHqLabel));
         if (addressWasOverriddenToHq) {

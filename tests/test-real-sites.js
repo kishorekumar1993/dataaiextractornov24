@@ -1988,6 +1988,51 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.state, "Available");
   });
 
+  // 53. icsngroup.com (USA): Preserves ICSN, Incorporated (caps + comma) and stops HQ address before en-dash Tel/Fax & ICSN PRODUCTS
+  await test("icsngroup.com (USA): Preserves ICSN, Incorporated and clean HQ address without ICSN PRODUCTS noise", async () => {
+    const homeHtml = `<html><body>
+      <h1>ICSN Group</h1>
+      <a href="/contact-us">Contact Us</a>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <p>US HEADQUARTERS</p>
+      <p>ICSN, Inc.</p>
+      <p>Corporate Headquarters<br>521 Princeland Ct,<br>Corona, CA 92879<br>Tel: (951) 687 \u2013 2305<br>Fax: (951) 346 \u2013 3355</p>
+      <h3>ICSN PRODUCTS</h3>
+      <p>Mechanical Hardware<br>Electronics<br>Gas &amp; Plastic Springs</p>
+      <h3>ICSN EXPERTISE</h3>
+      <p>Logistics<br>Engineering</p>
+    </body></html>`;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.icsngroup.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("contact")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "ICSN Inc.",
+        countryName: "United States Of America",
+        companyAddress: "521 Princeland Court, Corona, CA",
+        state: "Available",
+        city: "Available",
+        emailId: "support@icsngroup.com",
+        secondaryEmailId: "",
+        phoneNumber: "9516872305",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyName, "ICSN, Incorporated");
+    assert.strictEqual(res.data.companyAddress, "521 Princeland Court, Corona, California");
+    assert.strictEqual(res.data.countryName, "United States Of America");
+    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.city, "Available");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

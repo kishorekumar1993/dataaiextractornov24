@@ -166,6 +166,9 @@ test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dot
 
   // Issue 8 & 9: &nbsp; trim and entity decode before isAllCapsSource
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("&nbsp;ACME &amp; CORP&nbsp;"), "Acme & Corporation");
+
+  // Issue 10: Unpronounceable mixed-case acronyms with comma preserved (e.g. ICSN, Inc. -> ICSN, Incorporated)
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ICSN, Inc."), "ICSN, Incorporated");
 });
 
 console.log("==========================================================");
