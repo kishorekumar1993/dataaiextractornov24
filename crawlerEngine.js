@@ -1073,7 +1073,7 @@ const CrawlerEngine = (() => {
           String(qcResult.notWorkingReason || qcResult.nonWorkingReason || "").includes("Ineligible Business Type")
         )
       ) {
-        const reason = `Ineligible Business Type: "${correctedType || rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
+        const reason = `Ineligible Business Type: "${rawType || correctedType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
         qcResult.websiteStatus = "Not Working";
         qcResult.notWorkingReason = reason;
         qcResult.nonWorkingReason = reason;
