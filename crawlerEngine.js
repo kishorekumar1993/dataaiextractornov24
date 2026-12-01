@@ -3004,18 +3004,18 @@ ${context.crawledText}
       const iCount = String(Math.min(3, totalImages || 0));
       const dCount = String(Math.min(3, totalDescriptions || 0));
 
+      const hasValidAddr = Boolean(cAddress && cAddress !== "Not Available" && cAddress.trim().length > 5 && /[a-zA-Z]/.test(cAddress));
+      const hasAnyExtractedContact = hasValidAddr || primaryEmail !== "Not Available" || primaryPhone !== "Not Available";
       const fallbackText = ((htmlSource || "") + " " + (ctx?.crawledText || ""));
       let bType = inferBusinessTypeFromText(htmlSource, ctx?.crawledText || "");
-      if (bType === "Other") {
-        if (/\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)) {
-          bType = "Manufacturer";
-        }
+      if (bType === "Other" && hasAnyExtractedContact) {
+        bType = /\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)
+          ? "Manufacturer"
+          : "Supplier";
       }
 
-      const hasValidAddr = Boolean(cAddress && cAddress !== "Not Available" && cAddress.trim().length > 5 && /[a-zA-Z]/.test(cAddress));
       const { state: heuristicState, city: heuristicCity } = classifyStateAndCityFromAddress(hasValidAddr ? cAddress : "", cName);
       const hasCompanyProfile = (ctx?.pages || []).some(p => p.category === "about") || fallbackText.trim().length >= 200;
-      const hasAnyExtractedContact = hasValidAddr || primaryEmail !== "Not Available" || primaryPhone !== "Not Available";
       return {
         websiteStatus: hasAnyExtractedContact ? "Working" : "Manual Review",
         notWorkingReason: hasAnyExtractedContact ? "" : "Heuristic fallback could not extract address or contact details.",

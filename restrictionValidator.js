@@ -436,9 +436,12 @@ const RestrictionValidator = (() => {
     }
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
+    // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
+    const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
 
     for (const key of Object.keys(PROHIBITED_CATEGORIES)) {
       const def = PROHIBITED_CATEGORIES[key];
+      const pageHasExclusion = (def.negativeExclusions || []).some(neg => neg.test(clean));
 
       // 1. Check positive matching with contextual (±80 chars) negativeExclusions & anti-prefix guard
       let matchedPattern = null;
@@ -450,8 +453,9 @@ const RestrictionValidator = (() => {
           const ctxStart = Math.max(0, match.index - 80);
           const ctxEnd = Math.min(clean.length, match.index + match[0].length + 80);
           const ctx = clean.slice(ctxStart, ctxEnd);
-          const isExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx);
-          if (!isExcluded) {
+          const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx);
+          const isPageExcluded = pageHasExclusion && !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]);
+          if (!isLocallyExcluded && !isPageExcluded) {
             matchedPattern = match[0];
             break;
           }
