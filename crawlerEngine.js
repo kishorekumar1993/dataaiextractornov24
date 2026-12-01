@@ -350,6 +350,15 @@ const CrawlerEngine = (() => {
       visitedUrls.add(normKey);
 
       let resp;
+      // Strip any embedded URL credentials (user:pass@host) because Chrome fetch() throws TypeError on URLs with credentials
+      try {
+        const parsedFetchUrl = new URL(currentUrl);
+        if (parsedFetchUrl.username || parsedFetchUrl.password) {
+          parsedFetchUrl.username = "";
+          parsedFetchUrl.password = "";
+          currentUrl = parsedFetchUrl.href;
+        }
+      } catch (_) {}
       const fetchOpts = {
         method: "GET",
         redirect: "manual",
@@ -2054,6 +2063,15 @@ ${context.crawledText}
   }
 
   async function fetchWithTimeout(fetchFn, url, timeoutMs = 12000, extraOptions = {}) {
+    let safeUrl = url;
+    try {
+      const parsedSafe = new URL(url);
+      if (parsedSafe.username || parsedSafe.password) {
+        parsedSafe.username = "";
+        parsedSafe.password = "";
+        safeUrl = parsedSafe.href;
+      }
+    } catch (_) {}
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let timer = null;
     try {
@@ -2062,8 +2080,8 @@ ${context.crawledText}
         opts.signal = controller.signal;
       }
       const fetchPromise = !fetchFn._isMock && Object.keys(opts).length > 0
-        ? fetchFn(url, opts).catch(() => fetchFn(url))
-        : fetchFn(url);
+        ? fetchFn(safeUrl, opts).catch(() => fetchFn(safeUrl))
+        : fetchFn(safeUrl);
       const timeoutPromise = new Promise((_, reject) => {
         timer = setTimeout(() => {
           if (controller) controller.abort();

@@ -169,6 +169,7 @@
     try {
       const normalized = /^https?:\/\//i.test(clean) ? clean : "http://" + clean;
       const url = new URL(normalized);
+      if (url.username || url.password) return false;
       if (!["http:", "https:"].includes(url.protocol)) return false;
       const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
       if ((!hostname.includes(".") && hostname !== "localhost") || /^\d+$/.test(hostname)) return false;
