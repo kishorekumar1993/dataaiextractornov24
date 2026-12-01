@@ -2010,7 +2010,7 @@ FIELD RULES:
 
 7. "state": Strictly "Available" or "Not Available". ONLY choose "Available" if the state, county, province, prefecture, or country capital is EXPLICITLY present in "companyAddress"; NEVER assume or guess "Available" when it is missing or when "companyAddress" is "Not Available". Note: (County, Province, Prefecture) should be considered as State.
    - Country Capitals (CRITICAL UNIVERSAL RULE): If a country's capital is mentioned in the address, then both City and State are considered "Available".
-   - Official States & Provinces: Any recognized first-level administrative division across all countries (State, active County, Province, Prefecture, Territory, Emirate, or Provincial-Level Direct Municipality such as Shanghai/Tianjin/Chongqing) = "Available". Disregard State Names in Street Lines (e.g. "Pennsylvania Avenue") and NEVER count the Country name itself (including UK constituent countries like England, Scotland, Wales, Northern Ireland) as a State/County!
+   - Official States & Provinces: Any recognized first-level administrative division limited strictly to State, active County, Province, or Prefecture (plus a Country's Capital per the Capital rule) = "Available". Do NOT count Territory, Emirate, or Direct Municipalities (such as Shanghai, Tianjin, Chongqing) as State. Disregard State Names in Street Lines (e.g. "Pennsylvania Avenue") and NEVER count the Country name itself (including UK constituent countries like England, Scotland, Wales, Northern Ireland) as a State/County!
    - Non-capital cities & ordinary municipalities alone (e.g. Manchester, Birmingham, Milton Keynes, Shenzhen, Pune, Sydney, Auckland, Durban, or Taiwan's New Taipei City, Taoyuan, Taichung, Kaohsiung, Tainan, Hsinchu City, Chiayi City, Keelung, and old merged Hsien) -> "Not Available" unless a State/County/Province/Prefecture/Capital is also present. (In Taiwan, only the 13 active Counties — Changhua, Chiayi, Hsinchu, Hualien, Kinmen, Lienchiang, Miaoli, Nantou, Penghu, Pingtung, Taitung, Yilan, Yunlin County — and Taipei City capital qualify as State = "Available".)
 8. "city": Strictly "Available" or "Not Available".
    - QUALIFYING ONLY: Mark "Available" ONLY if the named place is an official incorporated City, Town (including UK/international towns and burghs), District, Municipality, or Country Capital. (If a country's capital is mentioned in the address, both City and State = "Available".)
@@ -2064,11 +2064,11 @@ ${context.crawledText}
     const inStatesRe = /\b(?:Andhra\s+Pradesh|Arunachal\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s+Nadu|Telangana|Tripura|Uttar\s+Pradesh|Uttarakhand|West\s+Bengal|Chandigarh|Delhi|Jammu\s+and\s+Kashmir|Ladakh|Puducherry)\b/i;
     const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
-    const adminDivRe = /\b(?:Province|Prefecture|Territory|Emirate|County)\b/i;
+    const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
     let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
       auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) ||
-      cnDirectMuniRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
+      adminDivRe.test(addrNonStreet);
 
     if (/^taiwan$/i.test(String(countryName || "").trim())) {
       const twActiveCountiesRe = /\b(?:Changhua|Chiayi|Hsinchu|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)\s+County\b/i;
