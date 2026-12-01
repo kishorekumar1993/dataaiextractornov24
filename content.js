@@ -1075,7 +1075,7 @@
           <!-- Badges -->
           <div id="site-intel-summary-badges" style="display:flex; gap:6px; flex-wrap:wrap; font-size:11px;">
             <span id="site-intel-badge-status" style="background:rgba(16,185,129,0.15); color:#34d399; padding:2px 7px; border-radius:4px; font-weight:600;">Status: Working</span>
-            <span id="site-intel-badge-type" style="background:#1e293b; color:#cbd5e1; padding:2px 7px; border-radius:4px; border:1px solid #334155;">Manufacturer</span>
+            <span id="site-intel-badge-type" style="background:#1e293b; color:#cbd5e1; padding:2px 7px; border-radius:4px; border:1px solid #334155;">—</span>
             <span id="site-intel-badge-engine" style="background:#1e293b; color:#60a5fa; padding:2px 7px; border-radius:4px; border:1px solid #334155;">gemini-3.5-flash-lite</span>
           </div>
 

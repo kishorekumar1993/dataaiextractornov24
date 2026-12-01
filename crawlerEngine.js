@@ -906,15 +906,14 @@ const CrawlerEngine = (() => {
     };
 
     add("Manufacturer", /\b(?:we manufacture|our factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|fabrication)\b/i, 7);
-    add("Manufacturer", /\b(?:manufacturer|manufacturing|factory|producing)\b|厂家|制造|生产|工厂/i, 5);
-    add("Manufacturer", /\b(?:mfg\.?|maker|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 4);
-    add("Manufacturer", /\bspecializ(?:e|es|ing)\s+in\b[\s\S]{0,60}\b(?:transformers?|regulators?|power\s+suppl(?:y|ies)|inverters?|machinery|equipment|valves?|pumps?|motors?|components?)\b/i, 4);
-    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor))\b/i, 6);
+    add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 4);
+    add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|cnc\s+machining|contract\s+machining)\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
-    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor)\b/i, 6);
-    add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 5);
-    add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 4);
+    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor)\b/i, 6);
+    add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 6);
+    add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 5);
     add("Online Shopping", /\b(?:add to cart|buy now|checkout|online (?:shopping|store)|e-commerce|payment gateway)\b/i, 6);
     add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide (?:services?|solutions?))\b/i, 6);
 
@@ -1941,7 +1940,7 @@ Analyze the crawled website content and return strictly a raw valid JSON object 
 {
   "websiteStatus": "Working",
   "notWorkingReason": "",
-  "businessType": "Manufacturer",
+  "businessType": "Manufacturer|Industrial Services|Exporter|Trader|Distributer|Supplier|Wholesaler|Service Provider|Online Shopping|Restricted Site|Other",
   "companyProfile": "Available",
   "companyName": "Exact Company Name",
   "countryName": "Country of company",
@@ -1965,7 +1964,7 @@ CORE RULE - SPECIAL CHARACTER PRESERVATION:
 
 FIELD RULES:
 1. "websiteStatus": "Working" ONLY if the site loaded AND "businessType" is eligible ("Manufacturer" to "Wholesaler": Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler). Otherwise mark "Not Working" (or "Non English", "Redirect Site", "Flash", "Manual Review") and explain in "notWorkingReason".
-2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working".
+2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
 4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
    - BRACKETS & COUNTRY IN NAME (STRICT): Remove all brackets/parentheses/square brackets from the company name while keeping the words inside (e.g. "Manufacturing Group (China) Limited" -> "Manufacturing Group China Limited"). If a country name or country code (e.g. China, Taiwan, India, USA, U.S.A., UK, U.K., America, Canada, Singapore, Japan, etc.) is mentioned anywhere in the company name, ALWAYS KEEP IT AS IT IS—NEVER remove it from "companyName" (only strip country names from "companyAddress") and NEVER rewrite or expand it (e.g. keep "UK" as "UK" NEVER "United Kingdom", keep "USA" as "USA"/"Usa" NEVER "United States Of America", keep "America" as "America", "U.S.A." as "U.S.A.").
@@ -3104,9 +3103,10 @@ ${context.crawledText}
       const fallbackText = ((htmlSource || "") + " " + (ctx?.crawledText || ""));
       let bType = inferBusinessTypeFromText(htmlSource, ctx?.crawledText || "");
       if (bType === "Other" && hasAnyExtractedContact) {
-        bType = /\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)
-          ? "Manufacturer"
-          : "Supplier";
+        if (/\b(?:we manufacture|our factory|manufacturer|manufacturing|fabrication)\b/i.test(fallbackText)) bType = "Manufacturer";
+        else if (/\b(?:distributor|distribution)\b/i.test(fallbackText)) bType = "Distributer";
+        else if (/\b(?:wholesaler|wholesale)\b/i.test(fallbackText)) bType = "Wholesaler";
+        else if (/\b(?:supplier|supply|dealer|stockist)\b/i.test(fallbackText)) bType = "Supplier";
       }
 
       const { state: heuristicState, city: heuristicCity } = classifyStateAndCityFromAddress(hasValidAddr ? cAddress : "", cName);
