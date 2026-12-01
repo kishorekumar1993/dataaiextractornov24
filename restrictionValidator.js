@@ -668,6 +668,13 @@ const RestrictionValidator = (() => {
         html: initialHtml,
         textSnippet: stripHtml(initialHtml)
       });
+    } else if ((!Array.isArray(crawledPages) || crawledPages.length === 0) && (finalUrl || initialUrl)) {
+      pages.push({
+        url: finalUrl || initialUrl,
+        category: "home",
+        html: "",
+        textSnippet: ""
+      });
     }
 
     if (Array.isArray(crawledPages)) {
