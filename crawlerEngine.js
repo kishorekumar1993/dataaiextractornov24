@@ -3324,6 +3324,25 @@ ${context.crawledText}
             }
           }
         }
+        // Restore uppercase acronyms (e.g. "Icsn" -> "ICSN") if Gemini title-cased a word that appears in ALL CAPS on the website (outside all-caps headings)
+        if (context && context.crawledText) {
+          compNameClean = compNameClean.replace(/\b([A-Z][a-z]{1,5})\b/g, (word) => {
+            if (/^(?:Inc|Ltd|Corp|Co|Pty|Pvt|Pte|Sdn|Bhd|And|For|The|Of|On|At|By|To|In|Is|Or|As|Group|Tools|Parts|Works|Metal|Steel|Auto|Tech|Ind|Mfg)$/i.test(word)) {
+              return word;
+            }
+            const upper = word.toUpperCase();
+            const hasTitleInSrc = new RegExp(`\\b${word}\\b`).test(context.crawledText);
+            if (hasTitleInSrc) return word;
+            // Match uppercase token in source when adjacent text is not also all-caps (e.g. "ICSN, Inc."), OR token is an unpronounceable consonant acronym (e.g. ICSN, KPT, SMC)
+            const hasMixedContextUpper = new RegExp(`\\b${upper}\\b(?=[,\\s]+(?:Inc|Ltd|Corp|Co|LLC|LLP|PLC|[A-Z][a-z]))`).test(context.crawledText);
+            const isConsonantAcronym = upper.length <= 4 && !/[AEIOUY]/.test(upper);
+            const isUnpronounceableUpper = upper.length <= 5 && /[BCDFGHJKLMNPQRSTVWXZ]{3,}/.test(upper) && new RegExp(`\\b${upper}\\b`).test(context.crawledText);
+            if (hasMixedContextUpper || (isConsonantAcronym && new RegExp(`\\b${upper}\\b`).test(context.crawledText)) || isUnpronounceableUpper) {
+              return upper;
+            }
+            return word;
+          });
+        }
         // Preserve comma before legal suffix when the source text uses a comma (e.g. "ICSN, Inc." -> "ICSN, Incorporated")
         if (context && context.crawledText) {
           const suffixCommaMatch = compNameClean.match(/^(.+?)\s+(Incorporated|Limited|Corporation|Company|Proprietary\s+Limited|Private\s+Limited|LLC|LLP|PLC|GmbH|Inc\.?|Ltd\.?|Corp\.?)$/i);

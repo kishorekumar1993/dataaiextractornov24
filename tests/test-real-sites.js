@@ -2013,7 +2013,7 @@ while(x=eval(x));}hiveware_enkoder();
         websiteStatus: "Working",
         businessType: "Manufacturer",
         companyProfile: "Available",
-        companyName: "ICSN Inc.",
+        companyName: "Icsn Incorporated",
         countryName: "United States Of America",
         companyAddress: "521 Princeland Court, Corona, CA",
         state: "Available",
