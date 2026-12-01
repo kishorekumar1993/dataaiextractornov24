@@ -372,7 +372,21 @@ const CrawlerEngine = (() => {
         break;
       }
 
-      httpStatus = resp.status;
+      // In Chrome/browser fetch(), redirect: "manual" returns an opaque redirect (type: "opaqueredirect", status: 0)
+      // with no Location header. Fall back to redirect: "follow" so the browser resolves the redirect cleanly.
+      if (resp && (resp.type === "opaqueredirect" || resp.status === 0)) {
+        try {
+          resp = await fetchFn(currentUrl, {
+            method: "GET",
+            redirect: "follow",
+            headers: fetchOpts.headers
+          });
+        } catch (_) {
+          try { resp = await fetchFn(currentUrl); } catch (__) {}
+        }
+      }
+
+      httpStatus = resp ? resp.status : 0;
 
       // Handle HTTP redirects (301, 302, 303, 307, 308)
       if (resp.status >= 300 && resp.status < 400) {

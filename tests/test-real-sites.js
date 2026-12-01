@@ -1785,6 +1785,18 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(CrawlerEngine.normalizeAddress("7/F."), "7/Floor");
     assert.strictEqual(CrawlerEngine.normalizeAddress("No.2"), "Number 2");
     assert.strictEqual(CrawlerEngine.normalizeAddress("Unit #8"), "Unit #8");
+
+    // Chrome fetch opaqueredirect fallback (redirect: "manual" returns type: "opaqueredirect", status: 0)
+    const opaqueRes = await CrawlerEngine.detectRedirectAndClassifyStatus("http://www.opaque-test.com", {
+      fetchFn: async (u, opts) => {
+        if (opts && opts.redirect === "manual") {
+          return { ok: false, status: 0, type: "opaqueredirect", url: "", headers: { get: () => null }, text: async () => "" };
+        }
+        return { ok: true, status: 200, url: "https://www.opaque-test.com/", headers: { get: () => "text/html" }, text: async () => "<html><body><h1>Opaque Test Mfg</h1><p>100 Main Street, Chicago, IL</p></body></html>" };
+      }
+    });
+    assert.strictEqual(opaqueRes.websiteStatus, "Working");
+    assert.strictEqual(opaqueRes.finalUrl, "https://www.opaque-test.com/");
   });
 
   console.log("==========================================================");
