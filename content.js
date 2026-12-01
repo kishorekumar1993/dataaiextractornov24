@@ -241,10 +241,19 @@
       }
     };
 
-    // PRIORITY 1: Exact Website Name / Website URL label
+    // PRIORITY 1: Exact Website Name / Website URL label (never scan <div> or match <body>)
     const labels = Array.from(
-      document.querySelectorAll("label, span, p, strong, b, div")
+      document.querySelectorAll("label, span, p, strong, b")
     );
+    const websiteAliases = ["website name", "website url", "web site name", "web site url", "website"];
+    const matchesWebsiteAlias = (text) => {
+      if (!text) return false;
+      if (websiteAliases.includes(text)) return true;
+      return websiteAliases.some(alias => {
+        const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`^${esc}(?:\\b|$)|(?:^|\\b)${esc}$`, "i").test(text);
+      });
+    };
 
     for (const label of labels) {
       const text = (label.innerText || label.textContent || "")
@@ -253,10 +262,7 @@
         .replace(/[:*]/g, "")
         .trim();
 
-      const isWebsiteLabel = ["website name", "website url", "web site name", "web site url", "website"].some(alias =>
-        text === alias || text.startsWith(alias) || text.includes(alias)
-      );
-      if (!isWebsiteLabel) continue;
+      if (!matchesWebsiteAlias(text)) continue;
 
       if (label.htmlFor) {
         const target = document.getElementById(label.htmlFor);
@@ -271,7 +277,7 @@
         ".form-group, .form-field, .form-item, .input-group, .col"
       ) || label.parentElement;
 
-      if (container) {
+      if (container && container !== document.body && container !== document.documentElement) {
         const candidate = Array.from(
           container.querySelectorAll("input")
         ).find(el => inputs.includes(el));
@@ -418,7 +424,9 @@
         return false;
       }
       if (alias === "address" && /\bemail\b/i.test(text)) return false;
+      if (alias === "email" && /\b(?:secondary|alternate|other|backup|confirm|sign\s*in|log\s*in|login|subscribe|newsletter)\b/i.test(text)) return false;
       if (alias === "state" && /\bcountry\b/i.test(text) && !/^state/i.test(text)) return false;
+      if (alias === "state" && /\b(?:real\s+estate|estate|statement|devastate)\b/i.test(text) && !/^state/i.test(text)) return false;
       return true;
     };
 
@@ -728,8 +736,14 @@
       return setSelectValue(el, value);
     }
 
-    // 2. Custom Dropdown or Combobox
-    if (el.getAttribute("role") === "combobox" || el.classList.contains("dropdown") || preferredType === "select") {
+    // 2. Custom Dropdown or Combobox (only when element looks like a dropdown, not a plain <input>)
+    const looksLikeDropdown =
+      el.getAttribute("role") === "combobox" ||
+      el.getAttribute("role") === "listbox" ||
+      el.classList.contains("dropdown") ||
+      el.classList.contains("custom-select") ||
+      (preferredType === "select" && tag !== "input");
+    if (looksLikeDropdown) {
       const customSelectSuccess = setCustomDropdownValue(el, value);
       if (customSelectSuccess) return true;
     }
@@ -859,12 +873,17 @@
 
   function setCustomDropdownValue(el, value) {
     const strVal = String(value).trim();
+    if (el.tagName && el.tagName.toLowerCase() === "input") {
+      setNativeInputValue(el, strVal);
+      return true;
+    }
     let updated = false;
     // Look for hidden input inside parent or container
     const container = el.closest(".dropdown, .select, [class*='select'], [class*='dropdown']") || el.parentElement;
     if (container) {
-      const hiddenInput = container.querySelector("input[type='hidden'], input");
-      if (hiddenInput && hiddenInput !== el) {
+      const hiddenInput = container.querySelector("input[type='hidden']") ||
+        Array.from(container.querySelectorAll("input")).find(i => i !== el);
+      if (hiddenInput) {
         setNativeInputValue(hiddenInput, strVal);
         updated = true;
       }

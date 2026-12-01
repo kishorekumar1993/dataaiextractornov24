@@ -336,6 +336,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           );
           if (result._qcContext) delete result._qcContext;
         }
+        if (result && result.data) {
+          if (typeof CompanyNormalizer !== "undefined" && CompanyNormalizer && CompanyNormalizer.normalizeCompanyName && result.data.companyName) {
+            result.data.companyName = CompanyNormalizer.normalizeCompanyName(result.data.companyName);
+          }
+          if (typeof GeminiClient !== "undefined" && GeminiClient && GeminiClient.normalizeCountryName && result.data.countryName) {
+            result.data.countryName = GeminiClient.normalizeCountryName(result.data.countryName);
+          }
+        }
 
         // Cache completed result (bounded)
         queueManager.recordCompleted(cleanKey, {
