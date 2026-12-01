@@ -3624,6 +3624,18 @@ ${context.crawledText}
             );
             if (secondStreetIdx >= 1) {
               cleanedAddr = dupSegs.slice(0, secondStreetIdx).join(", ");
+            } else {
+              // Also detect repeated city/region tail (e.g. "..., Dublin, Usher's Quay, Dublin 8")
+              const tailNorm = s => s.toLowerCase().replace(/\s+\d+$/, "").replace(/[^a-z0-9]/g, "");
+              for (let j = 1; j < dupSegs.length - 1; j++) {
+                const baseJ = tailNorm(dupSegs[j]);
+                if (baseJ.length < 4) continue;
+                const dupTailIdx = dupSegs.findIndex((seg, idx) => idx > j && tailNorm(seg) === baseJ);
+                if (dupTailIdx > j) {
+                  cleanedAddr = dupSegs.slice(0, j + 1).join(", ");
+                  break;
+                }
+              }
             }
           }
         }

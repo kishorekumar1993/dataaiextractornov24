@@ -2062,6 +2062,29 @@ while(x=eval(x));}hiveware_enkoder();
     });
     assert.strictEqual(res.data.companyAddress, "17 Lower Bridge Street, Merchants Quay, Dublin");
     assert.strictEqual(CrawlerEngine.normalizeAddress("17 Bridge St. Lower, Dublin", { countryName: "Ireland" }), "17 Bridge Street Lower, Dublin");
+
+    // Also verify when AI drops second street number and returns "Dublin, Usher's Quay, Dublin 8"
+    const resTail = await CrawlerEngine.crawlAndExtractUrl("http://www.hickenlighting-tail.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(html, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Hicken Lighting",
+        countryName: "Ireland",
+        companyAddress: "17 Lower Bridge Street, Merchants Quay, Dublin, Usher's Quay, Dublin 8",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@hickenlighting.com",
+        secondaryEmailId: "",
+        phoneNumber: "16777882",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resTail.data.companyAddress, "17 Lower Bridge Street, Merchants Quay, Dublin");
   });
 
   console.log("==========================================================");
