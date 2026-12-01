@@ -295,6 +295,10 @@
           systemInstruction,
           primaryModel,
           fallbackModel,
+          maxRetries,
+          baseDelayMs,
+          maxDelayMs,
+          jitterMs,
           timeoutMs,
           fetchImpl,
           onProgress
@@ -616,10 +620,10 @@
 
     onProgress({ status: "backend_proxy", message: `Sending request through secure backend proxy: ${backendProxyUrl}...` });
 
-    const maxRetries = Number.isInteger(opts.maxRetries) ? opts.maxRetries : DEFAULT_MAX_RETRIES;
-    const baseDelayMs = Number.isInteger(opts.baseDelayMs) ? opts.baseDelayMs : DEFAULT_BASE_DELAY_MS;
-    const maxDelayMs = Number.isInteger(opts.maxDelayMs) ? opts.maxDelayMs : DEFAULT_MAX_DELAY_MS;
-    const jitterMs = Number.isInteger(opts.jitterMs) ? opts.jitterMs : DEFAULT_JITTER_MS;
+    const maxRetries = Number.isInteger(opts.maxRetries) ? opts.maxRetries : 3;
+    const baseDelayMs = Number.isInteger(opts.baseDelayMs) ? opts.baseDelayMs : 1500;
+    const maxDelayMs = Number.isInteger(opts.maxDelayMs) ? opts.maxDelayMs : 15000;
+    const jitterMs = Number.isInteger(opts.jitterMs) ? opts.jitterMs : 400;
 
     let attempt = 0;
     while (attempt <= maxRetries) {
