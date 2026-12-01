@@ -565,6 +565,81 @@ async function runTestSuite() {
     assert.strictEqual(GeminiClient.normalizeCountryName("Republic Of India"), "India");
   });
 
+  // Scenario 18: Chinese mobile preservation without country, sequential placeholders, prose-prefixed JSON, empty detectedEmails, and proxy retry
+  await runTest("Scenario 18: Chinese 11-digit mobile, 9-digit placeholder, prose JSON, empty detectedEmails, and proxy retry", async () => {
+    // 1. 11-digit Chinese mobile preserved when country is unknown; US 1+10 still strips 1 when country is US
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("13912345678", ""), "13912345678");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("18612345678", ""), "18612345678");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("13125550199", "United States Of America"), "3125550199");
+
+    // 2. 8/9-digit sequential placeholders rejected
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("123456789", ""), "");
+    assert.strictEqual(GeminiClient.sanitizePhoneNumber("12345678", ""), "");
+
+    // 3. Prose-prefixed JSON & empty detectedEmails array
+    const sampleJson = JSON.stringify({
+      websiteStatus: "Working",
+      notWorkingReason: "",
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Acme Manufacturing",
+      countryName: "United States Of America",
+      companyAddress: "100 Main Street, Chicago, Illinois",
+      state: "Available",
+      city: "Available",
+      emailId: "info@acme-test.com",
+      secondaryEmailId: "",
+      phoneNumber: "3125550199",
+      numberOfProducts: "3",
+      productImages: "3",
+      numberOfProductDescriptions: "3"
+    });
+    const proseRes = await GeminiClient.callGeminiWithRetryAndFallback({
+      apiKey: "test",
+      context: { url: "https://acme-test.com", detectedEmails: [], crawledText: "" },
+      userPrompt: "test",
+      systemInstruction: "test",
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        headers: { get: () => null },
+        text: async () => JSON.stringify({
+          candidates: [{ content: { parts: [{ text: `Here is the extracted data:\n${sampleJson}` }] }, finishReason: "STOP" }]
+        })
+      })
+    });
+    assert.strictEqual(proseRes.data.emailId, "info@acme-test.com");
+
+    // 4. Backend proxy retries on transient 503
+    let proxyCalls = 0;
+    const proxyRes = await GeminiClient.callGeminiWithRetryAndFallback({
+      backendProxyUrl: "https://proxy.example.com/extract",
+      maxRetries: 2,
+      baseDelayMs: 10,
+      maxDelayMs: 20,
+      jitterMs: 5,
+      context: { url: "https://acme-proxy.com" },
+      userPrompt: "test",
+      systemInstruction: "test",
+      fetchImpl: async () => {
+        proxyCalls++;
+        if (proxyCalls === 1) {
+          return { ok: false, status: 503, statusText: "Service Unavailable", headers: { get: () => null }, text: async () => "Temporarily overloaded" };
+        }
+        return {
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: { get: () => null },
+          json: async () => ({ success: true, data: JSON.parse(sampleJson) })
+        };
+      }
+    });
+    assert.strictEqual(proxyCalls, 2);
+    assert.strictEqual(proxyRes.data.companyName, "Acme Manufacturing");
+  });
+
   console.log("\n==========================================================");
   console.log(`  TEST RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 15)`);
   console.log("==========================================================");

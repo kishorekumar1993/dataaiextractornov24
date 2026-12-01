@@ -425,7 +425,7 @@
           generationConfig: {
             response_mime_type: "application/json",
             temperature: 0,
-            maxOutputTokens: 1024
+            maxOutputTokens: 4096
           }
         };
 
@@ -562,7 +562,7 @@
         const isAbort = err.name === "AbortError" || (err.message && err.message.toLowerCase().includes("abort"));
         const isNetworkError = !response || isAbort || (err.message && err.message.toLowerCase().includes("fetch"));
 
-        if (isNetworkError && attempt < maxRetries) {
+        if ((isNetworkError || err.retriable) && attempt < maxRetries) {
           const delayMs = calculateBackoffDelay(attempt, baseDelayMs, maxDelayMs, jitterMs, null);
           const reason = isAbort ? `Request timed out after ${timeoutMs}ms` : err.message;
 
@@ -616,56 +616,88 @@
 
     onProgress({ status: "backend_proxy", message: `Sending request through secure backend proxy: ${backendProxyUrl}...` });
 
-    let timer = null;
-    let abortController = typeof AbortController !== "undefined" ? new AbortController() : null;
-    if (abortController) {
-      timer = setTimeout(() => abortController.abort(), timeoutMs);
-    }
+    const maxRetries = Number.isInteger(opts.maxRetries) ? opts.maxRetries : DEFAULT_MAX_RETRIES;
+    const baseDelayMs = Number.isInteger(opts.baseDelayMs) ? opts.baseDelayMs : DEFAULT_BASE_DELAY_MS;
+    const maxDelayMs = Number.isInteger(opts.maxDelayMs) ? opts.maxDelayMs : DEFAULT_MAX_DELAY_MS;
+    const jitterMs = Number.isInteger(opts.jitterMs) ? opts.jitterMs : DEFAULT_JITTER_MS;
 
-    try {
-      const proxyHeaders = { "Content-Type": "application/json" };
-      if (backendProxyToken && backendProxyToken.trim() !== "") {
-        proxyHeaders["x-api-key"] = backendProxyToken.trim();
-      }
-      const response = await fetchImpl(backendProxyUrl, {
-        method: "POST",
-        headers: proxyHeaders,
-        body: JSON.stringify({
-          context,
-          userPrompt,
-          systemInstruction,
-          primaryModel,
-          fallbackModel
-        }),
-        signal: abortController ? abortController.signal : undefined
-      });
-
-      if (timer) clearTimeout(timer);
-
-      if (!response.ok) {
-        const errText = await response.text();
-        throw new Error(`Backend proxy error [HTTP ${response.status}]: ${errText}`);
+    let attempt = 0;
+    while (attempt <= maxRetries) {
+      let timer = null;
+      let abortController = typeof AbortController !== "undefined" ? new AbortController() : null;
+      if (abortController) {
+        timer = setTimeout(() => abortController.abort(), timeoutMs);
       }
 
-      const proxyResult = await response.json();
-      if (!proxyResult.success || !proxyResult.data) {
-        throw new Error(proxyResult.error || "Backend proxy returned invalid response format");
-      }
-
-      // Re-validate data locally as QC guarantee
-      const validated = validateExtractedJson(proxyResult.data, context);
-
-      return {
-        data: validated,
-        meta: proxyResult.meta || {
-          modelUsed: proxyResult.modelUsed || primaryModel,
-          isFallback: !!proxyResult.isFallback,
-          retriesUsed: proxyResult.retriesUsed || 0,
-          durationMs: proxyResult.durationMs || 0
+      let response = null;
+      try {
+        const proxyHeaders = { "Content-Type": "application/json" };
+        if (backendProxyToken && backendProxyToken.trim() !== "") {
+          proxyHeaders["x-api-key"] = backendProxyToken.trim();
         }
-      };
-    } finally {
-      if (timer) clearTimeout(timer);
+        response = await fetchImpl(backendProxyUrl, {
+          method: "POST",
+          headers: proxyHeaders,
+          body: JSON.stringify({
+            context,
+            userPrompt,
+            systemInstruction,
+            primaryModel,
+            fallbackModel
+          }),
+          signal: abortController ? abortController.signal : undefined
+        });
+
+        if (timer) clearTimeout(timer);
+
+        if (!response.ok) {
+          const errText = await response.text();
+          if (RETRYABLE_STATUS_CODES.has(response.status) && attempt < maxRetries) {
+            const retryAfterHeader = response.headers ? response.headers.get("Retry-After") : null;
+            const delayMs = calculateBackoffDelay(attempt, baseDelayMs, maxDelayMs, jitterMs, retryAfterHeader);
+            await sleep(delayMs);
+            attempt++;
+            continue;
+          }
+          const proxyErr = new Error(`Backend proxy error [HTTP ${response.status}]: ${errText}`);
+          if (NON_RETRYABLE_STATUS_CODES.has(response.status)) {
+            proxyErr.isPermanent = true;
+          }
+          throw proxyErr;
+        }
+
+        const proxyResult = await response.json();
+        if (!proxyResult.success || !proxyResult.data) {
+          throw new Error(proxyResult.error || "Backend proxy returned invalid response format");
+        }
+
+        // Re-validate data locally as QC guarantee
+        const validated = validateExtractedJson(proxyResult.data, context);
+
+        return {
+          data: validated,
+          meta: proxyResult.meta || {
+            modelUsed: proxyResult.modelUsed || primaryModel,
+            isFallback: !!proxyResult.isFallback,
+            retriesUsed: attempt,
+            durationMs: proxyResult.durationMs || 0
+          }
+        };
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        if (err.isPermanent) throw err;
+        const isAbort = err.name === "AbortError" || (err.message && err.message.toLowerCase().includes("abort"));
+        const isNetworkError = !response || isAbort || (err.message && err.message.toLowerCase().includes("fetch"));
+        if (isNetworkError && attempt < maxRetries) {
+          const delayMs = calculateBackoffDelay(attempt, baseDelayMs, maxDelayMs, jitterMs, null);
+          await sleep(delayMs);
+          attempt++;
+          continue;
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
   }
 
@@ -730,13 +762,21 @@
       throw new Error(`Candidate content is empty from ${modelName}`);
     }
 
-    // Strip markdown fences if present
-    const cleanedJsonText = partText
+    // Strip markdown fences and any prose prefix/suffix if present
+    let cleanedJsonText = partText
       .trim()
       .replace(/^```json\s*/i, "")
       .replace(/^```\s*/, "")
       .replace(/```$/, "")
       .trim();
+
+    if (!cleanedJsonText.startsWith("{") && !cleanedJsonText.startsWith("[")) {
+      const firstBrace = cleanedJsonText.indexOf("{");
+      const lastBrace = cleanedJsonText.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        cleanedJsonText = cleanedJsonText.slice(firstBrace, lastBrace + 1);
+      }
+    }
 
     let extractedObject = null;
     try {
@@ -744,7 +784,9 @@
     } catch (jsonErr) {
       // Check if truncated
       if (candidate.finishReason === "MAX_TOKENS") {
-        throw new Error(`Response was truncated due to output token limit: ${jsonErr.message}`);
+        const truncErr = new Error(`Response was truncated due to output token limit: ${jsonErr.message}`);
+        truncErr.retriable = true;
+        throw truncErr;
       }
       throw new Error(`Model generated malformed JSON: ${jsonErr.message}. Output was: "${cleanedJsonText.slice(0, 150)}..."`);
     }
@@ -794,8 +836,11 @@
     };
     const isPresentInSource = (e) => {
       if (!e) return false;
-      // Only enforce source presence in real crawls where detectedEmails array is provided
+      // Only enforce source presence when detectedEmails or crawledText actually has evidence
       if (!context || !Array.isArray(context.detectedEmails)) return true;
+      if (context.detectedEmails.length === 0 && (typeof context.crawledText !== "string" || context.crawledText.length < 30)) {
+        return true;
+      }
       const lower = e.trim().toLowerCase();
       if (context.detectedEmails.some(de => String(de).trim().toLowerCase() === lower)) return true;
       if (context.crawledText && context.crawledText.toLowerCase().includes(lower)) return true;
@@ -865,8 +910,12 @@
    */
   function toTitleCase(str) {
     if (!str) return "";
-    return String(str).replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:'[A-Za-z]+)?/g, (word) => {
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    return String(str).replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*/g, (word) => {
+      return word.split(/([-])/).map(part => {
+        if (part === "-") return part;
+        const lowerRest = part.slice(1).toLowerCase();
+        return part.charAt(0).toUpperCase() + lowerRest.replace(/(['’])([a-z])(?=[a-z])/g, (_, a, c) => a + c.toUpperCase());
+      }).join("");
     });
   }
 
@@ -1029,8 +1078,8 @@
           break;
         }
       }
-    } else if ((!matchedCountry || matchedCountry.code === "1") && phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
-      // Strip leading 1 on 11-digit NANP (US/Canada) numbers ONLY when country is US/Canada or unknown (never strip from China 13x/15x/18x 11-digit mobiles!)
+    } else if (((matchedCountry && matchedCountry.code === "1") || (!matchedCountry && !/^1[3-9]\d{9}$/.test(phone))) && phone.length === 11 && phone.startsWith("1") && !/^1300/.test(phone)) {
+      // Strip leading 1 on 11-digit NANP (US/Canada) numbers, while never stripping China 13x-19x 11-digit mobiles when country is unknown
       phone = phone.slice(1);
     } else if (!matchedCountry && /^(?:886|852|853|81|82|86|91|44|49|61|60|65)/.test(phone) && phone.length >= 11) {
       // Strip common international country calling code only when length >= 11 (avoids stripping local 10-digit numbers like Indian 9123456789)
@@ -1059,8 +1108,9 @@
       return "";
     }
 
-    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111), or anything still starting with 0
-    if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || /^(\d)\1+$/.test(phone) || phone === "1234567890") {
+    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111), sequential placeholders, or anything still starting with 0
+    const SEQUENTIAL_PLACEHOLDERS = /^(?:1234567890?|2345678901|0123456789|12345678|23456789)$/;
+    if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || /^(\d)\1+$/.test(phone) || SEQUENTIAL_PLACEHOLDERS.test(phone)) {
       return "";
     }
 
