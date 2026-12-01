@@ -1772,6 +1772,19 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(CrawlerEngine.isAssetFile("/sitemap.xml"), true);
     assert.strictEqual(CrawlerEngine.isAssetFile("/data.json"), true);
     assert.strictEqual(CrawlerEngine.isAssetFile("/feed.rss"), true);
+
+    // Heuristic State/City classification & country-aware normalization regression cases
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("123 Industrial Road", "Canada"), { state: "Not Available", city: "Not Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("123 Industrial Road, Ontario", "Canada"), { state: "Available", city: "Not Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("123 Industrial Road, Toronto, Ontario", "Canada"), { state: "Available", city: "Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("155 Tianjin Road, Rizhao City, Shandong Province", "China"), { state: "Available", city: "Available" });
+    assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("65 Basaltic Road Concord Ontario", "Canada"), { state: "Available", city: "Not Available" });
+    assert.strictEqual(CrawlerEngine.normalizeAddress("Chennai, TN", { countryName: "India" }), "Chennai, Tamil Nadu");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("1300 N. Airport Rd."), "1300 North Airport Road");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("N173 W21640 Northwest Passage Way"), "N173 W21640 Northwest Passage Way");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("7/F."), "7/Floor");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("No.2"), "Number 2");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("Unit #8"), "Unit #8");
   });
 
   console.log("==========================================================");

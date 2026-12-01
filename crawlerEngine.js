@@ -1994,6 +1994,49 @@ ${context.crawledText}
 </untrusted_website_data>`;
   }
 
+  function classifyStateAndCityFromAddress(rawAddr, countryName = "") {
+    const addr = String(rawAddr || "").trim();
+    if (!addr || addr.toLowerCase() === "not available" || addr.length <= 5 || !/[a-zA-Z]/.test(addr)) {
+      return { state: "Not Available", city: "Not Available" };
+    }
+
+    const streetStripRe = /\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi;
+    const addrNonStreet = addr.replace(streetStripRe, " ");
+
+    const capitalRe = /\b(?:singapore|taipei|tokyo|bangkok|seoul|kuala\s+lumpur|london|paris|berlin|dublin|beijing|new\s+delhi|ottawa|canberra|wellington|jakarta|manila|hanoi|abu\s+dhabi|riyadh|doha|amsterdam|brussels|vienna|bern|madrid|rome|lisbon|athens|oslo|stockholm|copenhagen|helsinki|warsaw|prague|budapest|bucharest|sofia|zagreb|belgrade|kyiv|reykjavik|ankara|islamabad|dhaka|colombo|kathmandu|muscat|manama|kuwait\s+city|amman|beirut|cairo|nairobi|pretoria|brasilia|mexico\s+city|buenos\s+aires|santiago|bogota|lima|washington\s*,?\s*d\.?c\.?)\b/i;
+    const isCapital = capitalRe.test(addrNonStreet) && !/\bnew\s+taipei\b/i.test(addrNonStreet);
+
+    const usStatesRe = /\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming|District\s+of\s+Columbia)\b/i;
+    const caProvincesRe = /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island|Newfoundland\s+and\s+Labrador)\b/i;
+    const auStatesRe = /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i;
+    const inStatesRe = /\b(?:Andhra\s+Pradesh|Arunachal\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s+Nadu|Telangana|Tripura|Uttar\s+Pradesh|Uttarakhand|West\s+Bengal|Chandigarh|Delhi|Jammu\s+and\s+Kashmir|Ladakh|Puducherry)\b/i;
+    const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland)\b/i;
+    const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
+    const adminDivRe = /\b(?:Province|Prefecture|Territory|Emirate|County)\b/i;
+
+    let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
+      auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) ||
+      cnDirectMuniRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
+
+    if (/^taiwan$/i.test(String(countryName || "").trim())) {
+      const twActiveCountiesRe = /\b(?:Changhua|Chiayi|Hsinchu|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)\s+County\b/i;
+      const isTaipeiCap = /\btaipei\b/i.test(addrNonStreet) && !/\bnew\s+taipei\b/i.test(addrNonStreet) && !/\btaipei\s+county\b/i.test(addrNonStreet);
+      hasState = isTaipeiCap || twActiveCountiesRe.test(addrNonStreet);
+    }
+
+    const majorCitiesRe = /\b(?:Toronto|Vancouver|Montreal|Calgary|Edmonton|Mississauga|Brampton|Hamilton|Chicago|New\s+York|Los\s+Angeles|Houston|Phoenix|Philadelphia|San\s+Antonio|San\s+Diego|Dallas|San\s+Jose|Austin|Jacksonville|San\s+Francisco|Columbus|Indianapolis|Charlotte|Seattle|Denver|Boston|Detroit|Nashville|Memphis|Portland|Oklahoma\s+City|Las\s+Vegas|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Sacramento|Kansas\s+City|Mesa|Atlanta|Omaha|Raleigh|Miami|Cleveland|Tulsa|Oakland|Minneapolis|Wichita|Arlington|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad|Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Manchester|Birmingham|Leeds|Glasgow|Liverpool|Bristol|Sheffield|Edinburgh|Cardiff|Swansea|Newport|Belfast|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taichung|Kaohsiung|Tainan|Taoyuan|Keelung)\b/i;
+    const explicitMuniRe = /\b(?:City|Town|District|Township|Municipality|Burgh)\b/i;
+    const nonCityQualifierRe = /\b(?:Hamlet|Village|Suburb|Exurb|Unincorporated|CDP|Industrial\s+(?:Estate|Park))\b/i;
+
+    const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
+      (!nonCityQualifierRe.test(addrNonStreet) && (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet)));
+
+    return {
+      state: hasState ? "Available" : "Not Available",
+      city: hasCity ? "Available" : "Not Available"
+    };
+  }
+
   async function fetchWithTimeout(fetchFn, url, timeoutMs = 12000, extraOptions = {}) {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let timer = null;
@@ -2919,6 +2962,10 @@ ${context.crawledText}
       }
       if (cAddress !== "Not Available") {
         cAddress = cAddress.trim();
+        if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
+          cAddress = AddressNormalizer.normalizeAddress(cAddress, { countryName: cName });
+        }
+        cAddress = cleanAddressCountryAndPostal(cAddress, cName);
       }
 
       const detectedE = ctx?.detectedEmails || [];
@@ -2939,29 +2986,32 @@ ${context.crawledText}
         }
       }
 
-      const pCount = "3";
-      const iCount = "3";
-      const dCount = "3";
+      const pCount = String(Math.min(3, totalProducts || 0));
+      const iCount = String(Math.min(3, totalImages || 0));
+      const dCount = String(Math.min(3, totalDescriptions || 0));
 
       const fallbackText = ((htmlSource || "") + " " + (ctx?.crawledText || ""));
       let bType = inferBusinessTypeFromText(htmlSource, ctx?.crawledText || "");
-      if (bType === "Other" || bType === "Online Shopping") {
-        bType = /\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)
-          ? "Manufacturer"
-          : "Supplier";
+      if (bType === "Other") {
+        if (/\b(?:manufacturer|manufacturing|factory|fabrication)\b/i.test(fallbackText)) {
+          bType = "Manufacturer";
+        }
       }
 
       const hasValidAddr = Boolean(cAddress && cAddress !== "Not Available" && cAddress.trim().length > 5 && /[a-zA-Z]/.test(cAddress));
+      const { state: heuristicState, city: heuristicCity } = classifyStateAndCityFromAddress(hasValidAddr ? cAddress : "", cName);
+      const hasCompanyProfile = (ctx?.pages || []).some(p => p.category === "about") || fallbackText.trim().length >= 200;
+      const hasAnyExtractedContact = hasValidAddr || primaryEmail !== "Not Available" || primaryPhone !== "Not Available";
       return {
-        websiteStatus: "Working",
-        notWorkingReason: "",
+        websiteStatus: hasAnyExtractedContact ? "Working" : "Manual Review",
+        notWorkingReason: hasAnyExtractedContact ? "" : "Heuristic fallback could not extract address or contact details.",
         businessType: bType,
-        companyProfile: "Available",
+        companyProfile: hasCompanyProfile ? "Available" : "Not Available",
         companyName: compName,
         countryName: cName,
         companyAddress: cAddress,
-        state: hasValidAddr ? "Available" : "Not Available",
-        city: hasValidAddr ? "Available" : "Not Available",
+        state: heuristicState,
+        city: heuristicCity,
         emailId: primaryEmail,
         secondaryEmailId: secondaryEmail,
         phoneNumber: primaryPhone,
@@ -3185,7 +3235,7 @@ ${context.crawledText}
         if (ldAddrCandidate) {
           let ldClean = cleanAddressCountryAndPostal(ldAddrCandidate, aiResult.data.countryName);
           if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
-            ldClean = AddressNormalizer.normalizeAddress(ldClean);
+            ldClean = AddressNormalizer.normalizeAddress(ldClean, { countryName: aiResult.data.countryName });
           }
           ldClean = cleanAddressCountryAndPostal(ldClean, aiResult.data.countryName);
           const curAddr = String(aiResult.data.companyAddress || "").trim();
@@ -3213,7 +3263,7 @@ ${context.crawledText}
           .replace(/\s+/g, " ").trim();
         let cleanedAddr = cleanAddressCountryAndPostal(rawPreCleanAddr, aiResult.data.countryName);
         if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
-          cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr);
+          cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
         }
         cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
         // Strip hallucinated "Number " anywhere in the address if the crawled website text never had "No." / "Number" before that number
@@ -4023,7 +4073,7 @@ ${context.crawledText}
         if (ldAddrCandidate) {
           let ldClean = cleanAddressCountryAndPostal(ldAddrCandidate, aiResult.data.countryName);
           if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
-            ldClean = AddressNormalizer.normalizeAddress(ldClean);
+            ldClean = AddressNormalizer.normalizeAddress(ldClean, { countryName: aiResult.data.countryName });
           }
           ldClean = cleanAddressCountryAndPostal(ldClean, aiResult.data.countryName);
           const curAddr = String(aiResult.data.companyAddress || "").trim();
@@ -4046,15 +4096,8 @@ ${context.crawledText}
           aiResult.data.city = "Available";
           aiCityReason = "District / Township / Municipality in address";
         }
-        // Recover City = Available if AI marked Not Available despite a clear city/suburb/town appearing after a thoroughfare and before a known state/province
-        if (
-          String(aiResult.data.city || "").toLowerCase() === "not available" &&
-          String(aiResult.data.state || "").toLowerCase() === "available" &&
-          /\b(?:street|road|avenue|boulevard|drive|lane|court|place|parkway|highway|terrace|crescent|close|way|parade)\b[,\s]+([A-Za-z][A-Za-z\s-]{2,30}?)[,\s]+(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory|Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island)\b/i.test(aiResult.data.companyAddress)
-        ) {
-          aiResult.data.city = "Available";
-          aiCityReason = "City/Suburb present in address";
-        }
+        // Note: Do NOT infer City = Available from a suburb/community name positioned before a state/province
+        // (suburbs, hamlets, villages, and unincorporated communities must remain "Not Available").
         // Singapore alone keeps "Singapore" in companyAddress and marks both City and State = Available
         if (String(aiResult.data.countryName || "").trim().toLowerCase() === "singapore") {
           if (!/\bsingapore\b/i.test(aiResult.data.companyAddress)) {
@@ -4362,7 +4405,8 @@ ${context.crawledText}
     isAssetFile,
     buildSystemInstruction,
     buildUserPrompt,
-    normalizeAddress: (raw) => (AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(raw) : raw),
+    normalizeAddress: (raw, opts = {}) => (AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(raw, opts) : raw),
+    classifyStateAndCityFromAddress,
     cleanAddressCountryAndPostal,
     resolveMapEmbedAddress,
     RestrictionValidator: (typeof RestrictionValidator !== "undefined" ? RestrictionValidator : null),

@@ -277,8 +277,8 @@
       throw new Error("No fetch implementation available.");
     }
 
-    // Deduplication Key based on website URL or domain
-    const dedupKey = (context.url || context.domain || "default_req").toLowerCase();
+    // Deduplication Key based on website URL/domain + extraction options
+    const dedupKey = `${(context.url || context.domain || "default_req").toLowerCase()}|${primaryModel}|${fallbackModel}|${backendProxyUrl ? "proxy" : "direct"}`;
     if (inFlightRequests.has(dedupKey)) {
       onProgress({ status: "waiting", message: "A request for this website is already in flight. Waiting for result..." });
       return await inFlightRequests.get(dedupKey);
