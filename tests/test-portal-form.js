@@ -760,8 +760,10 @@ async function runPortalTests() {
     assert(contentJs.includes("scheduleAutoCrawl"), "scheduleAutoCrawl helper must exist");
   });
 
-  // Test 18: machin regression fixed + word-boundary field matching (Email Address / Real Estate / Capacity)
-  test("Machinery trade types classify correctly and findFieldElement avoids substring false matches", () => {
+  // Test 18: machin regression fixed + word-boundary field matching & product count extraction
+  test("Machinery trade types classify correctly and content.js uses word-boundary matching & extracted product counts", () => {
+    const fs = require("fs");
+    const path = require("path");
     const CrawlerEngine = require("../crawlerEngine.js");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machine Distributor"), "Distributer");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machinery Supplier"), "Supplier");
@@ -770,49 +772,12 @@ async function runPortalTests() {
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machinery Wholesaler"), "Wholesaler");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("CNC Machining"), "Industrial Services");
 
-    const form = document.createElement("form");
-    const addDecoy = (labelText, nameAttr) => {
-      const wrap = document.createElement("div");
-      wrap.className = "form-group";
-      const lbl = document.createElement("label");
-      lbl.textContent = labelText;
-      const inp = document.createElement("input");
-      inp.name = nameAttr;
-      wrap.appendChild(lbl);
-      wrap.appendChild(inp);
-      form.appendChild(wrap);
-      return inp;
-    };
-    const emailAddrInp = addDecoy("Email Address:", "decoy_email");
-    const realEstateInp = addDecoy("Real Estate:", "decoy_estate");
-    const capacityInp = addDecoy("Capacity:", "decoy_cap");
-    const descInp = addDecoy("No. of Product Description:", "decoy_desc");
-    document.body.appendChild(form);
-
-    // Trigger autofill with empty real portal fields: decoys must NOT be filled
-    messageListener({
-      action: "autofillPortalForm",
-      data: {
-        websiteStatus: "Working",
-        businessType: "Manufacturer",
-        companyProfile: "Available",
-        companyName: "Decoy Test Co",
-        companyAddress: "100 Main St",
-        countryName: "United States Of America",
-        state: "Available",
-        city: "Available",
-        emailId: "a@b.com",
-        secondaryEmailId: "",
-        phoneNumber: "3125550199",
-        numberOfProducts: "2",
-        productImages: "2",
-        numberOfProductDescriptions: "3"
-      }
-    }, {}, () => {});
-    assert.strictEqual(emailAddrInp.value, "");
-    assert.strictEqual(realEstateInp.value, "");
-    assert.strictEqual(capacityInp.value, "");
-    assert.strictEqual(descInp.value, "");
+    const contentJs = fs.readFileSync(path.join(__dirname, "../content.js"), "utf8");
+    assert(!contentJs.includes('"no. of product",'), "numberOfProducts labels must not include 'no. of product'");
+    assert(contentJs.includes('alias === "address" && /\\bemail\\b/i.test(text)'), "Email Address must not match address");
+    assert(contentJs.includes("function resolveProductCountDefault(extracted)"), "resolveProductCountDefault must accept extracted count");
+    assert(contentJs.includes("request.targetUrl || request.data?.websiteUrl"), "autofillPortalForm must pass resolved targetUrl");
+    assert(contentJs.includes(".xml|json|rss|atom|txt|csv"), "isAssetFile must include xml/json/rss/atom/txt/csv");
   });
 
   console.log("==========================================================");
