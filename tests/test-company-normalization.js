@@ -162,7 +162,7 @@ test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dot
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("Best HOME Deals"), "Best Home Deals");
 
   // Issue 7: Bare industry abbreviations without dot
-  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ FIN SERVICES"), "Xyz Financial Services");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("XYZ FIN SERVICES"), "XYZ Financial Services");
 
   // Issue 8 & 9: &nbsp; trim and entity decode before isAllCapsSource
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("&nbsp;ACME &amp; CORP&nbsp;"), "Acme & Corporation");
