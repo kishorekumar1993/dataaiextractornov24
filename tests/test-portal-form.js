@@ -778,6 +778,8 @@ async function runPortalTests() {
     assert(contentJs.includes("function resolveProductCountDefault(extracted)"), "resolveProductCountDefault must accept extracted count");
     assert(contentJs.includes("request.targetUrl || request.data?.websiteUrl"), "autofillPortalForm must pass resolved targetUrl");
     assert(contentJs.includes("xml|json|rss|atom|txt|csv"), "isAssetFile must include xml/json/rss/atom/txt/csv");
+    assert(contentJs.includes("cancelPendingAutoSubmit()"), "Working items and URL changes must cancel any pending auto-submit timer");
+    assert(contentJs.includes('if (liveStatus !== "not working") return;'), "Auto-submit timer must re-verify live Website Status is Not Working before clicking submit");
   });
 
   console.log("==========================================================");

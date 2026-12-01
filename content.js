@@ -1487,6 +1487,7 @@
   let pendingAutoCrawlKey = "";
   let autoCrawlTimer = null;
   let autoSubmitTimer = null;
+  let pendingAutoSubmitKey = "";
   let lastAutoSubmittedKey = "";
 
   function normalizeTargetKey(url) {
@@ -1541,26 +1542,51 @@
     return nativeSubmit || candidates[0] || null;
   }
 
+  function cancelPendingAutoSubmit() {
+    if (autoSubmitTimer) {
+      clearTimeout(autoSubmitTimer);
+      autoSubmitTimer = null;
+    }
+    pendingAutoSubmitKey = "";
+  }
+
   function triggerAutoSubmitIfNotWorking(extractedData, targetUrl = "", statusLine = null) {
+    // Always cancel any pending auto-submit timer first so a Working item can never inherit a stale timer
+    cancelPendingAutoSubmit();
+
     if (!extractedData || !getAutoSubmitNotWorkingEnabled()) return false;
     const statusLower = String(extractedData.websiteStatus || "").trim().toLowerCase();
     const isNotWorkingSite = statusLower === "not working" || statusLower === "redirect site";
     if (!isNotWorkingSite) return false;
 
-    const key = normalizeTargetKey(targetUrl || extractedData.websiteName || "");
+    const key = normalizeTargetKey(targetUrl || extractedData.websiteUrl || extractedData.websiteName || "");
     if (key && key === lastAutoSubmittedKey) return false;
 
     const submitBtn = findPortalSubmitButton();
     if (!submitBtn) return false;
 
-    if (autoSubmitTimer) clearTimeout(autoSubmitTimer);
+    pendingAutoSubmitKey = key;
     if (statusLine) statusLine.textContent = "🚀 Not Working — Auto-submitting form...";
     autoSubmitTimer = setTimeout(() => {
+      const expectedKey = pendingAutoSubmitKey;
       autoSubmitTimer = null;
+      pendingAutoSubmitKey = "";
       if (!getAutoSubmitNotWorkingEnabled()) return;
+
+      // Re-verify the form's Website Status is strictly "Not Working" (never submit Working items!)
+      const statusSpec = PORTAL_FIELD_SPECS.find(s => s.key === "websiteStatus");
+      const statusEl = statusSpec ? findFieldElement(statusSpec) : null;
+      const liveStatus = statusEl ? String(getElementValue(statusEl) || "").trim().toLowerCase() : statusLower;
+      if (liveStatus !== "not working") return;
+
+      // Re-verify the portal has not already moved to a different website URL
+      const webEl = findWebsiteInputElement();
+      const liveKey = webEl ? normalizeTargetKey(getElementValue(webEl)) : expectedKey;
+      if (expectedKey && liveKey && liveKey !== expectedKey) return;
+
       const btn = findPortalSubmitButton();
       if (!btn) return;
-      if (key) lastAutoSubmittedKey = key;
+      if (expectedKey) lastAutoSubmittedKey = expectedKey;
       try {
         btn.click();
       } catch (_) { }
@@ -1574,6 +1600,10 @@
       const valid = Boolean(url && isValidUrlOrDomain(url));
       targetEl.textContent = valid ? url.trim() : "Detecting URL from form...";
       if (valid) {
+        const nextKey = normalizeTargetKey(url);
+        if (pendingAutoSubmitKey && nextKey && nextKey !== pendingAutoSubmitKey) {
+          cancelPendingAutoSubmit();
+        }
         scheduleAutoCrawl(url.trim());
       }
     }
