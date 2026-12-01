@@ -99,11 +99,8 @@ const RestrictionValidator = (() => {
         /\b(?:weapons?|firearms?|guns|rifles?|handguns?|shotguns?|assault weapons?|ammunition|pistols?|submachine guns?|artillery|missile systems?|ballistic armor|body armor|bulletproof vests?|explosive devices?|grenades?|rocket launchers?|weapon optics|sniper scopes?|combat firearms?)\b/i
       ],
       negativeExclusions: [
-        /\bglue guns?\b/i,
-        /\bheat guns?\b/i,
-        /\bspray guns?\b/i,
-        /\bgrease guns?\b/i,
-        /\bstud welding guns?\b/i,
+        /\b(?:glue|heat|spray|grease|nail|staple|stapling|paint|caulking|soldering|rivet|powder[- ]actuated|fastening|pressure[- ]washer|thermography|temperature|hot[- ]air|air|impact|foam|sealant|adhesive|hot[- ]melt|blow|suction|sandblasting|sandblaster|texture|welding|spraying)\s+guns?\b/i,
+        /\b(?:nail|staple|paint|caulking|soldering|rivet|impact|foam|adhesive|heat|spray|glue|grease)\s+gun\s+(?:parts?|repair|kits?|nozzles?|tips?|service)\b/i,
         /\bbarcode scanner guns?\b/i,
         /\bweapon detection\b/i,
         /\bsecurity screening scanners?\b/i
@@ -321,7 +318,7 @@ const RestrictionValidator = (() => {
         /\balcohol rubbing\b/i,
         /\bbrewery (?:tanks?|equipment|machinery)\b/i,
         /\bbrewing equipment manufacturer\b/i,
-        /\b(?:door\s+hardware|architectural\s+hardware|cabinet\s+hardware|hinges?|locks?|handles?)\b/i
+        /\b(?:mineral spirits|white spirit|paint thinner)\b/i
       ],
       reason: "Unpaid Category: Alcoholic beverage manufacturer, distillery, brewery, winery, or liquor supplier."
     },
@@ -352,6 +349,9 @@ const RestrictionValidator = (() => {
         /\b(?:alcoholic|brewery|distillery|spirits|whiskey|vodka|wine|beer)\b/i,
         /\bfood processing (?:machinery|equipment|line|plant)\b/i,
         /\bfood packaging (?:machinery|equipment|line)\b/i,
+        /\b(?:bakery|dairy|beverage|confectionery|meat|poultry|seafood|snack|pasta|bread|cereal|coffee|tea)\s+(?:processing|packaging|manufacturing)?\s*(?:machinery|equipment|lines?|plants?|systems?|tools?)\b/i,
+        /\b(?:bottling|canning|filling|sealing|labelling|labeling|capping)\s+(?:lines?|machines?|equipment|machinery)\b/i,
+        /\bequipment\s+(?:for|serving)\s+(?:the\s+)?(?:food|bakery|dairy|beverage|confectionery|meat|poultry|seafood)\s+industry\b/i,
         /\bfood-grade (?:tubing|silicone|stainless steel|conveyor|lubricant|grease|belts?|valves?|pumps?)\b/i,
         /\bconveyor belts for food\b/i,
         /\bfood storage bins?\b/i,
@@ -422,41 +422,52 @@ const RestrictionValidator = (() => {
     const lower = clean.toLowerCase();
     const urlLower = (url || "").toLowerCase();
 
+    let hostLower = "";
+    if (urlLower) {
+      if (pageCategory === "image_metadata") {
+        hostLower = urlLower;
+      } else {
+        try {
+          hostLower = new URL(urlLower.startsWith("http") ? urlLower : "http://" + urlLower).hostname.toLowerCase();
+        } catch (_) {
+          hostLower = urlLower;
+        }
+      }
+    }
+
+    const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
+
     for (const key of Object.keys(PROHIBITED_CATEGORIES)) {
       const def = PROHIBITED_CATEGORIES[key];
 
-      // 1. Check negative exclusions first
-      let excluded = false;
-      if (def.negativeExclusions && def.negativeExclusions.length > 0) {
-        for (const neg of def.negativeExclusions) {
-          if (neg.test(clean)) {
-            excluded = true;
-            break;
-          }
-        }
-      }
-      if (excluded) {
-        continue;
-      }
-
-      // 2. Check positive matching
+      // 1. Check positive matching with contextual (±80 chars) negativeExclusions & anti-prefix guard
       let matchedPattern = null;
       for (const pos of def.positive) {
-        const match = clean.match(pos);
-        if (match) {
-          matchedPattern = match[0];
-          break;
+        const flags = pos.flags.includes("g") ? pos.flags : pos.flags + "g";
+        const regex = new RegExp(pos.source, flags);
+        let match;
+        while ((match = regex.exec(clean)) !== null) {
+          const ctxStart = Math.max(0, match.index - 80);
+          const ctxEnd = Math.min(clean.length, match.index + match[0].length + 80);
+          const ctx = clean.slice(ctxStart, ctxEnd);
+          const isExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx);
+          if (!isExcluded) {
+            matchedPattern = match[0];
+            break;
+          }
+          if (match[0].length === 0) break;
         }
+        if (matchedPattern) break;
       }
 
-      // Also check URL pattern for strong indicators (e.g. adult, casino, weapons)
-      if (!matchedPattern && urlLower) {
-        if (def.id === "porn_adult" && /\b(porn|xxx|sex-shop|adult-video)\b/i.test(urlLower)) {
-          matchedPattern = "URL token: " + urlLower;
-        } else if (def.id === "gambling" && /\b(casino|betting|poker|slots)\b/i.test(urlLower)) {
-          matchedPattern = "URL token: " + urlLower;
-        } else if (def.id === "weapons" && /\b(firearms|guns|weapons|armory)\b/i.test(urlLower)) {
-          matchedPattern = "URL token: " + urlLower;
+      // 2. Also check URL hostname pattern for strong indicators (never path fragments like /blog/avoid-porn-addiction)
+      if (!matchedPattern && hostLower && !/(?:anti-?|no-?|stop-?|avoid-?|against-?)/i.test(hostLower)) {
+        if (def.id === "porn_adult" && /\b(?:porn|xxx|sex-shop|adult-video)\b/i.test(hostLower)) {
+          matchedPattern = "URL token: " + hostLower;
+        } else if (def.id === "gambling" && /\b(?:casino|betting|poker|slots)\b/i.test(hostLower)) {
+          matchedPattern = "URL token: " + hostLower;
+        } else if (def.id === "weapons" && /\b(?:firearms|guns|weapons|armory)\b/i.test(hostLower)) {
+          matchedPattern = "URL token: " + hostLower;
         }
       }
 
@@ -533,10 +544,11 @@ const RestrictionValidator = (() => {
         continue;
       }
 
-      // Check filenames only if they have very specific, unambiguous names (never on single ambiguous words)
+      // Check filenames only if they have very specific, unambiguous names (never safety/training/compliance articles)
       const filename = srcText.split("/").pop().split("?")[0].toLowerCase();
       if (
-        /\b(?:porn|xxx|handgun|assault-rifle|ammunition|whiskey-bottle|vodka-bottle|cigarette-pack|vape-pod|slot-machine|casino-chips?)\b/i.test(filename)
+        /\b(?:porn|xxx|handgun|assault-rifle|ammunition|whiskey-bottle|vodka-bottle|cigarette-pack|vape-pod|slot-machine|casino-chips?)\b/i.test(filename) &&
+        !/(?:safety|training|compliance|certification|course|guide|awareness)/i.test(filename)
       ) {
         prohibitedDetails.push({
           src: img.src,
@@ -595,17 +607,18 @@ const RestrictionValidator = (() => {
     }
 
     if (
-      lowerHtml.includes("buy now") ||
-      cleanText.includes("buy now") ||
       /<button[^>]*>[^<]*buy now[^<]*<\/button>/i.test(stripped) ||
-      /<a[^>]*class=["'][^"']*(?:buy-now|buynow)[^"']*["']/i.test(stripped)
+      /<a[^>]*class=["'][^"']*(?:buy-now|buynow)[^"']*["']/i.test(stripped) ||
+      /<input[^>]*value=["'][^"']*buy now[^"']*["']/i.test(stripped) ||
+      (/\bbuy now\b[\s\S]{0,80}(?:price|\$\d+|€\d+|₹\d+|cart|order total)/i.test(cleanText) && !/\b(?:don't buy now|buy now pay later)\b/i.test(cleanText))
     ) {
       signals.push("Buy Now");
     }
 
     if (
-      (cleanText.includes("checkout") && (cleanText.includes("payment") || cleanText.includes("order total"))) ||
-      /<a[^>]*href=["'][^"']*\/(?:checkout|cart\/checkout)["']/i.test(stripped)
+      /<a[^>]*href=["'][^"']*\/(?:checkout|cart\/checkout)["']/i.test(stripped) ||
+      /<button[^>]*>[^<]*checkout[^<]*<\/button>/i.test(stripped) ||
+      /\bcheckout\b[\s\S]{0,80}(?:order total|proceed to|shopping cart)/i.test(cleanText)
     ) {
       signals.push("Checkout");
     }
@@ -747,7 +760,8 @@ const RestrictionValidator = (() => {
     }
 
     const uniqueShoppingSignals = Array.from(new Set(shoppingSignals));
-    const isManufacturer = (businessType || "").toLowerCase().includes("manufacturer");
+    const MANUFACTURER_TOKENS = ["manufactur", "factory", "fabricat", "oem", "odm", "producer", "machine shop", "mill", "foundry"];
+    const isManufacturer = MANUFACTURER_TOKENS.some(t => (businessType || "").toLowerCase().includes(t));
 
     if (uniqueShoppingSignals.length > 0) {
       if (!isManufacturer) {
@@ -814,8 +828,8 @@ const RestrictionValidator = (() => {
     const restrictionCheck = validateWebsiteRestrictions({
       crawledPages: crawledPages,
       initialHtml: options.initialHtml || "",
-      initialUrl: options.initialUrl || extractedData.websiteName || "",
-      finalUrl: options.finalUrl || extractedData.websiteName || "",
+      initialUrl: options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "",
+      finalUrl: options.finalUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "",
       businessType: rawType,
       traceStatus: options.traceStatus || null
     });

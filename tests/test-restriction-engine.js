@@ -400,6 +400,47 @@ async function runRestrictionTestSuite() {
     assert(validated.notWorkingReason.includes("Non-manufacturer"));
   });
 
+  await test("Contextual exclusions: chemical/food manufacturer with one distant exclusion phrase is still flagged", () => {
+    const chemText = "We supply chemical resistant valves and pumps. ".padEnd(160, " ") + "We also manufacture sulfuric acid, hydrochloric acid, and nitric acid for industrial use.";
+    const chemMatch = RestrictionValidator.detectTextRestrictions(chemText, "https://chemcorp.com");
+    assert(chemMatch && chemMatch.categoryId === "chemicals", "Chemical manufacturer must still be flagged");
+
+    const foodText = "We supply conveyor belts for the food industry. ".padEnd(160, " ") + "We also produce organic bakery products and frozen foods.";
+    const foodMatch = RestrictionValidator.detectTextRestrictions(foodText, "https://foodcorp.com");
+    assert(foodMatch && foodMatch.categoryId === "food", "Food producer must still be flagged");
+  });
+
+  await test("Industrial guns (nail/paint/caulking) & food-industry machinery (bakery/dairy/beverage) are NOT false-flagged", () => {
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions("We manufacture nail guns, staple guns, paint guns, and caulking guns.", "https://tools.com"), null);
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions("Bakery equipment and dairy processing equipment manufacturer. Bottle filling lines for the beverage industry.", "https://machinery.com"), null);
+  });
+
+  await test("URL hostname-only token check, anti-context guard, manufacturer synonyms, Buy Now/Checkout context, and safety image filenames", () => {
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions("Counseling and recovery resources.", "https://example.com/blog/avoid-porn-addiction"), null);
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions("Gambling addiction treatment center and support.", "https://helpcenter.org"), null);
+
+    const oemShop = RestrictionValidator.validateWebsiteRestrictions({
+      initialHtml: "<html><body><h1>Precision OEM</h1><button>Add to Cart</button></body></html>",
+      initialUrl: "https://oem-factory.com",
+      finalUrl: "https://oem-factory.com",
+      businessType: "OEM"
+    });
+    assert.strictEqual(oemShop.websiteStatus, "Working", "OEM should qualify for manufacturer online-shopping exception");
+
+    const blogCta = RestrictionValidator.detectOnlineShopping("<p>Don't buy now — contact us for a quote. Checkout our newest product line. All major payment methods accepted.</p>");
+    assert.strictEqual(blogCta.detected, false, "Prose 'buy now' / 'checkout' without button or price context must not trigger Online Shopping");
+
+    const safetyImg = RestrictionValidator.detectImageRestrictions('<img src="/images/handgun-safety-training.jpg" alt="Safety course" />');
+    assert.strictEqual(safetyImg.prohibitedImages, 0, "Safety training image filename should not be flagged as prohibited");
+
+    const qcUrlRes = RestrictionValidator.validateFinalQC({
+      websiteStatus: "Working",
+      businessType: "Supplier",
+      websiteUrl: "https://adult-porn-shop.com"
+    });
+    assert.strictEqual(qcUrlRes.websiteStatus, "Not Working", "validateFinalQC should read websiteUrl for hostname token detection");
+  });
+
   console.log("==========================================================================");
   console.log(`  RESTRICTION ENGINE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================================");
