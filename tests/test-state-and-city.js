@@ -1,0 +1,215 @@
+const assert = require("node:assert/strict");
+const CrawlerEngine = require("../crawlerEngine.js");
+
+let total = 0;
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function test(name, fn) {
+  total++;
+  try {
+    fn();
+    passed++;
+    console.log(`PASS ${total}: ${name}`);
+  } catch (err) {
+    failed++;
+    failures.push({ name, error: err.message });
+    console.error(`FAIL ${total}: ${name}`);
+    console.error(err.message);
+  }
+}
+
+function classify(addr, country = "") {
+  return CrawlerEngine.classifyStateAndCityFromAddress(addr, country);
+}
+
+// 1. US States & Cities
+test("USA: City and State both present (Austin, Texas)", () => {
+  assert.deepStrictEqual(classify("100 Main Street, Austin, Texas", "United States"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("USA: Washington, District of Columbia sets both State and City Available", () => {
+  assert.deepStrictEqual(classify("1600 Pennsylvania Avenue, Washington, District of Columbia", "United States"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("USA: Washington, D.C. sets both State and City Available", () => {
+  assert.deepStrictEqual(classify("1600 Pennsylvania Avenue, Washington, D.C.", "United States"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("USA: State only without city (California)", () => {
+  assert.deepStrictEqual(classify("100 Foothill Road, California", "United States"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("USA: Hamlet qualifier marks City Not Available even with State", () => {
+  assert.deepStrictEqual(classify("Chappaqua Hamlet, New York", "United States"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+// 2. India States & Cities
+test("India: Major city and state (Chennai, Tamil Nadu)", () => {
+  assert.deepStrictEqual(classify("100 Main Street, Chennai, Tamil Nadu", "India"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("India: Industrial Estate with city still detects City Available", () => {
+  assert.deepStrictEqual(classify("Plot 45, Industrial Estate, Chennai, Tamil Nadu", "India"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("India: Industrial Estate alone without city or state returns both Not Available", () => {
+  assert.deepStrictEqual(classify("Plot 45, Industrial Estate", "India"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+});
+
+test("India: Capital New Delhi sets both State and City Available", () => {
+  assert.deepStrictEqual(classify("10 Connaught Place, New Delhi", "India"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+// 3. Canada, UK, Australia, South Africa
+test("Canada: City and Province (Toronto, Ontario)", () => {
+  assert.deepStrictEqual(classify("123 Industrial Road, Toronto, Ontario", "Canada"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("Canada: Foreign namesake London, Ontario is not UK capital", () => {
+  assert.deepStrictEqual(classify("100 King Street, London, Ontario", "Canada"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("UK: London sets both State and City Available", () => {
+  assert.deepStrictEqual(classify("45 Victoria Embankment, London", "United Kingdom"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("UK: County *shire without major city (Bedfordshire)", () => {
+  assert.deepStrictEqual(classify("Faldo Road, Barton-Le-Clay, Bedfordshire", "United Kingdom"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("Australia: State and City (Sydney, New South Wales)", () => {
+  assert.deepStrictEqual(classify("50 George Street, Sydney, New South Wales", "Australia"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+test("South Africa: Province and major city/capital (Cape Town, Western Cape)", () => {
+  assert.deepStrictEqual(classify("10 Adderley Street, Cape Town, Western Cape", "South Africa"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
+// 4. China, Taiwan, Japan, UAE
+test("China: Industrial Park with Town, County, City, Province", () => {
+  assert.deepStrictEqual(
+    classify("Industrial Park, South of Taida Road, Taian Town, Taian County, Anshan City, Liaoning Province", "China"),
+    { state: "Available", city: "Available" }
+  );
+});
+
+test("China: Direct municipality Shanghai without Province", () => {
+  assert.deepStrictEqual(classify("100 Pudong Road, Shanghai", "China"), {
+    state: "Not Available",
+    city: "Available"
+  });
+});
+
+test("Taiwan: Taipei sets State and City Available, New Taipei City does not set State", () => {
+  assert.deepStrictEqual(classify("88 Zhongxiao Road, Taipei", "Taiwan"), {
+    state: "Available",
+    city: "Available"
+  });
+  assert.deepStrictEqual(classify("88 Zhongshan Road, New Taipei City", "Taiwan"), {
+    state: "Not Available",
+    city: "Available"
+  });
+});
+
+test("Taiwan: Active County sets State Available", () => {
+  assert.deepStrictEqual(classify("100 Industrial Road, Changhua County", "Taiwan"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("Japan: Prefecture sets State Available", () => {
+  assert.deepStrictEqual(classify("100 Sakura Avenue, Osaka Prefecture", "Japan"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("UAE: Dubai Emirate is Not Available for both State and City", () => {
+  assert.deepStrictEqual(classify("100 Main Street, Dubai Emirate", "United Arab Emirates"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+});
+
+// 5. False-positive street guards & invalid inputs
+test("Street name containing County/City/Capital does not trigger false positives", () => {
+  assert.deepStrictEqual(classify("200 County Road", "United States"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("100 London Road", "United Kingdom"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+});
+
+test("Empty, Not Available, and non-string inputs return Not Available for both", () => {
+  for (const input of ["", "   ", "Not Available", null, undefined, "123"]) {
+    assert.deepStrictEqual(classify(input, "India"), {
+      state: "Not Available",
+      city: "Not Available"
+    });
+  }
+});
+
+console.log("\n==============================================");
+console.log(" STATE & CITY CLASSIFICATION TEST RESULTS");
+console.log("==============================================");
+console.log(`TOTAL  : ${total}`);
+console.log(`PASSED : ${passed}`);
+console.log(`FAILED : ${failed}`);
+console.log("==============================================");
+
+if (failed > 0) {
+  process.exitCode = 1;
+} else {
+  console.log("ALL TESTS PASSED");
+}
