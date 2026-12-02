@@ -220,3 +220,55 @@ test("AddressNormalizer expands Ln.15, LN15, Lane15, Old Ln, and Heli St. Taipin
     "Holbrook Industrial Estate, Old Lane, Halfway, Sheffield"
   );
 });
+
+test("crawlAndExtractUrl uses renderTabFallback on LinkedIn /about/ and recovers Leicestershire for BPW", async () => {
+  const bpwContact = `<html><body>
+    <a href="https://www.linkedin.com/company/bpw-limited/">LinkedIn</a>
+    <p>BPW House, Centurion Way, Meridian Business Park, Leicester, LE19 1WH</p>
+    <p>Email: info@bpw.co.uk | Tel: 0116 281 6100</p>
+  </body></html>`;
+  const liAboutHtml = `<html><head><title>BPW Limited | LinkedIn</title></head><body>
+    <section class="org-about-module">
+      <h2>Overview</h2>
+      <p>BPW has embodied progress and change in the transport industry for over 125 years, marked by ground-breaking technical developments, quality standards, and proven reliability. Specialties: Axle and Suspension Systems, Braking Technology, Trailer Telematics.</p>
+      <h2>Locations</h2>
+      <p>United Kingdom</p>
+      <p>Primary Centurion Way</p>
+      <p>BPW House, Centurion Way, Meridian Business Park, Leicester, Leicestershire LE19 1WH</p>
+    </section>
+  </body></html>`;
+
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    businessType: "Manufacturer",
+    countryName: "United Kingdom",
+    state: "Not Available",
+    city: "Available",
+    emailId: "info@bpw.co.uk",
+    secondaryEmailId: "",
+    phoneNumber: "1162816100",
+    companyAddress: "BPW House, Centurion Way, Meridian Business Park, Leicester",
+    companyName: "BPW Limited",
+    companyProfile: "Axle and suspension manufacturer.",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+
+  const res = await CrawlerEngine.crawlAndExtractUrl("https://www.bpw.co.uk/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => {
+      if (/linkedin\.com/i.test(u)) return makeHtmlResponse("<html><body>Sign in to LinkedIn</body></html>", u);
+      return makeHtmlResponse(bpwContact, u);
+    },
+    renderTabFallback: async (u) => {
+      if (/linkedin\.com\/company\/bpw-limited\/about\/?$/i.test(u)) return liAboutHtml;
+      return "";
+    }
+  });
+
+  assert.ok(mockGemini.getCapturedPrompt().includes("Leicestershire"));
+  assert.strictEqual(res.data.companyAddress, "BPW House, Centurion Way, Meridian Business Park, Leicester, Leicestershire");
+  assert.strictEqual(res.data.state, "Available");
+});

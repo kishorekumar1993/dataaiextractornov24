@@ -2001,13 +2001,13 @@ FIELD RULES:
      * Scenario 6: Contact Page Address Is Not Available in Text -> If Contact Page has only a form + Map, take Contact Map address; else fallback to Footer.
    - Address Completion Rules: Supplement only from the same verified physical HQ location; never add unrelated branches or guessed details. Every address component, including a UK county, must be explicitly present in the selected Contact Page/Footer/Map address (or a verified on-site Legal/Privacy/Terms reference for that exact same location). Never infer or append a county from a city, postcode, geocoder, or unrelated mention elsewhere in crawled text. NEVER omit any Village, Sub-locality, Area, Sector, Industrial Estate, or Street/Unit name shown on the Embedded Map when merging with the Contact Page address (Rule 8 only governs the "city" dropdown, NEVER remove Village/Locality words from "companyAddress"). For Taiwan addresses, NEVER place a Village/Li after "... City" or "... County" (Village always precedes District and City/County). If the Contact Page / Footer address is missing a leading Unit, Suite, Building/House name, or Street number (e.g. starts directly with an Industrial Estate, Business Park, or Street name) and a verified on-site Legal / Privacy Policy / Terms & Conditions page states the exact same location with that leading Unit/Building/Street number (e.g. "Unit 11 Bingswood Industrial Estate...", "Entec House, Tomo Industrial Estate..."), prepend/merge that verified prefix onto the Contact Page address.
    - Formatting & Expansion:
-     * Expand all recognizable abbreviations in Title Case: Rd -> Road, St -> Street, Ave -> Avenue, Blvd -> Boulevard, Hwy -> Highway, Dr -> Drive, Ln -> Lane, Ct -> Court, Pl -> Place, Pkwy -> Parkway, Jl./Jln. -> Jalan, PJU -> Petaling Jaya Utara, PJS -> Petaling Jaya Selatan, Km/Km. -> Kilometer, Kab. -> Kabupaten, Kec. -> Kecamatan, Sec. -> Section, Dist. -> District, Ind./Indl. -> Industrial, Bldg. -> Building, Rm. -> Room, Ste. -> Suite, Apt. -> Apartment, Blk. -> Block, P.O. Box -> Post Office Box (keep P.O. Box when it is the only address, but NEVER combine both a physical street address and a P.O. Box in companyAddress — take ONLY the physical street address!), P.O. -> Post Office, P.B. -> Post Bag, C/O -> Care Of, H.No. -> House Number, US/CA/AU state codes (WI -> Wisconsin, CA -> California, Vic -> Victoria, ON -> Ontario).
+     * Expand all recognizable abbreviations in Title Case: Rd -> Road, St -> Street, Ave -> Avenue, Blvd -> Boulevard, Hwy -> Highway, Dr -> Drive, Ln -> Lane, Ct -> Court, Pl -> Place, Pkwy -> Parkway, Jl./Jln. -> Jalan, PJU -> Petaling Jaya Utara, PJS -> Petaling Jaya Selatan, Km/Km. -> Kilometer, Kab. -> Kabupaten, Kec. -> Kecamatan, Sec. -> Section, Dist. -> District, Ind./Indl. -> Industrial, Bldg. -> Building, Rm. -> Room, Ste. -> Suite, Apt. -> Apartment, Blk. -> Block, P.O. Box -> Post Office Box (NEVER remove P.O. Box!), P.O. -> Post Office, P.B. -> Post Bag, C/O -> Care Of, H.No. -> House Number, US/CA/AU state codes (WI -> Wisconsin, CA -> California, Vic -> Victoria, ON -> Ontario).
      * Directional prefixes attached to numbers: "N173" -> "North173", "W21640" -> "West21640", N/S/E/W -> North/South/East/West.
      * Floor Designations: Expand any floor abbreviation while preserving "/" if present ("7/F." -> "7/Floor", "12/F." -> "12/Floor", "1F" -> "1Floor", "3f.-6" -> "3Floor - 6", "1st F"/"1st Fl." -> "1st Floor"). NEVER remove "/" from "7/F." or "12/F."!
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" with a space and NO dot (e.g. "No.2" -> "Number 2", "No. 10" -> "Number 10", NEVER "Number.2") ONLY if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
      * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words (keep "1st", "2nd", "3rd", "4th", "10th", "2-9" as "1st", "2nd", "3rd", "4th", "10th", "2-9" — NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
      * Commas: Preserve source commas exactly; NEVER insert artificial commas (e.g., before State/Province or when joining multi-line addresses). When the website and its linked Facebook page show the same address with different punctuation, prefer the website's component order and use a comma between each verified address component; remove duplicate commas and repeated province/state names.
-     * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. Never combine a physical street address and a P.O. Box / Post Office Box in the same companyAddress — if both appear, output ONLY the physical street address. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
+     * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
 7. "state": Strictly "Available" or "Not Available". ONLY choose "Available" if the state, county, province, prefecture, or country capital is EXPLICITLY present in "companyAddress"; NEVER assume or guess "Available" when it is missing or when "companyAddress" is "Not Available". Note: (County, Province, Prefecture) should be considered as State.
    - Country Capitals (CRITICAL UNIVERSAL RULE): If a country's capital is mentioned in the address, then both City and State are considered "Available".
@@ -2713,14 +2713,21 @@ ${context.crawledText}
     // 3. Select priority subpages to crawl (with fallback probes if nav links are missing/JS-only)
     const maxPages = options.crawlDepth || 5;
     const candidateLinks = [...mainLinks];
-    if (!candidateLinks.some(l => l.category === "contact")) {
-      candidateLinks.push(
-        { url: `${origin}/contact`, text: "contact", category: "contact" },
-        { url: `${origin}/contact-us`, text: "contact us", category: "contact" },
-        { url: `${origin}/contact.html`, text: "contact", category: "contact" },
-        { url: `${origin}/contact-us.html`, text: "contact us", category: "contact" },
-        { url: `${origin}/contact.php`, text: "contact", category: "contact" }
-      );
+    const contactProbes = !candidateLinks.some(l => l.category === "contact")
+      ? [
+          { url: `${origin}/contact`, text: "contact", category: "contact", isProbe: true },
+          { url: `${origin}/contact-us`, text: "contact us", category: "contact", isProbe: true },
+          { url: `${origin}/contact.html`, text: "contact", category: "contact", isProbe: true },
+          { url: `${origin}/contact-us.html`, text: "contact us", category: "contact", isProbe: true },
+          { url: `${origin}/contact.htm`, text: "contact", category: "contact", isProbe: true },
+          { url: `${origin}/contact-us.htm`, text: "contact us", category: "contact", isProbe: true },
+          { url: `${origin}/contact.php`, text: "contact", category: "contact", isProbe: true },
+          { url: `${origin}/contact-us.php`, text: "contact us", category: "contact", isProbe: true },
+          { url: `${origin}/ContactUs.php`, text: "contact us", category: "contact", isProbe: true }
+        ]
+      : [];
+    if (contactProbes.length > 0) {
+      candidateLinks.push(...contactProbes);
     }
     if (!candidateLinks.some(l => l.category === "about")) {
       candidateLinks.push(
@@ -2813,6 +2820,49 @@ ${context.crawledText}
         totalProducts = Math.max(totalProducts, res.subContacts.productCount);
         totalImages = Math.max(totalImages, res.subContacts.imgCount);
         totalDescriptions = Math.max(totalDescriptions, res.subContacts.descCount);
+      }
+    }
+
+    // 4a. If fallback contact probes were used and none succeeded yet, test remaining contact probes in parallel
+    if (contactProbes.length > 0 && !crawledPages.some(p => p.category === "contact")) {
+      const triedSet = new Set(priorityLinks.map(l => l.url));
+      const remainingProbes = contactProbes.filter(p => !triedSet.has(p.url));
+      if (remainingProbes.length > 0) {
+        const probeResults = await Promise.all(remainingProbes.map(async (link) => {
+          try {
+            const resp = await fetchWithTimeout(fetchFn, link.url, 4500);
+            if (!resp || !resp.ok) return null;
+            const subHtml = await resp.text();
+            if (!subHtml) return null;
+            const subText = cleanHtmlToText(subHtml);
+            if (!subText || subText.length < 40) return null;
+            const subMapAddresses = extractMapAddresses(subHtml);
+            const subFooter = extractFooterText(subHtml);
+            const subContacts = extractContactsAndProducts(subText, subHtml);
+            const contactSnippet = subText.length > 7500
+              ? subText.slice(0, 4000) + "\n...\n" + subText.slice(-3500)
+              : subText;
+            return {
+              page: {
+                url: resp.url || link.url,
+                category: "contact",
+                sourceType: "CONTACT_PAGE",
+                textSnippet: contactSnippet,
+                fullText: subText,
+                html: subHtml,
+                mapAddresses: subMapAddresses,
+                footerText: subFooter
+              },
+              subContacts
+            };
+          } catch (_) { return null; }
+        }));
+        const firstHit = probeResults.find(Boolean);
+        if (firstHit) {
+          crawledPages.push(firstHit.page);
+          firstHit.subContacts.emails.forEach(e => allEmails.add(e));
+          firstHit.subContacts.phones.forEach(p => allPhones.add(p));
+        }
       }
     }
 
@@ -2967,10 +3017,14 @@ ${context.crawledText}
               } catch (_) {}
             }
             const needsFbFallback = isFb && (!sHtml || sHtml.length < 5000 || !/ProfileCometTileContextListViewItem|maps\.google\.com[^\s"']*[?&]q=/i.test(sHtml) || /facebook\.com\/login|login_form/i.test(sHtml));
-            const needsLiFallback = isLinkedin && (!sHtml || sHtml.length < 3000 || (!/"streetAddress"/i.test(sHtml) && /authwall|linkedin\.com\/uas\/login|checkpoint/i.test(sHtml)));
+            const liHasAddr = isLinkedin && (/"streetAddress"/i.test(sHtml) || /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(sHtml));
+            const needsLiFallback = isLinkedin && (!sHtml || sHtml.length < 3000 || !liHasAddr || /authwall|linkedin\.com\/uas\/login|checkpoint/i.test(sHtml));
             if ((needsFbFallback || needsLiFallback) && typeof options.renderTabFallback === "function") {
               try {
-                const rendered = await options.renderTabFallback(sUrl);
+                const fallbackUrl = isLinkedin && !/\/about\/?(?:\?.*)?$/i.test(sUrl)
+                  ? sUrl.replace(/\/?(?:\?.*)?$/, "/about/")
+                  : sUrl;
+                const rendered = await options.renderTabFallback(fallbackUrl);
                 if (rendered && rendered.length > 500) sHtml = rendered;
               } catch (_) {}
             }
@@ -2994,7 +3048,8 @@ ${context.crawledText}
                   !/(?:sign\s+in|join\s+now|cookie|privacy\s+policy|followers|employees\s+on\s+linkedin)/i.test(line) &&
                   (/(?:address|location|located at|headquarters)\s*[:\-]/i.test(line) ||
                     /\b\d{1,5}\s+[\w.'’–#-]+(?:\s+[\w.'’–#-]+){0,7},\s*[A-Za-z\s.-]+,\s*(?:[A-Z]{2}|[A-Za-z\s]+)\b/i.test(line) ||
-                    /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade|route|rt|business|loop|pike|turnpike|trail|run|place|pl|circle|cir)\b/i.test(line)))
+                    /\b\d{1,5}\s+[\w.'’-]+(?:\s+[\w.'’-]+){0,6}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|boulevard|blvd\.?|highway|hwy\.?|way|court|ct\.?|parkway|pkwy\.?|crescent|parade|route|rt|business|loop|pike|turnpike|trail|run|place|pl|circle|cir)\b/i.test(line) ||
+                    (/,/.test(line) && /\b(?:business\s+park|industrial\s+estate|trading\s+estate|technology\s+park|way|road|rd\.?|street|st\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?)\b/i.test(line) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(line) || /\b[A-Za-z]+shire\b/i.test(line)))))
                 .slice(0, 3);
               if (addressLines.length) sAddressEvidence = addressLines.join(" | ");
               // Try to extract a structured social address (for comma cross-check).
@@ -3674,7 +3729,6 @@ ${context.crawledText}
           cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
         }
         cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
-        cleanedAddr = stripMixedPostalBoxIfPhysicalPresent(cleanedAddr);
         // Strip hallucinated "Number " anywhere in the address if the crawled website text never had "No." / "Number" before that number
         if (context && context.crawledText) {
           cleanedAddr = cleanedAddr.replace(/\bNumber\s+(\d+)\b/gi, (full, num) => {
@@ -3712,7 +3766,20 @@ ${context.crawledText}
             cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
           }
           cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
-        cleanedAddr = stripMixedPostalBoxIfPhysicalPresent(cleanedAddr);
+        }
+        // Recover P.O. Box line if it sits directly between the street segment and city segment in the same address block (e.g. "19654 Eighth Street East\nP.O. Box 1608\nSonoma, CA")
+        if (context && context.crawledText && !/\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box)\b/i.test(cleanedAddr)) {
+          const poParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          if (poParts.length >= 2) {
+            const seg0Esc = poParts[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const seg1Esc = poParts[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const sandwichedPoRe = new RegExp(`${seg0Esc}[,\\s]+(?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+([A-Za-z0-9-]+)[,\\s]+${seg1Esc}`, "i");
+            const poMatch = context.crawledText.match(sandwichedPoRe);
+            if (poMatch && poMatch[1]) {
+              poParts.splice(1, 0, `Post Office Box ${poMatch[1].trim()}`);
+              cleanedAddr = poParts.join(", ");
+            }
+          }
         }
         // Deterministically recover missing leading street number if AI omitted it (e.g. "North Airport Road" when source has "1300 N. Airport Rd.")
         if (context && context.crawledText && !/^(?:\d+|Number|Unit|Suite|Post|P\.?O\.?|Box|Lot|Plot|Floor|Building|Block|House|Room|Apartment)\b/i.test(cleanedAddr)) {
@@ -3994,7 +4061,6 @@ ${context.crawledText}
         }
         // Re-clean & expand state/province codes after map merge so abbreviations like "ON" expand before deduplication
         cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
-        cleanedAddr = stripMixedPostalBoxIfPhysicalPresent(cleanedAddr);
         // Deduplicate repeated locality/state+postcode segments (e.g. "59 Railway Parade, Rocklea QLD 4106, Rocklea, Queensland" -> "59 Railway Parade, Rocklea, Queensland")
         // Also strip segments that are just the core company name (e.g. "HPC Laser" from "Hpc Laser Limited") and deduplicate possessive/abbreviated variants ("Ainley's" vs "Ainley", "Btm" vs "Bottom")
         {
