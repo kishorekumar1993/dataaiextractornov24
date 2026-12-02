@@ -1680,6 +1680,9 @@
     keyLabels.forEach((item, idx) => {
       const metaAddl = item.isMetaContact && meta && meta.additionalContact ? meta.additionalContact : null;
       const val = item.isMetaContact ? (metaAddl ? metaAddl.value : "") : data[item.key];
+      if ((item.key === "notWorkingReason" || item.key === "additionalContact") && (val === undefined || val === null || val === "")) {
+        return;
+      }
       const srcUrl = item.isMetaContact ? (metaAddl ? metaAddl.sourceUrl : "") : (fieldSources[item.key] || "");
       const reasonText = fieldReasons[item.key] || "";
       const row = document.createElement("tr");
@@ -1698,7 +1701,7 @@
       tdVal.style.fontWeight = "600";
       tdVal.style.width = "42%";
       if (val === undefined || val === null || val === "") {
-        tdVal.textContent = "—";
+        tdVal.textContent = "";
         tdVal.style.color = "#475569";
       } else {
         tdVal.textContent = String(val);
@@ -1711,9 +1714,23 @@
       tdSrc.style.textAlign = "right";
       tdSrc.style.fontSize = "10px";
       if (reasonOnlyKeys.has(item.key) && reasonText && val !== undefined && val !== null && val !== "") {
-        tdSrc.textContent = reasonText;
-        tdSrc.style.color = "#94a3b8";
         tdSrc.style.whiteSpace = "normal";
+        const span = document.createElement("span");
+        span.textContent = reasonText;
+        span.style.color = "#94a3b8";
+        tdSrc.appendChild(span);
+        if (srcUrl) {
+          tdSrc.appendChild(document.createTextNode(" "));
+          const a = document.createElement("a");
+          a.href = srcUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.title = srcUrl;
+          a.textContent = `[${formatSourceLabel(srcUrl)}]`;
+          a.style.color = "#60a5fa";
+          a.style.textDecoration = "underline";
+          tdSrc.appendChild(a);
+        }
       } else if (srcUrl && val !== undefined && val !== null && val !== "") {
         tdSrc.style.whiteSpace = "nowrap";
         const a = document.createElement("a");
@@ -1727,7 +1744,7 @@
         a.style.fontSize = "10px";
         tdSrc.appendChild(a);
       } else {
-        tdSrc.textContent = "—";
+        tdSrc.textContent = "";
         tdSrc.style.color = "#475569";
       }
 

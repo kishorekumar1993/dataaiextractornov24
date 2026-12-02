@@ -923,6 +923,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     keyLabels.forEach(item => {
       const metaAddl = item.isMetaContact && meta && meta.additionalContact ? meta.additionalContact : null;
       const val = item.isMetaContact ? (metaAddl ? metaAddl.value : "") : data[item.key];
+      if ((item.key === "notWorkingReason" || item.key === "additionalContact") && (val === undefined || val === null || val === "")) {
+        return;
+      }
       const srcUrl = item.isMetaContact ? (metaAddl ? metaAddl.sourceUrl : "") : (fieldSources[item.key] || "");
       const reasonText = fieldReasons[item.key] || "";
       const tr = document.createElement("tr");
@@ -934,7 +937,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const tdVal = document.createElement("td");
       tdVal.className = "data-val";
       if (val === undefined || val === null || val === "") {
-        tdVal.textContent = "—";
+        tdVal.textContent = "";
         tdVal.classList.add("empty");
       } else {
         tdVal.textContent = String(val);
@@ -945,8 +948,22 @@ document.addEventListener("DOMContentLoaded", async () => {
       tdSrc.style.textAlign = "right";
       tdSrc.style.fontSize = "11px";
       if (reasonOnlyKeys.has(item.key) && reasonText && val !== undefined && val !== null && val !== "") {
-        tdSrc.textContent = reasonText;
-        tdSrc.style.color = "#94a3b8";
+        const span = document.createElement("span");
+        span.textContent = reasonText;
+        span.style.color = "#94a3b8";
+        tdSrc.appendChild(span);
+        if (srcUrl) {
+          tdSrc.appendChild(document.createTextNode(" "));
+          const a = document.createElement("a");
+          a.href = srcUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.title = srcUrl;
+          a.textContent = `[${formatSourceLabel(srcUrl)}]`;
+          a.style.color = "#60a5fa";
+          a.style.textDecoration = "underline";
+          tdSrc.appendChild(a);
+        }
       } else if (srcUrl && val !== undefined && val !== null && val !== "") {
         tdSrc.style.whiteSpace = "nowrap";
         const a = document.createElement("a");
@@ -959,7 +976,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         a.style.textDecoration = "underline";
         tdSrc.appendChild(a);
       } else {
-        tdSrc.textContent = "—";
+        tdSrc.textContent = "";
       }
 
       tr.appendChild(tdKey);

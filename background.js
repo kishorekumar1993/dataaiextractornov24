@@ -277,18 +277,26 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 if (id === tabId && info.status === "complete") {
                   clearTimeout(timer);
                   chrome.tabs.onUpdated.removeListener(onUpdated);
-                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 1600 : (/(?:facebook\.com|fb\.com)/i.test(url) ? 2200 : 800)); // allow SPA / Maps card / Facebook hydration
+                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 1600 : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 2200 : 800)); // allow SPA / Maps card / Facebook / LinkedIn hydration
                 }
               };
               chrome.tabs.onUpdated.addListener(onUpdated);
             });
             const [res] = await chrome.scripting.executeScript({
               target: { tabId },
-              func: async (isMapsUrl, isFbUrl) => {
+              func: async (isMapsUrl, isFbUrl, isLiUrl) => {
                 if (isFbUrl) {
                   for (let i = 0; i < 15; i++) {
                     const text = (document.body && document.body.innerText ? document.body.innerText : "");
                     if (/(?:intro|about|united states|\+\d|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|court|ct)\b)/i.test(text) && text.length >= 400) {
+                      break;
+                    }
+                    await new Promise(r => setTimeout(r, 200));
+                  }
+                } else if (isLiUrl) {
+                  for (let i = 0; i < 15; i++) {
+                    const text = (document.body && document.body.innerText ? document.body.innerText : "");
+                    if (/\bLocations\b/i.test(text) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(text) || /\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|way|park|estate)\b/i.test(text))) {
                       break;
                     }
                     await new Promise(r => setTimeout(r, 200));
@@ -305,7 +313,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               },
               args: [
                 /google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)),
-                /(?:facebook\.com|fb\.com)/i.test(url)
+                /(?:facebook\.com|fb\.com)/i.test(url),
+                /linkedin\.com\/company/i.test(url)
               ]
             });
             return res && res.result ? res.result : "";

@@ -4808,8 +4808,9 @@ ${context.crawledText}
     const sourcePagesOrdered = [
       ...contactPages.map(p => ({ url: p.url, category: p.category, text: `${p.textSnippet || ""}\n${p.footerText || ""}\n${(p.mapAddresses || []).join(" ")}`, html: p.html || "" })),
       { url: cleanUrl, category: "home", text: `${mainText}\n${mainFooter || ""}\n${mainMapAddresses.join(" ")}`, html: mainHtml || "" },
-      ...otherPages.map(p => ({ url: p.url, category: p.category, text: `${p.textSnippet || ""}\n${p.footerText || ""}\n${(p.mapAddresses || []).join(" ")}`, html: p.html || "" })),
-      ...socialProfilesInfo.map(sp => ({ url: sp.url, category: "social", text: `${sp.title || ""} ${(sp.emails || []).join(" ")} ${(sp.phones || []).join(" ")} ${sp.fbAddress || ""}`, html: "" }))
+      ...legalRefPages.map(p => ({ url: p.url, category: "legal", text: p.textSnippet || "", html: "" })),
+      ...otherPages.map(p => ({ url: p.url, category: p.category, text: `${p.fullText || p.textSnippet || ""}\n${p.footerText || ""}\n${(p.mapAddresses || []).join(" ")}`, html: p.html || "" })),
+      ...socialProfilesInfo.map(sp => ({ url: sp.url, category: "social", text: `${sp.title || ""} ${(sp.emails || []).join(" ")} ${(sp.phones || []).join(" ")} ${sp.fbAddress || ""} ${sp.addressEvidence || ""}`, html: "" }))
     ];
     const findSourceByEmail = (em) => {
       if (!em) return "";
@@ -4834,8 +4835,8 @@ ${context.crawledText}
         company: ["company", "co"],
         liability: ["liability", "llc"]
       };
-      const rawTokens = String(val).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4);
-      const tokenGroups = rawTokens.slice(0, 6).map(t => legalAliases[t] || [t]);
+      const rawTokens = String(val).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d{1,5}$/.test(t));
+      const tokenGroups = rawTokens.slice(0, 12).map(t => legalAliases[t] || [t]);
       if (tokenGroups.length > 0) {
         const pool = preferredCats.length > 0
           ? [...sourcePagesOrdered.filter(sp => preferredCats.includes(sp.category)), ...sourcePagesOrdered]
@@ -4863,7 +4864,11 @@ ${context.crawledText}
     const productPage = sourcePagesOrdered.find(sp => sp.category === "product");
     const contactPage = sourcePagesOrdered.find(sp => sp.category === "contact");
     const dObj = aiResult.data || {};
-    const addrSource = findSourceByTextTokens(dObj.companyAddress, ["contact", "home", "about"]) || (contactPage ? contactPage.url : cleanUrl);
+    const addrSource = findSourceByTextTokens(dObj.companyAddress, ["contact", "legal", "social", "home", "about"]) || (contactPage ? contactPage.url : cleanUrl);
+    const addrTailSeg = String(dObj.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean).pop() || "";
+    const stateSource = (String(dObj.state || "").toLowerCase() === "available" && addrTailSeg)
+      ? (findSourceByTextTokens(addrTailSeg, ["contact", "legal", "social", "home", "about"]) || addrSource)
+      : addrSource;
     const fieldSources = {
       websiteStatus: cleanUrl,
       notWorkingReason: dObj.notWorkingReason ? cleanUrl : "",
@@ -4872,7 +4877,7 @@ ${context.crawledText}
       companyName: findSourceByTextTokens(dObj.companyName, ["home", "about", "contact", "social"]),
       countryName: addrSource,
       companyAddress: addrSource,
-      state: addrSource,
+      state: stateSource,
       city: addrSource,
       emailId: findSourceByEmail(dObj.emailId),
       secondaryEmailId: findSourceByEmail(dObj.secondaryEmailId),
