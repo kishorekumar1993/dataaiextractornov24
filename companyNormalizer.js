@@ -173,7 +173,8 @@ const CompanyNormalizer = (() => {
     if (!name || typeof name !== "string") return "";
 
     let raw = name.trim();
-    if (!raw || raw.toLowerCase() === "not available") return "Not Available";
+    if (!raw) return "";
+    if (raw.toLowerCase() === "not available") return "Not Available";
 
     // 1. Decode HTML entities and re-trim non-ASCII whitespace before computing isAllCapsSource
     raw = raw.replace(/&nbsp;/g, " ")
@@ -190,7 +191,8 @@ const CompanyNormalizer = (() => {
              .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
              .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)))
              .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, "");
-    if (!raw || raw.toLowerCase() === "not available") return "Not Available";
+    if (!raw) return "";
+    if (raw.toLowerCase() === "not available") return "Not Available";
     const isAllCapsSource = raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.split(/\s+/).length >= 2;
 
     // 2. Strip copyright headers and common trailing clutter
@@ -220,8 +222,8 @@ const CompanyNormalizer = (() => {
       raw = raw.replace(item.regex, item.replacement);
     }
 
-    // Clean multiple spaces and trim
-    raw = raw.replace(/[ \t]+/g, " ").trim();
+    // Clean multiple spaces (including tabs and line breaks) and trim
+    raw = raw.replace(/\s+/g, " ").trim();
 
     // Clean duplicate commas if any, without inserting artificial commas
     raw = raw.replace(/\bCompany,\s*,+\s*Limited\b/g, "Company, Limited");
