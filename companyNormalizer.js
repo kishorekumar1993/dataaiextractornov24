@@ -16,7 +16,7 @@ const CompanyNormalizer = (() => {
     { regex: /\b(?:co\.\s+ltd\.?|co\s+ltd\.?)\b/gi, replacement: "Company Limited" },
     { regex: /\b(?:pvt\.,?\s*ltd\.?|pvt\s+ltd\.?|private\s+ltd\.?)\b/gi, replacement: "Private Limited" },
     { regex: /\b(?:pte\.,?\s*ltd\.?|pte\s+ltd\.?)\b/gi, replacement: "Private Limited" },
-    { regex: /\b(?:pty\.,?\s*ltd\.?|pty\s+ltd\.?)\b/gi, replacement: "Proprietary Limited" },
+    { regex: /(?:\(\s*pty\.?\s*\)\s*,?\s*ltd\.?|\b(?:pty\.,?\s*ltd\.?|pty\s+ltd\.?))\b/gi, replacement: "Proprietary Limited" },
     { regex: /\b(?:sdn\.,?\s*bhd\.?|sdn\s+bhd\.?)\b/gi, replacement: "Sendirian Berhad" },
     { regex: /\b(?:s\.a\.\s+de\s+c\.v\.|sa\s+de\s+cv)\b/gi, replacement: "Sociedad Anónima De Capital Variable" },
     { regex: /\bgmbh\s*&\s*co\.?\s*kg\b/gi, replacement: "Gesellschaft Mit Beschränkter Haftung & Co. KG" },

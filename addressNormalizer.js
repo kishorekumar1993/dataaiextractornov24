@@ -120,7 +120,7 @@ const AddressNormalizer = (() => {
    * Applies proper Title Case to an alphanumeric token while respecting
    * building numbers, unit IDs, Roman numerals, and acronyms.
    */
-  function titleCaseToken(token) {
+  function titleCaseToken(token, opts = {}) {
     if (!token) return "";
 
     // If token is a Roman numeral (e.g. "I", "II", "III"), keep uppercase
@@ -199,6 +199,16 @@ const AddressNormalizer = (() => {
       return first + sep + restCased;
     }
 
+    // Preserve 2-4 letter all-uppercase consonant-only acronyms (e.g. "BPW", "KCC", "DHL", "BMW", "CNC")
+    if (/^[B-DF-HJ-NP-TV-XZ]{2,4}$/.test(token)) {
+      return token;
+    }
+
+    // Preserve 2-3 letter uppercase acronyms (e.g. BPW, KCC, IBM) when the source address is mixed-case
+    if (opts.preserveAcronym && /^[A-Z]{2,3}$/.test(token) && !/^(?:THE|AND|FOR|OLD|NEW|TOP|BOX|LOT|WAY|ONE|TWO|SIX|TEN|AIR|SEA|BAY|RED|BIG|LOW|SUN|OAK|ELM|ASH|FIR)$/.test(token)) {
+      return token;
+    }
+
     // Standard word title casing
     return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
   }
@@ -240,6 +250,7 @@ const AddressNormalizer = (() => {
                .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
                .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
 
+    const hasLowerCase = /[a-z]/.test(addr);
     // Clean multiple spaces and preserve newlines as spaces (NEVER insert artificial commas for newlines)
     addr = addr.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     addr = addr.replace(/,\s*\n/g, ", ").replace(/\n+/g, " ");
@@ -480,7 +491,7 @@ const AddressNormalizer = (() => {
         }
 
         // 7. Default to intelligent Title Case preserving alphanumeric IDs and numbers
-        return prefix + titleCaseToken(coreToken) + suffix;
+        return prefix + titleCaseToken(coreToken, { preserveAcronym: hasLowerCase }) + suffix;
       });
 
       return normalizedTokens.join(" ");
