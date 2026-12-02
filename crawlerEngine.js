@@ -3109,7 +3109,16 @@ ${context.crawledText}
         const bHq = (isHqContent(b.url) || isHqContent(b.textSnippet)) ? 2 : (isBranchUrl(b.url) ? 0 : 1);
         return bHq - aHq;
       });
-    const legalRefPages = crawledPages.filter(p => p.sourceType === "LEGAL_ADDRESS_REF");
+    const legalRefPages = [
+      ...crawledPages.filter(p => p.sourceType === "LEGAL_ADDRESS_REF"),
+      ...crawledPages
+        .filter(p => p.sourceType !== "LEGAL_ADDRESS_REF" && legalPageUrlRe.test(p.url || "") && p.fullText)
+        .map(p => {
+          const lines = extractLegalAddressLines(p.fullText);
+          return lines.length > 0 ? { url: p.url, textSnippet: lines.join("\n") } : null;
+        })
+        .filter(Boolean)
+    ];
     const otherPages = crawledPages.filter(p => p.category !== "contact" && p.sourceType !== "CONTACT_PAGE" && p.sourceType !== "LEGAL_ADDRESS_REF");
 
     contactPages.forEach((p, idx) => {
@@ -4317,7 +4326,7 @@ ${context.crawledText}
         if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(aiResult.data.countryName || "").trim()) && context && context.crawledText && !/(?:shire|norfolk|suffolk|kent|essex|surrey|sussex|cornwall|devon|dorset|somerset|cumbria|durham|northumberland|rutland|greater\s+london|greater\s+manchester|west\s+midlands|tyne\s+and\s+wear|merseyside)$/i.test(cleanedAddr)) {
           const lastSegUk = (cleanedAddr.split(",").pop() || "").trim();
           const lastUkPat = lastSegUk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-          const ukSrc = `${context.crawledText}\n${allContactMaps.join("\n")}`.replace(/\s+/g, " ");
+          const ukSrc = `${context.crawledText}\n${allContactMaps.join("\n")}\n${crawledPages.map(p => p.fullText || "").filter(Boolean).join("\n")}`.replace(/\s+/g, " ");
           const ukCountyRecoveryMap = {
             worc: "Worcestershire", worcs: "Worcestershire", beds: "Bedfordshire", berks: "Berkshire",
             bucks: "Buckinghamshire", cambs: "Cambridgeshire", glos: "Gloucestershire", hants: "Hampshire",
@@ -4541,11 +4550,21 @@ ${context.crawledText}
       }
       // Enforce Taiwan State rule (13 active Counties + Taipei City capital only) and explicit District/Town/Municipality City rule
       if (String(aiResult.data.countryName || "").trim().toLowerCase() === "taiwan" && aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
-        // In Taiwan addresses, a Village segment never belongs after City/County (e.g. "Taichung City, Taiping Village")
+        // In Taiwan addresses, Village belongs before District/Township and never after City/County
         const twParts = String(aiResult.data.companyAddress).split(",").map(s => s.trim()).filter(Boolean);
         if (twParts.length >= 2 && /\bVillage$/i.test(twParts[twParts.length - 1]) && /\b(?:City|County)$/i.test(twParts[twParts.length - 2])) {
           twParts.pop();
           aiResult.data.companyAddress = twParts.join(", ");
+        } else {
+          for (let ti = 0; ti < twParts.length - 1; ti++) {
+            if (/\b(?:District|Township)$/i.test(twParts[ti]) && /\bVillage$/i.test(twParts[ti + 1])) {
+              const tmp = twParts[ti];
+              twParts[ti] = twParts[ti + 1];
+              twParts[ti + 1] = tmp;
+              aiResult.data.companyAddress = twParts.join(", ");
+              break;
+            }
+          }
         }
         const addrLow = aiResult.data.companyAddress.toLowerCase();
         const taiwanActiveCounties = [

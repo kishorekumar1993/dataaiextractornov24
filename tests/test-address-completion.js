@@ -205,3 +205,18 @@ test("crawlAndExtractUrl propagates lang query param from English switcher to co
   assert.strictEqual(res.data.companyAddress, "Number 88, Lane 205, Kung Fu Road, Hsi-Tun District, Taichung");
   assert.strictEqual(res.data.companyName, "Famous Corporation");
 });
+
+test("AddressNormalizer expands Ln.15, LN15, Lane15, Old Ln, and Heli St. Taiping Dist. properly", () => {
+  assert.strictEqual(
+    CrawlerEngine.normalizeAddress("No.16, Ln.15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
+    "Number 16, Lane 15, Heli Street Taiping District, Taichung City"
+  );
+  assert.strictEqual(
+    CrawlerEngine.normalizeAddress("No.16, LN15, Heli St.", { countryName: "Taiwan" }),
+    "Number 16, Lane 15, Heli Street"
+  );
+  assert.strictEqual(
+    CrawlerEngine.normalizeAddress("Holbrook Ind. Est., Old Ln, Halfway, Sheffield", { countryName: "United Kingdom" }),
+    "Holbrook Industrial Estate, Old Lane, Halfway, Sheffield"
+  );
+});

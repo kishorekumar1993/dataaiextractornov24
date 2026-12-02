@@ -20,7 +20,7 @@ const AddressNormalizer = (() => {
     "rd": "Road",
     "st": "Street",
     "ave": "Avenue", "av": "Avenue",
-    "blvd": "Boulevard",
+    "blvd": "Boulevard", "bvd": "Boulevard",
     "dr": "Drive",
     "ln": "Lane",
     "marg": "Marg",
@@ -28,14 +28,16 @@ const AddressNormalizer = (() => {
     "ct": "Court",
     "pl": "Place",
     "cir": "Circle",
+    "cct": "Circuit",
     "pkwy": "Parkway", "pky": "Parkway",
     "hwy": "Highway",
-    "ter": "Terrace", "terr": "Terrace",
+    "ter": "Terrace", "terr": "Terrace", "tce": "Terrace",
     "sq": "Square",
     "expy": "Expressway", "exp": "Expressway",
     "cres": "Crescent",
     "cl": "Close",
     "esp": "Esplanade",
+    "pde": "Parade",
     "aly": "Alley",
     "brg": "Bridge",
     "rdg": "Ridge",
@@ -49,7 +51,7 @@ const AddressNormalizer = (() => {
     "hts": "Heights",
     "vly": "Valley",
     "gdns": "Gardens",
-    "grv": "Grove",
+    "grv": "Grove", "gve": "Grove",
     "mdw": "Meadow", "mdws": "Meadows",
     "byp": "Bypass",
     "cswy": "Causeway",
@@ -322,7 +324,11 @@ const AddressNormalizer = (() => {
       });
     }
     const optCountryLow = String(options.countryName || "").trim().toLowerCase();
-    if (/united\s+states|\busa\b/.test(optCountryLow)) {
+    const isUsCtx = /united\s+states|\bu\.?s\.?a?\.?\b/.test(optCountryLow) || (!optCountryLow && (/\b(?:united\s+states|u\.?s\.?a\.?)\b/i.test(rawAddress) || /\b\d{5}(?:-\d{4})?\b/.test(rawAddress)));
+    const isCaCtx = /^(?:canada|ca)$/.test(optCountryLow) || (!optCountryLow && (/\bcanada\b/i.test(rawAddress) || /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(rawAddress)));
+    const isAuCtx = /^(?:australia|au)$/.test(optCountryLow) || (!optCountryLow && (/\baustralia\b/i.test(rawAddress) || /\b(?:N\.?S\.?W\.?|VIC\.?|QLD\.?|W\.?A\.?|S\.?A\.?|TAS\.?|A\.?C\.?T\.?|N\.?T\.?)\s+\d{4}\b/i.test(rawAddress)));
+    const isUkCtx = /^(?:united\s+kingdom|uk|u\.?k\.?|england|scotland|wales|northern\s+ireland)$/.test(optCountryLow) || (!optCountryLow && (/\b(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)\b/i.test(rawAddress) || /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawAddress)));
+    if (isUsCtx) {
       const usStateExp = {
         AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
         CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho",
@@ -334,23 +340,36 @@ const AddressNormalizer = (() => {
         TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington",
         WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", DC: "District of Columbia"
       };
-      addr = addr.replace(/(?:,\s*|\s+)\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b(?=\s*(?:,|$|\d{5}(?:-\d{4})?\b))/g, (full, code) => {
-        return (full.startsWith(",") ? ", " : " ") + (usStateExp[code.toUpperCase()] || code);
+      const usCodePat = Object.keys(usStateExp).map(c => `${c[0]}\\.?${c[1]}\\.?`).join("|");
+      addr = addr.replace(new RegExp(`(?:,\\s*|\\s+)\\b(${usCodePat})(?=\\s*(?:,|$|\\d{5}(?:-\\d{4})?\\b))`, "g"), (full, code) => {
+        const cleanCode = code.replace(/\./g, "").toUpperCase();
+        return (full.startsWith(",") ? ", " : " ") + (usStateExp[cleanCode] || code);
       });
       addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5})(?:-\d{4})?\s*$/, (full, word) => {
         if (word && protectedNumPrefix.test(word)) return full;
         return word || "";
       });
-    } else if (optCountryLow === "canada") {
+    } else if (isCaCtx) {
       const caProvExp = {
         NB: "New Brunswick", ON: "Ontario", QC: "Quebec", AB: "Alberta",
         BC: "British Columbia", MB: "Manitoba", SK: "Saskatchewan",
         NS: "Nova Scotia", NL: "Newfoundland and Labrador", PE: "Prince Edward Island"
       };
-      addr = addr.replace(/(?:,\s*|\s+)\b(NB|ON|QC|AB|BC|MB|SK|NS|NL|PE)\b(?=\s*(?:,|$))/g, (full, code) => {
-        return (full.startsWith(",") ? ", " : " ") + (caProvExp[code.toUpperCase()] || code);
+      const caCodePat = Object.keys(caProvExp).map(c => `${c[0]}\\.?${c[1]}\\.?`).join("|");
+      addr = addr.replace(new RegExp(`(?:,\\s*|\\s+)\\b(${caCodePat})(?=\\s*(?:,|$))`, "g"), (full, code) => {
+        const cleanCode = code.replace(/\./g, "").toUpperCase();
+        return (full.startsWith(",") ? ", " : " ") + (caProvExp[cleanCode] || code);
       });
-    } else if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/.test(optCountryLow)) {
+    } else if (isAuCtx) {
+      const auStateExp = {
+        NSW: "New South Wales", VIC: "Victoria", QLD: "Queensland", WA: "Western Australia",
+        SA: "South Australia", TAS: "Tasmania", ACT: "Australian Capital Territory", NT: "Northern Territory"
+      };
+      addr = addr.replace(/(?:,\s*|\s+)\b(N\.?S\.?W\.?|VIC\.?|QLD\.?|W\.?A\.?|S\.?A\.?|TAS\.?|A\.?C\.?T\.?|N\.?T\.?)(?=\s*(?:,|$|\d{4}\b))/gi, (full, code) => {
+        const cleanCode = code.replace(/\./g, "").toUpperCase();
+        return (full.startsWith(",") ? ", " : " ") + (auStateExp[cleanCode] || code);
+      });
+    } else if (isUkCtx) {
       const ukCountyExp = {
         WORC: "Worcestershire", WORCS: "Worcestershire", BEDS: "Bedfordshire", BERKS: "Berkshire",
         BUCKS: "Buckinghamshire", CAMBS: "Cambridgeshire", GLOS: "Gloucestershire", HANTS: "Hampshire",
@@ -367,8 +386,10 @@ const AddressNormalizer = (() => {
     // Remove trailing unwanted punctuation at the end of the entire address
     addr = addr.replace(/,\s*,/g, ",").replace(/[,;.\-:]+$/, "").trim();
 
-    // Separate missing space after thoroughfare words/abbreviations like "Jl.KM" -> "Jl KM", "RoadNei" -> "Road Nei", "Number.2" -> "Number 2"
-    addr = addr.replace(/\b(jalan|jln?|road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|lane|ln|court|ct|place|pl)\.(?=[A-Za-z])/gi, "$1 ");
+    // Separate missing space after thoroughfare words/abbreviations like "Jl.KM" -> "Jl KM", "Ln.15" -> "Ln 15", "LN15" -> "LN 15", "RoadNei" -> "Road Nei", "Number.2" -> "Number 2"
+    addr = addr.replace(/\b(jalan|jln?|road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|lane|ln|court|ct|place|pl)\.(?=[A-Za-z0-9])/gi, "$1 ");
+    addr = addr.replace(/\b(lane|ln|alley|aly|sec|section)(\d+)\b/gi, "$1 $2");
+    addr = addr.replace(/\b(ste|apt|rm|fl|flr|bldg|blk|sec|dist)\.(?=[A-Za-z0-9])/gi, "$1 ");
     addr = addr.replace(/\b(Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|District|Section)(?=[A-Z][a-z])/g, "$1 ");
     addr = addr.replace(/\b(number)\.\s*(?=\d)/gi, "$1 ");
     addr = addr.replace(/\b(number\s+\d+)\.(?=\s|,|$)/gi, "$1");
@@ -455,9 +476,12 @@ const AddressNormalizer = (() => {
 
         // 4. Contextual Thoroughfare Expansion (e.g., Rd -> Road, St -> Street vs Saint, Ave -> Avenue)
         if (lower === "st" || lower === "st.") {
+          const prevRaw = tokenIdx > 0 ? tokens[tokenIdx - 1] : "";
+          const prevCore = prevRaw.replace(/^[(\[{'"#]+|[)\]}'":;.,]+$/g, "").toLowerCase();
+          const canPrecedeSaint = tokenIdx === 0 || /^\d+[A-Za-z]?$/i.test(prevCore) || /^(?:old|new|mount|mt|fort|ft)$/i.test(prevCore);
           const nextRaw = tokenIdx < tokens.length - 1 ? tokens[tokenIdx + 1] : "";
           const nextCore = nextRaw.replace(/^[(\[{'"#]+|[)\]}'":;.,]+$/g, "").toLowerCase();
-          const isNextSaintName = Boolean(nextCore) &&
+          const isNextSaintName = canPrecedeSaint && Boolean(nextCore) &&
             /^[a-z]/i.test(nextCore) &&
             !DIRECTIONALS[nextCore] &&
             !UNITS[nextCore] &&
