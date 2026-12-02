@@ -430,7 +430,96 @@ test("Handle large website text", () => {
 });
 
 // =====================================================
-// 15. FINAL RESULTS
+// 15. ADDITIONAL MISSING SCENARIOS & EDGE CASES
+// =====================================================
+
+test("International mobile classifications (UK, AU, SG, MY, AE)", () => {
+    assert.ok(classify("+44 7700 900123", "GB").includes("mobile"));
+    assert.ok(classify("+61 412 345 678", "AU").includes("mobile"));
+    assert.ok(classify("+65 9123 4567", "SG").includes("mobile"));
+    assert.ok(classify("+60 12 345 6789", "MY").includes("mobile"));
+    assert.ok(classify("+971 50 123 4567", "AE").includes("mobile"));
+});
+
+test("International non-toll-free landlines (US, SG, AE)", () => {
+    assert.ok(classify("+1 312 555 0199", "US").includes("landline"));
+    assert.ok(classify("+65 6123 4567", "SG").includes("landline"));
+    assert.ok(classify("+971 4 123 4567", "AE").includes("landline"));
+});
+
+test("Full country names resolve identically to ISO codes", () => {
+    assert.ok(classify("9876543210", "India").includes("mobile"));
+    assert.ok(classify("+1 800 555 0199", "United States").includes("toll_free"));
+    assert.ok(classify("0800 123 4567", "United Kingdom").includes("toll_free"));
+    assert.ok(classify("+971 50 123 4567", "UAE").includes("mobile"));
+});
+
+test("Normalize 00 international dialing prefix", () => {
+    const result = normalizePhoneNumber("0091 98765 43210");
+    assert.strictEqual(result, "+919876543210");
+});
+
+test("Normalize domestic leading zero with country code", () => {
+    assert.strictEqual(normalizePhoneNumber("09876543210", "IN"), "+919876543210");
+    assert.strictEqual(normalizePhoneNumber("044-23456789", "IN"), "+914423456789");
+});
+
+test("Preserve full word extension suffix", () => {
+    const result = normalizePhoneNumber("+1 312 555 0199 extension 45", "US");
+    assert.ok(result.includes("45"), result);
+});
+
+test("Strict false-positive extraction returns empty list", () => {
+    const noise = [
+        "GSTIN: 33ABCDE1234F1Z5",
+        "PIN Code: 600001",
+        "IP Address: 192.168.1.100",
+        "Product Model: ABC123456",
+        "Order ID: 123456789012",
+        "Established: 12/05/2020",
+        "Email: sales@example.com",
+        "Copyright 2006-2025 Acme Corp"
+    ];
+    for (const sample of noise) {
+        const extracted = extractPhoneNumbers(sample, "IN");
+        assert.strictEqual(extracted.length, 0, `Expected 0 numbers for "${sample}", got ${JSON.stringify(extracted)}`);
+    }
+});
+
+test("Reject repeated and sequential dummy phone numbers in extraction", () => {
+    const extracted = extractPhoneNumbers("Call 0000000000 or 9999999999 or 1234567890", "IN");
+    assert.strictEqual(extracted.length, 0);
+});
+
+test("Extract WhatsApp api.whatsapp.com URL", () => {
+    const extracted = extractPhoneNumbers("https://api.whatsapp.com/send?phone=919876543210", "IN");
+    assert.ok(containsNumber(extracted, "919876543210"));
+    assert.ok(JSON.stringify(extracted).toLowerCase().includes("whatsapp"));
+});
+
+test("Deduplicate same number across international and domestic formats", () => {
+    const extracted = extractPhoneNumbers("Tel: +91 98765 43210 | Mobile: 9876543210", "IN");
+    assert.strictEqual(extracted.length, 1);
+});
+
+test("Extract both Tel and Fax on the same line with distinct types", () => {
+    const extracted = extractPhoneNumbers("Tel: +91 44 2345 6789, Fax: +91 44 2345 6780", "IN");
+    assert.strictEqual(extracted.length, 2);
+    assert.ok(extracted.some(item => item.type === "landline"));
+    assert.ok(extracted.some(item => item.type === "fax"));
+});
+
+test("Handle non-string inputs safely across all functions", () => {
+    const invalidInputs = [12345, true, false, {}, []];
+    for (const val of invalidInputs) {
+        assert.strictEqual(normalizePhoneNumber(val, "IN"), "");
+        assert.strictEqual(classifyPhoneNumber(val, "IN"), "unknown");
+        assert.deepStrictEqual(extractPhoneNumbers(val, "IN"), []);
+    }
+});
+
+// =====================================================
+// 16. FINAL RESULTS
 // =====================================================
 
 console.log("\n==============================================");

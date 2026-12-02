@@ -71,8 +71,8 @@ const PhoneNormalizer = (() => {
     if (!rawPhone || typeof rawPhone !== "string") return "";
 
     const { base, extension } = extractExtension(rawPhone);
-    const hasPlus = /^\s*\+/.test(base);
-    let digits = base.replace(/\D/g, "");
+    const hasPlus = /^\s*(?:\+|00(?!0))/.test(base);
+    let digits = base.replace(/^\s*00(?=\d)/, "").replace(/\D/g, "");
     if (!digits || digits.length < 4) return "";
 
     const iso = resolveCountryIso(country);
@@ -181,6 +181,9 @@ const PhoneNormalizer = (() => {
 
       const digitsOnly = normalized.replace(/\D/g, "");
       if (digitsOnly.length < 7 || digitsOnly.length > 15) return;
+      const nationalDigits = stripCountryCode(digitsOnly, iso);
+      const isDummy = (d) => /^(\d)\1+$/.test(d) || /^(?:1234567890?|0123456789)$/.test(d);
+      if (isDummy(digitsOnly) || isDummy(nationalDigits)) return;
 
       const dedupKey = stripCountryCode(digitsOnly, iso).replace(/^0+/, "") || digitsOnly;
       if (seen.has(dedupKey)) return;
@@ -216,7 +219,8 @@ const PhoneNormalizer = (() => {
       // Reject IP addresses, dates, and alphanumeric tokens
       const before = text.slice(Math.max(0, idx - 25), idx + 1);
       const after = text.slice(idx + m[0].length, idx + m[0].length + 10);
-      if (/\b(?:ip|order|model|pin|gstin|established)\b/i.test(before)) continue;
+      if (/\b(?:ip|order|model|pin|gstin|established|copyright)\b/i.test(before)) continue;
+      if (/^(?:19|20)\d{2}\s*[-–—\/]\s*(?:19|20)\d{2}$/.test(candidate)) continue;
       if (/\d\.\d+\.\d+/.test(candidate)) continue;
       if (/[A-Za-z]/.test(before.slice(-1)) && !/[:\s(]/.test(before.slice(-1))) continue;
       if (/\d\/\d/.test(candidate) || /\/\d{4}/.test(after)) continue;
