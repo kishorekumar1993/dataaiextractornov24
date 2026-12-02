@@ -2679,6 +2679,24 @@ ${context.crawledText}
               cleanUrl = enResp.url || enHomeLink.url;
               origin = new URL(cleanUrl).origin;
               mainLinks = extractLinks(mainHtml, cleanUrl);
+              // Propagate explicit language query param (e.g. ?lang=2 or ?lang=en) to internal links that rely on session cookies
+              try {
+                const enParams = new URL(cleanUrl).searchParams;
+                const langKey = ["lang", "language", "locale"].find(k => enParams.has(k));
+                if (langKey) {
+                  const langVal = enParams.get(langKey);
+                  mainLinks = mainLinks.map(l => {
+                    try {
+                      const lu = new URL(l.url);
+                      if (!lu.searchParams.has(langKey)) {
+                        lu.searchParams.set(langKey, langVal);
+                        return { ...l, url: lu.href };
+                      }
+                    } catch (_) { }
+                    return l;
+                  });
+                }
+              } catch (_) { }
               mainContacts = extractContactsAndProducts(mainText, mainHtml);
             }
           }
@@ -4157,10 +4175,12 @@ ${context.crawledText}
             collectMatchingBlockLines(p.footerText);
           }
           collectMatchingBlockLines(mainFooter);
+          const visibleAddrCount = matchingAddrLines.length;
           for (const mLine of [...allContactMaps, ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")]) {
             collectMatchingBlockLines(mLine);
           }
-          const srcFlat = (matchingAddrLines.length > 0 ? matchingAddrLines.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
+          const srcForSuffix = visibleAddrCount > 0 ? matchingAddrLines.slice(0, visibleAddrCount) : matchingAddrLines;
+          const srcFlat = (srcForSuffix.length > 0 ? srcForSuffix.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const hasFbComma = (socialProfilesInfo || []).some(sp => (sp.fbAddress || sp.addressEvidence || "").includes(","));
           const hasMapComma = allContactMaps && allContactMaps.some(m => /,/.test(m));
           matchedSourceHasNoCommas = matchingAddrLines.length > 0 &&
@@ -4482,6 +4502,35 @@ ${context.crawledText}
           } else if (isUkAddress && isKnownStateOrCounty && explicitUkAddressSuffix && String(aiResult.data.state || "").toLowerCase() !== "available") {
             aiResult.data.state = "Available";
             aiStateReason = `${lastSegCheck} (County)`;
+          }
+        }
+        // Final segment deduplication pass (catches any duplicate city/county/street segments introduced by post-processing)
+        if (cleanedAddr && cleanedAddr.includes(",")) {
+          const finalSegs = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          const segKey = (s) => normNoSpace(expandStreetForKey(s));
+          const keyCounts = new Map();
+          for (const seg of finalSegs) {
+            const k = segKey(seg);
+            if (k) keyCounts.set(k, (keyCounts.get(k) || 0) + 1);
+          }
+          const finalDeduped = [];
+          const finalSeen = new Set();
+          for (let i = 0; i < finalSegs.length; i++) {
+            const seg = finalSegs[i];
+            const k = segKey(seg);
+            if (!k) continue;
+            // If an administrative City/County segment appears both before District/Village and again later, keep the later one
+            if (keyCounts.get(k) > 1 && !finalSeen.has(k) && /\b(?:City|County|Province|State|Prefecture)\b/i.test(seg) &&
+                finalSegs.slice(i + 1).some(later => /\b(?:District|Township|Village|Borough|Ward)\b/i.test(later))) {
+              keyCounts.set(k, keyCounts.get(k) - 1);
+              continue;
+            }
+            if (finalSeen.has(k)) continue;
+            finalSeen.add(k);
+            finalDeduped.push(seg);
+          }
+          if (finalDeduped.length > 0 && finalDeduped.length < finalSegs.length) {
+            cleanedAddr = finalDeduped.join(", ");
           }
         }
         // If the matched source address block on the site has ZERO commas (and no comma-rich map address was merged), strip AI-inserted commas

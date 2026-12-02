@@ -144,3 +144,64 @@ test("CompanyNormalizer expands (Pty) Ltd to Proprietary Limited", () => {
     "Archie Engineering Proprietary Limited"
   );
 });
+
+test("AddressNormalizer deduplicates repeated Tainan City segment", () => {
+  assert.strictEqual(
+    CrawlerEngine.normalizeAddress("Number 37, Minseng 6th Street, Tainan City, Guiren District, Nanxing Village, Tainan City", { countryName: "Taiwan" }),
+    "Number 37, Minseng 6th Street, Tainan City, Guiren District, Nanxing Village"
+  );
+});
+
+test("crawlAndExtractUrl propagates lang query param from English switcher to contact/about subpages", async () => {
+  const zhHome = `<html lang="zh-TW"><body>
+    <h1>大一自動化夾具股份有限公司</h1>
+    <p>ACV Pneumatic Vise Increment Stability Excellence Progression.</p>
+    <a href="/index.php?lang=2">EN</a>
+    <a href="/index.php?action=contact">聯絡我們</a>
+    <a href="/index.php?action=about">公司簡介</a>
+  </body></html>`;
+  const enHome = `<html><body>
+    <a href="/index.php?action=contact">CONTACT</a>
+    <a href="/index.php?action=about">ABOUT US</a>
+    <footer>© FAMOUS CORPORATION . All rights reserved. No.88, Lane 205, Kung Fu Road, Hsi-Tun Dist., Taichung, Taiwan</footer>
+  </body></html>`;
+  const enContact = `<html><body>
+    <p>ADDRESS : No.88, Lane 205, Kung Fu Road, Hsi-Tun Dist., Taichung, Taiwan</p>
+    <p>TEL : 04 2702 6510</p>
+    <p>E-mail : famous85@ms47.hinet.net , info@fam.com.tw</p>
+  </body></html>`;
+  const zhContact = `<html><body><p>地址 : 40760 台中市西屯區廣福路 205 巷 88 號</p></body></html>`;
+
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    businessType: "Manufacturer",
+    countryName: "Taiwan",
+    state: "Not Available",
+    city: "Available",
+    emailId: "famous85@ms47.hinet.net",
+    secondaryEmailId: "info@fam.com.tw",
+    phoneNumber: "427026510",
+    companyAddress: "Number 88, Lane 205, Kung Fu Road, Hsi-Tun District, Taichung",
+    companyName: "Famous Corporation",
+    companyProfile: "Manufacturer of pneumatic and hydraulic vises.",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+
+  const res = await CrawlerEngine.crawlAndExtractUrl("https://www.fam.com.tw/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => {
+      if (/action=contact&lang=2/i.test(u)) return makeHtmlResponse(enContact, u);
+      if (/action=contact/i.test(u)) return makeHtmlResponse(zhContact, u);
+      if (/lang=2/i.test(u)) return makeHtmlResponse(enHome, u);
+      return makeHtmlResponse(zhHome, u);
+    }
+  });
+
+  assert.ok(mockGemini.getCapturedPrompt().includes("action=contact&lang=2"));
+  assert.ok(mockGemini.getCapturedPrompt().includes("Kung Fu Road"));
+  assert.strictEqual(res.data.companyAddress, "Number 88, Lane 205, Kung Fu Road, Hsi-Tun District, Taichung");
+  assert.strictEqual(res.data.companyName, "Famous Corporation");
+});
