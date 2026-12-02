@@ -2147,7 +2147,7 @@ ${context.crawledText}
     const lines = String(text).split(/[\r\n]+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
     const out = [];
     for (const line of lines) {
-      if (line.length < 12 || line.length > 320) continue;
+      if (line.length < 12 || line.length > 1000) continue;
       if (/\b(?:postal\s+address|registered\s+office|registered\s+address|premises\s+at|located\s+at|our\s+address\s+is|principal\s+place\s+of\s+business)\b/i.test(line) ||
           (/\b(?:unit|units|suite|ste\.?|building|bldg\.?|block|blk\.?|plot|lot|\d{1,5}|house)\b/i.test(line) &&
            /\b(?:industrial\s+estate|business\s+park|trading\s+estate|road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|court|ct\.?)\b/i.test(line) &&
@@ -2155,7 +2155,13 @@ ${context.crawledText}
           (/\b(?:industrial\s+estate|business\s+park|trading\s+estate|road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|court|ct\.?)\b/i.test(line) &&
            /\b(?:[A-Za-z]+shire|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2})\b/i.test(line) &&
            /,/.test(line))) {
-        out.push(line);
+        if (line.length > 320) {
+          const hitM = line.match(/\b(?:postal\s+address|registered\s+office|registered\s+address|premises\s+at|located\s+at|industrial\s+estate|business\s+park|road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?)\b/i);
+          const idx = hitM ? Math.max(0, hitM.index - 80) : 0;
+          out.push(line.slice(idx, idx + 260).trim());
+        } else {
+          out.push(line);
+        }
         if (out.length >= 5) break;
       }
     }
@@ -4475,7 +4481,7 @@ ${context.crawledText}
           };
           const lastLow = lastSegCheck.toLowerCase();
           const abbr = stateAbbrReverse[lastLow];
-          const combinedSource = `${context.crawledText}\n${allContactMaps.join("\n")}`.replace(/\s+/g, " ");
+          const combinedSource = `${context.crawledText}\n${allContactMaps.join("\n")}\n${crawledPages.map(p => p.fullText || "").filter(Boolean).join("\n")}`.replace(/\s+/g, " ");
           const matchedEmbeddedStateAbbr = Object.entries(stateAbbrReverse).some(([sName, sAbbr]) =>
             lastLow.endsWith(sName) && (new RegExp(`\\b${sName.replace(/\s+/g, "\\s+")}\\b`, "i").test(combinedSource) || new RegExp(`\\b${sAbbr}\\b`, "i").test(combinedSource))
           );
