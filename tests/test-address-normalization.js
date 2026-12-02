@@ -256,3 +256,126 @@ console.log("==========================================================");
 if (passed !== total) {
   process.exit(1);
 }
+
+
+
+
+test("Handle leading and trailing spaces", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("  123 Main Street, Chennai  "),
+    "123 Main Street, Chennai"
+  );
+});
+
+test("Expand Industrial Estate abbreviation", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Plot 12, Ind. Est., Chennai"
+  );
+  assert(result.includes("Industrial Estate"), result);
+});
+
+test("Expand Floor abbreviation", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Building A, 3rd Fl., Chennai"
+  );
+  assert(result.includes("3rd Floor"), result);
+});
+
+test("Preserve special characters and address identifiers", () => {
+  const input = "Unit #8A, 4/95 Garling St, O'Connor";
+  const result = AddressNormalizer.normalizeAddress(input);
+
+  assert(result.includes("#8A"), result);
+  assert(result.includes("4/95"), result);
+  assert(result.includes("O'Connor"), result);
+});
+
+test("Preserve ampersand in address", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Research & Development Park, Chennai"
+  );
+  assert(result.includes("&"), result);
+});
+
+test("Preserve administrative region names", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Main Street, Bedford, Bedfordshire"
+  );
+  assert(result.includes("Bedfordshire"), result);
+});
+
+test("Remove country without removing state", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress(
+      "45 Main Street, Richmond, Ontario, Canada"
+    ),
+    "45 Main Street, Richmond, Ontario"
+  );
+});
+
+test("Do not invent missing address information", () => {
+  const input = "Plot 45, Industrial Estate";
+  const result = AddressNormalizer.normalizeAddress(input);
+
+  assert(!result.includes("Chennai"), result);
+  assert(!result.includes("India"), result);
+});
+
+test("Remove trailing punctuation without damaging internal punctuation", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Unit #8A, 45 Main St., Chennai,"
+  );
+
+  assert(!result.endsWith(","), result);
+  assert(result.includes("#8A"), result);
+});
+
+test("Preserve slash-based building and unit numbers", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "4/95 Garling St, O'Connor"
+  );
+
+  assert(result.includes("4/95"), result);
+});
+
+test("Do not insert artificial commas", () => {
+  const result = AddressNormalizer.normalizeAddress(
+    "Building 12 Sector 5 Noida Uttar Pradesh"
+  );
+
+  assert.strictEqual(
+    result,
+    "Building 12 Sector 5 Noida Uttar Pradesh"
+  );
+});
+
+
+// Missing Scenario A: Multi-line address with dotted state code, postcode, city, and no artificial commas
+test("Normalize multi-line address with dotted state code and strip postcode/country without extra commas", () => {
+  const input = "6 Edwards Rd\nDural N.S.W. 2158\nSydney\nAustralia";
+  const normalized = AddressNormalizer.normalizeAddress(input);
+  assert.strictEqual(normalized, "6 Edwards Road Dural New South Wales Sydney");
+});
+
+// Missing Scenario B: Empty, whitespace, or null/undefined safety
+test("Handle empty, whitespace-only, and null/undefined inputs safely", () => {
+  assert.strictEqual(AddressNormalizer.normalizeAddress(""), "");
+  assert.strictEqual(AddressNormalizer.normalizeAddress("   \n\t  "), "");
+  assert.strictEqual(AddressNormalizer.normalizeAddress(null), "");
+  assert.strictEqual(AddressNormalizer.normalizeAddress(undefined), "");
+});
+
+// Missing Scenario C: Idempotency (normalizing an already-normalized address)
+test("Normalization is idempotent across repeated runs", () => {
+  const sample = "Unit #8A, 100 Main St, Austin, TX 78701, USA";
+  const once = AddressNormalizer.normalizeAddress(sample);
+  const twice = AddressNormalizer.normalizeAddress(once);
+  assert.strictEqual(twice, once);
+});
+
+// Missing Scenario D: Clean repeated spaces and malformed commas
+test("Collapse repeated whitespace and clean malformed comma spacing", () => {
+  const input = "100   Main  St,,   Suite   200 ,  Austin";
+  const normalized = AddressNormalizer.normalizeAddress(input);
+  assert.strictEqual(normalized, "100 Main Street, Suite 200, Austin");
+});

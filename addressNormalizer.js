@@ -152,9 +152,21 @@ const AddressNormalizer = (() => {
         if (/^[a-zA-Z]$/.test(p)) return p.toUpperCase();
         if (ROMAN_NUMERALS.has(p.toUpperCase())) return p.toUpperCase();
         if (/^\d+$/.test(p)) return p;
+        if (/^\d+(?:st|nd|rd|th)$/i.test(p)) return p.toLowerCase();
+        if (/^\d+[A-Za-z]+$/.test(p)) return p.toUpperCase();
         if (/^[A-Z0-9]+$/.test(p) && p.length <= 4) return p.toUpperCase();
         return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
       }).join("-");
+    }
+
+    // Ordinals (e.g. "1st", "2nd", "3rd", "4th", "87th") -> keep lowercase suffix
+    if (/^\d+(?:st|nd|rd|th)$/i.test(token)) {
+      return token.toLowerCase();
+    }
+
+    // Alphanumeric house/unit numbers starting with digits (e.g. "125A", "12B", "100AB")
+    if (/^\d+[A-Za-z]+$/.test(token)) {
+      return token.toUpperCase();
     }
 
     // UK postal code components: outward codes (e.g. "NR6", "SW1A", "EC1A") and inward codes (e.g. "6NN", "1AA"), excluding ordinals (1st, 2nd, 3rd, 4th)
