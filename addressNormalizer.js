@@ -240,9 +240,6 @@ const AddressNormalizer = (() => {
                .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
                .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
 
-    // Remove all bracket/parenthesis characters while keeping the words/landmarks inside
-    addr = addr.replace(/[()[\]]/g, " ");
-
     // Clean multiple spaces and preserve newlines as spaces (NEVER insert artificial commas for newlines)
     addr = addr.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     addr = addr.replace(/,\s*\n/g, ", ").replace(/\n+/g, " ");
@@ -523,8 +520,8 @@ const AddressNormalizer = (() => {
     result = result.replace(/\s*,\s*/g, ", ")
                    .replace(/([a-zA-Z]{2,})(?:\s+-\s*|\s*-\s+)([a-zA-Z0-9]+)/g, "$1 - $2")
                    .replace(/\s+/g, " ")
-                   .replace(/^(?!#[A-Za-z0-9])[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+/, "")
-                   .replace(/[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff#]+$/, "")
+                   .replace(/^(?![(#A-Za-z0-9])[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+/, "")
+                   .replace(/[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff#)]+$/, "")
                    .trim();
 
     // Always strip artificial "Number " before slash unit/street numbers (e.g. "Number 6/97" -> "6/97", "Number 4/95" -> "4/95")
@@ -540,7 +537,8 @@ const AddressNormalizer = (() => {
     // Expand common Canadian province & Malaysian road abbreviations (without inserting any commas)
     result = result.replace(/\bBC\b/gi, "British Columbia")
                    .replace(/\bPJU\b/gi, "Petaling Jaya Utara")
-                   .replace(/\bPJS\b/gi, "Petaling Jaya Selatan");
+                   .replace(/\bPJS\b/gi, "Petaling Jaya Selatan")
+                   .replace(/\bDistrict Of Columbia\b/g, "District of Columbia");
 
     return result;
   }
