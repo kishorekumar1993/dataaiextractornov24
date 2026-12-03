@@ -3595,10 +3595,98 @@ ${context.crawledText}
     const systemInstruction = buildSystemInstruction();
     const userPrompt = buildUserPrompt(context);
 
+    const TERMINAL_LEGAL_SUFFIX_RE = /\b(?:Limited|Incorporated|Corporation|Proprietary|Berhad|Haftung|Aktiengesellschaft|Anonyme|Simplifiée|Limitée|Azioni|Limitata|Limitada|Vennootschap|Kaisha|Partnership|Ltd\.?|Inc\.?|Corp\.?|LLC|LLP|PLC|GmbH|Pvt\.?\s*Ltd\.?|Pte\.?\s*Ltd\.?|Pty\.?\s*Ltd\.?|Sdn\.?\s*Bhd\.?|S\.?p\.?A\.?|S\.?r\.?l\.?|B\.?V\.?|N\.?V\.?|K\.?K\.?|Ltda\.?|Lda\.?)\s*$/i;
+    const LEGAL_SUFFIX_CAPTURE_GROUP = `(?:Co\\.?\\s*,?\\s*Ltd\\.?|(?:\\(\\s*Pty\\.?\\s*\\)|Pty\\.?)\\s*Ltd\\.?|Pvt\\.?\\s*Ltd\\.?|Pte\\.?\\s*Ltd\\.?|Sdn\\.?\\s*Bhd\\.?|Ltd\\.?|Limited|Inc\\.?|Incorporated|Corp\\.?|Corporation|P\\.?L\\.?L\\.?C\\.?|L\\.?L\\.?C\\.?|L\\.?L\\.?P\\.?|P\\.?L\\.?C\\.?|GmbH|S\\.?p\\.?A\\.?|S\\.?r\\.?l\\.?|B\\.?V\\.?|N\\.?V\\.?|K\\.?K\\.?|Ltda\\.?|Lda\\.?)`;
+
+    function recoverFullCompanyName(rawName, sources = {}) {
+      const base = String(rawName || "").trim();
+      if (!base || base === "Not Available" || TERMINAL_LEGAL_SUFFIX_RE.test(base)) {
+        return base;
+      }
+
+      const stem = base.replace(/\s+(?:Co\.?|Company|Pty\.?|Pvt\.?|Pte\.?|Sdn\.?)$/i, "").trim();
+      if (stem.length < 2) return base;
+      const stemLower = stem.toLowerCase();
+      const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+
+      // 1. Check JSON-LD Organization/Business legalName/name first
+      const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
+      for (const node of jsonLdList) {
+        const cand = String(node?.name || "").trim();
+        if (
+          cand &&
+          cand.length <= 120 &&
+          cand.length > base.length &&
+          cand.toLowerCase().includes(stemLower) &&
+          TERMINAL_LEGAL_SUFFIX_RE.test(cand)
+        ) {
+          return cand;
+        }
+      }
+
+      // 2. Check copyright / imprint / crawled text for "<stem> [optional corporate/country words] <legalSuffix>"
+      const searchText = [sources.footerText || "", sources.crawledText || ""].filter(Boolean).join("\n");
+      if (searchText) {
+        // 2a. Explicit copyright line containing stem and ending with legal suffix
+        const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/gi;
+        let cpMatch;
+        while ((cpMatch = copyrightRe.exec(searchText)) !== null) {
+          const line = cpMatch[1]
+            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*[-–—|•].*$/, "")
+            .trim();
+          if (
+            line &&
+            line.length >= base.length &&
+            line.length <= 100 &&
+            line.toLowerCase().includes(stemLower) &&
+            TERMINAL_LEGAL_SUFFIX_RE.test(line) &&
+            !/[@]|https?:\/\//i.test(line)
+          ) {
+            return line;
+          }
+        }
+
+        // 2b. Direct stem + up to 4 corporate/country/parenthetical middle tokens + legal suffix
+        const middleToken = `(?:,\\s*|\\s*\\([^)]{1,30}\\)|\\s+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
+        const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,4}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "i");
+        const match = searchText.match(fullNameRe);
+        if (match && match[1]) {
+          const candidate = match[1].replace(/\s+/g, " ").trim();
+          const middlePart = candidate.slice(stem.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
+          const hasProseStopword = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best)\b/i.test(middlePart);
+          if (!hasProseStopword && candidate.length <= 120 && candidate.length > base.length) {
+            return candidate;
+          }
+        }
+      }
+
+      return base;
+    }
+
     // Heuristic corporate intelligence fallback if Gemini AI is unavailable or fails
     function extractHeuristicCorporateData(targetCleanUrl, htmlSource, pagesList, ctx) {
       let compName = "";
-      if (htmlSource) {
+      if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
+        const ldWithLegal = mainMeta.jsonLd.find(n => n && n.name && TERMINAL_LEGAL_SUFFIX_RE.test(String(n.name).trim()));
+        const ldAny = ldWithLegal || mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90);
+        if (ldAny && ldAny.name) {
+          compName = String(ldAny.name).trim();
+        }
+      }
+      if (!compName && mainFooter) {
+        const cpMatch = mainFooter.match(/(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/i);
+        if (cpMatch && cpMatch[1]) {
+          const cpCand = cpMatch[1]
+            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*[-–—|•].*$/, "")
+            .trim();
+          if (cpCand && cpCand.length > 2 && cpCand.length < 90 && TERMINAL_LEGAL_SUFFIX_RE.test(cpCand)) {
+            compName = cpCand;
+          }
+        }
+      }
+      if (!compName && htmlSource) {
         const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
         if (titleMatch && titleMatch[1]) {
           let t = cleanHtmlToText(titleMatch[1]).trim();
@@ -3621,6 +3709,11 @@ ${context.crawledText}
         const mainPart = domainParts[0] || "Company";
         compName = mainPart.charAt(0).toUpperCase() + mainPart.slice(1);
       }
+      compName = recoverFullCompanyName(compName, {
+        crawledText: ctx?.crawledText || "",
+        footerText: mainFooter || "",
+        jsonLd: mainMeta?.jsonLd || []
+      });
       if (companyNorm && companyNorm.normalizeCompanyName) {
         compName = companyNorm.normalizeCompanyName(compName);
       } else {
@@ -3918,17 +4011,13 @@ ${context.crawledText}
       }
       if (aiResult.data.companyName && aiResult.data.companyName !== "Not Available") {
         let compNameClean = aiResult.data.companyName.trim();
-        // Global legal suffix recovery: if AI returned a short/brand name without a legal suffix,
-        // check crawledText for "<companyName> <legalSuffix>" (e.g. "WF Energy Controls Pty Ltd") and expand it.
-        const hasLegalSuffix = /\b(?:Limited|Incorporated|Corporation|Company|Proprietary|Berhad|Haftung|Aktiengesellschaft|Anonyme|Simplifiée|Limitée|Azioni|Limitata|Limitada|Vennootschap|Kaisha|Partnership|Ltd\.?|Inc\.?|Corp\.?|LLC|LLP|PLC|GmbH|Co\.?|Pty\.?|Pvt\.?|Pte\.?|Bhd\.?)\s*$/i.test(compNameClean);
-        if (!hasLegalSuffix && context && context.crawledText) {
-          const escapedComp = compNameClean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-          const legalSuffixRe = new RegExp(`\\b(${escapedComp}(?:\\s*,?\\s*(?:Co\\.?\\s*,?\\s*Ltd\\.?|(?:\\(\\s*Pty\\.?\\s*\\)|Pty\\.?)\\s*Ltd\\.?|Pvt\\.?\\s*Ltd\\.?|Pte\\.?\\s*Ltd\\.?|Sdn\\.?\\s*Bhd\\.?|Ltd\\.?|Limited|Inc\\.?|Incorporated|Corp\\.?|Corporation|P\\.?L\\.?L\\.?C\\.?|L\\.?L\\.?C\\.?|L\\.?L\\.?P\\.?|P\\.?L\\.?C\\.?|GmbH|S\\.?p\\.?A\\.?|S\\.?r\\.?l\\.?|B\\.?V\\.?|N\\.?V\\.?|K\\.?K\\.?|Ltda\\.?|Lda\\.?)))\\b`, "i");
-          const legalMatch = context.crawledText.match(legalSuffixRe);
-          if (legalMatch && legalMatch[1]) {
-            compNameClean = legalMatch[1].trim();
-          }
-        }
+        // Global legal suffix & full-name recovery: if AI returned a short/brand name or partial Co./Company
+        // without a terminal legal suffix, recover the complete legal name from JSON-LD, copyright/footer, or crawledText.
+        compNameClean = recoverFullCompanyName(compNameClean, {
+          crawledText: context?.crawledText || "",
+          footerText: mainFooter || "",
+          jsonLd: mainMeta?.jsonLd || []
+        });
         if (CompanyNormalizer && CompanyNormalizer.normalizeCompanyName) {
           compNameClean = CompanyNormalizer.normalizeCompanyName(compNameClean);
         }

@@ -171,10 +171,130 @@ test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dot
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ICSN, Inc."), "ICSN, Incorporated");
 });
 
-console.log("==========================================================");
-console.log(`  COMPANY NAME RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
-console.log("==========================================================");
+// 9. Preserve full names with hyphenated descriptors/regions and expand no-space Co.Ltd.
+test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () => {
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Apex - Precision Products Inc."),
+    "Apex - Precision Products Incorporated"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("ABC Steel Company - USA"),
+    "ABC Steel Company - USA"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme Co.Ltd."),
+    "Acme Company Limited"
+  );
+});
 
-if (passed !== total) {
-  process.exit(1);
-}
+// 10. End-to-end full company name recovery in CrawlerEngine
+(async () => {
+  const CrawlerEngine = require("../crawlerEngine.js");
+  const makeHtml = (body) => ({
+    ok: true,
+    status: 200,
+    url: "https://www.acme-precision.example.com/",
+    headers: { get: () => "text/html" },
+    text: async () => body.replace("</body>", `<p>We are an established industrial manufacturer providing high quality precision components and machinery worldwide.</p></body>`)
+  });
+
+  // 10a. AI returns short name without country/legal suffix; footer has full "(China) Co., Ltd."
+  const res1 = await CrawlerEngine.crawlAndExtractUrl("https://www.acme-precision.example.com/", {
+    apiKey: "test",
+    fetchFn: async () => makeHtml(`<html><head><title>Acme Precision</title></head><body><h1>Acme Precision</h1><p>We manufacture CNC parts.</p><footer>© 2026 Acme Precision (China) Co., Ltd. All Rights Reserved.</footer></body></html>`),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Acme Precision",
+          countryName: "China",
+          companyAddress: "100 Industrial Road, Suzhou",
+          state: "Not Available",
+          city: "Available",
+          emailId: "sales@acme-precision.example.com",
+          secondaryEmailId: "",
+          phoneNumber: "5125550100",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res1.data.companyName, "Acme Precision China Company, Limited");
+
+  // 10b. AI returns partial "Apex Co." when source has "Apex Co., Ltd."
+  const res2 = await CrawlerEngine.crawlAndExtractUrl("https://www.apex-co.example.com/", {
+    apiKey: "test",
+    fetchFn: async () => makeHtml(`<html><body><h1>Apex Co.</h1><p>We manufacture industrial valves.</p><footer>Copyright 2026 Apex Co., Ltd.</footer></body></html>`),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Apex Co.",
+          countryName: "Taiwan",
+          companyAddress: "100 Zhongshan Road, Taichung",
+          state: "Not Available",
+          city: "Available",
+          emailId: "info@apex-co.example.com",
+          secondaryEmailId: "",
+          phoneNumber: "423550100",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res2.data.companyName, "Apex Company, Limited");
+
+  // 10c. AI returns short brand "Titan" when JSON-LD legalName has full "Titan Industrial Equipment Pvt. Ltd."
+  const res3 = await CrawlerEngine.crawlAndExtractUrl("https://www.titan-equip.example.com/", {
+    apiKey: "test",
+    fetchFn: async () => makeHtml(`<html><head><script type="application/ld+json">{"@type":"Organization","legalName":"Titan Industrial Equipment Pvt. Ltd."}</script></head><body><h1>Titan</h1><p>We manufacture industrial pumps in our own factory.</p></body></html>`),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Titan",
+          countryName: "India",
+          companyAddress: "12 MIDC Road, Pune, Maharashtra",
+          state: "Available",
+          city: "Available",
+          emailId: "info@titan-equip.example.com",
+          secondaryEmailId: "",
+          phoneNumber: "2025550100",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res3.data.companyName, "Titan Industrial Equipment Private Limited");
+
+  // 10d. Heuristic fallback (no API key) recovers full legal name from JSON-LD / footer copyright
+  const res4 = await CrawlerEngine.crawlAndExtractUrl("https://www.kpt-tools.example.com/", {
+    apiKey: "",
+    fetchFn: async () => makeHtml(`<html><head><title>KPT | Home</title></head><body><h1>KPT Precision</h1><p>We manufacture precision tools in our factory. Address: 55 Industrial Park, Pune, Maharashtra.</p><footer>© 2026 KPT Precision Tools Pvt. Ltd. All Rights Reserved.</footer></body></html>`)
+  });
+  assert.strictEqual(res4.data.companyName, "KPT Precision Tools Private Limited");
+
+  console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
+  console.log("==========================================================");
+  console.log(`  COMPANY NAME RESULTS: ${passed + 1} PASSED, ${total - passed} FAILED (TOTAL ${total + 1})`);
+  console.log("==========================================================");
+
+  if (passed !== total) {
+    process.exit(1);
+  }
+})();

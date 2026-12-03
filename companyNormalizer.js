@@ -12,8 +12,8 @@ const CompanyNormalizer = (() => {
   // Common corporate legal suffixes mapped to their complete expanded form
   const LEGAL_ENTITY_EXPANSIONS = [
     // Multi-part compound types first (preserve comma ONLY if comma existed in source)
-    { regex: /\b(?:co\.,\s*ltd\.?|co\.,ltd\.?|co,\s*ltd\.?)\b/gi, replacement: "Company, Limited" },
-    { regex: /\b(?:co\.\s+ltd\.?|co\s+ltd\.?)\b/gi, replacement: "Company Limited" },
+    { regex: /\b(?:co\.\s*,\s*ltd\.?|co\s*,\s*ltd\.?)\b/gi, replacement: "Company, Limited" },
+    { regex: /\b(?:co\.\s*ltd\.?|co\s+ltd\.?)\b/gi, replacement: "Company Limited" },
     { regex: /\b(?:pvt\.,?\s*ltd\.?|pvt\s+ltd\.?|private\s+ltd\.?)\b/gi, replacement: "Private Limited" },
     { regex: /\b(?:pte\.,?\s*ltd\.?|pte\s+ltd\.?)\b/gi, replacement: "Private Limited" },
     { regex: /(?:\(\s*pty\.?\s*\)\s*,?\s*ltd\.?|\b(?:pty\.,?\s*ltd\.?|pty\s+ltd\.?))\b/gi, replacement: "Proprietary Limited" },
@@ -199,11 +199,14 @@ const CompanyNormalizer = (() => {
     // e.g. "© 2024 Lamb's Signs Ltd. All rights reserved." -> "Lamb's Signs Ltd"
     raw = raw.replace(/^(?:copyright|\(c\)|©)\s*(?:\d{4})?\s*,?\s*/i, "");
     raw = raw.replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "");
-    // Strip trailing slogan or description following a delimiter after a corporate entity
-    raw = raw.replace(/\b(?:ltd|limited|inc|incorporated|corp|corporation|llc|llp|gmbh|co|company|pvt\s+ltd|pte\s+ltd|pty\s+ltd|proprietary\s+limited|bhd)\b\s*[-|•–—]\s*.*$/i, (match) => {
+    // Strip trailing slogan or description following a delimiter after a terminal corporate entity
+    raw = raw.replace(/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pvt\.?\s+ltd\.?|pte\.?\s+ltd\.?|pty\.?\s+ltd\.?|proprietary\s+limited|sdn\.?\s+bhd\.?|bhd\.?)\s*[-|•–—]\s*.*$/i, (match) => {
       return match.replace(/\s*[-|•–—]\s*.*$/, "");
     });
-    raw = raw.replace(/\s*[-|•–—]\s*(?:home|official\s+website|welcome|manufacturer|supplier|about\s+us|contact\s+us|products?|services?).*$/i, "");
+    raw = raw.replace(/\s*[-|•–—]\s*(?:home|official\s+website|welcome|about\s+us|contact\s+us)\b.*$/i, "");
+    if (!/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh)\b\s*$/i.test(raw)) {
+      raw = raw.replace(/\s*[-|•–—]\s*(?:manufacturer|supplier)\b.*$/i, "");
+    }
 
     // 3. Remove leading labels: "Company Name:", "Name:", "Welcome to "
     raw = raw.replace(/^(?:company\s+name|business\s+name|legal\s+name|name|welcome\s+to)\s*[:\-]?\s*/i, "");
