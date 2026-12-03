@@ -3,7 +3,7 @@
  * Deterministic extraction and normalization of states, provinces, counties, prefectures, and regions.
  */
 
-const StateNormalizer = (() => {
+var StateNormalizer = (typeof globalThis !== "undefined" && globalThis.StateNormalizer) || (() => {
   const US_STATES = {
     AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado",
     CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho",

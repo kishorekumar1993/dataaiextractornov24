@@ -3,7 +3,7 @@
  * Deterministic phone number normalization, classification, and extraction.
  */
 
-const PhoneNormalizer = (() => {
+var PhoneNormalizer = (typeof globalThis !== "undefined" && globalThis.PhoneNormalizer) || (() => {
   const COUNTRY_CALLING_CODES = {
     IN: "91", INDIA: "91",
     US: "1", USA: "1", "UNITED STATES": "1",

@@ -1,5 +1,5 @@
 // Background Service Worker for Manifest V3
-importScripts("companyNormalizer.js", "addressNormalizer.js", "restrictionValidator.js", "geminiClient.js", "requestQueue.js", "crawlerEngine.js");
+importScripts("companyNormalizer.js", "addressNormalizer.js", "stateNormalizer.js", "cityNormalizer.js", "phoneNormalizer.js", "restrictionValidator.js", "geminiClient.js", "requestQueue.js", "crawlerEngine.js");
 
 const CRAWL_CACHE_VERSION = (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getManifest === "function")
   ? `v${chrome.runtime.getManifest().version}`

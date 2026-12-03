@@ -3,11 +3,11 @@
  * Deterministic extraction and normalization of city names from addresses.
  */
 
-const StateNormalizerRef = (typeof require !== "undefined")
+var StateNormalizerRef = (typeof require !== "undefined")
   ? (() => { try { return require("./stateNormalizer.js"); } catch { return null; } })()
   : (typeof globalThis !== "undefined" ? globalThis.StateNormalizer : null);
 
-const CityNormalizer = (() => {
+var CityNormalizer = (typeof globalThis !== "undefined" && globalThis.CityNormalizer) || (() => {
   const NON_ADDRESS_RE = /^(?:not available|www\.|https?:\/\/|\S+@\S+|pin\s+\d+|phone:|gstin:|\d+$)/i;
   const COMPANY_SUFFIX_RE = /\b(?:pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|pty\.?\s*ltd\.?|private\s+limited|limited|ltd\.?|inc\.?|incorporated|corp\.?|llc|llp|gmbh)\b/i;
   const STREET_ONLY_RE = /^\d+[A-Za-z]?(?:-\d+)?\s+[A-Za-z0-9.'’\s-]+\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\.?\s*$/i;

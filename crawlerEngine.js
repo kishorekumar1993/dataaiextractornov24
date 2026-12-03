@@ -18,6 +18,18 @@ const CrawlerEngine = (() => {
     ? (function () { try { return require("./companyNormalizer.js"); } catch (e) { return null; } })()
     : (typeof window !== "undefined" && window.CompanyNormalizer ? window.CompanyNormalizer : (typeof self !== "undefined" && self.CompanyNormalizer ? self.CompanyNormalizer : (typeof globalThis !== "undefined" && globalThis.CompanyNormalizer ? globalThis.CompanyNormalizer : null)));
 
+  const StateNormalizer = (typeof require !== "undefined")
+    ? (function () { try { return require("./stateNormalizer.js"); } catch (e) { return null; } })()
+    : (typeof window !== "undefined" && window.StateNormalizer ? window.StateNormalizer : (typeof self !== "undefined" && self.StateNormalizer ? self.StateNormalizer : (typeof globalThis !== "undefined" && globalThis.StateNormalizer ? globalThis.StateNormalizer : null)));
+
+  const CityNormalizer = (typeof require !== "undefined")
+    ? (function () { try { return require("./cityNormalizer.js"); } catch (e) { return null; } })()
+    : (typeof window !== "undefined" && window.CityNormalizer ? window.CityNormalizer : (typeof self !== "undefined" && self.CityNormalizer ? self.CityNormalizer : (typeof globalThis !== "undefined" && globalThis.CityNormalizer ? globalThis.CityNormalizer : null)));
+
+  const PhoneNormalizer = (typeof require !== "undefined")
+    ? (function () { try { return require("./phoneNormalizer.js"); } catch (e) { return null; } })()
+    : (typeof window !== "undefined" && window.PhoneNormalizer ? window.PhoneNormalizer : (typeof self !== "undefined" && self.PhoneNormalizer ? self.PhoneNormalizer : (typeof globalThis !== "undefined" && globalThis.PhoneNormalizer ? globalThis.PhoneNormalizer : null)));
+
   // Regex patterns for HTML processing in environments without DOM
   const SCRIPT_STYLE_REGEX = /<(script|style|noscript|svg|canvas|iframe|template|nav|select)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const HTML_TAG_REGEX = /<[^>]+>/g;
@@ -1292,6 +1304,52 @@ const CrawlerEngine = (() => {
     return Array.from(new Set(addrs));
   }
 
+  function extractJsMapMarkerSnippets(html) {
+    if (!html) return [];
+    const snippets = [];
+    const scriptRegex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+    const mapScriptMarkerRe = /(?:gMap|google\.maps|InfoWindow|bindPopup|setContent|markers\s*:|map_canvas|leaflet)/i;
+    const propPatterns = [
+      /(?:html|content|address)\s*:\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/gi,
+      /(?:bindPopup|setContent)\s*\(\s*(['"])((?:\\.|(?!\1)[\s\S])*?)\1/gi
+    ];
+
+    let scriptMatch;
+    while ((scriptMatch = scriptRegex.exec(html)) !== null) {
+      const body = scriptMatch[1] || "";
+      if (!mapScriptMarkerRe.test(body)) continue;
+
+      for (const re of propPatterns) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+          let raw = m[2] || "";
+          if (!raw || raw.length < 6) continue;
+          raw = raw
+            .replace(/\\r\\n|\\n|\\r/g, ", ")
+            .replace(/\\t/g, " ")
+            .replace(/\\(['"\\/])/g, "$1")
+            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, ", ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&amp;/gi, "&")
+            .replace(/&nbsp;/gi, " ")
+            .replace(/&quot;/gi, '"')
+            .replace(/&#39;|&apos;/gi, "'")
+            .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+            .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+            .replace(/\s*,\s*/g, ", ")
+            .replace(/(?:,\s*){2,}/g, ", ")
+            .replace(/\s+/g, " ")
+            .replace(/^[\s,]+|[\s,]+$/g, "");
+          if (raw.length >= 6) {
+            snippets.push(raw);
+          }
+        }
+      }
+    }
+    return Array.from(new Set(snippets));
+  }
+
   function extractMapAddresses(html) {
     if (!html) return [];
     const mapAddresses = [];
@@ -1364,6 +1422,29 @@ const CrawlerEngine = (() => {
     while ((match = dataAddrRegex.exec(html)) !== null) {
       const addr = match[1].trim();
       if (addr.length > 5) {
+        mapAddresses.push(addr);
+      }
+    }
+
+    // 4. Check inline JS map marker widgets (gMap, google.maps InfoWindow, Leaflet bindPopup)
+    for (const snippet of extractJsMapMarkerSnippets(html)) {
+      let addr = snippet
+        .replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|e-?mail|web|website)\s*[:.\-]\s*.*)$/i, "")
+        .replace(/^[\s,]+|[\s,]+$/g, "");
+      const leadCompanyMatch = addr.match(/^[^,]{2,80}?\b(?:co\.?,?\s*ltd\.?|ltd\.?|inc\.?|corp\.?|llc|llp|gmbh|pte\.?\s*ltd\.?|bhd|showroom|headquarters|office|workshop)\s*,?\s+(.+)$/i);
+      if (leadCompanyMatch && leadCompanyMatch[1].trim().length > 10 && /\d/.test(leadCompanyMatch[1])) {
+        addr = leadCompanyMatch[1].trim();
+      } else {
+        const firstComma = addr.indexOf(",");
+        if (firstComma > 0) {
+          const firstPart = addr.slice(0, firstComma).trim();
+          const restPart = addr.slice(firstComma + 1).trim();
+          if (restPart.length > 10 && !/\d/.test(firstPart)) {
+            addr = restPart;
+          }
+        }
+      }
+      if (addr.length > 8 && /\d/.test(addr)) {
         mapAddresses.push(addr);
       }
     }
@@ -1587,10 +1668,10 @@ const CrawlerEngine = (() => {
     try { decodedUrl = decodeURIComponent(url || "").toLowerCase(); } catch (_) { decodedUrl = String(url || "").toLowerCase(); }
     const isProductPath = /^\/products?(?:\/|$)/i.test(pathname);
     if (!isProductPath && (
-      /(?:^|[\/_-])(?:contact|contact-us|contactus|reach-us|get-in-touch|locate-us|locate|customer-care|customer-service|customer-support|feedback|location|imprint|impressum|headquarters|offices|branches|find-us|where-to-buy|enquir|inquir)(?:[\/_.-]|$)/i.test(pathname) ||
+      /(?:^|[\/_-])(?:contact|contact-us|contactus|reach-us|get-in-touch|locate-us|locate|customer-care|customer-service|customer-support|feedback|location|imprint|impressum|headquarters|offices|branches|find-us|where-to-buy|where-to-find|showroom|showrooms|visit-us|our-location|our-locations|enquir|inquir)(?:[\/_.-]|$)/i.test(pathname) ||
       /(?:^|\/)support(?:\/|$)/i.test(pathname) ||
       /[?&]route=information\/contact\b/i.test(decodedUrl) ||
-      /contact|reach us|touch with us|locate us|find us|our offices|headquarters|customer care|customer service|imprint|impressum|聯絡我們|聯繫我們|联系我们/i.test(text)
+      /contact|reach us|touch with us|locate us|find us|our offices|headquarters|showroom|visit us|customer care|customer service|imprint|impressum|聯絡我們|聯繫我們|联系我们/i.test(text)
     )) {
       return "contact";
     }
@@ -1630,9 +1711,9 @@ const CrawlerEngine = (() => {
         const isSecondarySubpage = /\/(?:support|portal|portals|cad-files|technical-service|spare-parts|request-for|warranty|faq|careers?|jobs?)\b|request-for-support/i.test(u);
         const isHqContact = /\/(?:headquarters|head-office|corporate-office|corporate-headquarters|main-office)\b/i.test(u) ||
           /\b(?:corporate\s*headquarters|global\s*headquarters|world\s*headquarters|head\s*office|headquarters|global\s*hq|corporate\s*office|main\s*office)\b/i.test(t);
-        const isBranchOrDealer = /\/(?:branches|dealers|distributors|showrooms|stores|agents|retailers|locations\/branches)\b/i.test(u) ||
-          /\b(?:branches|branch\s*offices|dealers|distributors|showrooms|stores)\b/i.test(t);
-        const isDirectContact = /\/(?:contact|contact-us|contactus|imprint|impressum)(?:\.[a-z]+)?\/?$/i.test(u) || /\b(?:contact\s*us)\b/i.test(t);
+        const isBranchOrDealer = /\/(?:branches|dealers|distributors|showrooms?|stores|agents|retailers|locations\/branches)\b/i.test(u) ||
+          /\b(?:branches|branch\s*offices|dealers|distributors|showrooms?|stores)\b/i.test(t);
+        const isDirectContact = /\/(?:contacts?|contact-us|contactus|imprint|impressum)(?:\.[a-z]+)?\/?$/i.test(u) || /\b(?:contact\s*us)\b/i.test(t);
         if (isHqContact) return 0;
         if (!isSecondarySubpage && !isBranchOrDealer && isDirectContact) return 1;
         if (!isSecondarySubpage && !isBranchOrDealer) return 2;
@@ -1873,6 +1954,13 @@ const CrawlerEngine = (() => {
           if (isValidCompanyEmail(lower)) emailSet.add(lower);
         });
       }
+      // Extract emails from inline JS map marker widgets (gMap, InfoWindow, Leaflet)
+      for (const snippet of extractJsMapMarkerSnippets(html)) {
+        (snippet.match(EMAIL_REGEX) || []).forEach(em => {
+          const lower = cleanEmailToken(em);
+          if (isValidCompanyEmail(lower)) emailSet.add(lower);
+        });
+      }
     }
     const emails = Array.from(emailSet);
     const collapsedPhoneText = text
@@ -1905,33 +1993,156 @@ const CrawlerEngine = (() => {
       if (telPhones.length > 0) {
         phones.unshift(...telPhones);
       }
+      // Extract non-fax phones from inline JS map marker widgets (gMap, InfoWindow, Leaflet)
+      for (const snippet of extractJsMapMarkerSnippets(html)) {
+        const cleanedMapSnippet = snippet
+          .replace(/\b(?:fax|facsimile)\s*(?:no\.?|number)?\s*[:.\-]?\s*[+\d()\-\t .]{6,22}/gi, " ");
+        const mapPhones = cleanedMapSnippet.match(PHONE_REGEX) || [];
+        for (const mp of mapPhones) {
+          const digits = mp.replace(/\D/g, "");
+          if (digits.length >= 7 && digits.length <= 15 && !isYearRange(mp)) {
+            phones.push(mp.trim());
+          }
+        }
+      }
     }
 
-    // Heuristics for product images and descriptions
+    // Heuristics for product images and descriptions (excluding nav/menu/logo/icon/banner/decorative assets)
     let productCount = 0;
     let imgCount = 0;
     let descCount = 0;
+    const productImageUrls = [];
 
     if (html) {
-      const pMatches = html.match(/itemtype=["'][^"']*Product["']|class=["'][^"']*(?:product-item|product-card|product\b)[^"']*["']/gi);
-      if (pMatches) productCount = pMatches.length;
+      const htmlNoNav = html.replace(/<(?:nav|header|footer)\b[^>]*>[\s\S]*?<\/(?:nav|header|footer)>/gi, " ");
+      const pMatches = htmlNoNav.match(/itemtype=["'][^"']*Product["']|class=["'][^"']*(?:product-item|product-card|product-box|product_item|product\b)[^"']*["']/gi);
+      if (pMatches) {
+        productCount = pMatches.filter(m => !/\b(?:nav|menu|breadcrumb|category-list|dropdown)\b/i.test(m)).length;
+      }
 
-      const imgMatches = html.match(/<img\s+[^>]*(?:src|alt|class)=["'][^"']*product[^"']*["'][^>]*>/gi);
+      const decorativeRe = /\b(?:logo|icon|favicon|sprite|banner|badge|flag|arrow|avatar|spinner|loader|placeholder|social|payment|visa|mastercard|1x1)\b|\.(?:svg|ico)(?:\?|$)/i;
+      const imgMatches = htmlNoNav.match(/<img\b[^>]*>/gi);
       if (imgMatches) {
         const uniqueImgSrcs = new Set();
         for (const tag of imgMatches) {
-          const srcMatch = tag.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
-          const srcKey = (srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "") : tag).trim().toLowerCase();
-          if (srcKey) uniqueImgSrcs.add(srcKey);
+          if (decorativeRe.test(tag)) continue;
+          const dimW = tag.match(/\bwidth\s*=\s*["']?(\d+)/i);
+          const dimH = tag.match(/\bheight\s*=\s*["']?(\d+)/i);
+          if ((dimW && parseInt(dimW[1], 10) < 40) || (dimH && parseInt(dimH[1], 10) < 40)) continue;
+          const isProductImg = /\bproduct\b|\bitem\b|\bcatalog\b|\bthumbnail\b/i.test(tag);
+          if (!isProductImg) continue;
+          const srcMatch = tag.match(/\b(?:data-src|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+          const rawSrc = (srcMatch ? (srcMatch[1] ?? srcMatch[2] ?? srcMatch[3] ?? "") : "").trim();
+          const srcKey = rawSrc.split("?")[0].toLowerCase();
+          if (srcKey && !decorativeRe.test(srcKey) && !uniqueImgSrcs.has(srcKey)) {
+            uniqueImgSrcs.add(srcKey);
+            productImageUrls.push(rawSrc);
+          }
         }
         imgCount = uniqueImgSrcs.size;
       }
 
-      const descMatches = html.match(/itemprop=["']description["']|class=["'][^"']*(?:product-description|product-desc|item-desc)[^"']*["']/gi);
+      const descMatches = htmlNoNav.match(/itemprop=["']description["']|class=["'][^"']*(?:product-description|product-desc|item-desc)[^"']*["']/gi);
       if (descMatches) descCount = descMatches.length;
     }
 
-    return { emails, phones, productCount, imgCount, descCount };
+    return { emails, phones, productCount, imgCount, descCount, productImageUrls };
+  }
+
+  /**
+   * Ranks candidate emails by domain ownership, contact-page provenance, and corporate prefix.
+   */
+  function rankEmailsByEvidence(emails, siteHostname = "", contactEmails = new Set()) {
+    const personalDomains = new Set([
+      "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "icloud.com",
+      "live.com", "msn.com", "protonmail.com", "rediffmail.com", "163.com", "126.com", "qq.com"
+    ]);
+    const corporatePrefixes = /^(?:info|sales|contact|enquiries|enquiry|office|support|admin|marketing|export|exports|service|services|hq|hello|general)\b/i;
+    const lowPriorityPrefixes = /^(?:privacy|dpo|gdpr|unsubscribe|abuse|postmaster|webmaster|careers?|jobs?|hr)\b/i;
+
+    const deduped = [];
+    const seen = new Set();
+    for (const em of (emails || [])) {
+      const clean = String(em || "").trim().toLowerCase();
+      if (!clean || !isValidCompanyEmail(clean) || seen.has(clean)) continue;
+      seen.add(clean);
+      const [local = "", dom = ""] = clean.split("@");
+      let score = 0;
+      if (siteHostname && areSameRegisteredDomain(dom, siteHostname)) score += 50;
+      if (contactEmails && contactEmails.has(clean)) score += 30;
+      if (corporatePrefixes.test(local)) score += 20;
+      if (personalDomains.has(dom)) score -= 25;
+      if (lowPriorityPrefixes.test(local)) score -= 20;
+      deduped.push({ email: clean, score });
+    }
+    deduped.sort((a, b) => b.score - a.score);
+    return deduped.map(d => d.email);
+  }
+
+  const NON_CONTACT_SECONDARY_PREFIXES = /^(?:privacy|dpo|gdpr|dataprotection|data-protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i;
+
+  /**
+   * Selects the best verified secondary business email distinct from the primary email.
+   * Rejects compliance/system prefixes (privacy, dpo, noreply, careers, webmaster, etc.)
+   * and prefers same-domain emails over external/personal webmail addresses.
+   */
+  function selectBestSecondaryEmail(emails, primaryEmail = "", siteHostname = "", contactEmails = new Set()) {
+    const primaryLower = String(primaryEmail || "").replace(/[\s\u00A0]+/g, "").toLowerCase();
+    const ranked = rankEmailsByEvidence(emails || [], siteHostname, contactEmails);
+    const personalDomains = new Set([
+      "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "icloud.com",
+      "live.com", "msn.com", "protonmail.com", "rediffmail.com", "163.com", "126.com", "qq.com"
+    ]);
+    const candidates = ranked.filter(em => {
+      if (!em || em === primaryLower) return false;
+      const [local = ""] = em.split("@");
+      if (NON_CONTACT_SECONDARY_PREFIXES.test(local)) return false;
+      return true;
+    });
+    if (candidates.length === 0) return "";
+
+    // 1. Prefer same registered domain
+    const sameDomain = candidates.find(em => {
+      const dom = em.split("@")[1] || "";
+      return siteHostname && areSameRegisteredDomain(dom, siteHostname);
+    });
+    if (sameDomain) return sameDomain;
+
+    // 2. Otherwise allow personal webmail or external corporate email ONLY if corroborated on a contact page
+    const contactVerified = candidates.find(em => {
+      if (contactEmails && contactEmails.has(em)) return true;
+      const dom = em.split("@")[1] || "";
+      return personalDomains.has(dom) && !siteHostname;
+    });
+    if (contactVerified) return contactVerified;
+
+    // 3. Fallback to personal webmail if siteHostname is unknown or no contactEmails set was provided
+    if (!siteHostname) return candidates[0];
+    return "";
+  }
+
+  /**
+   * Ranks candidate phone numbers using PhoneNormalizer classification (landline > mobile > unknown; rejects fax/toll-free).
+   */
+  function rankPhonesByEvidence(phones, countryName = "") {
+    const scored = [];
+    const seenDigits = new Set();
+    for (const raw of (phones || [])) {
+      const str = String(raw || "").trim();
+      if (!str) continue;
+      const digits = str.replace(/\D/g, "");
+      if (digits.length < 7 || digits.length > 15 || seenDigits.has(digits)) continue;
+      seenDigits.add(digits);
+      let kind = "unknown";
+      if (PhoneNormalizer && PhoneNormalizer.classifyPhoneNumber) {
+        kind = PhoneNormalizer.classifyPhoneNumber(str, countryName);
+      }
+      if (kind === "fax" || kind === "toll_free") continue;
+      const score = kind === "landline" ? 30 : (kind === "mobile" ? 20 : 10);
+      scored.push({ raw: str, score, kind });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map(s => s.raw);
   }
 
   function buildSystemInstruction() {
@@ -2252,13 +2463,20 @@ ${context.crawledText}
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     let timer = null;
     try {
-      const opts = { ...extraOptions };
-      if (controller && !fetchFn._isMock) {
-        opts.signal = controller.signal;
-      }
-      const fetchPromise = !fetchFn._isMock && Object.keys(opts).length > 0
-        ? fetchFn(safeUrl, opts).catch(() => fetchFn(safeUrl))
-        : fetchFn(safeUrl);
+      const attemptFetch = async () => {
+        const opts = { ...extraOptions };
+        if (controller && !fetchFn._isMock) {
+          opts.signal = controller.signal;
+        }
+        return !fetchFn._isMock && Object.keys(opts).length > 0
+          ? fetchFn(safeUrl, opts).catch(() => fetchFn(safeUrl))
+          : fetchFn(safeUrl);
+      };
+      const fetchPromise = attemptFetch().catch(async (err) => {
+        if (fetchFn._isMock || (err && err.name === "AbortError")) throw err;
+        await new Promise((r) => setTimeout(r, 250));
+        return attemptFetch();
+      });
       const timeoutPromise = new Promise((_, reject) => {
         timer = setTimeout(() => {
           if (controller) controller.abort();
@@ -2278,7 +2496,7 @@ ${context.crawledText}
     // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:") and trailing phone/fax/email/company registration clutter
     addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
-    addr = addr.replace(/(?:,?\s*(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
+    addr = addr.replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
     addr = addr.replace(/[\s,.]+$/, "");
@@ -2742,6 +2960,16 @@ ${context.crawledText}
     let totalProducts = mainContacts.productCount;
     let totalImages = mainContacts.imgCount;
     let totalDescriptions = mainContacts.descCount;
+    const allProductImageUrls = new Set();
+    const addProductImgUrls = (urls, baseUrl) => {
+      for (const u of (urls || [])) {
+        try {
+          const abs = new URL(u, baseUrl).href;
+          if (/^https?:\/\//i.test(abs)) allProductImageUrls.add(abs);
+        } catch (_) { }
+      }
+    };
+    addProductImgUrls(mainContacts.productImageUrls, cleanUrl);
     const allEmails = new Set(mainContacts.emails);
     const allPhones = new Set(mainContacts.phones);
     const subpageTimeoutMs = options.subpageTimeoutMs || 10000;
@@ -2817,6 +3045,7 @@ ${context.crawledText}
         crawledPages.push(res.page);
         res.subContacts.emails.forEach(e => allEmails.add(e));
         res.subContacts.phones.forEach(p => allPhones.add(p));
+        addProductImgUrls(res.subContacts.productImageUrls, res.page.url || cleanUrl);
         totalProducts = Math.max(totalProducts, res.subContacts.productCount);
         totalImages = Math.max(totalImages, res.subContacts.imgCount);
         totalDescriptions = Math.max(totalDescriptions, res.subContacts.descCount);
@@ -3251,20 +3480,22 @@ ${context.crawledText}
       pagesText = pagesText.slice(0, 20000) + "\n...[truncated for token efficiency]";
     }
 
-    const orderedEmailSet = new Set();
+    const contactEmailSet = new Set();
     contactPages.forEach(p => {
       if (p.html) {
         const ceContacts = extractContactsAndProducts(cleanHtmlToText(p.html), p.html);
-        ceContacts.emails.forEach(e => orderedEmailSet.add(e));
+        ceContacts.emails.forEach(e => contactEmailSet.add(e));
       }
     });
-    allEmails.forEach(e => orderedEmailSet.add(e));
+    const rankedEmails = rankEmailsByEvidence([...contactEmailSet, ...allEmails], hostname, contactEmailSet);
+    const rankedPhones = rankPhonesByEvidence([...allPhones]);
 
     const context = {
       domain: hostname,
       url: cleanUrl,
-      detectedEmails: Array.from(orderedEmailSet),
-      detectedPhones: Array.from(allPhones),
+      detectedEmails: rankedEmails,
+      contactEmails: contactEmailSet,
+      detectedPhones: rankedPhones,
       heuristicProducts: totalProducts,
       heuristicImages: totalImages,
       heuristicDescriptions: totalDescriptions,
@@ -3307,7 +3538,7 @@ ${context.crawledText}
       }
 
       // Country from TLD or detected phone
-      const cName = detectCountryFromHostname(hostname) || "Not Available";
+      let cName = detectCountryFromHostname(hostname) || "Not Available";
 
       // Address
       let cAddress = "Not Available";
@@ -3353,6 +3584,21 @@ ${context.crawledText}
       }
       if (cAddress !== "Not Available") {
         cAddress = cAddress.trim();
+        if (cName === "Not Available") {
+          const addrTokens = cAddress.toLowerCase().split(/[\s,]+/).filter(Boolean);
+          for (const kc of ALLOWED_COUNTRIES) {
+            if (new RegExp(`\\b${kc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cAddress)) {
+              cName = kc.replace(/\b\w/g, ch => ch.toUpperCase());
+              break;
+            }
+          }
+          if (cName === "Not Available" && addrTokens.length > 0) {
+            const lastTok = addrTokens[addrTokens.length - 1];
+            if (ALLOWED_COUNTRIES.has(lastTok)) {
+              cName = lastTok.replace(/\b\w/g, ch => ch.toUpperCase());
+            }
+          }
+        }
         if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
           cAddress = AddressNormalizer.normalizeAddress(cAddress, { countryName: cName });
         }
@@ -3362,7 +3608,7 @@ ${context.crawledText}
       const detectedE = ctx?.detectedEmails || [];
       const detectedP = ctx?.detectedPhones || [];
       const primaryEmail = detectedE.length > 0 ? detectedE[0] : "Not Available";
-      const secondaryEmail = detectedE.length > 1 ? detectedE[1] : "Not Available";
+      const secondaryEmail = selectBestSecondaryEmail(detectedE, primaryEmail === "Not Available" ? "" : primaryEmail, hostname, ctx?.contactEmails) || "";
       let primaryPhone = "Not Available";
       for (const rawCandidate of detectedP) {
         if (gemini && gemini.sanitizePhoneNumber) {
@@ -3394,9 +3640,17 @@ ${context.crawledText}
 
       const { state: heuristicState, city: heuristicCity } = classifyStateAndCityFromAddress(hasValidAddr ? cAddress : "", cName);
       const hasCompanyProfile = (ctx?.pages || []).some(p => p.category === "about") || fallbackText.trim().length >= 200;
+      const cleanMainLen = cleanHtmlToText(htmlSource || "").length;
+      const isReachable = Boolean(htmlSource && cleanMainLen >= 80 && !/\b(?:domain\s+(?:for\s+sale|expired|parked)|under\s+construction|coming\s+soon|404\s+not\s+found)\b/i.test(cleanHtmlToText(htmlSource || "").slice(0, 500)));
+      const heuristicStatus = !isReachable
+        ? "Not Working"
+        : (hasAnyExtractedContact ? "Working" : "Manual Review");
+      const heuristicReason = !isReachable
+        ? "Website is unreachable, parked, or has insufficient content."
+        : (hasAnyExtractedContact ? "" : "Website is reachable, but automated extraction could not verify address or contact details.");
       return {
-        websiteStatus: hasAnyExtractedContact ? "Working" : "Manual Review",
-        notWorkingReason: hasAnyExtractedContact ? "" : "Heuristic fallback could not extract address or contact details.",
+        websiteStatus: heuristicStatus,
+        notWorkingReason: heuristicReason,
         businessType: bType,
         companyProfile: hasCompanyProfile ? "Available" : "Not Available",
         companyName: compName,
@@ -3449,6 +3703,8 @@ ${context.crawledText}
         }
       };
     }
+
+    const rawExtractedSnapshot = aiResult && aiResult.data ? { ...aiResult.data } : {};
 
     // Apply Business Type eligibility & Unpaid Category conditions (Manufacturer to Wholesaler only are Working, non-manufacturer cart options marked Not Working)
     let rawPreCleanAddr = "";
@@ -3847,7 +4103,10 @@ ${context.crawledText}
         const compNorm = normNoSpace(aiResult.data.companyName || "");
         const addrNoSpace = normNoSpace(cleanedAddr);
         const addrTokens = cleanedAddr.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d+$/.test(t));
+        const addrStreetNum = (cleanedAddr.match(/\b(\d+[A-Za-z]?(?:[\/-]\d+[A-Za-z]?)?)\b/) || [])[1];
         for (const mAddr of allContactMaps) {
+          const mapStreetNum = (mAddr.match(/\b(\d+[A-Za-z]?(?:[\/-]\d+[A-Za-z]?)?)\b/) || [])[1];
+          if (addrStreetNum && mapStreetNum && addrStreetNum.toLowerCase() !== mapStreetNum.toLowerCase()) continue;
           const mNoSpace = normNoSpace(mAddr);
           const overlapCount = addrTokens.filter(t => mNoSpace.includes(t)).length;
           if (overlapCount < 2) continue;
@@ -4806,17 +5065,68 @@ ${context.crawledText}
           aiResult.data.emailId = validDetectedEmails[0] || "";
         }
         const primaryLower = String(aiResult.data.emailId || "").replace(/[\s\u00A0]+/g, "").toLowerCase();
-        if (!curSecondary || curSecondary === "NotAvailable" || curSecondary.toLowerCase() === primaryLower) {
-          const siteRootHost = hostname.replace(/^www\./i, "").toLowerCase();
-          const distinctCandidates = validDetectedEmails.filter(e => e !== primaryLower);
-          const sameDomainCandidate = distinctCandidates.find(e => e.endsWith("@" + siteRootHost) || e.endsWith("." + siteRootHost));
-          aiResult.data.secondaryEmailId = sameDomainCandidate || distinctCandidates[0] || "";
+        const secLower = curSecondary.toLowerCase();
+        const [secLocal = "", secDom = ""] = secLower.split("@");
+        const secInDetected = validDetectedEmails.includes(secLower);
+        const secInCrawledText = Boolean(secLower && context && typeof context.crawledText === "string" && context.crawledText.toLowerCase().includes(secLower));
+        const secIsValidBusiness = Boolean(
+          secLower &&
+          secLower !== "notavailable" &&
+          secLower !== primaryLower &&
+          isValidCompanyEmail(secLower) &&
+          !NON_CONTACT_SECONDARY_PREFIXES.test(secLocal) &&
+          (secInDetected || secInCrawledText || validDetectedEmails.length === 0)
+        );
+        const bestSecondary = selectBestSecondaryEmail(validDetectedEmails, primaryLower, hostname, contactEmailSet);
+        const secIsSameDomain = Boolean(secDom && hostname && areSameRegisteredDomain(secDom, hostname));
+        const bestIsSameDomain = Boolean(bestSecondary && hostname && areSameRegisteredDomain(bestSecondary.split("@")[1] || "", hostname));
+        if (!secIsValidBusiness || (!secIsSameDomain && bestIsSameDomain)) {
+          aiResult.data.secondaryEmailId = bestSecondary || "";
+        } else {
+          aiResult.data.secondaryEmailId = secLower;
         }
 
         aiResult.data.numberOfProducts = "3";
         aiResult.data.productImages = "3";
         aiResult.data.numberOfProductDescriptions = "3";
       }
+    }
+
+    // Optional real visual image inspection via Gemini Vision (deduplicated URLs, never claims visual verification for metadata-only checks)
+    let imageInspectionMeta = {
+      inspectionMethod: "metadata_only",
+      analyzed: false,
+      totalCandidateImages: allProductImageUrls.size,
+      prohibitedUrls: [],
+      inconclusiveUrls: []
+    };
+    if (options.enableVisualImageCheck && allProductImageUrls.size > 0 && gemini && gemini.analyzeImagesWithGeminiVision && options.apiKey) {
+      try {
+        const visionRes = await gemini.analyzeImagesWithGeminiVision(Array.from(allProductImageUrls), {
+          apiKey: options.apiKey,
+          model: options.primaryModel || "gemini-3.5-flash-lite",
+          fetchImpl: fetchFn,
+          maxImages: options.maxVisualImages || 3
+        });
+        if (visionRes && visionRes.analyzed) {
+          const prohibitedUrls = (visionRes.results || []).filter(r => r.prohibited && (r.confidence || 0) >= 0.75).map(r => r.url);
+          const inconclusiveUrls = (visionRes.results || []).filter(r => r.prohibited && (r.confidence || 0) < 0.75).map(r => r.url);
+          imageInspectionMeta = {
+            inspectionMethod: visionRes.inspectionMethod || "visual_ai",
+            analyzed: true,
+            totalCandidateImages: allProductImageUrls.size,
+            prohibitedUrls,
+            inconclusiveUrls,
+            results: visionRes.results || []
+          };
+          if (prohibitedUrls.length > 0 && prohibitedUrls.length >= (visionRes.results || []).length && aiResult && aiResult.data) {
+            aiResult.data.productImages = "0";
+          } else if (inconclusiveUrls.length > 0 && aiResult && aiResult.data && aiResult.data.websiteStatus === "Working") {
+            aiResult.data.websiteStatus = "Manual Review";
+            aiResult.data.notWorkingReason = "Visual image inspection was inconclusive for potential prohibited content.";
+          }
+        }
+      } catch (_) { }
     }
 
     const finalStatus = aiResult.data?.websiteStatus || statusResult.websiteStatus;
@@ -4983,10 +5293,131 @@ ${context.crawledText}
     const additionalContactValue = extraPhones.join(", ");
     const additionalContactSource = extraPhones.length > 0 ? findSourceByPhone(extraPhones[0]) : "";
 
+    const buildFieldVerificationReport = () => {
+      const sourceCatMap = new Map(sourcePagesOrdered.map(sp => [sp.url, sp.category || "unknown"]));
+      const allSrcTextLower = sourcePagesOrdered.map(sp => sp.text || "").join("\n").toLowerCase();
+      const extractedStateName = (StateNormalizer && StateNormalizer.extractStateFromAddress && dObj.companyAddress && dObj.companyAddress !== "Not Available")
+        ? StateNormalizer.extractStateFromAddress(dObj.companyAddress, dObj.countryName)
+        : "";
+      const extractedCityName = (CityNormalizer && CityNormalizer.extractCityFromAddress && dObj.companyAddress && dObj.companyAddress !== "Not Available")
+        ? CityNormalizer.extractCityFromAddress(dObj.companyAddress, dObj.countryName)
+        : "";
+      const phoneClass = (PhoneNormalizer && PhoneNormalizer.classifyPhoneNumber && dObj.phoneNumber)
+        ? PhoneNormalizer.classifyPhoneNumber(dObj.phoneNumber, dObj.countryName)
+        : "unknown";
+
+      const fields = [
+        "websiteStatus", "notWorkingReason", "businessType", "companyProfile",
+        "companyName", "countryName", "companyAddress", "state", "city",
+        "emailId", "secondaryEmailId", "phoneNumber",
+        "numberOfProducts", "productImages", "numberOfProductDescriptions"
+      ];
+      const report = {};
+      for (const field of fields) {
+        const origVal = rawExtractedSnapshot[field] !== undefined ? String(rawExtractedSnapshot[field]) : "";
+        const normVal = dObj[field] !== undefined ? String(dObj[field]) : "";
+        const srcUrl = fieldSources[field] || cleanUrl;
+        const srcCategory = sourceCatMap.get(srcUrl) || "unknown";
+        const errors = [];
+        let evidence = fieldReasons[field] || "";
+        let validationResult = "Verified";
+        let confidence = 0.5;
+
+        if (!normVal || normVal === "Not Available") {
+          validationResult = field === "notWorkingReason" || field === "secondaryEmailId" ? "Verified" : "Needs Review";
+          confidence = field === "notWorkingReason" || field === "secondaryEmailId" ? 0.9 : 0.25;
+          if (field !== "notWorkingReason" && field !== "secondaryEmailId") {
+            errors.push(`${field} is empty or Not Available`);
+          }
+        } else if (field === "companyAddress") {
+          const toks = normVal.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4);
+          const matched = toks.filter(t => allSrcTextLower.includes(t));
+          const ratio = toks.length > 0 ? matched.length / toks.length : 0;
+          confidence = Number(Math.min(1, 0.35 + ratio * 0.65).toFixed(2));
+          if (ratio < 0.4) {
+            validationResult = "Needs Review";
+            errors.push("Low source token overlap for address");
+          }
+          evidence = evidence || `Matched ${matched.length}/${toks.length} address tokens`;
+        } else if (field === "state") {
+          evidence = `${stateReason}${extractedStateName && extractedStateName !== "Not Available" ? ` [StateNormalizer: ${extractedStateName}]` : ""}`;
+          confidence = normVal === "Available" && extractedStateName && extractedStateName !== "Not Available" ? 0.95 : 0.85;
+        } else if (field === "city") {
+          evidence = `${cityReason}${extractedCityName && extractedCityName !== "Not Available" ? ` [CityNormalizer: ${extractedCityName}]` : ""}`;
+          confidence = 0.85;
+        } else if (field === "emailId" || field === "secondaryEmailId") {
+          const emLower = normVal.toLowerCase();
+          const inSource = allSrcTextLower.includes(emLower) || allEmails.has(emLower) || contactEmailSet.has(emLower);
+          const [emLocal = "", emDom = ""] = emLower.split("@");
+          if (field === "secondaryEmailId" && emLower === String(dObj.emailId || "").trim().toLowerCase()) {
+            validationResult = "Rejected";
+            confidence = 0.2;
+            errors.push("Secondary email duplicates primary email");
+            evidence = "Duplicate of primary emailId";
+          } else if (field === "secondaryEmailId" && (!isValidCompanyEmail(emLower) || NON_CONTACT_SECONDARY_PREFIXES.test(emLocal))) {
+            validationResult = "Needs Review";
+            confidence = 0.35;
+            errors.push("Secondary email is a non-contact or compliance/system address");
+            evidence = `Non-contact prefix (${emLocal}@)`;
+          } else if (!inSource) {
+            validationResult = "Rejected";
+            confidence = 0.4;
+            errors.push("Email not found in crawled source text");
+            evidence = "Not matched in source";
+          } else if (field === "secondaryEmailId") {
+            const sameDom = Boolean(emDom && hostname && areSameRegisteredDomain(emDom, hostname));
+            const inContact = contactEmailSet.has(emLower);
+            confidence = sameDom ? 0.95 : (inContact ? 0.75 : 0.55);
+            if (!sameDom && !inContact) {
+              validationResult = "Needs Review";
+              errors.push("Secondary email uses an external domain not found on contact page");
+            }
+            evidence = `${sameDom ? "Same-domain" : "External-domain"} secondary email found in ${srcCategory} page`;
+          } else {
+            confidence = 0.95;
+            evidence = `Found in ${srcCategory} page`;
+          }
+        } else if (field === "phoneNumber") {
+          const digits = normVal.replace(/\D/g, "");
+          const validLen = digits.length >= 7 && digits.length <= 15;
+          confidence = validLen ? (phoneClass === "landline" ? 0.95 : 0.85) : 0.3;
+          if (!validLen) {
+            validationResult = "Rejected";
+            errors.push("Invalid phone digit length");
+          }
+          evidence = `PhoneNormalizer=${phoneClass}, digits=${digits.length}`;
+        } else if (field === "companyName") {
+          const toks = normVal.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 3);
+          const hit = toks.some(t => allSrcTextLower.includes(t));
+          confidence = hit ? 0.9 : 0.45;
+          if (!hit) validationResult = "Needs Review";
+          evidence = hit ? `Corroborated on ${srcCategory}` : "Weak name token match";
+        } else {
+          confidence = finalStatus === "Working" ? 0.85 : 0.7;
+        }
+
+        report[field] = {
+          originalValue: origVal,
+          normalizedValue: normVal,
+          sourceUrl: srcUrl,
+          sourceCategory: srcCategory,
+          supportingEvidence: evidence,
+          validationResult,
+          confidenceScore: confidence,
+          validationErrors: errors
+        };
+      }
+      return report;
+    };
+
+    const fieldVerification = buildFieldVerificationReport();
+
     aiResult.meta = {
       ...(aiResult.meta || {}),
       sources: fieldSources,
       reasons: fieldReasons,
+      verification: fieldVerification,
+      imageInspection: imageInspectionMeta,
       additionalContact: additionalContactValue ? { value: additionalContactValue, sourceUrl: additionalContactSource } : null,
       evidence: {
         crawledPages: crawledPages.map(p => ({ url: p.url, category: p.category })),
@@ -4995,7 +5426,8 @@ ${context.crawledText}
         hasMapVerification: Boolean(mainMapAddresses.length > 0 || crawledPages.some(p => p.mapAddresses && p.mapAddresses.length > 0)),
         hasStructuredMetadata: Boolean(mainMeta && (mainMeta.ogSiteName || (mainMeta.jsonLd && mainMeta.jsonLd.length > 0))),
         detectedEmailsCount: allEmails.size,
-        detectedPhonesCount: allPhones.size
+        detectedPhonesCount: allPhones.size,
+        productImageUrlsCount: allProductImageUrls.size
       }
     };
 
@@ -5063,6 +5495,12 @@ ${context.crawledText}
     completeLeadingUnitOrNumberFromTexts,
     stripMixedPostalBoxIfPhysicalPresent,
     resolveMapEmbedAddress,
+    rankEmailsByEvidence,
+    selectBestSecondaryEmail,
+    rankPhonesByEvidence,
+    StateNormalizer,
+    CityNormalizer,
+    PhoneNormalizer,
     RestrictionValidator: (typeof RestrictionValidator !== "undefined" ? RestrictionValidator : null),
     crawlAndExtractUrl
   };

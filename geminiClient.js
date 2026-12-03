@@ -857,7 +857,9 @@
       const fallbackEmail = (context && Array.isArray(context.detectedEmails)) ? context.detectedEmails.find(isRealEmail) : "";
       clean.emailId = String(fallbackEmail || "").replace(/[\s\u00A0]+/g, "");
     }
-    if (!isRealEmail(clean.secondaryEmailId) || !isPresentInSource(clean.secondaryEmailId) || clean.secondaryEmailId.toLowerCase() === clean.emailId.toLowerCase()) {
+    const secLocal = (clean.secondaryEmailId.split("@")[0] || "").toLowerCase();
+    const isNonContactSec = /^(?:privacy|dpo|gdpr|dataprotection|data-protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i.test(secLocal);
+    if (!isRealEmail(clean.secondaryEmailId) || isNonContactSec || !isPresentInSource(clean.secondaryEmailId) || clean.secondaryEmailId.toLowerCase() === clean.emailId.toLowerCase()) {
       clean.secondaryEmailId = "";
     }
 
@@ -1153,6 +1155,112 @@
     }
   }
 
+  /**
+   * Real visual image inspection using Gemini multimodal inlineData.
+   * Deduplicates URLs, filters non-raster/oversized assets, and never claims visual verification
+   * when an image could not be fetched or analyzed.
+   */
+  async function analyzeImagesWithGeminiVision(imageUrls, options = {}) {
+    const {
+      apiKey = "",
+      model = "gemini-3.5-flash-lite",
+      fetchImpl = (typeof fetch !== "undefined" ? fetch : null),
+      maxImages = 3,
+      timeoutMs = 8000
+    } = options || {};
+
+    if (!fetchImpl || !apiKey || !Array.isArray(imageUrls) || imageUrls.length === 0) {
+      return { analyzed: false, inspectionMethod: "metadata_only", results: [] };
+    }
+
+    const uniqueUrls = Array.from(new Set(
+      imageUrls
+        .map(u => String(u || "").trim())
+        .filter(u => /^https?:\/\//i.test(u) && !/\.(?:svg|ico|gif)(?:\?|$)/i.test(u))
+    )).slice(0, maxImages);
+
+    if (uniqueUrls.length === 0) {
+      return { analyzed: false, inspectionMethod: "metadata_only", results: [] };
+    }
+
+    const arrayBufferToBase64 = (buf) => {
+      if (typeof Buffer !== "undefined") {
+        return Buffer.from(buf).toString("base64");
+      }
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    };
+
+    const results = [];
+    for (const imgUrl of uniqueUrls) {
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        const imgRes = await fetchImpl(imgUrl, ctrl ? { signal: ctrl.signal } : {});
+        if (timer) clearTimeout(timer);
+        if (!imgRes || !imgRes.ok) continue;
+
+        const mimeType = (imgRes.headers && imgRes.headers.get("content-type")) || "image/jpeg";
+        if (!/^image\/(?:jpeg|jpg|png|webp)/i.test(mimeType)) continue;
+        const buf = await imgRes.arrayBuffer();
+        if (!buf || buf.byteLength < 1024 || buf.byteLength > 2 * 1024 * 1024) continue;
+
+        const base64Data = arrayBufferToBase64(buf);
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const payload = {
+          contents: [{
+            role: "user",
+            parts: [
+              {
+                text: `Classify whether this image depicts a prohibited commercial product (Porn/Adult, Weapons/Firearms/Knives, Medicine/Drugs, Food/Beverages, Alcohol/Tobacco, Aircraft/Marine vessels, Live Animals, or Chemicals) versus harmless industrial machinery/equipment/parts/safety gear. Return ONLY JSON: {"prohibited": boolean, "category": "string or empty", "reason": "short reason", "confidence": number_0_to_1}`
+              },
+              {
+                inlineData: {
+                  mimeType: mimeType.split(";")[0].trim(),
+                  data: base64Data
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.0,
+            responseMimeType: "application/json"
+          }
+        };
+
+        const aiRes = await fetchImpl(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(payload)
+        });
+        if (!aiRes || !aiRes.ok) continue;
+        const rawJson = await aiRes.json();
+        const textOut = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const parsed = JSON.parse(textOut);
+        results.push({
+          url: imgUrl,
+          inspectionMethod: "visual_ai",
+          prohibited: Boolean(parsed.prohibited),
+          category: String(parsed.category || ""),
+          reason: String(parsed.reason || ""),
+          confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.5
+        });
+      } catch (_) {
+        // Skip failed image fetch/parse without fabricating visual verification
+      }
+    }
+
+    return {
+      analyzed: results.length > 0,
+      inspectionMethod: results.length > 0 ? "visual_ai" : "metadata_only",
+      results
+    };
+  }
+
   // Export for browser window, service worker global, or Node CommonJS
   const exportsObj = {
     callGeminiWithRetryAndFallback,
@@ -1160,6 +1268,7 @@
     validateExtractedJson,
     normalizeCountryName,
     sanitizePhoneNumber,
+    analyzeImagesWithGeminiVision,
     calculateBackoffDelay,
     RETRYABLE_STATUS_CODES,
     NON_RETRYABLE_STATUS_CODES,
