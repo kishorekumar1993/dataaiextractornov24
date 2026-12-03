@@ -3600,7 +3600,54 @@ ${context.crawledText}
 
     function recoverFullCompanyName(rawName, sources = {}) {
       const base = String(rawName || "").trim();
-      if (!base || base === "Not Available" || TERMINAL_LEGAL_SUFFIX_RE.test(base)) {
+      if (!base || base === "Not Available") {
+        return base;
+      }
+
+      const hasTerminalSuffix = TERMINAL_LEGAL_SUFFIX_RE.test(base);
+      const searchText = [sources.footerText || "", sources.crawledText || ""].filter(Boolean).join("\n");
+
+      // If base already has a legal suffix, still check if crawledText/JSON-LD has a fuller version
+      // with additional corporate/industry middle words (e.g. "Changshu Sitong Electric Heating Co. Ltd" -> "Changshu Sitong Electric Heating Equipment Co.Ltd").
+      if (hasTerminalSuffix) {
+        const corePrefix = base
+          .replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "")
+          .trim();
+        const coreWords = corePrefix.split(/\s+/).filter(Boolean);
+        if (coreWords.length >= 2 && corePrefix.length >= 8) {
+          const coreLower = corePrefix.toLowerCase();
+          const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
+          for (const node of jsonLdList) {
+            const cand = String(node?.name || "").trim();
+            if (
+              cand &&
+              cand.length <= 120 &&
+              cand.length > base.length + 2 &&
+              cand.toLowerCase().startsWith(coreLower) &&
+              TERMINAL_LEGAL_SUFFIX_RE.test(cand)
+            ) {
+              return cand;
+            }
+          }
+          if (searchText) {
+            const escapedCore = corePrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+            const middleWord = `(?:\\s*\\([^)]{1,30}\\)|\\s+(?!Co\\.?\\b|Company\\b|Ltd\\.?\\b|Limited\\b|Inc\\.?\\b|Corp\\.?\\b|LLC\\b|LLP\\b|PLC\\b|Pvt\\.?\\b|Pty\\.?\\b|Pte\\.?\\b)(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{1,24}))`;
+            const fullerRe = new RegExp(`\\b(${escapedCore}${middleWord}{1,3}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
+            let bestCandidate = "";
+            let fm;
+            while ((fm = fullerRe.exec(searchText)) !== null) {
+              const candidate = fm[1].replace(/\s+/g, " ").trim();
+              const middlePart = candidate.slice(corePrefix.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
+              const hasProseStopword = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located)\b/i.test(middlePart);
+              if (!hasProseStopword && candidate.length <= 120 && candidate.length > base.length && candidate.length > bestCandidate.length) {
+                bestCandidate = candidate;
+              }
+            }
+            if (bestCandidate) {
+              return bestCandidate;
+            }
+          }
+        }
         return base;
       }
 
@@ -3625,7 +3672,6 @@ ${context.crawledText}
       }
 
       // 2. Check copyright / imprint / crawled text for "<stem> [optional corporate/country words] <legalSuffix>"
-      const searchText = [sources.footerText || "", sources.crawledText || ""].filter(Boolean).join("\n");
       if (searchText) {
         // 2a. Explicit copyright line containing stem and ending with legal suffix
         const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/gi;

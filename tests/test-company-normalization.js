@@ -190,18 +190,18 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
 // 10. End-to-end full company name recovery in CrawlerEngine
 (async () => {
   const CrawlerEngine = require("../crawlerEngine.js");
-  const makeHtml = (body) => ({
+  const makeHtml = (body, url) => ({
     ok: true,
     status: 200,
-    url: "https://www.acme-precision.example.com/",
+    url,
     headers: { get: () => "text/html" },
     text: async () => body.replace("</body>", `<p>We are an established industrial manufacturer providing high quality precision components and machinery worldwide.</p></body>`)
   });
 
   // 10a. AI returns short name without country/legal suffix; footer has full "(China) Co., Ltd."
-  const res1 = await CrawlerEngine.crawlAndExtractUrl("https://www.acme-precision.example.com/", {
+  const res1 = await CrawlerEngine.crawlAndExtractUrl("https://www.acme-precision.com/", {
     apiKey: "test",
-    fetchFn: async () => makeHtml(`<html><head><title>Acme Precision</title></head><body><h1>Acme Precision</h1><p>We manufacture CNC parts.</p><footer>© 2026 Acme Precision (China) Co., Ltd. All Rights Reserved.</footer></body></html>`),
+    fetchFn: async (u) => makeHtml(`<html><head><title>Acme Precision</title></head><body><h1>Acme Precision</h1><p>We manufacture CNC parts.</p><footer>© 2026 Acme Precision (China) Co., Ltd. All Rights Reserved.</footer></body></html>`, u),
     geminiClient: {
       callGeminiWithRetryAndFallback: async () => ({
         data: {
@@ -214,7 +214,7 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
           companyAddress: "100 Industrial Road, Suzhou",
           state: "Not Available",
           city: "Available",
-          emailId: "sales@acme-precision.example.com",
+          emailId: "sales@acme-precision.com",
           secondaryEmailId: "",
           phoneNumber: "5125550100",
           numberOfProducts: "3",
@@ -227,9 +227,9 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
   assert.strictEqual(res1.data.companyName, "Acme Precision China Company, Limited");
 
   // 10b. AI returns partial "Apex Co." when source has "Apex Co., Ltd."
-  const res2 = await CrawlerEngine.crawlAndExtractUrl("https://www.apex-co.example.com/", {
+  const res2 = await CrawlerEngine.crawlAndExtractUrl("https://www.apex-co.com/", {
     apiKey: "test",
-    fetchFn: async () => makeHtml(`<html><body><h1>Apex Co.</h1><p>We manufacture industrial valves.</p><footer>Copyright 2026 Apex Co., Ltd.</footer></body></html>`),
+    fetchFn: async (u) => makeHtml(`<html><body><h1>Apex Co.</h1><p>We manufacture industrial valves.</p><footer>Copyright 2026 Apex Co., Ltd.</footer></body></html>`, u),
     geminiClient: {
       callGeminiWithRetryAndFallback: async () => ({
         data: {
@@ -242,7 +242,7 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
           companyAddress: "100 Zhongshan Road, Taichung",
           state: "Not Available",
           city: "Available",
-          emailId: "info@apex-co.example.com",
+          emailId: "info@apex-co.com",
           secondaryEmailId: "",
           phoneNumber: "423550100",
           numberOfProducts: "3",
@@ -255,9 +255,9 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
   assert.strictEqual(res2.data.companyName, "Apex Company, Limited");
 
   // 10c. AI returns short brand "Titan" when JSON-LD legalName has full "Titan Industrial Equipment Pvt. Ltd."
-  const res3 = await CrawlerEngine.crawlAndExtractUrl("https://www.titan-equip.example.com/", {
+  const res3 = await CrawlerEngine.crawlAndExtractUrl("https://www.titan-equip.com/", {
     apiKey: "test",
-    fetchFn: async () => makeHtml(`<html><head><script type="application/ld+json">{"@type":"Organization","legalName":"Titan Industrial Equipment Pvt. Ltd."}</script></head><body><h1>Titan</h1><p>We manufacture industrial pumps in our own factory.</p></body></html>`),
+    fetchFn: async (u) => makeHtml(`<html><head><script type="application/ld+json">{"@type":"Organization","legalName":"Titan Industrial Equipment Pvt. Ltd."}</script></head><body><h1>Titan</h1><p>We manufacture industrial pumps in our own factory.</p></body></html>`, u),
     geminiClient: {
       callGeminiWithRetryAndFallback: async () => ({
         data: {
@@ -270,7 +270,7 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
           companyAddress: "12 MIDC Road, Pune, Maharashtra",
           state: "Available",
           city: "Available",
-          emailId: "info@titan-equip.example.com",
+          emailId: "info@titan-equip.com",
           secondaryEmailId: "",
           phoneNumber: "2025550100",
           numberOfProducts: "3",
@@ -283,11 +283,39 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
   assert.strictEqual(res3.data.companyName, "Titan Industrial Equipment Private Limited");
 
   // 10d. Heuristic fallback (no API key) recovers full legal name from JSON-LD / footer copyright
-  const res4 = await CrawlerEngine.crawlAndExtractUrl("https://www.kpt-tools.example.com/", {
+  const res4 = await CrawlerEngine.crawlAndExtractUrl("https://www.kpt-tools.com/", {
     apiKey: "",
-    fetchFn: async () => makeHtml(`<html><head><title>KPT | Home</title></head><body><h1>KPT Precision</h1><p>We manufacture precision tools in our factory. Address: 55 Industrial Park, Pune, Maharashtra.</p><footer>© 2026 KPT Precision Tools Pvt. Ltd. All Rights Reserved.</footer></body></html>`)
+    fetchFn: async (u) => makeHtml(`<html><head><title>KPT | Home</title></head><body><h1>KPT Precision</h1><p>We manufacture precision tools in our factory. Address: 55 Industrial Park, Pune, Maharashtra.</p><footer>© 2026 KPT Precision Tools Pvt. Ltd. All Rights Reserved.</footer></body></html>`, u)
   });
   assert.strictEqual(res4.data.companyName, "KPT Precision Tools Private Limited");
+
+  // 10e. Upgrades legal-suffixed title/footer name when body/About Us has fuller middle industry word (e.g. Equipment Co.Ltd)
+  const res5 = await CrawlerEngine.crawlAndExtractUrl("http://st-heater.com/index-en.html", {
+    apiKey: "test",
+    fetchFn: async (u) => makeHtml(`<html><head><title>Changshu Sitong Electric Heating Co. Ltd</title></head><body><p>Changshu Sitong Electric Heating Equipment Co.Ltd was founded in 1997, focusing on the R &amp; D and the production of heating elements.</p><footer>Changshu Sitong Electric Heating Co. Ltd</footer></body></html>`, u),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Changshu Sitong Electric Heating Co. Ltd",
+          countryName: "China",
+          companyAddress: "Zhongguan Road, Zhouhang Town, Changshu City, Jiangsu Province",
+          state: "Available",
+          city: "Available",
+          emailId: "wen@stheater.com",
+          secondaryEmailId: "",
+          phoneNumber: "51252591485",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res5.data.companyName, "Changshu Sitong Electric Heating Equipment Company Limited");
 
   console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
   console.log("==========================================================");
