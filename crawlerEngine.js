@@ -3639,7 +3639,7 @@ ${context.crawledText}
               const candidate = fm[1].replace(/\s+/g, " ").trim();
               const middlePart = candidate.slice(corePrefix.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
               const hasProseStopword = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located)\b/i.test(middlePart);
-              if (!hasProseStopword && candidate.length <= 120 && candidate.length > base.length && candidate.length > bestCandidate.length) {
+              if (!hasProseStopword && candidate.length <= 120 && middlePart.trim().length > 0 && candidate.length > bestCandidate.length) {
                 bestCandidate = candidate;
               }
             }

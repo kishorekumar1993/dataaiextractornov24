@@ -300,7 +300,7 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
           notWorkingReason: "",
           businessType: "Manufacturer",
           companyProfile: "Available",
-          companyName: "Changshu Sitong Electric Heating Co. Ltd",
+          companyName: "Changshu Sitong Electric Heating Company, Limited",
           countryName: "China",
           companyAddress: "Zhongguan Road, Zhouhang Town, Changshu City, Jiangsu Province",
           state: "Available",
