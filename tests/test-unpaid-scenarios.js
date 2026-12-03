@@ -105,6 +105,111 @@ async function runUnpaidWebsiteTests() {
     assert.strictEqual(checked.businessType, "Manufacturer");
   });
 
+  await test("Business Type: First-party Manufacturer overrides Trader/Distributer/Service Provider unless stronger distributor signals exist", () => {
+    const mfgHtml = `<html><body><h1>Apex Manufacturing</h1><p>We manufacture industrial valves in our manufacturing facility with ISO 9001 manufacturer certification.</p></body></html>`;
+    for (const wrongType of ["Trader", "Distributer", "Service Provider"]) {
+      const res = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: wrongType }, mfgHtml);
+      assert.strictEqual(res.businessType, "Manufacturer", `Expected ${wrongType} to be overridden to Manufacturer`);
+      assert.strictEqual(res.websiteStatus, "Working");
+    }
+
+    const distDominantHtml = `<html><body><h1>Global Distribution Partners</h1><p>Authorized distributor and exclusive distributor with distribution network and distribution services. We also have a small manufacturing facility.</p></body></html>`;
+    const distRes = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: "Distributer" }, distDominantHtml);
+    assert.strictEqual(distRes.businessType, "Distributer");
+  });
+
+  await test("Business Type: inferBusinessTypeFromText strips <script>/<style> and weights headings/frequency over footer", () => {
+    const htmlWithScripts = `
+      <html>
+        <head>
+          <title>Acme Precision - Leading Manufacturer</title>
+          <style>.shop-store-checkout { display: block; }</style>
+          <script>
+            window.shopify = { checkout: "/checkout", store: "shop", add_to_cart: "buy now", order: true };
+          </script>
+        </head>
+        <body>
+          <h1>In-House Manufacturing &amp; Custom Fabrication</h1>
+          <p>About Us: We are a contract manufacturer specializing in CNC machining and own production.</p>
+          <p>We provide industrial solutions for global B2B clients.</p>
+          <footer><p>Visit our online store</p></footer>
+        </body>
+      </html>
+    `;
+    assert.strictEqual(CrawlerEngine.inferBusinessTypeFromText(htmlWithScripts), "Manufacturer");
+
+    const solutionsOnlyHtml = `<html><body><p>We provide industrial solutions for automation.</p></body></html>`;
+    assert.notStrictEqual(CrawlerEngine.inferBusinessTypeFromText(solutionsOnlyHtml), "Service Provider");
+  });
+
+  await test("Business Type: normalizeBusinessType excludes Machine Shop, Job Shop, Workshop, Tool Shop, and Cold Storage from Online Shopping", () => {
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Machine Shop"), "Industrial Services");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Fabrication Workshop"), "Manufacturer");
+    assert.notStrictEqual(CrawlerEngine.normalizeBusinessType("Job Shop"), "Online Shopping");
+    assert.notStrictEqual(CrawlerEngine.normalizeBusinessType("Tool Shop"), "Online Shopping");
+    assert.notStrictEqual(CrawlerEngine.normalizeBusinessType("Cold Storage"), "Online Shopping");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Online Store"), "Online Shopping");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Web Shop"), "Online Shopping");
+  });
+
+  await test("GeminiClient: Enforces exact businessType enum via generationConfig.responseSchema", async () => {
+    const GeminiClient = require("../geminiClient.js");
+    let capturedBody = null;
+    await GeminiClient.callGeminiWithRetryAndFallback({
+      context: { url: "https://schema-test.example.com" },
+      userPrompt: "Extract info",
+      systemInstruction: "System",
+      apiKey: "test-key",
+      fetchImpl: async (_url, opts) => {
+        capturedBody = JSON.parse(opts.body);
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          text: async () => JSON.stringify({
+            candidates: [{
+              content: {
+                parts: [{
+                  text: JSON.stringify({
+                    websiteStatus: "Working",
+                    notWorkingReason: "",
+                    businessType: "Manufacturer",
+                    companyProfile: "Test",
+                    companyName: "Test Mfg",
+                    countryName: "United States Of America",
+                    companyAddress: "123 Main St",
+                    state: "Available",
+                    city: "Available",
+                    emailId: "info@schema-test.example.com",
+                    secondaryEmailId: "",
+                    phoneNumber: "5551234567",
+                    numberOfProducts: "5",
+                    productImages: "5",
+                    numberOfProductDescriptions: "5"
+                  })
+                }]
+              }
+            }]
+          })
+        };
+      }
+    });
+    const enumValues = capturedBody?.generationConfig?.responseSchema?.properties?.businessType?.enum;
+    assert.deepStrictEqual(enumValues, [
+      "Manufacturer",
+      "Industrial Services",
+      "Exporter",
+      "Trader",
+      "Distributer",
+      "Supplier",
+      "Wholesaler",
+      "Online Shopping",
+      "Service Provider",
+      "Restricted Site",
+      "Other"
+    ]);
+  });
+
   // Rule 5: Hacking services
   await test("Rule 5: Hacking services or hacking information -> Not Working", async () => {
     const fetchFn = async (url) => {

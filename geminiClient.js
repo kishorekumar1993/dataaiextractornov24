@@ -230,6 +230,20 @@
   const RETRYABLE_STATUS_CODES = new Set([503, 429, 500, 502, 504, 408]);
   const NON_RETRYABLE_STATUS_CODES = new Set([400, 401, 403, 404]);
 
+  const BUSINESS_TYPE_ENUM = [
+    "Manufacturer",
+    "Industrial Services",
+    "Exporter",
+    "Trader",
+    "Distributer",
+    "Supplier",
+    "Wholesaler",
+    "Online Shopping",
+    "Service Provider",
+    "Restricted Site",
+    "Other"
+  ];
+
   const REQUIRED_SCHEMA_FIELDS = [
     "websiteStatus",
     "notWorkingReason",
@@ -247,6 +261,28 @@
     "productImages",
     "numberOfProductDescriptions"
   ];
+
+  const EXTRACTION_RESPONSE_SCHEMA = {
+    type: "OBJECT",
+    properties: {
+      websiteStatus: { type: "STRING" },
+      notWorkingReason: { type: "STRING" },
+      businessType: { type: "STRING", enum: BUSINESS_TYPE_ENUM },
+      companyProfile: { type: "STRING" },
+      companyName: { type: "STRING" },
+      countryName: { type: "STRING" },
+      companyAddress: { type: "STRING" },
+      state: { type: "STRING" },
+      city: { type: "STRING" },
+      emailId: { type: "STRING" },
+      secondaryEmailId: { type: "STRING" },
+      phoneNumber: { type: "STRING" },
+      numberOfProducts: { type: "STRING" },
+      productImages: { type: "STRING" },
+      numberOfProductDescriptions: { type: "STRING" }
+    },
+    required: REQUIRED_SCHEMA_FIELDS
+  };
 
   // In-flight request map for deduplication
   const inFlightRequests = new Map();
@@ -428,6 +464,7 @@
           },
           generationConfig: {
             response_mime_type: "application/json",
+            responseSchema: EXTRACTION_RESPONSE_SCHEMA,
             temperature: 0,
             maxOutputTokens: 4096
           }
@@ -1272,7 +1309,9 @@
     calculateBackoffDelay,
     RETRYABLE_STATUS_CODES,
     NON_RETRYABLE_STATUS_CODES,
-    REQUIRED_SCHEMA_FIELDS
+    REQUIRED_SCHEMA_FIELDS,
+    BUSINESS_TYPE_ENUM,
+    EXTRACTION_RESPONSE_SCHEMA
   };
 
   if (typeof module !== "undefined" && module.exports) {

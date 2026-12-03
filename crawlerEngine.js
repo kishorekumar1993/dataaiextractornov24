@@ -861,7 +861,11 @@ const CrawlerEngine = (() => {
     }
 
     // 3. Ineligible retail/restricted before non-manufacturer commercial types (e.g. "Retailer and Supplier" -> "Online Shopping")
-    if (str.includes("retail") || str.includes("shopping") || str.includes("store") || str.includes("shop") || str.includes("ecommerce") || str.includes("e-commerce") || str.includes("marketplace")) {
+    const strWithoutIndustrialShop = str.replace(/\b(?:machine\s+shop|job\s+shop|workshop|tool\s+shop|cold\s+storage|storage)\b/gi, " ");
+    if (
+      /\b(?:retail(?:er|ers|ing)?|shopping|ecommerce|e-commerce|marketplace)\b/i.test(str) ||
+      /\b(?:store|stores|shop|shops)\b/i.test(strWithoutIndustrialShop)
+    ) {
       return "Online Shopping";
     }
     if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
@@ -893,13 +897,46 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  function inferBusinessTypeFromText(html = "", crawledText = "") {
-    const text = `${String(html || "")} ${String(crawledText || "")}`
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .toLowerCase();
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we are a manufacturer|our (?:own )?factory|own factory|own production|manufacturing facility|manufacturing plant|in-house manufacturing|iso\s*9001(?::\d{4})?\s+manufacturer)\b/i;
 
-    if (!text.trim()) return "Other";
+  function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
+    const chunks = [];
+    const src = String(rawSource || "");
+    const titleMatches = src.match(/<title\b[^>]*>[\s\S]*?<\/title>/gi) || [];
+    const h1Matches = src.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi) || [];
+    for (const tag of [...titleMatches, ...h1Matches]) {
+      const cleaned = cleanHtmlToText(tag, false);
+      if (cleaned) chunks.push(cleaned);
+    }
+    const aboutRegex = /\b(?:about\s+us|about\s+(?:the\s+)?company|who\s+we\s+are|company\s+profile)\b/gi;
+    let m;
+    let aboutCount = 0;
+    while (aboutCount < 3 && (m = aboutRegex.exec(cleanedFullText)) !== null) {
+      chunks.push(cleanedFullText.slice(m.index, m.index + 500));
+      aboutCount++;
+    }
+    return chunks.join(" ").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
+  function analyzeBusinessTypeSignals(html = "", crawledText = "") {
+    const rawHtml = String(html || "");
+    const rawCrawled = String(crawledText || "");
+    const footerMatches = [
+      ...(rawHtml.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi) || []),
+      ...(rawCrawled.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi) || [])
+    ];
+    const htmlWithoutFooter = rawHtml.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, " ");
+    const crawledWithoutFooter = rawCrawled.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, " ");
+
+    const bodyText = `${cleanHtmlToText(htmlWithoutFooter, false)} ${cleanHtmlToText(crawledWithoutFooter, false)}`
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    const footerText = cleanHtmlToText(footerMatches.join(" "), false)
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    const priorityText = extractPriorityBusinessTypeText(`${rawHtml} ${rawCrawled}`, bodyText);
 
     const scores = {
       "Manufacturer": 0,
@@ -913,31 +950,72 @@ const CrawlerEngine = (() => {
       "Service Provider": 0
     };
 
-    const add = (type, pattern, points) => {
-      if (pattern.test(text)) scores[type] += points;
+    if (!bodyText && !footerText) {
+      return {
+        inferredType: "Other",
+        scores,
+        hasFirstPartyManufacturerSignal: false,
+        hasStrongerDistributorOrRetailerSignal: false
+      };
+    }
+
+    const countMatches = (str, pattern, cap = 4) => {
+      if (!str) return 0;
+      const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+      const re = new RegExp(pattern.source, flags);
+      let count = 0;
+      while (count < cap && re.exec(str) !== null) {
+        count++;
+      }
+      return count;
     };
 
-    add("Manufacturer", /\b(?:we manufacture|our factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|fabrication)\b/i, 7);
+    const add = (type, pattern, points, cap = 4) => {
+      const bodyHits = countMatches(bodyText, pattern, cap);
+      const priorityHits = countMatches(priorityText, pattern, 2);
+      const footerHits = countMatches(footerText, pattern, 2);
+      if (bodyHits > 0) scores[type] += bodyHits * points;
+      if (priorityHits > 0) scores[type] += priorityHits * points;
+      if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
+    };
+
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|cnc machining|custom fabrication|contract manufacturer|fabrication|iso\s*9001(?::\d{4})?\s+manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 4);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
-    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|cnc\s+machining|contract\s+machining)\b/i, 6);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining)\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
     add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor)\b/i, 6);
     add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 6);
     add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 5);
     add("Online Shopping", /\b(?:add to cart|buy now|checkout|online (?:shopping|store)|e-commerce|payment gateway)\b/i, 6);
-    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide (?:services?|solutions?))\b/i, 6);
+    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide services?)\b/i, 6);
 
-    let inferred = "Other";
+    let inferredType = "Other";
     let highest = 0;
     for (const [type, score] of Object.entries(scores)) {
       if (score > highest) {
         highest = score;
-        inferred = type;
+        inferredType = type;
       }
     }
-    return highest > 0 ? inferred : "Other";
+
+    const combinedCleanText = `${bodyText} ${footerText}`.trim();
+    const hasFirstPartyManufacturerSignal = FIRST_PARTY_MANUFACTURER_REGEX.test(combinedCleanText);
+    const hasStrongerDistributorOrRetailerSignal =
+      scores["Distributer"] >= scores["Manufacturer"] ||
+      scores["Online Shopping"] >= scores["Manufacturer"];
+
+    return {
+      inferredType: highest > 0 ? inferredType : "Other",
+      scores,
+      hasFirstPartyManufacturerSignal,
+      hasStrongerDistributorOrRetailerSignal
+    };
+  }
+
+  function inferBusinessTypeFromText(html = "", crawledText = "") {
+    return analyzeBusinessTypeSignals(html, crawledText).inferredType;
   }
 
   const ALLOWED_COUNTRIES = new Set([
@@ -1082,14 +1160,26 @@ const CrawlerEngine = (() => {
     const crawledText = Array.isArray(crawledPages)
       ? crawledPages.map(page => `${page?.html || ""} ${page?.text || page?.textSnippet || ""}`).join(" ")
       : "";
-    const inferredType = inferBusinessTypeFromText(html, crawledText);
+    const {
+      inferredType,
+      hasFirstPartyManufacturerSignal,
+      hasStrongerDistributorOrRetailerSignal
+    } = analyzeBusinessTypeSignals(html, crawledText);
     const normalizedRawType = normalizeBusinessType(rawType);
-    // Trust Gemini's specific businessType classification; only fall back to keyword inference
-    // when Gemini returned "Other" / "Restricted Site" or misclassified an explicit Manufacturer as "Online Shopping".
+    const OVERRIDABLE_BY_MANUFACTURER = new Set(["Supplier", "Trader", "Distributer", "Service Provider"]);
+    // Trust Gemini's specific businessType classification; fall back to keyword inference
+    // when Gemini returned "Other" / "Restricted Site", misclassified an explicit Manufacturer as "Online Shopping",
+    // or misclassified a first-party Manufacturer as Supplier/Trader/Distributer/Service Provider.
     const shouldOverrideWithInferred = inferredType !== "Other" && (
       normalizedRawType === "Other" ||
       normalizedRawType === "Restricted Site" ||
-      (normalizedRawType === "Online Shopping" && inferredType === "Manufacturer")
+      (normalizedRawType === "Online Shopping" && inferredType === "Manufacturer") ||
+      (
+        OVERRIDABLE_BY_MANUFACTURER.has(normalizedRawType) &&
+        inferredType === "Manufacturer" &&
+        hasFirstPartyManufacturerSignal &&
+        !hasStrongerDistributorOrRetailerSignal
+      )
     );
     const correctedType = shouldOverrideWithInferred ? inferredType : normalizedRawType;
     data.businessType = correctedType;
