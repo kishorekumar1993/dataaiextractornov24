@@ -1453,7 +1453,7 @@ const CrawlerEngine = (() => {
       let attrMatch;
       while ((attrMatch = iframeAttrRegex.exec(tagMatch[0])) !== null) {
         const src = attrMatch[1].replace(/&amp;/g, "&");
-        if (/maps\.google|google\.com\/maps|openstreetmap|bing\.com\/maps/i.test(src)) {
+        if (/maps\.google|google\.[a-z.]{2,6}\/maps|openstreetmap|bing\.com\/maps/i.test(src)) {
           try {
             const u = new URL(src.startsWith("//") ? "https:" + src : src);
             const q = u.searchParams.get("q") || u.searchParams.get("query");
@@ -1484,7 +1484,7 @@ const CrawlerEngine = (() => {
     }
 
     // 2. Check <a> links to Google Maps
-    const aRegex = /<a\b[^>]*\bhref=["']([^"']*(?:maps\.google|google\.com\/maps|goo\.gl\/maps)[^"']*)["'][^>]*>/gi;
+    const aRegex = /<a\b[^>]*\bhref=["']([^"']*(?:maps\.google|google\.[a-z.]{2,6}\/maps|goo\.gl\/maps)[^"']*)["'][^>]*>/gi;
     let match;
     while ((match = aRegex.exec(html)) !== null) {
       const href = match[1].replace(/&amp;/g, "&");
@@ -1784,6 +1784,142 @@ const CrawlerEngine = (() => {
 
   function isAssetFile(path) {
     return /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|rar|tar|gz|mp4|webm|mp3|wav|woff|woff2|ttf|eot|xml|json|rss|atom|txt|csv)$/i.test(path);
+  }
+
+  function extractPdfLinks(html, baseOrigin) {
+    if (!html) return [];
+    const pdfs = new Map();
+    let baseHostname = "";
+    try {
+      baseHostname = new URL(baseOrigin.startsWith("http") ? baseOrigin : `http://${baseOrigin}`).hostname;
+    } catch (_) {
+      baseHostname = baseOrigin;
+    }
+    const pdfTagRe = /<(?:a|iframe|embed|object)\b[^>]*\b(?:href|src|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))[^>]*>/gi;
+    let m;
+    while ((m = pdfTagRe.exec(html)) !== null) {
+      const rawUrl = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+      if (!rawUrl || rawUrl.startsWith("#") || rawUrl.startsWith("javascript:") || rawUrl.startsWith("mailto:") || rawUrl.startsWith("tel:")) continue;
+      try {
+        const resolved = new URL(rawUrl, baseOrigin);
+        if (!/\.pdf$/i.test(resolved.pathname)) continue;
+        if (!areSameRegisteredDomain(resolved.hostname, baseHostname)) continue;
+        const cleanPdfUrl = resolved.origin + resolved.pathname + (resolved.search || "");
+        if (!pdfs.has(cleanPdfUrl)) {
+          pdfs.set(cleanPdfUrl, { url: cleanPdfUrl, category: "pdf" });
+        }
+      } catch (_) { }
+    }
+    return Array.from(pdfs.values());
+  }
+
+  async function inflatePdfStreamBytes(compressedBytes) {
+    // Try Node.js built-in zlib first (sync, zero-overhead)
+    if (typeof require !== "undefined") {
+      try {
+        const zlib = require("zlib");
+        if (zlib) {
+          try {
+            return zlib.inflateSync(compressedBytes);
+          } catch (_) {
+            try {
+              return zlib.inflateRawSync(compressedBytes);
+            } catch (_2) { }
+          }
+        }
+      } catch (_) { }
+    }
+    // Browser / Chrome Extension Service Worker fallback using Web Streams DecompressionStream
+    if (typeof DecompressionStream !== "undefined" && typeof Blob !== "undefined" && typeof Response !== "undefined") {
+      for (const fmt of ["deflate", "deflate-raw"]) {
+        try {
+          const ds = new DecompressionStream(fmt);
+          const stream = new Blob([compressedBytes]).stream().pipeThrough(ds);
+          const buf = await new Response(stream).arrayBuffer();
+          return new Uint8Array(buf);
+        } catch (_) { }
+      }
+    }
+    return null;
+  }
+
+  async function extractEmailsFromPdfBuffer(bufOrArrayBuf) {
+    const empty = { emails: [], textSnippet: "" };
+    if (!bufOrArrayBuf) return empty;
+    const bytes = bufOrArrayBuf instanceof Uint8Array
+      ? bufOrArrayBuf
+      : (typeof ArrayBuffer !== "undefined" && bufOrArrayBuf instanceof ArrayBuffer ? new Uint8Array(bufOrArrayBuf) : new Uint8Array(bufOrArrayBuf.buffer || bufOrArrayBuf));
+    if (!bytes || bytes.length === 0 || bytes.length > 5 * 1024 * 1024) return empty;
+
+    const foundEmails = new Set();
+    const textChunks = [];
+    const emailRe = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+    const mailtoRe = /mailto:([^\s"'<>()\\]+)/gi;
+
+    const scanText = (txt) => {
+      if (!txt) return;
+      const unescaped = txt
+        .replace(/\\([()\\])/g, "$1")
+        .replace(/\\r|\\n|\\t/g, " ");
+      let mm;
+      mailtoRe.lastIndex = 0;
+      while ((mm = mailtoRe.exec(unescaped)) !== null) {
+        const cand = mm[1].split("?")[0].trim().toLowerCase();
+        if (isValidCompanyEmail(cand)) foundEmails.add(cand);
+      }
+      let em;
+      emailRe.lastIndex = 0;
+      while ((em = emailRe.exec(unescaped)) !== null) {
+        const cand = em[1].trim().toLowerCase();
+        if (isValidCompanyEmail(cand)) foundEmails.add(cand);
+      }
+      if (/@/.test(unescaped)) {
+        const readable = unescaped.replace(/[^\x20-\x7E\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+        if (readable) textChunks.push(readable.slice(0, 600));
+      }
+    };
+
+    let latin1 = "";
+    if (typeof TextDecoder !== "undefined") {
+      latin1 = new TextDecoder("latin1").decode(bytes);
+    } else if (typeof Buffer !== "undefined") {
+      latin1 = Buffer.from(bytes).toString("latin1");
+    } else {
+      for (let i = 0; i < bytes.length; i++) latin1 += String.fromCharCode(bytes[i]);
+    }
+    // 1. Scan raw PDF bytes (catches uncompressed text and /URI (mailto:...) annotations)
+    scanText(latin1);
+
+    // 2. Decompress FlateDecode streams for compressed PDF text
+    const streamRe = /stream[\r\n]+([\s\S]*?)[\r\n]*endstream/g;
+    let sm;
+    let streamCount = 0;
+    while ((sm = streamRe.exec(latin1)) !== null && streamCount < 40) {
+      streamCount++;
+      const startIdx = sm.index + sm[0].indexOf(sm[1]);
+      const endIdx = startIdx + sm[1].length;
+      if (endIdx <= startIdx || endIdx - startIdx > 1024 * 1024) continue;
+      const sliceBytes = bytes.subarray(startIdx, endIdx);
+      // Only attempt inflate if it looks like zlib/deflate or stream header precedes it
+      const preHeader = latin1.slice(Math.max(0, sm.index - 180), sm.index);
+      if (/\/FlateDecode\b/i.test(preHeader) || sliceBytes[0] === 0x78) {
+        const inflated = await inflatePdfStreamBytes(sliceBytes);
+        if (inflated && inflated.length > 0) {
+          let dec = "";
+          if (typeof TextDecoder !== "undefined") {
+            dec = new TextDecoder("latin1").decode(inflated);
+          } else if (typeof Buffer !== "undefined") {
+            dec = Buffer.from(inflated).toString("latin1");
+          }
+          scanText(dec);
+        }
+      }
+    }
+
+    return {
+      emails: Array.from(foundEmails),
+      textSnippet: textChunks.join(" | ").slice(0, 1200)
+    };
   }
 
   function selectPriorityPages(internalLinks, baseCleanUrl, maxPages = 5) {
@@ -2198,17 +2334,12 @@ const CrawlerEngine = (() => {
     });
     if (sameDomain) return sameDomain;
 
-    // 2. Otherwise allow personal webmail or external corporate email ONLY if corroborated on a contact page
-    const contactVerified = candidates.find(em => {
-      if (contactEmails && contactEmails.has(em)) return true;
-      const dom = em.split("@")[1] || "";
-      return personalDomains.has(dom) && !siteHostname;
-    });
+    // 2. Otherwise allow verified email corroborated on a contact page
+    const contactVerified = candidates.find(em => contactEmails && contactEmails.has(em));
     if (contactVerified) return contactVerified;
 
-    // 3. Fallback to personal webmail if siteHostname is unknown or no contactEmails set was provided
-    if (!siteHostname) return candidates[0];
-    return "";
+    // 3. Otherwise return the highest-ranked valid business/contact email from any crawled page, PDF, or linked social profile
+    return candidates[0];
   }
 
   /**
@@ -2384,7 +2515,7 @@ ${context.crawledText}
     const auStatesRe = /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i;
     const inStatesRe = /\b(?:Andhra\s+Pradesh|Arunachal\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s+Nadu|Telangana|Tripura|Uttar\s+Pradesh|Uttarakhand|West\s+Bengal|Chandigarh|Delhi|Jammu\s+and\s+Kashmir|Ladakh|Puducherry)\b/i;
     const zaProvincesRe = /\b(?:Kwa-?Zulu[- ]Natal|Gauteng|Western\s+Cape|Eastern\s+Cape|Free\s+State|Limpopo|Mpumalanga|Northern\s+Cape|North\s+West)\b/i;
-    const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland)\b/i;
+    const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland|Isle\s+of\s+Wight|Fife|Gwent|Powys|Gwynedd|Dyfed|Clwyd|Mid\s+Glamorgan|South\s+Glamorgan|West\s+Glamorgan|Lothian|Strathclyde|Tayside|Grampian|Highland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
     const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
@@ -2398,7 +2529,7 @@ ${context.crawledText}
       hasState = isTaipeiCap || twActiveCountiesRe.test(addrNonStreet);
     }
 
-    const majorCitiesRe = /\b(?:Toronto|Vancouver|Montreal|Calgary|Edmonton|Mississauga|Brampton|Hamilton|Chicago|New\s+York\s+City|New\s+York\s*,\s*(?:New\s+York|NY)|Los\s+Angeles|Houston|Phoenix|Philadelphia|San\s+Antonio|San\s+Diego|Dallas|San\s+Jose|Austin|Jacksonville|San\s+Francisco|Columbus|Indianapolis|Charlotte|Seattle|Denver|Boston|Detroit|Nashville|Memphis|Portland|Oklahoma\s+City|Las\s+Vegas|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Sacramento|Kansas\s+City|Mesa|Atlanta|Omaha|Raleigh|Miami|Cleveland|Tulsa|Oakland|Minneapolis|Wichita|Arlington|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad|Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Manchester|Birmingham|Leeds|Glasgow|Liverpool|Bristol|Sheffield|Edinburgh|Cardiff|Swansea|Newport|Belfast|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taichung|Kaohsiung|Tainan|Taoyuan|Keelung)\b/i;
+    const majorCitiesRe = /\b(?:Toronto|Vancouver|Montreal|Calgary|Edmonton|Mississauga|Brampton|Hamilton|Chicago|New\s+York\s+City|New\s+York\s*,\s*(?:New\s+York|NY)|Los\s+Angeles|Houston|Phoenix|Philadelphia|San\s+Antonio|San\s+Diego|Dallas|San\s+Jose|Austin|Jacksonville|San\s+Francisco|Columbus|Indianapolis|Charlotte|Seattle|Denver|Boston|Detroit|Nashville|Memphis|Portland|Oklahoma\s+City|Las\s+Vegas|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Sacramento|Kansas\s+City|Mesa|Atlanta|Omaha|Raleigh|Miami|Cleveland|Tulsa|Oakland|Minneapolis|Wichita|Arlington|Plano|Irvine|Scottsdale|Boulder|Tampa|Orlando|St\.?\s+Louis|Saint\s+Louis|Pittsburgh|Cincinnati|Salt\s+Lake\s+City|Richmond|Boise|Reno|Madison|Ann\s+Arbor|Knoxville|Chattanooga|Savannah|Charleston|Providence|Hartford|Newark|Jersey\s+City|Buffalo|Rochester|Syracuse|Albany|Spokane|Tacoma|Corona|Anaheim|Santa\s+Ana|Riverside|Fremont|Bakersfield|Aurora|Henderson|Chandler|Gilbert|Glendale|Irving|Garland|Lubbock|El\s+Paso|Fort\s+Worth|Corpus\s+Christi|Baton\s+Rouge|New\s+Orleans|Huntsville|Mobile|Montgomery|Little\s+Rock|Des\s+Moines|Sioux\s+Falls|Fargo|Billings|Cheyenne|Anchorage|Honolulu|Santa\s+Fe|Lexington|Pasadena|Torrance|Burbank|Sunnyvale|Santa\s+Clara|Mountain\s+View|Palo\s+Alto|Cupertino|Redmond|Bellevue|Dayton|Toledo|Akron|Grand\s+Rapids|Lansing|Green\s+Bay|Fort\s+Wayne|Evansville|South\s+Bend|Overland\s+Park|St\.?\s+Paul|Saint\s+Paul|Greenville|Greensboro|Winston-Salem|Virginia\s+Beach|Chesapeake|Newport\s+News|Alexandria|Roanoke|Tallahassee|Fort\s+Lauderdale|St\.?\s+Petersburg|Gainesville|Sarasota|Pensacola|Clearwater|West\s+Palm\s+Beach|Boca\s+Raton|Augusta|Macon|Athens|Eugene|Salem|Provo|Ogden|Las\s+Cruces|Trenton|Stamford|Bridgeport|New\s+Haven|Allentown|Erie|Harrisburg|Scranton|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad|Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Manchester|Birmingham|Leeds|Glasgow|Liverpool|Bristol|Sheffield|Edinburgh|Cardiff|Swansea|Newport|Belfast|Barnsley|Rotherham|Doncaster|Wakefield|Bradford|Coventry|Nottingham|Leicester|Sunderland|Wolverhampton|Derby|Southampton|Portsmouth|Plymouth|Reading|Milton\s+Keynes|Norwich|Cambridge|Oxford|York|Bath|Exeter|Brighton|Bournemouth|Hull|Kingston\s+upon\s+Hull|Preston|Blackpool|Bolton|Stockport|Wigan|Warrington|Huddersfield|Halifax|Middlesbrough|Stockton-on-Tees|Darlington|Salford|Aberdeen|Dundee|Inverness|Stirling|Swindon|Gloucester|Cheltenham|Worcester|Hereford|Chester|Lancaster|Carlisle|Durham|Lincoln|Peterborough|Ipswich|Colchester|Chelmsford|Southend-on-Sea|Maidstone|Canterbury|Guildford|Winchester|Salisbury|Taunton|Truro|Stoke-on-Trent|Telford|Shrewsbury|Stafford|Northampton|Bedford|Luton|Watford|St\s+Albans|Slough|Crawley|Hastings|Eastbourne|Worthing|Basingstoke|Woking|High\s+Wycombe|Aylesbury|Harrogate|Scarborough|Grimsby|Scunthorpe|Chesterfield|Mansfield|Loughborough|Kettering|Rugby|Nuneaton|Warwick|Solihull|Dudley|Walsall|Birkenhead|St\s+Helens|Southport|Oldham|Rochdale|Bury|Burnley|Blackburn|Wrexham|Bangor|Llanelli|Neath|Port\s+Talbot|Bridgend|Barry|Caerphilly|Paisley|East\s+Kilbride|Livingston|Dunfermline|Kirkcaldy|Falkirk|Dumfries|Derry|Londonderry|Lisburn|Newry|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taichung|Kaohsiung|Tainan|Taoyuan|Keelung)\b/i;
     const explicitMuniRe = /\b(?:City|Town|District|Township|Municipality|Burgh)\b/i;
     const nonCityQualifierRe = /\b(?:Hamlet|Village|Suburb|Exurb|Unincorporated|CDP)\b/i;
 
@@ -2614,6 +2745,9 @@ ${context.crawledText}
 
     // 2. Strip UK alphanumeric postcodes (e.g. "MK14 5AN", "NR6 6NN", "SW1A 1AA") and Canadian postcodes (e.g. "L4T 3C8", "E4V 2G2")
     addr = addr.replace(/,?\s*\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b(?=\s*(?:,|$))/gi, "");
+    if (/united\s+kingdom|wales/i.test(String(countryName || ""))) {
+      addr = addr.replace(/,?\s*\b[A-Z]{1,2}\d[A-Z0-9]?\s+[0O][A-Z]{2}\b(?=\s*(?:,|$))/gi, "");
+    }
     addr = addr.replace(/,?\s*\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b(?=\s*(?:,|$))/gi, "");
 
     // Re-strip trailing country name in case postcode followed country (e.g. "Canada , E4V 2G2" or "Taiwan.") — keep Singapore
@@ -2796,16 +2930,24 @@ ${context.crawledText}
         }
       }
       if (!reachedEnd) {
-        if (/\d/.test(line) && !/^(?:phone|tel|fax|email|call|customer|all\s+other|international\s+calls|cin|gst|copyright|all\s+rights)\b/i.test(line)) {
-          if (!/(?:8(?:00|88|77|66|55|44|33)|customer\s*service|direct\s*line)/i.test(line)) {
+        const isNoiseLine = /^(?:phone|tel|fax|email|call|customer|all\s+other|international\s+calls|cin|gst|copyright|all\s+rights)\b/i.test(line) ||
+          /(?:8(?:00|88|77|66|55|44|33)|customer\s*service|direct\s*line)/i.test(line);
+        const isCompanyLine = /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|co\.|company|pty\.?\s*ltd\.?|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|sdn\.?\s*bhd\.?)\s*$/i.test(line);
+        const hasAddressKeyword = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|close|court|ct\.?|place|pl\.?|park|estate|industrial|business|house|building|unit|suite|floor|square|crescent|terrace|gardens|hill|mews|wharf|quay|row|green|common|village|district|sector|block|plot|phase|zone|boulevard|blvd\.?|highway|hwy\.?|parkway|pkwy\.?|circle|loop|plaza|mall|center|centre|campus)\b/i.test(line);
+        if (!isNoiseLine && !isCompanyLine) {
+          if (/\d/.test(line) || (addrLines.length === 0 && hasAddressKeyword)) {
+            addrLines.push(line);
+          } else if (addrLines.length > 0 && /^[A-Za-z\s.,-]+$/.test(line) && line.length < 50) {
             addrLines.push(line);
           }
-        } else if (addrLines.length > 0 && /^[A-Za-z\s.,-]+$/.test(line) && line.length < 50 && !/^(?:phone|tel|fax|email|call|customer|cin|gst)\b/i.test(line)) {
-          addrLines.push(line);
         }
       }
     }
     if (addrLines.length === 0) return null;
+    // Reject if only a bare postal code was captured with no street/locality
+    if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
+      return null;
+    }
     const joinedHqAddr = addrLines.join(", ");
     if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
       return null;
@@ -3185,24 +3327,47 @@ ${context.crawledText}
       }
     }
 
-    // 4b. If fewer than 2 valid emails found so far, sweep up to 6 more un-crawled internal pages in parallel for primary/secondary email
-    if (allEmails.size < 2 && mainLinks.length > 0) {
-      const alreadyCrawled = new Set([cleanUrl, cleanUrl + "/", ...priorityLinks.map(l => l.url.replace(/\/+$/, ""))]);
-      const extraCandidates = mainLinks
-        .filter(l => {
+    // 4b. Sweep ALL remaining un-crawled internal HTML pages (discovered on main & subpages) and PDFs for primary/secondary email
+    {
+      const alreadyCrawled = new Set([
+        cleanUrl.replace(/\/+$/, ""),
+        cleanUrl,
+        ...priorityLinks.map(l => (l.url || "").replace(/\/+$/, "")),
+        ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))
+      ]);
+      const discoveredLinksMap = new Map();
+      const addDiscovered = (linksArr) => {
+        for (const l of (linksArr || [])) {
+          if (!l || !l.url) continue;
           const normU = l.url.replace(/\/+$/, "");
-          return !alreadyCrawled.has(normU) && !alreadyCrawled.has(l.url) && !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url);
-        })
+          if (!alreadyCrawled.has(normU) && !alreadyCrawled.has(l.url) && !discoveredLinksMap.has(normU) && !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url)) {
+            discoveredLinksMap.set(normU, l);
+          }
+        }
+      };
+      addDiscovered(mainLinks);
+      for (const p of crawledPages) {
+        if (p && p.html) {
+          addDiscovered(extractLinks(p.html, p.url || cleanUrl));
+        }
+      }
+      const extraCandidates = Array.from(discoveredLinksMap.values())
         .sort((a, b) => {
-          const score = (x) => (/sales|support|service|team|staff|career|terms|legal|privacy|imprint|about|contact|faq/i.test(x.url) ? 0 : 1);
+          const score = (x) => (/sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(x.url) ? 0 : 1);
           return score(a) - score(b);
         })
-        .slice(0, 6);
-      if (extraCandidates.length > 0) {
-        const extraResults = await Promise.all(extraCandidates.map(async (link) => {
+        .slice(0, 25);
+
+      const extraHtmlForPdfs = [];
+      const EXTRA_CONCURRENCY = 5;
+      for (let ei = 0; ei < extraCandidates.length; ei += EXTRA_CONCURRENCY) {
+        const extraBatch = extraCandidates.slice(ei, ei + EXTRA_CONCURRENCY);
+        const extraResults = await Promise.all(extraBatch.map(async (link) => {
           try {
             const resp = await fetchWithTimeout(fetchFn, link.url, 4500);
             if (!resp || !resp.ok) return null;
+            const cType = resp.headers && typeof resp.headers.get === "function" ? (resp.headers.get("content-type") || "") : "";
+            if (/application\/pdf/i.test(cType)) return null;
             const subHtml = await resp.text();
             const subText = cleanHtmlToText(subHtml);
             const subContacts = extractContactsAndProducts(subText, subHtml);
@@ -3211,11 +3376,68 @@ ${context.crawledText}
         }));
         for (const er of extraResults) {
           if (!er) continue;
+          extraHtmlForPdfs.push({ html: er.html, url: er.url });
           if (er.subContacts.emails.length > 0) {
             crawledPages.push({ url: er.url, category: er.category, sourceType: er.category.toUpperCase(), textSnippet: er.textSnippet, fullText: er.fullText, html: er.html, mapAddresses: [], footerText: "" });
             er.subContacts.emails.forEach(e => allEmails.add(e));
           }
           er.subContacts.phones.forEach(p => allPhones.add(p));
+        }
+      }
+
+      // 4b-pdf: Discover and scan PDFs linked from main page, crawled subpages, and extra pages for emails
+      const pdfLinksMap = new Map();
+      const collectPdfs = (htmlStr, baseU) => {
+        for (const pl of extractPdfLinks(htmlStr, baseU)) {
+          if (!pdfLinksMap.has(pl.url)) pdfLinksMap.set(pl.url, pl);
+        }
+      };
+      collectPdfs(mainHtml, cleanUrl);
+      for (const p of crawledPages) {
+        if (p && p.html) collectPdfs(p.html, p.url || cleanUrl);
+      }
+      for (const ep of extraHtmlForPdfs) {
+        if (ep && ep.html) collectPdfs(ep.html, ep.url || cleanUrl);
+      }
+      const pdfCandidates = Array.from(pdfLinksMap.values())
+        .sort((a, b) => {
+          const score = (x) => (/contact|brochure|catalog|catalogue|profile|company|about|datasheet|spec|terms/i.test(x.url) ? 0 : 1);
+          return score(a) - score(b);
+        })
+        .slice(0, 10);
+      const PDF_CONCURRENCY = 4;
+      for (let pi = 0; pi < pdfCandidates.length; pi += PDF_CONCURRENCY) {
+        const pdfBatch = pdfCandidates.slice(pi, pi + PDF_CONCURRENCY);
+        const pdfResults = await Promise.all(pdfBatch.map(async (pdfLink) => {
+          try {
+            const resp = await fetchWithTimeout(fetchFn, pdfLink.url, 6000);
+            if (!resp || !resp.ok) return null;
+            let buf = null;
+            if (typeof resp.arrayBuffer === "function") {
+              buf = await resp.arrayBuffer();
+            } else if (typeof resp.text === "function") {
+              const txt = await resp.text();
+              buf = typeof Buffer !== "undefined" ? Buffer.from(txt, "latin1") : new TextEncoder().encode(txt);
+            }
+            if (!buf) return null;
+            const parsed = await extractEmailsFromPdfBuffer(buf);
+            if (!parsed || parsed.emails.length === 0) return null;
+            return { url: pdfLink.url, emails: parsed.emails, textSnippet: parsed.textSnippet };
+          } catch (_) { return null; }
+        }));
+        for (const pr of pdfResults) {
+          if (!pr) continue;
+          pr.emails.forEach(e => allEmails.add(e));
+          crawledPages.push({
+            url: pr.url,
+            category: "pdf",
+            sourceType: "PDF_DOCUMENT",
+            textSnippet: `PDF Emails: ${pr.emails.join(", ")}\n${pr.textSnippet}`,
+            fullText: `PDF Emails: ${pr.emails.join(", ")}\n${pr.textSnippet}`,
+            html: "",
+            mapAddresses: [],
+            footerText: ""
+          });
         }
       }
     }
@@ -4782,11 +5004,25 @@ ${context.crawledText}
                   "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming"
                 };
                 const fullFbState = stateRestoreMap[fbState.toLowerCase()] || (fbSegs[4] ? fbSegs[4].trim() : "");
+                const extraRegions = [];
                 if (fullFbState) {
-                  const stateEsc = fullFbState.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                  const noCommaStateRe = new RegExp(`(^|[^,])\\s+(${stateEsc})\\b`, "i");
-                  if (noCommaStateRe.test(cleanedAddr)) {
-                    cleanedAddr = cleanedAddr.replace(noCommaStateRe, (match, prefix, st) => `${prefix}, ${st}`).replace(/\s+/g, " ").trim();
+                  extraRegions.push(fullFbState);
+                } else {
+                  for (const seg of fbSegs.slice(2)) {
+                    const sTrim = seg.trim();
+                    if (
+                      sTrim.length >= 3 &&
+                      !/^(?:united\s+states|usa|canada|australia|uk|united\s+kingdom|\d{4,6}|[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2})$/i.test(sTrim)
+                    ) {
+                      extraRegions.push(sTrim);
+                    }
+                  }
+                }
+                for (const reg of extraRegions) {
+                  const regEsc = reg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const noCommaRegRe = new RegExp(`(^|[^,])\\s+(${regEsc})\\b`, "i");
+                  if (noCommaRegRe.test(cleanedAddr)) {
+                    cleanedAddr = cleanedAddr.replace(noCommaRegRe, (match, prefix, st) => `${prefix}, ${st}`).replace(/\s+/g, " ").trim();
                   }
                 }
               }
@@ -5796,6 +6032,8 @@ ${context.crawledText}
     detectRedirectAndClassifyStatus,
     cleanHtmlToText,
     extractLinks,
+    extractPdfLinks,
+    extractEmailsFromPdfBuffer,
     selectPriorityPages,
     extractContactsAndProducts,
     extractMapAddresses,

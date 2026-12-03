@@ -2272,6 +2272,169 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(resC.data.companyName, "Acme Precision, Incorporated");
   });
 
+  // 59. metalliform.co.uk (UK): Recovers full Head Office address starting with digitless street ("Chambers Road") and strips UK O/0 postcode typo ("S74 OEZ")
+  await test("metalliform.co.uk (UK): Recovers full Head Office address without collapsing to S74 Oez", async () => {
+    const homeHtml = `<html><body>
+      <a href="/contact-us/index.html">Contact</a>
+      <div class="footer">
+        <p>Chambers Road</p><p>Hoyland</p><p>Barnsley</p><p>South Yorkshire</p><p>S74 OEZ</p>
+      </div>
+    </body></html>`;
+    const contactHtml = `<html><body>
+      <h2 class="h2-red">Head Office</h2>
+      <p><strong>Metalliform Holdings Ltd<br>
+      Chambers Road<br>
+      Hoyland<br>
+      Barnsley<br>
+      South Yorkshire<br>
+      S74 OEZ</strong></p>
+      <p>T: 01226 350555<br>E: sales@metalliform.co.uk</p>
+      <a href="https://www.google.co.uk/maps/place/Hoyland,+Barnsley,+South+Yorkshire+S74+0EZ/@53.5063925,-1.4467464,18z">Get directions</a>
+      <a href="https://www.linkedin.com/company/metalliform-holdings-ltd">LinkedIn</a>
+    </body></html>`;
+    const linkedinHtml = `<html><head><title>Metalliform Holdings Ltd | LinkedIn</title></head><body>
+      <script type="application/ld+json">{"@type":"Organization","address":{"streetAddress":"Chambers Road","addressLocality":"Barnsley","addressRegion":"South Yorkshire","postalCode":"S74 0EZ"}}</script>
+    </body></html>`;
+
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.metalliform.co.uk/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.includes("linkedin.com")) return makeHtmlResponse(linkedinHtml, u);
+        if (u.includes("contact-us")) return makeHtmlResponse(contactHtml, u);
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Metalliform Holdings Limited",
+        countryName: "United Kingdom",
+        companyAddress: "Chambers Road, Hoyland, Barnsley, South Yorkshire, S74 OEZ",
+        state: "Available",
+        city: "Available",
+        emailId: "sales@metalliform.co.uk",
+        secondaryEmailId: "",
+        phoneNumber: "01226350555",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(res.data.companyAddress, "Chambers Road, Hoyland, Barnsley, South Yorkshire");
+    assert.strictEqual(res.data.countryName, "United Kingdom");
+    assert.strictEqual(res.data.state, "Available");
+  });
+
+  // 60. Secondary email across ALL pages + PDFs (including FlateDecode compressed PDF streams)
+  await test("Secondary email: Sweeps >5 internal pages and compressed/uncompressed PDFs for secondaryEmailId", async () => {
+    const zlib = require("zlib");
+    const homeHtml = `<html><body>
+      <a href="/contact">Contact</a>
+      <a href="/about">About</a>
+      <a href="/products">Products</a>
+      <a href="/quality">Quality</a>
+      <a href="/news">News</a>
+      <a href="/downloads">Downloads</a>
+      <a href="/support">Support</a>
+      <p>Email: info@pdfemailtest.com | Privacy: privacy@pdfemailtest.com</p>
+    </body></html>`;
+    const contactHtml = `<html><body><p>Contact us at info@pdfemailtest.com</p></body></html>`;
+    const supportHtml = `<html><body><p>Technical support: support@pdfemailtest.com</p></body></html>`;
+    const downloadsHtml = `<html><body><a href="/docs/brochure.pdf">Company Brochure PDF</a></body></html>`;
+
+    const compressedStream = zlib.deflateSync(Buffer.from("BT /F1 12 Tf 72 720 Td (Export Desk: export@pdfemailtest.com) Tj ET", "latin1"));
+    const pdfBuffer = Buffer.concat([
+      Buffer.from("%PDF-1.4\n1 0 obj << /Length " + compressedStream.length + " /Filter /FlateDecode >> stream\n", "latin1"),
+      compressedStream,
+      Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
+    ]);
+
+    const resA = await CrawlerEngine.crawlAndExtractUrl("https://www.pdfemailtest.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.endsWith("/contact")) return makeHtmlResponse(contactHtml, u);
+        if (u.endsWith("/support")) return makeHtmlResponse(supportHtml, u);
+        if (u.endsWith("/downloads")) return makeHtmlResponse(downloadsHtml, u);
+        if (u.endsWith("/docs/brochure.pdf")) {
+          return {
+            ok: true,
+            status: 200,
+            url: u,
+            headers: { get: () => "application/pdf" },
+            arrayBuffer: async () => pdfBuffer.buffer.slice(pdfBuffer.byteOffset, pdfBuffer.byteOffset + pdfBuffer.byteLength),
+            text: async () => pdfBuffer.toString("latin1")
+          };
+        }
+        return makeHtmlResponse(homeHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Pdf Email Test Limited",
+        countryName: "United Kingdom",
+        companyAddress: "London",
+        state: "Available",
+        city: "Available",
+        emailId: "info@pdfemailtest.com",
+        secondaryEmailId: "",
+        phoneNumber: "02079460000",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resA.data.emailId, "info@pdfemailtest.com");
+    assert(["support@pdfemailtest.com", "export@pdfemailtest.com"].includes(resA.data.secondaryEmailId),
+      `Expected secondaryEmailId from extra page or PDF, got: ${resA.data.secondaryEmailId}`);
+
+    // Verify PDF-only secondary email (when no other HTML page has a second email)
+    const homePdfOnlyHtml = `<html><body>
+      <a href="/brochure.pdf">Brochure</a>
+      <p>Email: info@onlypdfsec.com</p>
+    </body></html>`;
+    const resB = await CrawlerEngine.crawlAndExtractUrl("https://www.onlypdfsec.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        if (u.endsWith("/brochure.pdf")) {
+          const cs = zlib.deflateSync(Buffer.from("Sales Inquiries: sales@onlypdfsec.com", "latin1"));
+          const pb = Buffer.concat([
+            Buffer.from("%PDF-1.4\n1 0 obj << /Length " + cs.length + " /Filter /FlateDecode >> stream\n", "latin1"),
+            cs,
+            Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
+          ]);
+          return {
+            ok: true,
+            status: 200,
+            url: u,
+            headers: { get: () => "application/pdf" },
+            arrayBuffer: async () => pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.byteLength),
+            text: async () => pb.toString("latin1")
+          };
+        }
+        return makeHtmlResponse(homePdfOnlyHtml, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Only Pdf Sec Limited",
+        countryName: "United Kingdom",
+        companyAddress: "London",
+        state: "Available",
+        city: "Available",
+        emailId: "info@onlypdfsec.com",
+        secondaryEmailId: "",
+        phoneNumber: "02079460001",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resB.data.emailId, "info@onlypdfsec.com");
+    assert.strictEqual(resB.data.secondaryEmailId, "sales@onlypdfsec.com");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");
