@@ -272,3 +272,34 @@ test("crawlAndExtractUrl uses renderTabFallback on LinkedIn /about/ and recovers
   assert.strictEqual(res.data.companyAddress, "BPW House, Centurion Way, Meridian Business Park, Leicester, Leicestershire");
   assert.strictEqual(res.data.state, "Available");
 });
+
+test("crawlAndExtractUrl recovers Indian state (Uttar Pradesh) after pincode for Paramex Transformers", async () => {
+  const html = `<html><body>
+    <a href="/contact-us.html">Contact</a>
+    <p>K-451/4, Site-5,Kasna Industrial Area,Greater Noida, Gautam Budh Nagar-201310, Uttar Pradesh, India</p>
+    <p>Email: paramex.mktg@gmail.com</p>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    businessType: "Manufacturer",
+    countryName: "India",
+    state: "Not Available",
+    city: "Available",
+    emailId: "paramex.mktg@gmail.com",
+    secondaryEmailId: "",
+    phoneNumber: "7827881727",
+    companyAddress: "K-451/4, Site-5, Kasna Industrial Area, Greater Noida, Gautam Budh Nagar",
+    companyName: "Paramex Transformers Limited",
+    companyProfile: "Transformer manufacturer.",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.paramextransformers.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "K-451/4, Site-5, Kasna Industrial Area, Greater Noida, Gautam Budh Nagar, Uttar Pradesh");
+  assert.strictEqual(res.data.state, "Available");
+});

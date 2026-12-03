@@ -4417,6 +4417,24 @@ ${context.crawledText}
             aiStateReason = `${fullC} (County)`;
           }
         }
+        // Deterministically recover explicit Indian State when it immediately follows the last city/district (with optional 6-digit pincode) in crawledText
+        if (/^india$/i.test(String(aiResult.data.countryName || "").trim()) && context && context.crawledText) {
+          const inStatesFullRe = "(?:Andhra\\s+Pradesh|Arunachal\\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Orissa|Punjab|Rajasthan|Sikkim|Tamil\\s+Nadu|Telangana|Tripura|Uttar\\s+Pradesh|Uttarakhand|West\\s+Bengal|Andaman\\s+and\\s+Nicobar\\s+Islands|Chandigarh|Dadra\\s+and\\s+Nagar\\s+Haveli|Daman\\s+and\\s+Diu|Delhi|New\\s+Delhi|Jammu\\s+and\\s+Kashmir|Ladakh|Lakshadweep|Puducherry|Pondicherry)";
+          if (!new RegExp(`\\b${inStatesFullRe}\\b`, "i").test(cleanedAddr)) {
+            const lastSegIn = (cleanedAddr.split(",").pop() || "").trim();
+            if (lastSegIn.length >= 3) {
+              const lastInPat = lastSegIn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const inSrc = `${context.crawledText}\n${allContactMaps.join("\n")}\n${crawledPages.map(p => p.fullText || "").filter(Boolean).join("\n")}`.replace(/\s+/g, " ");
+              const inMatch = inSrc.match(new RegExp(`\\b${lastInPat}(?:\\s*[-,]?\\s*\\d{3}\\s?\\d{3})?\\s*,\\s*(${inStatesFullRe})\\b`, "i"));
+              if (inMatch && inMatch[1]) {
+                const stateTitle = inMatch[1].trim().replace(/\s+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).replace(/\bAnd\b/g, "and");
+                cleanedAddr = `${cleanedAddr}, ${stateTitle}`;
+                aiResult.data.state = "Available";
+                aiStateReason = `${stateTitle} (State)`;
+              }
+            }
+          }
+        }
         // Final global pass: strip any remaining artificial commas between words/states when source had NO comma (e.g. "Henderson WA" -> "Henderson Western Australia")
         if (context && context.crawledText && cleanedAddr) {
           const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", highway: "hwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
