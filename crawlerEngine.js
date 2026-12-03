@@ -2873,6 +2873,9 @@ ${context.crawledText}
       return "";
     });
 
+    // Strip bracket/parenthesis characters ( ), [ ] while keeping words/landmarks inside
+    addr = addr.replace(/[()[\]]+/g, " ").replace(/\s+,/g, ",").replace(/\s+/g, " ");
+
     // Clean stray commas/spaces
     addr = addr.replace(/,\s*,+/g, ", ").replace(/[,\s]+$/, "").trim();
     return addr;
