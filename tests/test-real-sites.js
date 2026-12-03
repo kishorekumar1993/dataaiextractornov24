@@ -2186,6 +2186,92 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.city, "Available");
   });
 
+  // 58. eye-ellis.com (USA): Do NOT put comma from <title> when Footer/Body/Contact have no comma; put comma when Footer/Body has comma
+  await test("eye-ellis.com (USA): Syncs company suffix comma strictly with visible Footer/Contact/Body (no comma when absent there)", async () => {
+    const htmlNoCommaInFooter = `<html>
+      <head><title>Ellis Ophthalmic Technologies, Inc.</title></head>
+      <body>
+        <p><strong>Ellis Ophthalmic Technologies Inc.</strong> is a leading manufacturer of Intraocular Lenses.</p>
+        <footer>
+          <ul><li><strong>Ellis Ophthalmic Technologies Inc.</strong></li><li>147-39, 175 Street, Suite # 128, Jamaica, NY 11434</li></ul>
+          <div class="copyright">Copyright 2018 &copy; <strong>Ellis Ophthalmic Technologies Inc.</strong> | All Rights Reservedd</div>
+        </footer>
+      </body>
+    </html>`;
+
+    const resA = await CrawlerEngine.crawlAndExtractUrl("https://www.eye-ellis.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(htmlNoCommaInFooter, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Ellis Ophthalmic Technologies, Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "147-39, 175 Street, Suite #128, Jamaica, New York",
+        state: "Available",
+        city: "Available",
+        emailId: "info@eye-ellis.com",
+        secondaryEmailId: "",
+        phoneNumber: "7186567390",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resA.data.companyName, "Ellis Ophthalmic Technologies Incorporated");
+
+    const resB = await CrawlerEngine.crawlAndExtractUrl("https://www.eye-ellis.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(htmlNoCommaInFooter, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Ellis Ophthalmic Technologies Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "147-39, 175 Street, Suite #128, Jamaica, New York",
+        state: "Available",
+        city: "Available",
+        emailId: "info@eye-ellis.com",
+        secondaryEmailId: "",
+        phoneNumber: "7186567390",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resB.data.companyName, "Ellis Ophthalmic Technologies Incorporated");
+
+    const htmlCommaInFooter = `<html>
+      <head><title>Acme Precision Inc.</title></head>
+      <body>
+        <footer><div class="copyright">Copyright 2024 Acme Precision, Inc. All rights reserved.</div></footer>
+      </body>
+    </html>`;
+    const resC = await CrawlerEngine.crawlAndExtractUrl("https://www.acmeprecision-test.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(htmlCommaInFooter, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Acme Precision Incorporated",
+        countryName: "United States Of America",
+        companyAddress: "100 Main Street, Austin, Texas",
+        state: "Available",
+        city: "Available",
+        emailId: "info@acmeprecision-test.com",
+        secondaryEmailId: "",
+        phoneNumber: "5125550100",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resC.data.companyName, "Acme Precision, Incorporated");
+  });
+
   console.log("==========================================================");
   console.log(`  REAL-SITE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================");

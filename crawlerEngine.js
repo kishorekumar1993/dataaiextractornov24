@@ -3710,6 +3710,98 @@ ${context.crawledText}
       return base;
     }
 
+    function syncCompanySuffixComma(compName, sources = {}) {
+      const name = String(compName || "").trim();
+      if (!name || name === "Not Available") return name;
+
+      const suffixMatch = name.match(/^(.+?)(,?)\s+(Incorporated|Limited|Corporation|Company|Proprietary\s+Limited|Private\s+Limited|Sendirian\s+Berhad|Limited\s+Liability\s+Company|Limited\s+Liability\s+Partnership|Public\s+Limited\s+Company|Professional\s+Corporation|Professional\s+Association|Limited\s+Partnership|LLC|LLP|PLC|GmbH|Inc\.?|Ltd\.?|Corp\.?)$/i);
+      if (!suffixMatch) return name;
+
+      const stem = suffixMatch[1].trim();
+      const suffix = suffixMatch[3].trim();
+      if (!stem) return name;
+
+      const crawledText = String(sources.crawledText || "");
+      const footerText = String(sources.footerText || "").trim();
+      if (!crawledText && !footerText) return name;
+
+      // Build flexible stem regex allowing source abbreviations to match normalized words
+      const wordAltMap = {
+        "company": "(?:Co\\.?|Company)",
+        "manufacturing": "(?:Mfg\\.?|Manufacturing)",
+        "industrial": "(?:Ind\\.?|Industrial)",
+        "industries": "(?:Inds?\\.?|Industries)",
+        "technology": "(?:Tech\\.?|Technol\\.?|Technology)",
+        "technologies": "(?:Tech\\.?|Technologies)",
+        "international": "(?:Int'?l\\.?|International)",
+        "engineering": "(?:Engg?\\.?|Engineering)",
+        "solutions": "(?:Sols?\\.?|Solutions)",
+        "systems": "(?:Sys\\.?|Systems)",
+        "services": "(?:Serv\\.?|Svcs?\\.?|Services)",
+        "products": "(?:Prods?\\.?|Products)",
+        "equipment": "(?:Equip\\.?|Eqpt\\.?|Equipment)",
+        "associates": "(?:Assoc\\.?|Associates)",
+        "brothers": "(?:Bros\\.?|Brothers)",
+        "group": "(?:Grp\\.?|Group)",
+        "enterprises": "(?:Ents?\\.?|Enterprises)",
+        "machinery": "(?:Mach\\.?|Machinery)",
+        "instruments": "(?:Instrs?\\.?|Instruments)",
+        "management": "(?:Mgmt\\.?|Management)",
+        "national": "(?:Nat'?l\\.?|National)",
+        "precision": "(?:Prec\\.?|Precision)",
+        "electrical": "(?:Elec\\.?|Electrical)",
+        "electronics": "(?:Electr\\.?|Electronics)",
+        "fabrication": "(?:Fab\\.?|Fabrication)",
+        "corporation": "(?:Corp\\.?|Corporation)",
+        "incorporated": "(?:Inc\\.?|Incorporated)",
+        "limited": "(?:Ltd\\.?|Limited)"
+      };
+      const stemFlex = stem
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(tok => {
+          const cleanTok = tok.replace(/[.,]+$/, "");
+          const alt = wordAltMap[cleanTok.toLowerCase()];
+          if (alt) return alt;
+          return tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        })
+        .join("\\s+");
+
+      const suffixSrcPattern = "(?:Inc\\.?|Incorporated|Ltd\\.?|Limited|Corp\\.?|Corporation|Co\\.?|Company|Pty\\.?\\s*Ltd\\.?|Proprietary\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Pte\\.?\\s*Ltd\\.?|Private\\s+Limited|Sdn\\.?\\s*Bhd\\.?|Sendirian\\s+Berhad|L\\.?L\\.?C\\.?|Limited\\s+Liability\\s+Company|L\\.?L\\.?P\\.?|Limited\\s+Liability\\s+Partnership|P\\.?L\\.?C\\.?|Public\\s+Limited\\s+Company|P\\.?C\\.?|Professional\\s+Corporation|P\\.?A\\.?|Professional\\s+Association|L\\.?P\\.?|Limited\\s+Partnership|GmbH)";
+      const commaInSrcRe = new RegExp(`(?<!\\w)${stemFlex}\\s*,\\s*${suffixSrcPattern}(?!\\w)`, "i");
+      const noCommaInSrcRe = new RegExp(`(?<!\\w)${stemFlex}\\s+${suffixSrcPattern}(?!\\w)`, "i");
+
+      // Separate visible page/footer text from metadata-only lines (Page Title / Site Name / Logo Alt / JSON-LD)
+      const lines = crawledText ? crawledText.split(/\r?\n/) : [];
+      const metaLineRe = /^(?:Page Title|Site Name \(og:site_name\)|Logo Alt|JSON-LD Organization\/Business)\s*:/i;
+      const visibleText = lines.filter(l => !metaLineRe.test(l.trim())).join("\n");
+      const metadataText = lines.filter(l => metaLineRe.test(l.trim())).join("\n");
+
+      const checkSourceBucket = (text) => {
+        if (!text) return null;
+        if (commaInSrcRe.test(text)) return true;
+        if (noCommaInSrcRe.test(text)) return false;
+        return null;
+      };
+
+      // Priority: Footer > Visible Content (Contact / About / Body) > Metadata (Title / Site Name / JSON-LD)
+      let useComma = checkSourceBucket(footerText);
+      if (useComma === null) {
+        useComma = checkSourceBucket(visibleText);
+      }
+      if (useComma === null) {
+        useComma = checkSourceBucket(metadataText);
+      }
+
+      if (useComma === true) {
+        return `${stem}, ${suffix}`;
+      }
+      if (useComma === false) {
+        return `${stem} ${suffix}`;
+      }
+      return name;
+    }
+
     // Heuristic corporate intelligence fallback if Gemini AI is unavailable or fails
     function extractHeuristicCorporateData(targetCleanUrl, htmlSource, pagesList, ctx) {
       let compName = "";
@@ -3765,6 +3857,10 @@ ${context.crawledText}
       } else {
         compName = compName.trim();
       }
+      compName = syncCompanySuffixComma(compName, {
+        crawledText: ctx?.crawledText || "",
+        footerText: mainFooter || ""
+      });
 
       // Country from TLD or detected phone
       let cName = detectCountryFromHostname(hostname) || "Not Available";
@@ -4114,17 +4210,12 @@ ${context.crawledText}
             return word;
           });
         }
-        // Preserve comma before legal suffix when the source text uses a comma (e.g. "ICSN, Inc." -> "ICSN, Incorporated")
-        if (context && context.crawledText) {
-          const suffixCommaMatch = compNameClean.match(/^(.+?)\s+(Incorporated|Limited|Corporation|Company|Proprietary\s+Limited|Private\s+Limited|LLC|LLP|PLC|GmbH|Inc\.?|Ltd\.?|Corp\.?)$/i);
-          if (suffixCommaMatch && !suffixCommaMatch[1].trim().endsWith(",")) {
-            const stemEsc = suffixCommaMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-            const hasCommaInSrc = new RegExp(`\\b${stemEsc}\\s*,\\s*(?:Inc\\.?|Incorporated|Ltd\\.?|Limited|Corp\\.?|Corporation|Co\\.?|Pty\\.?|Pvt\\.?|LLC|LLP|PLC|GmbH)\\b`, "i").test(context.crawledText);
-            if (hasCommaInSrc) {
-              compNameClean = `${suffixCommaMatch[1].trim()}, ${suffixCommaMatch[2]}`;
-            }
-          }
-        }
+        // Synchronize comma before legal suffix strictly with authoritative source text:
+        // put comma ONLY if available in authoritative source, remove if not available.
+        compNameClean = syncCompanySuffixComma(compNameClean, {
+          crawledText: context?.crawledText || "",
+          footerText: mainFooter || ""
+        });
         aiResult.data.companyName = compNameClean;
       }
       // Explicit Headquarters / Corporate Office deterministic safety net:
