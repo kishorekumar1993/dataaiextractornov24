@@ -77,7 +77,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "Number 46, 23rd Road, Taichung Industrial District, Taichung City");
+    assert.strictEqual(res.data.companyAddress, "Number46, 23rd Road, Taichung Industrial District, Taichung City");
     assert.strictEqual(res.data.state, "Not Available");
     assert.strictEqual(res.data.city, "Available");
   });
@@ -254,7 +254,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "Number 46, 23rd Road, Taichung Industrial District, Taichung City");
+    assert.strictEqual(res.data.companyAddress, "Number46, 23rd Road, Taichung Industrial District, Taichung City");
   });
 
   // 8. SPA contact page renderTabFallback when static fetch returns empty shell
@@ -657,7 +657,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert(res.data.companyAddress.startsWith("Number 345 "), `Expected Number 345, got: ${res.data.companyAddress}`);
+    assert(res.data.companyAddress.startsWith("Number345 "), `Expected Number345, got: ${res.data.companyAddress}`);
   });
 
   // 20. szelitefurniture.com (China): Restores missing "City" word ("Suzhou" -> "Suzhou City")
@@ -809,7 +809,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "1901#, Number 7 Building, Kwan-Yin Mountain, Business Center, Siming District, Xiamen");
+    assert.strictEqual(res.data.companyAddress, "1901#, Number7 Building, Kwan-Yin Mountain, Business Center, Siming District, Xiamen");
   });
 
   // 25. victorytest.com (China): Restores "Number 2-9" and trailing "Shandong" from Contact Us even if AI drops No. or picks shorter footer
@@ -1783,7 +1783,8 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(CrawlerEngine.normalizeAddress("1300 N. Airport Rd."), "1300 North Airport Road");
     assert.strictEqual(CrawlerEngine.normalizeAddress("N173 W21640 Northwest Passage Way"), "N173 W21640 Northwest Passage Way");
     assert.strictEqual(CrawlerEngine.normalizeAddress("7/F."), "7/Floor");
-    assert.strictEqual(CrawlerEngine.normalizeAddress("No.2"), "Number 2");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("No.2"), "Number2");
+    assert.strictEqual(CrawlerEngine.normalizeAddress("No. 2"), "Number 2");
     assert.strictEqual(CrawlerEngine.normalizeAddress("Unit #8"), "Unit #8");
 
     // Chrome fetch opaqueredirect fallback (redirect: "manual" returns type: "opaqueredirect", status: 0)

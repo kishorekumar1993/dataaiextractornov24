@@ -26,7 +26,7 @@ test("Normalizers: AddressNormalizer handles international addresses, state code
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("No.16, LN15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
-    "Number 16, Lane 15, Heli Street Taiping District, Taichung City"
+    "Number16, Lane 15, Heli Street Taiping District, Taichung City"
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("19654 Eighth St E, P.O. Box 1608, Sonoma, CA 95476", { countryName: "United States Of America" }),
