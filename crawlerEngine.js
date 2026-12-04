@@ -2441,11 +2441,12 @@ FIELD RULES:
      * Commas: Preserve source commas exactly; NEVER insert artificial commas (e.g., before State/Province or when joining multi-line addresses). When the website and its linked Facebook page show the same address with different punctuation, prefer the website's component order and use a comma between each verified address component; remove duplicate commas and repeated province/state names.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
-7. "state": Strictly "Available" or "Not Available". ONLY choose "Available" if the state, county, province, prefecture, or country capital is EXPLICITLY present in "companyAddress"; NEVER assume or guess "Available" when it is missing or when "companyAddress" is "Not Available". Note: (County, Province, Prefecture) should be considered as State.
+7. "state": Strictly "Available" or "Not Available". ONLY choose "Available" if a State, County, Province, Prefecture, or Country Capital is EXPLICITLY present in "companyAddress"; NEVER assume or guess "Available" when it is missing or when "companyAddress" is "Not Available".
+   - Note: (County, Province, Prefecture) should be considered as State. Any State, County, Province, or Prefecture explicitly present in the address (including any US/UK/Taiwan/China County, Province, or Japanese Prefecture) MUST be marked "Available".
    - Country Capitals (CRITICAL UNIVERSAL RULE): If a country's capital is mentioned in the address, then both City and State are considered "Available".
-   - Official States & Provinces: Any recognized first-level administrative division limited strictly to State, active County, Province, or Prefecture (plus a Country's Capital per the Capital rule) = "Available". Do NOT count Territory, Emirate, or Direct Municipalities (such as Shanghai, Tianjin, Chongqing) as State. Disregard State Names in Street Lines (e.g. "Pennsylvania Avenue") and NEVER count the Country name itself (including UK constituent countries like England, Scotland, Wales, Northern Ireland) as a State/County!
-   - Non-capital cities & ordinary municipalities alone (e.g. Manchester, Birmingham, Milton Keynes, Shenzhen, Pune, Sydney, Auckland, Durban, or Taiwan's New Taipei City, Taoyuan, Taichung, Kaohsiung, Tainan, Hsinchu City, Chiayi City, Keelung, and old merged Hsien) -> "Not Available" unless a State/County/Province/Prefecture/Capital is also present. (In Taiwan, only the 13 active Counties — Changhua, Chiayi, Hsinchu, Hualien, Kinmen, Lienchiang, Miaoli, Nantou, Penghu, Pingtung, Taitung, Yilan, Yunlin County — and Taipei City capital qualify as State = "Available".)
-8. "city": Strictly "Available" or "Not Available".
+   - Exclusions: Do NOT count Territory, Emirate, or Direct Municipalities (such as Shanghai, Tianjin, Chongqing) as State unless a State, County, Province, Prefecture, or Capital is also present. Disregard State/County/Province/Prefecture words in Street Lines (e.g. "Pennsylvania Avenue", "County Road") and NEVER count the Country name itself (including UK constituent countries like England, Scotland, Wales, Northern Ireland) as State!
+   - Non-capital cities & ordinary municipalities alone (e.g. Manchester, Birmingham, Milton Keynes, Shenzhen, Pune, Sydney, Auckland, Durban, or Taiwan's New Taipei City, Taoyuan, Taichung, Kaohsiung, Tainan, Hsinchu City, Chiayi City, Keelung) -> "Not Available" unless a State, County, Province, Prefecture, or Capital is also present.
+8. "city": Strictly "Available" or "Not Available". Note: (Town, District, Municipality) should be considered as City.
    - QUALIFYING ONLY: Mark "Available" ONLY if the named place is an official incorporated City, Town (including UK/international towns and burghs), District, Municipality, or Country Capital. (If a country's capital is mentioned in the address, both City and State = "Available".)
    - DISQUALIFYING (MUST BE "Not Available"): Hamlet (especially New York / US postal hamlets such as Chappaqua, Ashville, Armonk, Melville, Jericho, Bedford Hills, etc.), unincorporated community, census-designated place (CDP), village, suburb, exurb, neighborhood, residential colony, or industrial estate/park alone.
    - POSTAL LOCALITY TRAP (CRITICAL): In postal/mailing addresses ("Street, Locality, State/Province ZIP"), the locality name before the State/Postcode is frequently a mailing-only hamlet, CDP, or unincorporated community rather than an incorporated municipality. NEVER assume a postal locality is a City by its position in the address! First determine its actual legal municipal status in "cityReason"; if it is a hamlet, CDP, unincorporated community, village, suburb, exurb, or not a verified incorporated City/Town/District/Municipality, you MUST output "Not Available" for "city".
@@ -4260,6 +4261,7 @@ ${context.crawledText}
     let rawPreCleanAddr = "";
     let aiStateReason = "";
     let aiCityReason = "";
+    const isAiExtraction = !(aiResult && aiResult.meta && aiResult.meta.modelUsed === "heuristic-extractor");
     // Hoist normNoSpace to function scope so it is always available (prevents "compNorm is not defined" TDZ error)
     const normNoSpace = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (aiResult && aiResult.data) {
@@ -4817,8 +4819,10 @@ ${context.crawledText}
               if (fullState) {
                 const sep = mState[1].includes(",") ? ", " : " ";
                 cleanedAddr = `${cleanedAddr}${sep}${fullState}`;
-                aiResult.data.state = "Available";
-                aiStateReason = `${fullState} (State)`;
+                if (!isAiExtraction) {
+                  aiResult.data.state = "Available";
+                  aiStateReason = `${fullState} (State)`;
+                }
               }
             }
           }
@@ -5227,8 +5231,10 @@ ${context.crawledText}
             const rawC = ukMatch[1].replace(/\.$/, "").trim();
             const fullC = ukCountyRecoveryMap[rawC.toLowerCase()] || rawC;
             cleanedAddr = `${cleanedAddr}, ${fullC}`;
-            aiResult.data.state = "Available";
-            aiStateReason = `${fullC} (County)`;
+            if (!isAiExtraction) {
+              aiResult.data.state = "Available";
+              aiStateReason = `${fullC} (County)`;
+            }
           }
         }
         // Deterministically recover explicit Indian State when it immediately follows the last city/district (with optional 6-digit pincode) in crawledText
@@ -5243,8 +5249,10 @@ ${context.crawledText}
               if (inMatch && inMatch[1]) {
                 const stateTitle = inMatch[1].trim().replace(/\s+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).replace(/\bAnd\b/g, "and");
                 cleanedAddr = `${cleanedAddr}, ${stateTitle}`;
-                aiResult.data.state = "Available";
-                aiStateReason = `${stateTitle} (State)`;
+                if (!isAiExtraction) {
+                  aiResult.data.state = "Available";
+                  aiStateReason = `${stateTitle} (State)`;
+                }
               }
             }
           }
@@ -5410,9 +5418,11 @@ ${context.crawledText}
           if (isKnownStateOrCounty && lastSegCheck.length >= 3 && ((!hasFullInSource && !hasAbbrInSource && !matchedEmbeddedStateAbbr && !(isUkAddress && explicitUkAddressSuffix)) || unsupportedUkSuffix) && lastLow !== "singapore" && !lastLow.includes("|")) {
             addrPartsCheck.pop();
             cleanedAddr = addrPartsCheck.join(", ");
-            aiResult.data.state = "Not Available";
-            aiStateReason = "No State/County/Province in address";
-          } else if (isUkAddress && isKnownStateOrCounty && explicitUkAddressSuffix && String(aiResult.data.state || "").toLowerCase() !== "available") {
+            if (!isAiExtraction) {
+              aiResult.data.state = "Not Available";
+              aiStateReason = "No State/County/Province in address";
+            }
+          } else if (!isAiExtraction && isUkAddress && isKnownStateOrCounty && explicitUkAddressSuffix && String(aiResult.data.state || "").toLowerCase() !== "available") {
             aiResult.data.state = "Available";
             aiStateReason = `${lastSegCheck} (County)`;
           }
@@ -5470,19 +5480,21 @@ ${context.crawledText}
             }
           }
         }
-        const addrLow = aiResult.data.companyAddress.toLowerCase();
-        const taiwanActiveCounties = [
-          "changhua county", "chiayi county", "hsinchu county", "hualien county",
-          "kinmen county", "lienchiang county", "miaoli county", "nantou county",
-          "penghu county", "pingtung county", "taitung county", "yilan county", "yunlin county"
-        ];
-        const isTaipeiCapital = /\btaipei\b/i.test(addrLow) && !/\bnew\s+taipei\b/i.test(addrLow) && !/\btaipei\s+county\b/i.test(addrLow);
-        const hasActiveCounty = taiwanActiveCounties.some(c => addrLow.includes(c));
-        aiResult.data.state = (isTaipeiCapital || hasActiveCounty) ? "Available" : "Not Available";
-        if (!aiStateReason || (aiResult.data.state === "Not Available" && /available|county|state/i.test(aiStateReason))) {
-          aiStateReason = aiResult.data.state === "Available"
-            ? (isTaipeiCapital ? "Taipei City (Capital)" : "Taiwan Active County")
-            : "Special Municipality / Non-County City in Taiwan";
+        if (!isAiExtraction) {
+          const addrLow = aiResult.data.companyAddress.toLowerCase();
+          const taiwanActiveCounties = [
+            "changhua county", "chiayi county", "hsinchu county", "hualien county",
+            "kinmen county", "lienchiang county", "miaoli county", "nantou county",
+            "penghu county", "pingtung county", "taitung county", "yilan county", "yunlin county"
+          ];
+          const isTaipeiCapital = /\btaipei\b/i.test(addrLow) && !/\bnew\s+taipei\b/i.test(addrLow) && !/\btaipei\s+county\b/i.test(addrLow);
+          const hasActiveCounty = taiwanActiveCounties.some(c => addrLow.includes(c));
+          aiResult.data.state = (isTaipeiCapital || hasActiveCounty) ? "Available" : "Not Available";
+          if (!aiStateReason || (aiResult.data.state === "Not Available" && /available|county|state/i.test(aiStateReason))) {
+            aiStateReason = aiResult.data.state === "Available"
+              ? (isTaipeiCapital ? "Taipei City (Capital)" : "Taiwan Active County")
+              : "Special Municipality / Non-County City in Taiwan";
+          }
         }
       }
       // JSON-LD PostalAddress deterministic safety net:
@@ -5510,6 +5522,15 @@ ${context.crawledText}
         aiResult.data.city = "Not Available";
         aiStateReason = "No address found";
         aiCityReason = "No address found";
+      } else if (isAiExtraction) {
+        // Take state and city directly from AI (normalized strictly to Available / Not Available)
+        aiResult.data.state = String(aiResult.data.state || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
+        aiResult.data.city = String(aiResult.data.city || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
+        if (String(aiResult.data.countryName || "").trim().toLowerCase() === "singapore" && !/\bsingapore\b/i.test(aiResult.data.companyAddress)) {
+          const hadCommaInSgSrc = context && context.crawledText && /,\s*singapore\b/i.test(context.crawledText);
+          const sep = (hadCommaInSgSrc || /,/.test(aiResult.data.companyAddress)) ? ", " : " ";
+          aiResult.data.companyAddress = `${aiResult.data.companyAddress.replace(/,\s*$/, "")}${sep}Singapore`;
+        }
       } else {
         if (/\b(?:district|township|town|municipality)\b/i.test(aiResult.data.companyAddress) && String(aiResult.data.city || "").toLowerCase() !== "available") {
           aiResult.data.city = "Available";

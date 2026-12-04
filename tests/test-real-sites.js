@@ -372,7 +372,7 @@ async function runTests() {
       })
     });
     assert.strictEqual(res.data.companyAddress, "Parsons Hall Farm, Kyre, Tenbury Wells, Worcestershire");
-    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.state, "Not Available");
   });
 
   // 12. johnbeavan.com (UK) variant B: AI returns Contact Page "Parsons Hall Farm, Tenbury Wells" -> Map merges Kyre + Worc -> Worcestershire
@@ -400,7 +400,7 @@ async function runTests() {
       })
     });
     assert.strictEqual(res.data.companyAddress, "Parsons Hall Farm, Kyre, Tenbury Wells, Worcestershire");
-    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.state, "Not Available");
   });
 
   // 13. fonray.com (Taiwan): Auto-switches from Chinese homepage to en/index.html -> en/contacts.html
@@ -1669,8 +1669,8 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.phoneNumber, "2071234567");
   });
 
-  // 45. decorativehardwarestudio.com (USA): Hamlet (Chappaqua, NY) must be marked City = Not Available
-  await test("decorativehardwarestudio.com (USA): Hamlet (Chappaqua) overrides contradictory Available city to Not Available", async () => {
+  // 45. decorativehardwarestudio.com (USA): State and City are taken directly from AI without local override
+  await test("decorativehardwarestudio.com (USA): Preserves AI state and city without local override", async () => {
     const html = `<html><body>
       <h1>Decorative Hardware Studio</h1>
       <p>180 Joan Corwin Way, Chappaqua, NY 10514</p>
@@ -1687,7 +1687,7 @@ while(x=eval(x));}hiveware_enkoder();
         countryName: "United States Of America",
         companyAddress: "180 Joan Corwin Way, Chappaqua, New York",
         state: "Available",
-        city: "Available",
+        city: "Not Available",
         cityReason: "Chappaqua (Hamlet in Town of New Castle)",
         emailId: "dhshardware@gmail.com",
         secondaryEmailId: "",
@@ -1928,7 +1928,7 @@ while(x=eval(x));}hiveware_enkoder();
     assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("50 Queen Street, Cardiff", "Wales"), { state: "Available", city: "Available" });
     assert.deepStrictEqual(CrawlerEngine.classifyStateAndCityFromAddress("10 Connaught Place, New Delhi", "India"), { state: "Available", city: "Available" });
 
-    // End-to-end override when AI returns Not Available for Province/District on an allowed country
+    // End-to-end: state and city are taken from AI, NOT overridden locally
     const resPref = await CrawlerEngine.crawlAndExtractUrl("http://www.province-district-test.com/", {
       apiKey: "test",
       fetchFn: async (u) => makeHtmlResponse(`<html><body><h1>Kansai Mfg Co</h1><p>88 Zhongshan Road, Zhongzheng District, Guangdong Province</p></body></html>`, u),
@@ -1949,8 +1949,32 @@ while(x=eval(x));}hiveware_enkoder();
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(resPref.data.state, "Available");
-    assert.strictEqual(resPref.data.city, "Available");
+    assert.strictEqual(resPref.data.state, "Not Available");
+    assert.strictEqual(resPref.data.city, "Not Available");
+
+    // End-to-end: when AI returns Available for UK county / capital / prefecture, local code does not override it
+    const resAiUk = await CrawlerEngine.crawlAndExtractUrl("http://www.uk-county-ai-test.co.uk/", {
+      apiKey: "test",
+      fetchFn: async (u) => makeHtmlResponse(`<html><body><h1>Yorkshire Tools Ltd</h1><p>10 High Street, Leeds, West Yorkshire</p></body></html>`, u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Yorkshire Tools Limited",
+        countryName: "United Kingdom",
+        companyAddress: "10 High Street, Leeds, West Yorkshire",
+        state: "Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.strictEqual(resAiUk.data.state, "Available");
+    assert.strictEqual(resAiUk.data.city, "Available");
   });
 
   // 52. ksa.co.za/contact-us.php (South Africa): Prefers physical footer street address over Postnet/Private Bag, strips 3629, and marks Kwa-Zulu Natal State=Available
@@ -1985,7 +2009,7 @@ while(x=eval(x));}hiveware_enkoder();
     });
     assert.strictEqual(res.data.countryName, "South Africa");
     assert.strictEqual(res.data.companyAddress, "41 Westville Road Saltfleet Road Entrance, Westville, Kwa-Zulu Natal");
-    assert.strictEqual(res.data.state, "Available");
+    assert.strictEqual(res.data.state, "Not Available");
   });
 
   // 53. icsngroup.com (USA): Preserves ICSN, Incorporated (caps + comma) and stops HQ address before en-dash Tel/Fax & ICSN PRODUCTS
