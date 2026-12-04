@@ -68,7 +68,7 @@ async function setupDeclarativeRules() {
 
 const queueManager = new CrawlerQueueManager({
   concurrency: 1,
-  interRequestDelayMs: 1000
+  interRequestDelayMs: 250
 });
 
 chrome.runtime.onInstalled.addListener(async (details) => {
@@ -91,7 +91,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     updates.concurrency = 1;
   }
   if (!res.interRequestDelayMs) {
-    updates.interRequestDelayMs = 1000;
+    updates.interRequestDelayMs = 250;
   }
   if (Object.keys(updates).length > 0) {
     await chrome.storage.local.set(updates);
@@ -138,7 +138,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 20000) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
 
     fetch(parsedUrl.href, {
       method: "GET",
@@ -272,12 +272,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               const timer = setTimeout(() => {
                 chrome.tabs.onUpdated.removeListener(onUpdated);
                 resolve();
-              }, 10000);
+              }, 6500);
               const onUpdated = (id, info) => {
                 if (id === tabId && info.status === "complete") {
                   clearTimeout(timer);
                   chrome.tabs.onUpdated.removeListener(onUpdated);
-                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 1600 : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 2200 : 800)); // allow SPA / Maps card / Facebook / LinkedIn hydration
+                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 900 : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 1200 : 400)); // allow SPA / Maps card / Facebook / LinkedIn hydration
                 }
               };
               chrome.tabs.onUpdated.addListener(onUpdated);
@@ -286,27 +286,27 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
               target: { tabId },
               func: async (isMapsUrl, isFbUrl, isLiUrl) => {
                 if (isFbUrl) {
-                  for (let i = 0; i < 15; i++) {
+                  for (let i = 0; i < 8; i++) {
                     const text = (document.body && document.body.innerText ? document.body.innerText : "");
                     if (/(?:intro|about|united states|\+\d|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|court|ct)\b)/i.test(text) && text.length >= 400) {
                       break;
                     }
-                    await new Promise(r => setTimeout(r, 200));
+                    await new Promise(r => setTimeout(r, 150));
                   }
                 } else if (isLiUrl) {
-                  for (let i = 0; i < 15; i++) {
+                  for (let i = 0; i < 8; i++) {
                     const text = (document.body && document.body.innerText ? document.body.innerText : "");
                     if (/\bLocations\b/i.test(text) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(text) || /\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|way|park|estate)\b/i.test(text))) {
                       break;
                     }
-                    await new Promise(r => setTimeout(r, 200));
+                    await new Promise(r => setTimeout(r, 150));
                   }
                 } else if (!isMapsUrl) {
                   // Wait briefly for SPA hydration if body text is still empty
-                  for (let i = 0; i < 8; i++) {
+                  for (let i = 0; i < 5; i++) {
                     const len = (document.body && document.body.innerText ? document.body.innerText.trim().length : 0);
                     if (len >= 200) break;
-                    await new Promise(r => setTimeout(r, 250));
+                    await new Promise(r => setTimeout(r, 150));
                   }
                 }
                 return document.documentElement ? document.documentElement.outerHTML : "";
