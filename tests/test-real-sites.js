@@ -2349,9 +2349,8 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.state, "Available");
   });
 
-  // 60. Secondary email across ALL pages + PDFs (including FlateDecode compressed PDF streams)
-  await test("Secondary email: Sweeps >5 internal pages and compressed/uncompressed PDFs for secondaryEmailId", async () => {
-    const zlib = require("zlib");
+  // 60. Secondary email across >5 internal HTML pages (without background PDF deep-checking)
+  await test("Secondary email: Sweeps >5 internal HTML pages for secondaryEmailId without deep-checking PDFs", async () => {
     const homeHtml = `<html><body>
       <a href="/contact">Contact</a>
       <a href="/about">About</a>
@@ -2366,28 +2365,16 @@ while(x=eval(x));}hiveware_enkoder();
     const supportHtml = `<html><body><p>Technical support: support@pdfemailtest.com</p></body></html>`;
     const downloadsHtml = `<html><body><a href="/docs/brochure.pdf">Company Brochure PDF</a></body></html>`;
 
-    const compressedStream = zlib.deflateSync(Buffer.from("BT /F1 12 Tf 72 720 Td (Export Desk: export@pdfemailtest.com) Tj ET", "latin1"));
-    const pdfBuffer = Buffer.concat([
-      Buffer.from("%PDF-1.4\n1 0 obj << /Length " + compressedStream.length + " /Filter /FlateDecode >> stream\n", "latin1"),
-      compressedStream,
-      Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
-    ]);
-
+    let pdfFetched = false;
     const resA = await CrawlerEngine.crawlAndExtractUrl("https://www.pdfemailtest.com/", {
       apiKey: "test",
       fetchFn: async (u) => {
         if (u.endsWith("/contact")) return makeHtmlResponse(contactHtml, u);
         if (u.endsWith("/support")) return makeHtmlResponse(supportHtml, u);
         if (u.endsWith("/downloads")) return makeHtmlResponse(downloadsHtml, u);
-        if (u.endsWith("/docs/brochure.pdf")) {
-          return {
-            ok: true,
-            status: 200,
-            url: u,
-            headers: { get: () => "application/pdf" },
-            arrayBuffer: async () => pdfBuffer.buffer.slice(pdfBuffer.byteOffset, pdfBuffer.byteOffset + pdfBuffer.byteLength),
-            text: async () => pdfBuffer.toString("latin1")
-          };
+        if (u.endsWith(".pdf")) {
+          pdfFetched = true;
+          return makeHtmlResponse("", u);
         }
         return makeHtmlResponse(homeHtml, u);
       },
@@ -2409,54 +2396,8 @@ while(x=eval(x));}hiveware_enkoder();
       })
     });
     assert.strictEqual(resA.data.emailId, "info@pdfemailtest.com");
-    assert(["support@pdfemailtest.com", "export@pdfemailtest.com"].includes(resA.data.secondaryEmailId),
-      `Expected secondaryEmailId from extra page or PDF, got: ${resA.data.secondaryEmailId}`);
-
-    // Verify PDF-only secondary email (when no other HTML page has a second email)
-    const homePdfOnlyHtml = `<html><body>
-      <a href="/brochure.pdf">Brochure</a>
-      <p>Email: info@onlypdfsec.com</p>
-    </body></html>`;
-    const resB = await CrawlerEngine.crawlAndExtractUrl("https://www.onlypdfsec.com/", {
-      apiKey: "test",
-      fetchFn: async (u) => {
-        if (u.endsWith("/brochure.pdf")) {
-          const cs = zlib.deflateSync(Buffer.from("Sales Inquiries: sales@onlypdfsec.com", "latin1"));
-          const pb = Buffer.concat([
-            Buffer.from("%PDF-1.4\n1 0 obj << /Length " + cs.length + " /Filter /FlateDecode >> stream\n", "latin1"),
-            cs,
-            Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
-          ]);
-          return {
-            ok: true,
-            status: 200,
-            url: u,
-            headers: { get: () => "application/pdf" },
-            arrayBuffer: async () => pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.byteLength),
-            text: async () => pb.toString("latin1")
-          };
-        }
-        return makeHtmlResponse(homePdfOnlyHtml, u);
-      },
-      geminiClient: makeMockGemini({
-        websiteStatus: "Working",
-        businessType: "Manufacturer",
-        companyProfile: "Available",
-        companyName: "Only Pdf Sec Limited",
-        countryName: "United Kingdom",
-        companyAddress: "London",
-        state: "Available",
-        city: "Available",
-        emailId: "info@onlypdfsec.com",
-        secondaryEmailId: "",
-        phoneNumber: "02079460001",
-        numberOfProducts: "3",
-        productImages: "3",
-        numberOfProductDescriptions: "3"
-      })
-    });
-    assert.strictEqual(resB.data.emailId, "info@onlypdfsec.com");
-    assert.strictEqual(resB.data.secondaryEmailId, "sales@onlypdfsec.com");
+    assert.strictEqual(resA.data.secondaryEmailId, "support@pdfemailtest.com");
+    assert.strictEqual(pdfFetched, false, "Background PDF deep-check must be skipped");
   });
 
   console.log("==========================================================");

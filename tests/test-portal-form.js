@@ -524,12 +524,13 @@ async function runPortalTests() {
     assert(prompt.includes('Special characters, hyphens, slashes, ampersands ("&")'), "Address prompt must preserve special characters");
   });
 
-  // Test 9: Universal Country Capital & First-Level Division State Rule in AI Prompt
-  test("Universal Country Capital & first-level division rule in Prompt (no hardcoding)", () => {
+  // Test 9: Universal Country Capital & State/City Rule in AI Prompt
+  test("Universal Country Capital & State/City rule in Prompt (no hardcoding)", () => {
     const prompt = CrawlerEngine.buildSystemInstruction();
     assert(prompt.includes("Country Capitals (CRITICAL UNIVERSAL RULE)"), "Prompt must instruct universal national capital rule");
-    assert(prompt.includes("Official States & Provinces: Any recognized first-level administrative division"), "Prompt must instruct first-level divisions rule");
-    assert(prompt.includes("Disregard State Names in Street Lines"), "Prompt must instruct disregarding state names in street lines");
+    assert(prompt.includes("(County, Province, Prefecture)"), "Prompt must instruct County/Province/Prefecture as State");
+    assert(prompt.includes("(Town, District, Municipality)"), "Prompt must instruct Town/District/Municipality as City");
+    assert(prompt.includes("Disregard State/County/Province/Prefecture words in Street Lines"), "Prompt must instruct disregarding state/county names in street lines");
   });
 
   // Test 10: Smart Generalized Address & Floor Expansion in AI Prompt

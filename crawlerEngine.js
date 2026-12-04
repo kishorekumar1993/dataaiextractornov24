@@ -3332,7 +3332,8 @@ ${context.crawledText}
       }
     }
 
-    // 4b. Sweep remaining un-crawled internal HTML pages and PDFs ONLY if we still have fewer than 2 valid contact emails
+    // 4b. Fast single-batch sweep of up to 6 remaining internal HTML pages ONLY if we still have fewer than 2 valid contact emails.
+    // (Skip PDF deep-checking in background crawl to avoid slow downloads/parsing delays on catalog PDFs.)
     {
       const countValidContactEmails = () => Array.from(allEmails).filter(e => {
         const low = String(e || "").trim().toLowerCase();
@@ -3341,20 +3342,19 @@ ${context.crawledText}
         return !NON_CONTACT_SECONDARY_PREFIXES.test(loc);
       }).length;
 
-      const extraHtmlForPdfs = [];
       if (countValidContactEmails() < 2) {
+        const stripProtoSlash = (u) => String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
         const alreadyCrawled = new Set([
-          cleanUrl.replace(/\/+$/, ""),
-          cleanUrl,
-          ...priorityLinks.map(l => (l.url || "").replace(/\/+$/, "")),
-          ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))
+          stripProtoSlash(cleanUrl),
+          ...priorityLinks.map(l => stripProtoSlash(l.url)),
+          ...crawledPages.map(p => stripProtoSlash(p.url))
         ]);
         const discoveredLinksMap = new Map();
         const addDiscovered = (linksArr) => {
           for (const l of (linksArr || [])) {
             if (!l || !l.url) continue;
-            const normU = l.url.replace(/\/+$/, "");
-            if (!alreadyCrawled.has(normU) && !alreadyCrawled.has(l.url) && !discoveredLinksMap.has(normU) && !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url)) {
+            const normU = stripProtoSlash(l.url);
+            if (!alreadyCrawled.has(normU) && !discoveredLinksMap.has(normU) && !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url)) {
               discoveredLinksMap.set(normU, l);
             }
           }
@@ -3370,15 +3370,12 @@ ${context.crawledText}
             const score = (x) => (/sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(x.url) ? 0 : 1);
             return score(a) - score(b);
           })
-          .slice(0, 12);
+          .slice(0, 6);
 
-        const EXTRA_CONCURRENCY = 10;
-        for (let ei = 0; ei < extraCandidates.length; ei += EXTRA_CONCURRENCY) {
-          if (countValidContactEmails() >= 2) break;
-          const extraBatch = extraCandidates.slice(ei, ei + EXTRA_CONCURRENCY);
-          const extraResults = await Promise.all(extraBatch.map(async (link) => {
+        if (extraCandidates.length > 0) {
+          const extraResults = await Promise.all(extraCandidates.map(async (link) => {
             try {
-              const resp = await fetchWithTimeout(fetchFn, link.url, 3000);
+              const resp = await fetchWithTimeout(fetchFn, link.url, 2500);
               if (!resp || !resp.ok) return null;
               const cType = resp.headers && typeof resp.headers.get === "function" ? (resp.headers.get("content-type") || "") : "";
               if (/application\/pdf/i.test(cType)) return null;
@@ -3390,71 +3387,11 @@ ${context.crawledText}
           }));
           for (const er of extraResults) {
             if (!er) continue;
-            extraHtmlForPdfs.push({ html: er.html, url: er.url });
             if (er.subContacts.emails.length > 0) {
               crawledPages.push({ url: er.url, category: er.category, sourceType: er.category.toUpperCase(), textSnippet: er.textSnippet, fullText: er.fullText, html: er.html, mapAddresses: [], footerText: "" });
               er.subContacts.emails.forEach(e => allEmails.add(e));
             }
             er.subContacts.phones.forEach(p => allPhones.add(p));
-          }
-        }
-      }
-
-      // 4b-pdf: Discover and scan PDFs linked from main page, crawled subpages, and extra pages for emails (only if still < 2 valid contact emails)
-      if (countValidContactEmails() < 2) {
-        const pdfLinksMap = new Map();
-        const collectPdfs = (htmlStr, baseU) => {
-          for (const pl of extractPdfLinks(htmlStr, baseU)) {
-            if (!pdfLinksMap.has(pl.url)) pdfLinksMap.set(pl.url, pl);
-          }
-        };
-        collectPdfs(mainHtml, cleanUrl);
-        for (const p of crawledPages) {
-          if (p && p.html) collectPdfs(p.html, p.url || cleanUrl);
-        }
-        for (const ep of extraHtmlForPdfs) {
-          if (ep && ep.html) collectPdfs(ep.html, ep.url || cleanUrl);
-        }
-        const pdfCandidates = Array.from(pdfLinksMap.values())
-          .sort((a, b) => {
-            const score = (x) => (/contact|brochure|catalog|catalogue|profile|company|about|datasheet|spec|terms/i.test(x.url) ? 0 : 1);
-            return score(a) - score(b);
-          })
-          .slice(0, 5);
-        const PDF_CONCURRENCY = 5;
-        for (let pi = 0; pi < pdfCandidates.length; pi += PDF_CONCURRENCY) {
-          if (countValidContactEmails() >= 2) break;
-          const pdfBatch = pdfCandidates.slice(pi, pi + PDF_CONCURRENCY);
-          const pdfResults = await Promise.all(pdfBatch.map(async (pdfLink) => {
-            try {
-              const resp = await fetchWithTimeout(fetchFn, pdfLink.url, 4000);
-              if (!resp || !resp.ok) return null;
-              let buf = null;
-              if (typeof resp.arrayBuffer === "function") {
-                buf = await resp.arrayBuffer();
-              } else if (typeof resp.text === "function") {
-                const txt = await resp.text();
-                buf = typeof Buffer !== "undefined" ? Buffer.from(txt, "latin1") : new TextEncoder().encode(txt);
-              }
-              if (!buf) return null;
-              const parsed = await extractEmailsFromPdfBuffer(buf);
-              if (!parsed || parsed.emails.length === 0) return null;
-              return { url: pdfLink.url, emails: parsed.emails, textSnippet: parsed.textSnippet };
-            } catch (_) { return null; }
-          }));
-          for (const pr of pdfResults) {
-            if (!pr) continue;
-            pr.emails.forEach(e => allEmails.add(e));
-            crawledPages.push({
-              url: pr.url,
-              category: "pdf",
-              sourceType: "PDF_DOCUMENT",
-              textSnippet: `PDF Emails: ${pr.emails.join(", ")}\n${pr.textSnippet}`,
-              fullText: `PDF Emails: ${pr.emails.join(", ")}\n${pr.textSnippet}`,
-              html: "",
-              mapAddresses: [],
-              footerText: ""
-            });
           }
         }
       }
