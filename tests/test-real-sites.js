@@ -2358,8 +2358,8 @@ while(x=eval(x));}hiveware_enkoder();
     assert.strictEqual(res.data.state, "Available");
   });
 
-  // 60. Complete website + FB email sweep, with low-priority non-blocking PDF fallback when < 2 emails found
-  await test("Secondary email: Sweeps >5 internal HTML pages & FB, and uses low-priority PDF fallback only when < 2 emails", async () => {
+  // 60. Complete recursive website + PDF email sweep
+  await test("Secondary email: Recursively sweeps internal pages and every discovered PDF", async () => {
     const zlib = require("zlib");
     const homeHtml = `<html><body>
       <a href="/contact">Contact</a>
@@ -2407,9 +2407,9 @@ while(x=eval(x));}hiveware_enkoder();
     });
     assert.strictEqual(resA.data.emailId, "info@pdfemailtest.com");
     assert.strictEqual(resA.data.secondaryEmailId, "support@pdfemailtest.com");
-    assert.strictEqual(pdfFetchedWhenTwoFound, false, "PDFs must be skipped when >= 2 contact emails are already found");
+    assert.strictEqual(pdfFetchedWhenTwoFound, true, "PDFs must still be scanned when >= 2 contact emails are already found");
 
-    // Low-priority PDF fallback when website + FB have < 2 valid contact emails
+    // A PDF is scanned even when the website has only one valid email.
     const homePdfOnlyHtml = `<html><body>
       <a href="/brochure.pdf">Brochure</a>
       <p>Email: info@onlypdfsec.com</p>
@@ -2454,6 +2454,75 @@ while(x=eval(x));}hiveware_enkoder();
     });
     assert.strictEqual(resB.data.emailId, "info@onlypdfsec.com");
     assert.strictEqual(resB.data.secondaryEmailId, "sales@onlypdfsec.com");
+
+    const pdfResponse = (email, url) => {
+      const cs = zlib.deflateSync(Buffer.from(`Sales Inquiries: ${email}`, "latin1"));
+      const pb = Buffer.concat([
+        Buffer.from("%PDF-1.4\n1 0 obj << /Length " + cs.length + " /Filter /FlateDecode >> stream\n", "latin1"),
+        cs,
+        Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
+      ]);
+      return {
+        ok: true,
+        status: 200,
+        url,
+        headers: { get: () => "application/pdf" },
+        arrayBuffer: async () => pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.byteLength),
+        text: async () => pb.toString("latin1")
+      };
+    };
+    const pageLinks = Array.from({ length: 30 }, (_, i) =>
+      `<a href="/area/page-${String(i + 1).padStart(2, "0")}">Page ${i + 1}</a>`
+    ).join("");
+    const pdfLinks = Array.from({ length: 4 }, (_, i) =>
+      `<a href="/docs/file-${i + 1}.pdf">File ${i + 1}</a>`
+    ).join("");
+    const recursiveHome = `<html><body><p>Primary: info@deepcrawltest.com</p>${pageLinks}</body></html>`;
+    const deepFetched = new Set();
+    const pdfFetched = new Set();
+    const resC = await CrawlerEngine.crawlAndExtractUrl("https://www.deepcrawltest.com/", {
+      apiKey: "test",
+      fetchFn: async (u) => {
+        const parsed = new URL(u);
+        if (/\.pdf$/i.test(parsed.pathname)) {
+          pdfFetched.add(parsed.pathname);
+          const pdfEmail = parsed.pathname.endsWith("file-4.pdf")
+            ? "sales [at] deepcrawltest [dot] com"
+            : "No email in this document";
+          return pdfResponse(pdfEmail, u);
+        }
+        if (parsed.pathname === "/") return makeHtmlResponse(recursiveHome, u);
+        deepFetched.add(parsed.pathname);
+        if (parsed.pathname === "/area/page-02") {
+          return makeHtmlResponse(`<html><body>${pdfLinks}</body></html>`, u);
+        }
+        if (parsed.pathname === "/area/page-30") {
+          return makeHtmlResponse('<html><body><a href="/deep/contact-info">Contact details</a></body></html>', u);
+        }
+        return makeHtmlResponse(`<html><body>Company information for ${parsed.pathname}</body></html>`, u);
+      },
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Deep Crawl Test Limited",
+        countryName: "United Kingdom",
+        companyAddress: "London",
+        state: "Available",
+        city: "Available",
+        emailId: "info@deepcrawltest.com",
+        secondaryEmailId: "",
+        phoneNumber: "02079460002",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
+    });
+    assert.ok(deepFetched.has("/area/page-30"), "Pages beyond the old 25-page cap must be fetched");
+    assert.ok(deepFetched.has("/deep/contact-info"), "Links discovered on fetched pages must be followed recursively");
+    assert.strictEqual(pdfFetched.size, 4, "Every linked PDF, including those after the old three-PDF cap, must be scanned");
+    assert.strictEqual(resC.data.emailId, "info@deepcrawltest.com");
+    assert.strictEqual(resC.data.secondaryEmailId, "sales@deepcrawltest.com");
   });
 
   console.log("==========================================================");
