@@ -594,18 +594,6 @@
       data.notWorkingReason = reason;
       data.nonWorkingReason = reason;
     }
-    const rawCountry = String(data.countryName || "").trim();
-    if (String(data.websiteStatus || "").trim().toLowerCase() === "working" && rawCountry && rawCountry.toLowerCase() !== "not available") {
-      const normCountry = (typeof GeminiClient !== "undefined" && GeminiClient.normalizeCountryName)
-        ? GeminiClient.normalizeCountryName(rawCountry)
-        : rawCountry;
-      if (!ALLOWED_COUNTRIES.has(normCountry.toLowerCase())) {
-        const reason = `Unsupported Country: "${normCountry}" is not in the allowed countries list.`;
-        data.websiteStatus = "Not Working";
-        data.notWorkingReason = reason;
-        data.nonWorkingReason = reason;
-      }
-    }
     data.businessType = normalizeBusinessType(rawType);
     return data;
   }

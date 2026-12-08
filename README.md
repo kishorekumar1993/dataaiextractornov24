@@ -138,6 +138,12 @@ node tests/test-crawler-reliability.js
 
 ---
 
+## 🇺🇸 U.S. Place-Type Lookup
+
+`usPlaceTypes.js` contains a compact lookup generated from the [2025 Census Gazetteer Places file](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip). It maps state/place pairs identified as boroughs (LSAD 21), villages (LSAD 47), or census-designated places (LSAD 57) so those place types do not count as a City.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -150,6 +156,7 @@ d:\extension\crawlerextension/
 ├── requestQueue.js                # Centralized request queue & state persistence
 ├── content.js                     # In-page DOM inspector & link classifier
 ├── background.js                  # Background service worker
+├── usPlaceTypes.js                 # U.S. borough/village/CDP type lookup
 ├── icons/                         # Extension icons (16x16, 48x48, 128x128)
 ├── server/
 │   ├── server.js                  # Secure Node.js proxy server

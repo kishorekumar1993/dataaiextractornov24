@@ -211,22 +211,30 @@ async function runTests() {
     assert.strictEqual(res.data.companyName, "WF Energy Controls Proprietary Limited");
   });
 
-  // 6. South Korea ccTLD (.co.kr) — Blocked pre-API as Not Working
-  await test("Unsupported ccTLD (.co.kr): Marks Not Working pre-API without calling Gemini", async () => {
-    let geminiCalled = false;
+  // 6. All countries allowed — South Korea ccTLD (.co.kr) proceeds to AI extraction normally
+  await test("All countries allowed (.co.kr): Proceeds to AI extraction as Working", async () => {
     const res = await CrawlerEngine.crawlAndExtractUrl("http://www.example.co.kr", {
       apiKey: "test",
-      fetchFn: async (u) => makeHtmlResponse("<html><body>Seoul, South Korea</body></html>", u),
-      geminiClient: {
-        ...GeminiClient,
-        callGeminiWithRetryAndFallback: async () => {
-          geminiCalled = true;
-          throw new Error("Should not call Gemini for .co.kr");
-        }
-      }
+      fetchFn: async (u) => makeHtmlResponse("<html><body><h1>Seoul Tech Co., Ltd.</h1><p>100 Gangnam-daero, Seoul, South Korea</p></body></html>", u),
+      geminiClient: makeMockGemini({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        companyProfile: "Available",
+        companyName: "Seoul Tech Company, Limited",
+        countryName: "South Korea",
+        companyAddress: "100 Gangnam-daero, Seoul",
+        state: "Available",
+        city: "Available",
+        emailId: "",
+        secondaryEmailId: "",
+        phoneNumber: "",
+        numberOfProducts: "3",
+        productImages: "3",
+        numberOfProductDescriptions: "3"
+      })
     });
-    assert.strictEqual(geminiCalled, false);
-    assert.strictEqual(res.data.websiteStatus, "Not Working");
+    assert.strictEqual(res.data.websiteStatus, "Working");
+    assert.strictEqual(res.data.countryName, "South Korea");
   });
 
   // 7. JSON-LD PostalAddress safety net: recovers full address when AI truncates to street only
@@ -482,8 +490,8 @@ async function runTests() {
     assert.strictEqual(res.data.city, "Available");
   });
 
-  // 15. mipuk.com (UK): Ignores "Registered in England No.4215217" boilerplate and keeps countryName = "United Kingdom"
-  await test("mipuk.com (UK): Ignores 'Registered in England' boilerplate and keeps United Kingdom", async () => {
+  // 15. mipuk.com (UK): Uses the physical WF postcode to identify England; ignores registration boilerplate
+  await test("mipuk.com (UK): Uses the physical address to identify England", async () => {
     const html = `<html><body>
       <p>Morton Industrial Plastics Ltd</p>
       <p>Yorkshire-based and serving customers across the UK. All products designed and manufactured in the UK.</p>
@@ -510,7 +518,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.countryName, "United Kingdom");
+    assert.strictEqual(res.data.countryName, "England");
     assert.strictEqual(res.data.companyAddress, "Unit 1, Heckmondwike");
   });
 

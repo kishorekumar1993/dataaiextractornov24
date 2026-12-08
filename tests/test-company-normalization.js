@@ -292,7 +292,7 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
   // 10e. Upgrades legal-suffixed title/footer name when body/About Us has fuller middle industry word (e.g. Equipment Co.Ltd)
   const res5 = await CrawlerEngine.crawlAndExtractUrl("http://st-heater.com/index-en.html", {
     apiKey: "test",
-    fetchFn: async (u) => makeHtml(`<html><head><title>Changshu Sitong Electric Heating Co. Ltd</title></head><body><p>Changshu Sitong Electric Heating Equipment Co.Ltd was founded in 1997, focusing on the R &amp; D and the production of heating elements.</p><footer>Changshu Sitong Electric Heating Co. Ltd</footer></body></html>`, u),
+    fetchFn: async (u) => makeHtml(`<html><head><title>Changshu Sitong Electric Heating Co. Ltd</title><script type="application/ld+json">{"@type":"Organization","name":"Changshu Sitong Electric Heating Alternate Co. Ltd"}</script></head><body><p>Changshu Sitong Electric Heating Equipment Co.Ltd was founded in 1997, focusing on the R &amp; D and the production of heating elements.</p><footer>Copyright 2026 Changshu Sitong Electric Heating Equipment Co.Ltd</footer></body></html>`, u),
     geminiClient: {
       callGeminiWithRetryAndFallback: async () => ({
         data: {

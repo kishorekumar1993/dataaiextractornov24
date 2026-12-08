@@ -26,6 +26,10 @@ const CrawlerEngine = (() => {
     ? (function () { try { return require("./cityNormalizer.js"); } catch (e) { return null; } })()
     : (typeof window !== "undefined" && window.CityNormalizer ? window.CityNormalizer : (typeof self !== "undefined" && self.CityNormalizer ? self.CityNormalizer : (typeof globalThis !== "undefined" && globalThis.CityNormalizer ? globalThis.CityNormalizer : null)));
 
+  const USNonCityPlaceTypes = (typeof require !== "undefined")
+    ? (function () { try { return require("./usPlaceTypes.js"); } catch (e) { return null; } })()
+    : (typeof self !== "undefined" && self.USNonCityPlaceTypes ? self.USNonCityPlaceTypes : null);
+
   const PhoneNormalizer = (typeof require !== "undefined")
     ? (function () { try { return require("./phoneNormalizer.js"); } catch (e) { return null; } })()
     : (typeof window !== "undefined" && window.PhoneNormalizer ? window.PhoneNormalizer : (typeof self !== "undefined" && self.PhoneNormalizer ? self.PhoneNormalizer : (typeof globalThis !== "undefined" && globalThis.PhoneNormalizer ? globalThis.PhoneNormalizer : null)));
@@ -1118,38 +1122,10 @@ const CrawlerEngine = (() => {
   }
 
   function isAllowedCountry(countryName) {
-    if (!countryName) return true;
-    const norm = (GeminiClient && GeminiClient.normalizeCountryName)
-      ? GeminiClient.normalizeCountryName(countryName)
-      : String(countryName).trim();
-    const lower = norm.toLowerCase();
-    if (!lower || lower === "not available") return true;
-    return ALLOWED_COUNTRIES.has(lower);
+    return true;
   }
 
   function applyUnsupportedCountryRule(data) {
-    if (!data || String(data.websiteStatus || "").trim().toLowerCase() !== "working") return data;
-    const rawCountry = String(data.countryName || "").trim();
-    if (!rawCountry || rawCountry.toLowerCase() === "not available") return data;
-    if (!isAllowedCountry(rawCountry)) {
-      const reason = `Unsupported Country: "${rawCountry}" is not in the allowed countries list.`;
-      data.websiteStatus = "Not Working";
-      data.notWorkingReason = reason;
-      data.nonWorkingReason = reason;
-      data.businessType = "";
-      data.companyProfile = "";
-      data.companyName = "";
-      data.companyAddress = "";
-      data.countryName = "";
-      data.state = "";
-      data.city = "";
-      data.emailId = "";
-      data.secondaryEmailId = "";
-      data.phoneNumber = "";
-      data.numberOfProducts = "";
-      data.productImages = "";
-      data.numberOfProductDescriptions = "";
-    }
     return data;
   }
 
@@ -2248,10 +2224,14 @@ const CrawlerEngine = (() => {
 
     if (html) {
       const htmlNoNav = html.replace(/<(?:nav|header|footer)\b[^>]*>[\s\S]*?<\/(?:nav|header|footer)>/gi, " ");
-      const pMatches = htmlNoNav.match(/itemtype=["'][^"']*Product["']|class=["'][^"']*(?:product-item|product-card|product-box|product_item|product\b)[^"']*["']/gi);
-      if (pMatches) {
-        productCount = pMatches.filter(m => !/\b(?:nav|menu|breadcrumb|category-list|dropdown)\b/i.test(m)).length;
-      }
+      const productTags = htmlNoNav.match(/<(?:article|li|div|section)\b[^>]*>/gi) || [];
+      productCount = productTags.filter(tag => {
+        const itemType = tag.match(/\bitemtype=["']([^"']+)["']/i);
+        if (itemType && /\bProduct\b/i.test(itemType[1])) return true;
+        const classMatch = tag.match(/\bclass=["']([^"']+)["']/i);
+        const classes = classMatch ? classMatch[1].toLowerCase().split(/\s+/) : [];
+        return classes.some(className => /^(?:product|product-item|product-card|product-box|product_item|product-tile)$/.test(className));
+      }).length;
 
       const decorativeRe = /\b(?:logo|icon|favicon|sprite|banner|badge|flag|arrow|avatar|spinner|loader|placeholder|social|payment|visa|mastercard|1x1)\b|\.(?:svg|ico)(?:\?|$)/i;
       const imgMatches = htmlNoNav.match(/<img\b[^>]*>/gi);
@@ -2418,9 +2398,7 @@ FIELD RULES:
     - LINKED SOCIAL (FACEBOOK/LINKEDIN) TITLE & SLUG: If the website text/footer/header only shows a short/trade name without a legal suffix (Inc, LLC, Ltd, Corp, etc.), check the linked on-site Facebook/LinkedIn URL slug or page title in LINKED SOCIAL PROFILES for the full legal company name (preserving "&" if present in the brand/title).
     - OFFICIAL ENGLISH VERSION PRIORITY: If an official English version of the site (/en or en. subdomain) is crawled alongside a non-English page, ALWAYS prefer the official English company name and English address from the English page (e.g. "PAT NBK CO., LTD." -> "Pat Nbk Company, Limited") instead of translating the non-English name/address yourself.
 5. "countryName": Full official English name in Title Case. Always use "United States Of America" (never "USA"/"United States"), "United Arab Emirates", etc.
-   - UK & WALES COUNTRY RULE (STRICT):
-     * If "Wales" (or "South Wales", "North Wales", "Mid Wales", "West Wales") is available in the physical address (or both UK and Wales are available), you MUST use "Wales" as "countryName".
-     * ELSE for any other United Kingdom / British company (including England, Scotland, Northern Ireland, or generic UK), you MUST use "United Kingdom" (UK only). NEVER use "England", "Scotland", or "Northern Ireland" as countryName — use "United Kingdom" unless "Wales" is explicitly available in the physical address!
+   - UK COUNTRY RULE: Use England, Scotland, Wales or Northern Ireland as the country based only on the physical address. Use United Kingdom only if no locality is given.
 
 6. "companyAddress" — HEADQUARTERS (HQ) ABSOLUTE PRIORITY & Source Selection:
    - HEADQUARTERS IS ALWAYS TOP PRIORITY: The physical HQ (Headquarters) address is always first priority over any Factory, Plant, Works, Manufacturing Facility, Workshop, Warehouse, Distribution Center, Branch Office, Regional Office, Sales Office, Service Center, Showroom, or Registered Office.
@@ -2447,7 +2425,8 @@ FIELD RULES:
      * Floor Designations: Expand any floor abbreviation while preserving "/" if present ("7/F." -> "7/Floor", "12/F." -> "12/Floor", "1F" -> "1Floor", "3f.-6" -> "3Floor - 6", "1st F"/"1st Fl." -> "1St Floor"). NEVER remove "/" from "7/F." or "12/F."!
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" preserving exact source spacing and NO dot — if NO space was given in source, do NOT add a space ("No.1" -> "Number1", "No.2" -> "Number2"); if a space WAS given in source, keep the space ("No. 1" -> "Number 1", "No. 10" -> "Number 10"); NEVER output "Number.1" or "Number.2". ONLY expand if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
      * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words, and capitalize the first letter of ordinal suffixes ("1st" -> "1St", "2nd" -> "2Nd", "3rd" -> "3Rd", "4th" -> "4Th", "10th" -> "10Th", NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
-     * Commas: Preserve source commas exactly as written on the website; NEVER insert artificial commas (e.g., before State/Province or when joining multi-line addresses) and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
+     * If the address is split across lines, join the parts with ', '.
+     * Commas: Preserve source commas exactly as written on the website; do not insert artificial commas except to join address lines or between State/Province components, and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
 7. "state": Strictly "Available" or "Not Available". If the state name is given in "companyAddress", select "Available"; if not, select "Not Available".
@@ -2461,7 +2440,7 @@ FIELD RULES:
    - Do not count Borough (e.g. Bridgeville, Pennsylvania), Suburb, Hamlet (e.g. Chappaqua, Ashville), Village (e.g. Castledawson), Unincorporated Community, Census-Designated Place (CDP), or Industrial Estate/Park alone as City, and disregard City/Town/District words in Street Lines (e.g. "City Line Road", "Town Street").
 9. "emailId" / "secondaryEmailId": Real business emails explicitly present in crawled text OR on linked on-site Facebook/LinkedIn profiles; never fabricate. Return "" if none. Priority for "emailId" (Primary): Contact Page top/main company or sales email > Footer/Header email. Put the second distinct business email (from Contact Page, Footer, other pages, or linked Facebook/LinkedIn) in "secondaryEmailId".
 10. "phoneNumber": Complete digits-only phone number matching the selected HQ address. Remove country code (+1, +44, +61, +91, +86, +886, etc.), special characters, spaces, and extensions. Do NOT take toll-free numbers (1800, 800, 888, 877, 866, 855, 844, 833, 0800, 0808, 400; note Australian 1300 is local-rate and valid). Do NOT output numbers starting with 0 (strip leading zeros). Prefer the main Office/Tel landline and pick the secondary direct/local phone if main is toll-free.
-11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Default to "3" for all three fields ("3" for 3 or more, "2" for 2, "1" for 1). Never output "0" unless all images are prohibited.
+11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Count only what is observed on product pages and cap each value at "3". Use the actual observed count ("1" or "2" when fewer than 3); do not assume there are 3. Never output "0" for productImages if valid product images are present.
     - Prohibited Categories (Rule 15): Porn / Adult Content, Medicine / Medical / Hospital, Food, Weapons (including Knife) / Defence, Aircraft / Marine (Aerospace/Ship), Chemicals, Alcohol, Animals. If all images are prohibited, set "productImages": "0".
 
 UNPAID / INELIGIBLE RULES (Mark "websiteStatus": "Not Working" for 1-11):
@@ -2551,6 +2530,73 @@ ${context.crawledText}
       state: hasState ? "Available" : "Not Available",
       city: hasCity ? "Available" : "Not Available"
     };
+  }
+
+  function getUsNonCityPlaceType(rawAddress, countryName) {
+    if (!USNonCityPlaceTypes || !StateNormalizer || !StateNormalizer.US_STATES ||
+      !/^(?:united states of america|united states|usa|us)$/i.test(String(countryName || "").trim())) {
+      return "";
+    }
+
+    const address = String(rawAddress || "");
+    const stateName = StateNormalizer.extractStateFromAddress(address, "United States Of America");
+    const stateEntry = Object.entries(StateNormalizer.US_STATES)
+      .find(([, name]) => name.toLowerCase() === String(stateName || "").toLowerCase());
+    if (!stateEntry) return "";
+    const [stateCode, fullStateName] = stateEntry;
+    const parts = address.split(",").map(part => part.trim()).filter(Boolean);
+    const fullStatePattern = fullStateName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const stateIndex = parts.findIndex(part => {
+      const cleanPart = part.replace(/\b\d{5}(?:-\d{4})?\b/g, "").trim();
+      return new RegExp(`(?:^|\\s)(?:${fullStatePattern}|${stateCode})(?:\\s|$)`, "i").test(cleanPart);
+    });
+
+    let locality = stateIndex > 0 ? parts[stateIndex - 1] : "";
+    if (!locality && stateIndex >= 0) {
+      locality = parts[stateIndex]
+        .replace(new RegExp(`\\b${fullStatePattern}\\b`, "i"), "")
+        .replace(new RegExp(`\\b${stateCode}\\b`, "i"), "")
+        .replace(/\b\d{5}(?:-\d{4})?\b/g, "")
+        .trim();
+    }
+    return USNonCityPlaceTypes[`${stateCode}|${String(locality || "").toLowerCase()}`] || "";
+  }
+
+  function ukNation(address, sourceText = "") {
+    let rawAddress = String(address || "");
+    const source = String(sourceText || "");
+    const addressWords = rawAddress.match(/[A-Za-z]{4,}/g) || [];
+    for (const word of addressWords) {
+      if (/^(?:street|road|avenue|boulevard|drive|lane|court|place|parkway|highway|unit|building|suite)$/i.test(word)) continue;
+      const locationIndex = source.toLowerCase().indexOf(word.toLowerCase());
+      if (locationIndex < 0) continue;
+      const addressContext = source.slice(locationIndex, locationIndex + 180);
+      if (/\b(?:GIR\s?0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2})\b/i.test(addressContext)) {
+        rawAddress = `${rawAddress}\n${addressContext}`;
+        break;
+      }
+    }
+    const cleanedAddress = rawAddress
+      .replace(/\bNew\s+South\s+Wales\b/gi, "")
+      .replace(/\b(?:Prince\s+of\s+Wales|(?:Wales|Scotland|England)\s+(?:Road|Street|Lane|Avenue|Drive))\b/gi, "");
+    const namedNation = cleanedAddress.match(/\b(?:Northern\s+Ireland|England|Scotland|Wales)\b/i);
+    if (namedNation) {
+      return namedNation[0].replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    const postcode = cleanedAddress.match(/\b(BT|AB|DD|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE|CF|LD|LL|NP|SA)\d[A-Z0-9]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2}\b/i);
+    if (postcode) {
+      if (/^BT/i.test(postcode[1])) return "Northern Ireland";
+      if (/^(?:AB|DD|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE)$/i.test(postcode[1])) return "Scotland";
+      if (/^(?:CF|LD|LL|NP|SA)$/i.test(postcode[1])) return "Wales";
+      return "England";
+    }
+
+    if (/\b(?:Belfast|Derry|Londonderry|Lisburn|Newry)\b/i.test(cleanedAddress)) return "Northern Ireland";
+    if (/\b(?:Aberdeen|Dundee|Edinburgh|Glasgow|Inverness|Stirling)\b/i.test(cleanedAddress)) return "Scotland";
+    if (/\b(?:Bangor|Barry|Bridgend|Caerphilly|Cardiff|Llanelli|Neath|Newport|Port\s+Talbot|Swansea|Wrexham)\b/i.test(cleanedAddress)) return "Wales";
+    if (/\b(?:Birmingham|Bristol|Cambridge|Leeds|Liverpool|London|Manchester|Newcastle|Norwich|Nottingham|Oxford|Plymouth|Sheffield|Southampton)\b/i.test(cleanedAddress)) return "England";
+    return "United Kingdom";
   }
 
   /**
@@ -3024,48 +3070,7 @@ ${context.crawledText}
     let origin = urlObj.origin;
     const hostname = urlObj.hostname;
 
-    // Pre-API Country Check: reject explicit unsupported country-code TLDs (e.g. .kr, .jp, .de) before fetching subpages or calling Gemini
-    const preApiCountry = detectCountryFromHostname(hostname, { strictCcTldOnly: true });
-    if (preApiCountry && !isAllowedCountry(preApiCountry)) {
-      const reason = `Unsupported Country: "${preApiCountry}" is not in the allowed countries list.`;
-      return {
-        success: false,
-        websiteStatus: "Not Working",
-        nonWorkingReason: reason,
-        redirectDetected: statusResult.redirectDetected,
-        redirectType: statusResult.redirectType,
-        originalUrl: statusResult.originalUrl,
-        finalUrl: statusResult.finalUrl,
-        originalDomain: statusResult.originalDomain,
-        finalDomain: statusResult.finalDomain,
-        redirectChain: statusResult.redirectChain,
-        httpStatus: statusResult.httpStatus,
-        isEligibleForExtraction: false,
-        manualReviewRequired: false,
-        data: {
-          websiteStatus: "Not Working",
-          notWorkingReason: reason,
-          websiteName: targetUrl,
-          businessType: "",
-          companyProfile: "",
-          companyName: "",
-          countryName: "",
-          companyAddress: "",
-          state: "",
-          city: "",
-          emailId: "",
-          secondaryEmailId: "",
-          phoneNumber: "",
-          numberOfProducts: "",
-          productImages: "",
-          numberOfProductDescriptions: ""
-        },
-        meta: {
-          isExtractionSkipped: true,
-          reason
-        }
-      };
-    }
+    // All countries are allowed (no pre-API ccTLD country restriction).
 
     let mainHtml = statusResult.finalHtml;
     if (!mainHtml) {
@@ -3206,6 +3211,10 @@ ${context.crawledText}
     let totalProducts = mainContacts.productCount;
     let totalImages = mainContacts.imgCount;
     let totalDescriptions = mainContacts.descCount;
+    const mainPageIsProduct = /^\/products?(?:\/|$)/i.test(urlObj.pathname);
+    let productPageProducts = mainPageIsProduct ? mainContacts.productCount : 0;
+    let productPageImages = mainPageIsProduct ? mainContacts.imgCount : 0;
+    let productPageDescriptions = mainPageIsProduct ? mainContacts.descCount : 0;
     const allProductImageUrls = new Set();
     const addProductImgUrls = (urls, baseUrl) => {
       for (const u of (urls || [])) {
@@ -3295,6 +3304,11 @@ ${context.crawledText}
         totalProducts = Math.max(totalProducts, res.subContacts.productCount);
         totalImages = Math.max(totalImages, res.subContacts.imgCount);
         totalDescriptions = Math.max(totalDescriptions, res.subContacts.descCount);
+        if (res.page.category === "product") {
+          productPageProducts = Math.max(productPageProducts, res.subContacts.productCount);
+          productPageImages = Math.max(productPageImages, res.subContacts.imgCount);
+          productPageDescriptions = Math.max(productPageDescriptions, res.subContacts.descCount);
+        }
       }
     }
 
@@ -3848,7 +3862,7 @@ ${context.crawledText}
     const userPrompt = buildUserPrompt(context);
 
     const TERMINAL_LEGAL_SUFFIX_RE = /\b(?:Limited|Incorporated|Corporation|Proprietary|Berhad|Haftung|Aktiengesellschaft|Anonyme|Simplifiée|Limitée|Azioni|Limitata|Limitada|Vennootschap|Kaisha|Partnership|Ltd\.?|Inc\.?|Corp\.?|LLC|LLP|PLC|GmbH|Pvt\.?\s*Ltd\.?|Pte\.?\s*Ltd\.?|Pty\.?\s*Ltd\.?|Sdn\.?\s*Bhd\.?|S\.?p\.?A\.?|S\.?r\.?l\.?|B\.?V\.?|N\.?V\.?|K\.?K\.?|Ltda\.?|Lda\.?)\s*$/i;
-    const LEGAL_SUFFIX_CAPTURE_GROUP = `(?:Co\\.?\\s*,?\\s*Ltd\\.?|(?:\\(\\s*Pty\\.?\\s*\\)|Pty\\.?)\\s*Ltd\\.?|Pvt\\.?\\s*Ltd\\.?|Pte\\.?\\s*Ltd\\.?|Sdn\\.?\\s*Bhd\\.?|Ltd\\.?|Limited|Inc\\.?|Incorporated|Corp\\.?|Corporation|P\\.?L\\.?L\\.?C\\.?|L\\.?L\\.?C\\.?|L\\.?L\\.?P\\.?|P\\.?L\\.?C\\.?|GmbH|S\\.?p\\.?A\\.?|S\\.?r\\.?l\\.?|B\\.?V\\.?|N\\.?V\\.?|K\\.?K\\.?|Ltda\\.?|Lda\\.?)`;
+    const LEGAL_SUFFIX_CAPTURE_GROUP = `(?:Company\\s*,?\\s*Limited|Company|(?:\\(\\s*Pty\\.?\\s*\\)|Pty\\.?)\\s*Ltd\\.?|Pvt\\.?\\s*Ltd\\.?|Pte\\.?\\s*Ltd\\.?|Sdn\\.?\\s*Bhd\\.?|Co\\.?\\s*,?\\s*Ltd\\.?|Ltd\\.?|Limited|Inc\\.?|Incorporated|Corp\\.?|Corporation|P\\.?L\\.?L\\.?C\\.?|L\\.?L\\.?C\\.?|L\\.?L\\.?P\\.?|P\\.?L\\.?C\\.?|GmbH|S\\.?p\\.?A\\.?|S\\.?r\\.?l\\.?|B\\.?V\\.?|N\\.?V\\.?|K\\.?K\\.?|Ltda\\.?|Lda\\.?)`;
 
     function recoverFullCompanyName(rawName, sources = {}) {
       const base = String(rawName || "").trim();
@@ -3857,109 +3871,56 @@ ${context.crawledText}
       }
 
       const hasTerminalSuffix = TERMINAL_LEGAL_SUFFIX_RE.test(base);
-      const searchText = [sources.footerText || "", sources.crawledText || ""].filter(Boolean).join("\n");
+      const stem = (hasTerminalSuffix
+        ? base.replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "")
+        : base.replace(/\s+(?:Co\.?|Company|Pty\.?|Pvt\.?|Pte\.?|Sdn\.?)$/i, "")
+      ).trim();
+      if (stem.length < 2) return base;
 
-      // If base already has a legal suffix, still check if crawledText/JSON-LD has a fuller version
-      // with additional corporate/industry middle words (e.g. "Changshu Sitong Electric Heating Co. Ltd" -> "Changshu Sitong Electric Heating Equipment Co.Ltd").
-      if (hasTerminalSuffix) {
-        const corePrefix = base
-          .replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "")
-          .trim();
-        const coreWords = corePrefix.split(/\s+/).filter(Boolean);
-        if (coreWords.length >= 2 && corePrefix.length >= 8) {
-          const coreLower = corePrefix.toLowerCase();
-          const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
-          for (const node of jsonLdList) {
-            const cand = String(node?.name || "").trim();
-            if (
-              cand &&
-              cand.length <= 120 &&
-              cand.length > base.length + 2 &&
-              cand.toLowerCase().startsWith(coreLower) &&
-              TERMINAL_LEGAL_SUFFIX_RE.test(cand)
-            ) {
-              return cand;
-            }
-          }
-          if (searchText) {
-            const escapedCore = corePrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-            const middleWord = `(?:\\s*\\([^)]{1,30}\\)|\\s+(?!Co\\.?\\b|Company\\b|Ltd\\.?\\b|Limited\\b|Inc\\.?\\b|Corp\\.?\\b|LLC\\b|LLP\\b|PLC\\b|Pvt\\.?\\b|Pty\\.?\\b|Pte\\.?\\b)(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{1,24}))`;
-            const fullerRe = new RegExp(`\\b(${escapedCore}${middleWord}{1,3}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
-            let bestCandidate = "";
-            let fm;
-            while ((fm = fullerRe.exec(searchText)) !== null) {
-              const candidate = fm[1].replace(/\s+/g, " ").trim();
-              const middlePart = candidate.slice(corePrefix.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
-              const hasProseStopword = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located)\b/i.test(middlePart);
-              if (!hasProseStopword && candidate.length <= 120 && middlePart.trim().length > 0 && candidate.length > bestCandidate.length) {
-                bestCandidate = candidate;
-              }
-            }
-            if (bestCandidate) {
-              return bestCandidate;
-            }
-          }
+      const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+      const middleToken = `(?:,\\s*|\\s*\\([^)]{1,30}\\)|\\s+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
+      const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
+      const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located)\b/i;
+      const validCandidate = candidate => {
+        const name = String(candidate || "").replace(/\s+/g, " ").trim();
+        if (!name || name.length > 120 || (!hasTerminalSuffix && name.length <= base.length) ||
+          !name.toLowerCase().startsWith(stem.toLowerCase()) ||
+          !TERMINAL_LEGAL_SUFFIX_RE.test(name) || /[@]|https?:\/\//i.test(name)) {
+          return "";
         }
-        return base;
+        const candidateCore = name.replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "").trim();
+        if (hasTerminalSuffix && candidateCore.length <= stem.length) return "";
+        const middlePart = name.slice(stem.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
+        return stopwordRe.test(middlePart) ? "" : name;
+      };
+      const findFirstTextMatch = text => {
+        const matcher = new RegExp(fullNameRe.source, fullNameRe.flags);
+        let match;
+        while ((match = matcher.exec(String(text || ""))) !== null) {
+          const valid = validCandidate(match[1]);
+          if (valid) return valid;
+        }
+        return "";
+      };
+
+      const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,120})/gi;
+      let copyrightMatch;
+      while ((copyrightMatch = copyrightRe.exec(String(sources.footerText || ""))) !== null) {
+        const line = copyrightMatch[1]
+          .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+          .replace(/\s*[-–—|•].*$/, "")
+          .trim();
+        const valid = validCandidate(line) || findFirstTextMatch(line);
+        if (valid) return valid;
       }
 
-      const stem = base.replace(/\s+(?:Co\.?|Company|Pty\.?|Pvt\.?|Pte\.?|Sdn\.?)$/i, "").trim();
-      if (stem.length < 2) return base;
-      const stemLower = stem.toLowerCase();
-      const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-
-      // 1. Check JSON-LD Organization/Business legalName/name first
       const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
       for (const node of jsonLdList) {
-        const cand = String(node?.name || "").trim();
-        if (
-          cand &&
-          cand.length <= 120 &&
-          cand.length > base.length &&
-          cand.toLowerCase().includes(stemLower) &&
-          TERMINAL_LEGAL_SUFFIX_RE.test(cand)
-        ) {
-          return cand;
-        }
+        const candidate = validCandidate(node?.legalName || node?.name);
+        if (candidate) return candidate;
       }
 
-      // 2. Check copyright / imprint / crawled text for "<stem> [optional corporate/country words] <legalSuffix>"
-      if (searchText) {
-        // 2a. Explicit copyright line containing stem and ending with legal suffix
-        const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/gi;
-        let cpMatch;
-        while ((cpMatch = copyrightRe.exec(searchText)) !== null) {
-          const line = cpMatch[1]
-            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
-            .replace(/\s*[-–—|•].*$/, "")
-            .trim();
-          if (
-            line &&
-            line.length >= base.length &&
-            line.length <= 100 &&
-            line.toLowerCase().includes(stemLower) &&
-            TERMINAL_LEGAL_SUFFIX_RE.test(line) &&
-            !/[@]|https?:\/\//i.test(line)
-          ) {
-            return line;
-          }
-        }
-
-        // 2b. Direct stem + up to 4 corporate/country/parenthetical middle tokens + legal suffix
-        const middleToken = `(?:,\\s*|\\s*\\([^)]{1,30}\\)|\\s+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
-        const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,4}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "i");
-        const match = searchText.match(fullNameRe);
-        if (match && match[1]) {
-          const candidate = match[1].replace(/\s+/g, " ").trim();
-          const middlePart = candidate.slice(stem.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
-          const hasProseStopword = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best)\b/i.test(middlePart);
-          if (!hasProseStopword && candidate.length <= 120 && candidate.length > base.length) {
-            return candidate;
-          }
-        }
-      }
-
-      return base;
+      return findFirstTextMatch(sources.contactText) || base;
     }
 
     function syncCompanySuffixComma(compName, sources = {}) {
@@ -4355,53 +4316,18 @@ ${context.crawledText}
           }
         }
       }
-      // UK & Wales country rule:
-      // If in website / address UK and Wales are available -> take "Wales"
-      // Else -> take "United Kingdom" only (never "England", "Scotland", or "Northern Ireland")
+      // Infer the UK constituent country from the physical address only.
       if (context && context.crawledText) {
         const rawAddrForUk = String(aiResult.data.companyAddress || "");
-        const contactUkText = contactPages.map(p => p.textSnippet || "").join("\n");
-        const footerUkText = contactPages.map(p => p.footerText || "").join("\n") + "\n" + (mainFooter || "");
-        const mapUkText = [
-          ...contactPages.flatMap(p => p.mapAddresses || []),
-          ...(mainMapAddresses || [])
-        ].join("\n");
-        const fbUkText = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).join("\n");
         let cleanHostnameForUk = "";
         try { cleanHostnameForUk = new URL(cleanUrl).hostname; } catch (_) {}
         const cLow = String(aiResult.data.countryName || "").trim().toLowerCase();
-        const hasExplicitUkCountry = /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow);
         const hasUkDomain = /\.(?:co|org|gov|ac|ltd|plc|me|net)\.uk\b|\.wales\b|\.cymru\b|\.uk\b/i.test(cleanHostnameForUk);
-        const hasUkInHqAddr = /\b(?:United\s+Kingdom|Great\s+Britain|England|Scotland|Northern\s+Ireland|(?<!\bNew\s+South\s+)Wales)\b/i.test(rawAddrForUk) ||
-          /\b[A-Z]{1,2}\d[A-Z0-9]?\s+\d[A-Z]{2}\b/.test(rawAddrForUk);
-        const isUkFamily = hasExplicitUkCountry || hasUkDomain ||
-          ((!cLow || cLow === "not available") && hasUkInHqAddr);
+        const isUkFamily = hasUkDomain ||
+          /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow);
 
         if (isUkFamily) {
-          // Check if Wales is available in the physical address / contact / map / footer / social
-          // (exclude Australian "New South Wales", legal registration boilerplate like "Registered in England and Wales", and street names like "Wales Road")
-          const checkWalesInAddress = (txt) => {
-            if (!txt) return false;
-            const stripped = String(txt)
-              .replace(/\bNew\s+South\s+Wales\b/gi, "")
-              .replace(/\bRegistered\s+in\s+(?:England\s+and\s+)?Wales\b/gi, "")
-              .replace(/\bPrince\s+of\s+Wales\b/gi, "")
-              .replace(/\bWales\s+(?:Road|Rd|Street|St|Avenue|Ave|Drive|Dr|Lane|Ln|Way|Court|Ct|Parkway|Pkwy|Close|Crescent|Walk|Place)\b/gi, "");
-            return /\b(?:(?:South|North|Mid|West)\s+)?Wales\b/i.test(stripped);
-          };
-
-          const hasWalesInAddress = checkWalesInAddress(rawAddrForUk) ||
-            checkWalesInAddress(contactUkText) ||
-            checkWalesInAddress(footerUkText) ||
-            checkWalesInAddress(mapUkText) ||
-            checkWalesInAddress(fbUkText) ||
-            checkWalesInAddress(context.crawledText);
-
-          if (hasWalesInAddress) {
-            aiResult.data.countryName = "Wales";
-          } else {
-            aiResult.data.countryName = "United Kingdom";
-          }
+          aiResult.data.countryName = ukNation(rawAddrForUk, context.crawledText);
         }
       }
       if (aiResult.data.companyName && aiResult.data.companyName !== "Not Available") {
@@ -4411,7 +4337,8 @@ ${context.crawledText}
         compNameClean = recoverFullCompanyName(compNameClean, {
           crawledText: context?.crawledText || "",
           footerText: mainFooter || "",
-          jsonLd: mainMeta?.jsonLd || []
+          jsonLd: mainMeta?.jsonLd || [],
+          contactText: contactPages.map(page => page.fullText || page.textSnippet || "").join("\n")
         });
         if (CompanyNormalizer && CompanyNormalizer.normalizeCompanyName) {
           compNameClean = CompanyNormalizer.normalizeCompanyName(compNameClean);
@@ -5639,6 +5566,14 @@ ${context.crawledText}
           }
         }
       }
+      const censusAddress = aiResult.data.companyAddress || rawPreCleanAddr;
+      const censusPlaceType = getUsNonCityPlaceType(censusAddress, aiResult.data.countryName) ||
+        getUsNonCityPlaceType(rawPreCleanAddr, aiResult.data.countryName);
+      if (censusPlaceType) {
+        aiResult.data.city = "Not Available";
+        const locality = String(aiResult.data.companyAddress || "").split(",").map(part => part.trim()).filter(Boolean).slice(-2, -1)[0] || "";
+        aiCityReason = `${locality} (${censusPlaceType === "cdp" ? "CDP" : censusPlaceType})`;
+      }
       if (String(aiResult.data.websiteStatus || "").trim().toLowerCase() === "working") {
         // Final phone sanitization pass with finalized countryName (strips country codes & rejects toll-free numbers)
         if (gemini && gemini.sanitizePhoneNumber) {
@@ -5689,9 +5624,9 @@ ${context.crawledText}
           aiResult.data.secondaryEmailId = secLower;
         }
 
-        aiResult.data.numberOfProducts = "3";
-        aiResult.data.productImages = "3";
-        aiResult.data.numberOfProductDescriptions = "3";
+        aiResult.data.numberOfProducts = String(Math.min(3, Math.max(0, productPageProducts)));
+        aiResult.data.productImages = String(Math.min(3, Math.max(0, productPageImages)));
+        aiResult.data.numberOfProductDescriptions = String(Math.min(3, Math.max(0, productPageDescriptions)));
       }
     }
 
@@ -6095,6 +6030,8 @@ ${context.crawledText}
     buildUserPrompt,
     normalizeAddress: (raw, opts = {}) => (AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(raw, opts) : raw),
     classifyStateAndCityFromAddress,
+    getUsNonCityPlaceType,
+    ukNation,
     cleanAddressCountryAndPostal,
     needsLeadingUnitOrNumberCheck,
     completeLeadingUnitOrNumberFromTexts,

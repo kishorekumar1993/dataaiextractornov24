@@ -65,7 +65,7 @@ test("UK & Wales: Address with Wales and UK available -> countryName is 'Wales'"
   assert.ok(!res.data.companyAddress.endsWith("South"), "South should not be left trailing in companyAddress");
 });
 
-test("UK & Wales: Address with UK only (England) -> countryName is 'United Kingdom' (UK only)", async () => {
+test("UK country: Address locality and postcode identify England", async () => {
   const html = `<html><body>
     <h1>London Engineering Ltd</h1>
     <p>12 High Street, Birmingham, West Midlands, B1 1AA, UK</p>
@@ -92,7 +92,7 @@ test("UK & Wales: Address with UK only (England) -> countryName is 'United Kingd
     })
   });
 
-  assert.strictEqual(res.data.countryName, "United Kingdom", "When Wales is not available, must use United Kingdom (UK only)");
+  assert.strictEqual(res.data.countryName, "England", "The physical address locality and postcode identify England");
 });
 
 test("UK & Wales: Boilerplate 'Registered in England and Wales' does NOT trigger Wales", async () => {
@@ -123,7 +123,7 @@ test("UK & Wales: Boilerplate 'Registered in England and Wales' does NOT trigger
     })
   });
 
-  assert.strictEqual(res.data.countryName, "United Kingdom", "Boilerplate 'Registered in England and Wales' should not mark country as Wales");
+  assert.strictEqual(res.data.countryName, "England", "The physical address identifies England; unrelated registration text is ignored");
 });
 
 test("UK & Wales: Australian 'New South Wales' does NOT trigger Wales", async () => {
@@ -154,4 +154,18 @@ test("UK & Wales: Australian 'New South Wales' does NOT trigger Wales", async ()
   });
 
   assert.strictEqual(res.data.countryName, "Australia", "New South Wales in Australia must remain Australia");
+});
+
+test("UK constituent country is inferred only from the physical address", () => {
+  assert.strictEqual(CrawlerEngine.ukNation("Unit 4, Edinburgh, EH1 1AA"), "Scotland");
+  assert.strictEqual(CrawlerEngine.ukNation("Unit 4, Belfast, BT1 1AA"), "Northern Ireland");
+  assert.strictEqual(CrawlerEngine.ukNation("Unit 4, Cardiff, CF10 1AA"), "Wales");
+  assert.strictEqual(CrawlerEngine.ukNation("Lower Monk Street Abergavenny", "Abergavenny NP7 5LU Wales, UK"), "Wales");
+  assert.strictEqual(CrawlerEngine.ukNation("12 Industrial Road, UK"), "United Kingdom");
+});
+
+test("Gemini country normalization preserves UK constituent nations", () => {
+  assert.strictEqual(GeminiClient.normalizeCountryName("england"), "England");
+  assert.strictEqual(GeminiClient.normalizeCountryName("scotland"), "Scotland");
+  assert.strictEqual(GeminiClient.normalizeCountryName("northern ireland"), "Northern Ireland");
 });

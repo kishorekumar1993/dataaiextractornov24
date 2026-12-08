@@ -522,6 +522,7 @@ async function runPortalTests() {
     assert(prompt.includes('NEVER expand or replace "@" with "at"'), "Prompt must prohibit expanding @ into at");
     assert(prompt.includes('DO NOT remove internal hyphens "-"'), "Prompt must protect hyphens and slashes");
     assert(prompt.includes('Special characters, hyphens, slashes, ampersands ("&")'), "Address prompt must preserve special characters");
+    assert(prompt.includes("If the address is split across lines, join the parts with ', '."), "Prompt must join multiline address parts with commas");
   });
 
   // Test 9: Universal Country Capital & State/City Rule in AI Prompt

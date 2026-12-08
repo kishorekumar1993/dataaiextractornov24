@@ -60,6 +60,13 @@ test("USA: Hamlet qualifier marks City Not Available even with State", () => {
   });
 });
 
+test("USA: Census Gazetteer borough, village, and CDP place types are available", () => {
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Charleroi, Pennsylvania", "United States Of America"), "borough");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Arden, Delaware", "United States Of America"), "village");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Abanda, Alabama", "United States Of America"), "cdp");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Austin, Texas", "United States Of America"), "");
+});
+
 // 2. India States & Cities
 test("India: Major city and state (Chennai, Tamil Nadu)", () => {
   assert.deepStrictEqual(classify("100 Main Street, Chennai, Tamil Nadu", "India"), {
