@@ -184,6 +184,16 @@ test("Inline JS map markers: extracts HQ address, email, and non-fax phone from 
 });
 
 test("Secondary email check: rejects privacy/noreply/external noise and prefers same-domain corporate secondary email", () => {
+  const extracted = CrawlerEngine.extractContactsAndProducts(
+    "Sales: sales [at] bpw [dot] co [dot] uk\nSupport: support&commat;bpw&period;co.uk",
+    ""
+  );
+  assert.deepStrictEqual(extracted.emails.sort(), ["sales@bpw.co.uk", "support@bpw.co.uk"]);
+  assert.strictEqual(
+    CrawlerEngine.selectBestSecondaryEmail(extracted.emails, "sales@bpw.co.uk", "www.bpw.co.uk"),
+    "support@bpw.co.uk"
+  );
+
   const contactSet = new Set(["info@bpw.co.uk", "training@bpw.co.uk", "privacy@bpw.co.uk"]);
   const candidates = [
     "info@bpw.co.uk",

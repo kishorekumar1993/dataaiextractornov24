@@ -2090,14 +2090,29 @@ const CrawlerEngine = (() => {
     return true;
   }
 
+  function normalizeObfuscatedEmailText(value) {
+    return String(value || "")
+      .replace(/&commat;|&#0*64;|&#x0*40;/gi, "@")
+      .replace(/&period;|&#0*46;|&#x0*2e;/gi, ".")
+      .replace(/\s*(?:\[at\]|\(at\)|\{at\})\s*/gi, "@")
+      .replace(/\s*(?:\[dot\]|\(dot\)|\{dot\})\s*/gi, ".")
+      .replace(/([a-z0-9._%+-]+)\s+at\s+([a-z0-9.-]+\.[a-z]{2,})/gi, "$1@$2")
+      .replace(/([a-z0-9-]+)\s+dot\s+([a-z0-9-]+)/gi, "$1.$2")
+      .replace(/\s*@\s*/g, "@")
+      .replace(/\s*\.\s*/g, ".");
+  }
+
   function extractContactsAndProducts(text, html) {
     const cleanEmailToken = (e) => String(e || "").replace(/^(?:%20|%09|%0a|%0d|[\s\u00A0])+|(?:%20|%09|%0a|%0d|[\s\u00A0])+$/gi, "").toLowerCase();
-    const emailSet = new Set((text.match(EMAIL_REGEX) || []).map(cleanEmailToken).filter(isValidCompanyEmail));
-    // Also catch [at] / (at) obfuscated emails in text
-    const obfuscatedMatches = text.match(/\b[a-zA-Z0-9._%+-]+\s*(?:\[at\]|\(at\))\s*[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/gi) || [];
-    for (const om of obfuscatedMatches) {
-      const norm = om.replace(/\s*(?:\[at\]|\(at\))\s*/i, "@").trim().toLowerCase();
-      if (isValidCompanyEmail(norm)) emailSet.add(norm);
+    const emailSet = new Set();
+    const emailSources = [text];
+    if (html) emailSources.push(html.replace(HTML_TAG_REGEX, " "));
+    for (const source of emailSources) {
+      const normalizedSource = normalizeObfuscatedEmailText(source);
+      (normalizedSource.match(EMAIL_REGEX) || [])
+        .map(cleanEmailToken)
+        .filter(isValidCompanyEmail)
+        .forEach(email => emailSet.add(email));
     }
     if (html) {
       const mailtoRegex = /href=["']mailto:([^"'?#]+)/gi;
@@ -2297,15 +2312,11 @@ const CrawlerEngine = (() => {
   /**
    * Selects the best verified secondary business email distinct from the primary email.
    * Rejects compliance/system prefixes (privacy, dpo, noreply, careers, webmaster, etc.)
-   * and prefers same-domain emails over external/personal webmail addresses.
+   * and accepts external-domain addresses only when corroborated on the contact page.
    */
   function selectBestSecondaryEmail(emails, primaryEmail = "", siteHostname = "", contactEmails = new Set()) {
     const primaryLower = String(primaryEmail || "").replace(/[\s\u00A0]+/g, "").toLowerCase();
     const ranked = rankEmailsByEvidence(emails || [], siteHostname, contactEmails);
-    const personalDomains = new Set([
-      "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "icloud.com",
-      "live.com", "msn.com", "protonmail.com", "rediffmail.com", "163.com", "126.com", "qq.com"
-    ]);
     const candidates = ranked.filter(em => {
       if (!em || em === primaryLower) return false;
       const [local = ""] = em.split("@");
@@ -2325,8 +2336,7 @@ const CrawlerEngine = (() => {
     const contactVerified = candidates.find(em => contactEmails && contactEmails.has(em));
     if (contactVerified) return contactVerified;
 
-    // 3. Otherwise return the highest-ranked valid business/contact email from any crawled page, PDF, or linked social profile
-    return candidates[0];
+    return "";
   }
 
   /**
@@ -5605,6 +5615,7 @@ ${context.crawledText}
         const primaryLower = String(aiResult.data.emailId || "").replace(/[\s\u00A0]+/g, "").toLowerCase();
         const secLower = curSecondary.toLowerCase();
         const [secLocal = "", secDom = ""] = secLower.split("@");
+        const secIsSameDomain = Boolean(secDom && hostname && areSameRegisteredDomain(secDom, hostname));
         const secInDetected = validDetectedEmails.includes(secLower);
         const secInCrawledText = Boolean(secLower && context && typeof context.crawledText === "string" && context.crawledText.toLowerCase().includes(secLower));
         const secIsValidBusiness = Boolean(
@@ -5613,10 +5624,10 @@ ${context.crawledText}
           secLower !== primaryLower &&
           isValidCompanyEmail(secLower) &&
           !NON_CONTACT_SECONDARY_PREFIXES.test(secLocal) &&
+          (secIsSameDomain || contactEmailSet.has(secLower)) &&
           (secInDetected || secInCrawledText || validDetectedEmails.length === 0)
         );
         const bestSecondary = selectBestSecondaryEmail(validDetectedEmails, primaryLower, hostname, contactEmailSet);
-        const secIsSameDomain = Boolean(secDom && hostname && areSameRegisteredDomain(secDom, hostname));
         const bestIsSameDomain = Boolean(bestSecondary && hostname && areSameRegisteredDomain(bestSecondary.split("@")[1] || "", hostname));
         if (!secIsValidBusiness || (!secIsSameDomain && bestIsSameDomain)) {
           aiResult.data.secondaryEmailId = bestSecondary || "";
