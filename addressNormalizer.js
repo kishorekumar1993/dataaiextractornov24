@@ -154,16 +154,16 @@ const AddressNormalizer = (() => {
         if (/^[a-zA-Z]$/.test(p)) return p.toUpperCase();
         if (ROMAN_NUMERALS.has(p.toUpperCase())) return p.toUpperCase();
         if (/^\d+$/.test(p)) return p;
-        if (/^\d+(?:st|nd|rd|th)$/i.test(p)) return p.toLowerCase();
+        if (/^\d+(?:st|nd|rd|th)$/i.test(p)) return p.replace(/[a-zA-Z]+$/, s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
         if (/^\d+[A-Za-z]+$/.test(p)) return p.toUpperCase();
         if (/^[A-Z0-9]+$/.test(p) && p.length <= 4) return p.toUpperCase();
         return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
       }).join("-");
     }
 
-    // Ordinals (e.g. "1st", "2nd", "3rd", "4th", "87th") -> keep lowercase suffix
+    // Ordinals (e.g. "1st" -> "1St", "2nd" -> "2Nd", "3rd" -> "3Rd", "4th" -> "4Th", "87th" -> "87Th")
     if (/^\d+(?:st|nd|rd|th)$/i.test(token)) {
-      return token.toLowerCase();
+      return token.replace(/[a-zA-Z]+$/, s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
     }
 
     // Alphanumeric house/unit numbers starting with digits (e.g. "125A", "12B", "100AB")
@@ -176,8 +176,8 @@ const AddressNormalizer = (() => {
       return token.toUpperCase();
     }
 
-    // If alphanumeric starting with letter followed by number (e.g. "N173", "W21640", "Unit8", "#8")
-    if (/^[A-Za-z]\d+$/.test(token)) {
+    // If alphanumeric starting with letter(s) and containing digits (e.g. "N173", "W21640", "unit8" -> "Unit8", "a1b" -> "A1b")
+    if (/^[A-Za-z]+\d+[A-Za-z0-9]*$/.test(token)) {
       return token.charAt(0).toUpperCase() + token.slice(1);
     }
     if (/^#[A-Za-z0-9]+$/.test(token)) {
@@ -386,11 +386,16 @@ const AddressNormalizer = (() => {
     // Remove trailing unwanted punctuation at the end of the entire address
     addr = addr.replace(/,\s*,/g, ",").replace(/[,;.\-:]+$/, "").trim();
 
-    // Separate missing space after thoroughfare words/abbreviations like "Jl.KM" -> "Jl KM", "Ln.15" -> "Ln 15", "LN15" -> "LN 15", "RoadNei" -> "Road Nei", "Number.2" -> "Number 2"
-    addr = addr.replace(/\b(jalan|jln?|road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|lane|ln|court|ct|place|pl)\.(?=[A-Za-z0-9])/gi, "$1 ");
-    addr = addr.replace(/\b(lane|ln|alley|aly|sec|section)(\d+)\b/gi, "$1 $2");
-    addr = addr.replace(/\b(ste|apt|rm|fl|flr|bldg|blk|sec|dist)\.(?=[A-Za-z0-9])/gi, "$1 ");
-    addr = addr.replace(/\b(Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|District|Section)(?=[A-Z][a-z])/g, "$1 ");
+    // Expand thoroughfare/unit abbreviations attached to numbers/dots WITHOUT inserting artificial spaces
+    // (e.g. "Ln.15" -> "Lane15", "LN15" -> "Lane15", "Ste.5" -> "Suite5", while "Ln. 15" -> "Lane 15")
+    const attachedAbbrMap = {
+      rd: "Road", st: "Street", ave: "Avenue", blvd: "Boulevard", dr: "Drive",
+      ln: "Lane", lane: "Lane", ct: "Court", pl: "Place", aly: "Alley", alley: "Alley",
+      ste: "Suite", apt: "Apartment", rm: "Room", bldg: "Building", blk: "Block",
+      sec: "Section", section: "Section", dist: "District"
+    };
+    addr = addr.replace(/\b(rd|st|ave|blvd|dr|ln|ct|pl|ste|apt|rm|bldg|blk|sec|dist)\.(?=\d)/gi, (_, a) => attachedAbbrMap[a.toLowerCase()] || a);
+    addr = addr.replace(/\b(lane|ln|alley|aly|sec|section)(\d+)\b/gi, (_, a, d) => `${attachedAbbrMap[a.toLowerCase()] || a}${d}`);
     addr = addr.replace(/\b(number)\.(\s*)(?=\d)/gi, (_, w, sp) => `${w}${sp ? " " : ""}`);
     addr = addr.replace(/\b(number\s*\d+)\.(?=\s|,|$)/gi, "$1");
     // Expand "Km" / "Km." -> "Kilometer" only when immediately followed by a number (e.g. "Km 606" -> "Kilometer 606")

@@ -77,7 +77,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "Number46, 23rd Road, Taichung Industrial District, Taichung City");
+    assert.strictEqual(res.data.companyAddress, "Number46, 23Rd Road, Taichung Industrial District, Taichung City");
     assert.strictEqual(res.data.state, "Not Available");
     assert.strictEqual(res.data.city, "Available");
   });
@@ -146,7 +146,7 @@ async function runTests() {
     });
     assert(!/[\u4e00-\u9fff]/.test(res.data.companyAddress), `Must not contain CJK: ${res.data.companyAddress}`);
     assert(!/ANSON/i.test(res.data.companyAddress), `Must not contain company fragment: ${res.data.companyAddress}`);
-    assert(res.data.companyAddress.includes("Number 2, Wugong 2nd Road"), `Got: ${res.data.companyAddress}`);
+    assert(res.data.companyAddress.includes("Number 2, Wugong 2Nd Road"), `Got: ${res.data.companyAddress}`);
   });
 
   // 4. store-rite.com — Deduplicates ", ON, Ontario" and title-cases hyphenated company name
@@ -254,7 +254,7 @@ async function runTests() {
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "Number46, 23rd Road, Taichung Industrial District, Taichung City");
+    assert.strictEqual(res.data.companyAddress, "Number46, 23Rd Road, Taichung Industrial District, Taichung City");
   });
 
   // 8. SPA contact page renderTabFallback when static fetch returns empty shell
@@ -444,7 +444,7 @@ async function runTests() {
       })
     });
     assert.strictEqual(crawledEnContacts, true, "Must switch to English version and crawl en/contacts.html");
-    assert.strictEqual(res.data.companyAddress, "Number 12, Lane 125, Ruicheng 1st Street, Dali District, Taichung City");
+    assert.strictEqual(res.data.companyAddress, "Number 12, Lane 125, Ruicheng 1St Street, Dali District, Taichung City");
     assert.strictEqual(res.data.state, "Not Available");
     assert.strictEqual(res.data.city, "Available");
   });
@@ -1452,7 +1452,7 @@ while(x=eval(x));}hiveware_enkoder();
         numberOfProductDescriptions: "3"
       })
     });
-    assert.strictEqual(res.data.companyAddress, "1501 South 55th Court, Cicero, Illinois");
+    assert.strictEqual(res.data.companyAddress, "1501 South 55Th Court, Cicero, Illinois");
   });
 
   // 41. reelcraft.com (USA): Corroborates FB address and preserves/restores comma before Columbia City (Highway 30, Columbia City)
@@ -2206,7 +2206,7 @@ while(x=eval(x));}hiveware_enkoder();
       })
     });
     assert.strictEqual(res.data.countryName, "Taiwan");
-    assert.strictEqual(res.data.companyAddress, "Number 37, Minseng 6th Street, Kuei Jen District, Tainan City");
+    assert.strictEqual(res.data.companyAddress, "Number 37, Minseng 6Th Street, Kuei Jen District, Tainan City");
     assert.strictEqual(res.data.state, "Not Available");
     assert.strictEqual(res.data.city, "Available");
   });

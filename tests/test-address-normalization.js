@@ -42,7 +42,7 @@ test("Floor designation contextual expansion (3F -> 3Floor, 2nd Fl. -> 2nd Floor
   assert(AddressNormalizer.normalizeAddress(input1).includes("3Floor"), `Expected 3Floor, got: ${AddressNormalizer.normalizeAddress(input1)}`);
 
   const input2 = "2nd Fl. Tech Center, Innovation Way";
-  assert(AddressNormalizer.normalizeAddress(input2).includes("2nd Floor"), `Expected 2nd Floor, got: ${AddressNormalizer.normalizeAddress(input2)}`);
+  assert(AddressNormalizer.normalizeAddress(input2).includes("2Nd Floor"), `Expected 2Nd Floor, got: ${AddressNormalizer.normalizeAddress(input2)}`);
 });
 
 // 2. P.O. and Kb expansion tests
@@ -138,11 +138,11 @@ test("Preserve source commas and clean trailing clutter", () => {
 test("Strip unwanted leading Number before pure street numbers or hyphenated addresses (12900 - 87th Avenue)", () => {
   const input1 = "Number 12900 - 87th Avenue, Surrey, British Columbia";
   const normalized1 = AddressNormalizer.normalizeAddress(input1);
-  assert.strictEqual(normalized1, "12900 - 87th Avenue, Surrey, British Columbia");
+  assert.strictEqual(normalized1, "12900 - 87Th Avenue, Surrey, British Columbia");
 
   const input2 = "12900 - 87th Avenue, Surrey, BC";
   const normalized2 = AddressNormalizer.normalizeAddress(input2);
-  assert.strictEqual(normalized2, "12900 - 87th Avenue, Surrey, British Columbia");
+  assert.strictEqual(normalized2, "12900 - 87Th Avenue, Surrey, British Columbia");
 
   const inputWithExplicitNo = "No. 2, Wugong 2nd Rd, Wufeng Dist, Taichung City";
   const normalizedExplicit = AddressNormalizer.normalizeAddress(inputWithExplicitNo);
@@ -153,7 +153,7 @@ test("Strip unwanted leading Number before pure street numbers or hyphenated add
 test("Zero artificial commas inserted during normalization or postal/country removal", () => {
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("12900 - 87th Avenue Surrey BC V3W 3H9 Canada"),
-    "12900 - 87th Avenue Surrey British Columbia"
+    "12900 - 87Th Avenue Surrey British Columbia"
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("45 Main Street, Richmond, BC V6X 1A1, Canada"),

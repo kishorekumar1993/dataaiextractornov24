@@ -1109,8 +1109,8 @@
       if (code === "7") return 12; // Russia, Kazakhstan (avoid stripping local mobile prefixes)
       if (code === "65") return 10; // Singapore
       if (code === "60" || code === "64" || code === "66" || code === "353") return 10; // Malaysia, New Zealand, Thailand, Ireland
-      if (code === "27" || code === "44" || code === "61" || code === "92" || code === "852" || code === "853" || code === "886" || code === "971") return 11; // ZA, UK, AU, PK, HK, MO, TW, UAE
-      if (code === "91" || code === "86" || code === "81" || code === "49" || code === "33" || code === "254") return 12; // IN, CN, JP, DE, FR, KE
+      if (code === "27" || code === "33" || code === "44" || code === "49" || code === "61" || code === "81" || code === "92" || code === "852" || code === "853" || code === "886" || code === "971") return 11; // ZA, FR, UK, DE, AU, JP, PK, HK, MO, TW, UAE
+      if (code === "91" || code === "86" || code === "254") return 12; // IN, CN, KE
       return code.length + 8;
     };
 
@@ -1155,8 +1155,8 @@
       return "";
     }
 
-    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111), sequential placeholders, or anything still starting with 0
-    const SEQUENTIAL_PLACEHOLDERS = /^(?:1234567890?|2345678901|0123456789|12345678|23456789)$/;
+    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111, 5555555555), sequential/fictional placeholders, or anything still starting with 0
+    const SEQUENTIAL_PLACEHOLDERS = /^(?:0?1234567890?|123456789|12345678|1234567|2345678901|23456789|9876543210?|987654321|98765432|55501\d{2}|5551234567|5555555555)$/;
     if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || /^(\d)\1+$/.test(phone) || SEQUENTIAL_PLACEHOLDERS.test(phone)) {
       return "";
     }

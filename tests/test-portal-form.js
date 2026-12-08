@@ -563,7 +563,7 @@ async function runPortalTests() {
     assert(prompt.includes("North173"), "Prompt must include North173 expansion example");
     assert(prompt.includes("West21640"), "Prompt must include West21640 expansion example");
     assert(prompt.includes("1Floor"), "Prompt must include 1F -> 1Floor expansion example");
-    assert(prompt.includes("1st Floor"), "Prompt must include 1st F -> 1st Floor expansion example");
+    assert(prompt.includes("1St Floor"), "Prompt must include 1st F -> 1St Floor expansion example");
     assert(prompt.includes("pincode"), "Prompt must instruct removing pincode");
   });
 

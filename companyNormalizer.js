@@ -145,21 +145,24 @@ const CompanyNormalizer = (() => {
         return token;
       }
     }
-    // Alphanumeric with numbers (e.g. 4CPlus, 3D, B2B)
+    // Compound tokens joined by & or / without spaces (e.g. "Manufacturing&Engineering", "1a/2b")
+    if (token.length > 1 && /[&\/]/.test(token)) {
+      return token.split(/([&\/])/).map(part => (part === "&" || part === "/") ? part : titleCaseToken(part, isAllCapsSource)).join("");
+    }
+    // Hyphenated words (e.g. "Store-rite" -> "Store-Rite", "1a-2b" -> "1A-2B")
+    if (token.length > 1 && token.includes("-")) {
+      return token.split("-").map(part => part ? titleCaseToken(part, isAllCapsSource) : "").join("-");
+    }
+    // Alphanumeric with numbers (e.g. 4CPlus, 3D, B2B, a1 -> A1, 1a -> 1A, 3d -> 3D, 1st -> 1St, 2nd -> 2Nd, 4th -> 4Th)
     if (/\d/.test(token)) {
-      return token;
+      if (/^\d+(?:st|nd|rd|th)$/i.test(token)) {
+        return token.replace(/[a-zA-Z]+$/, s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
+      }
+      return token.replace(/[a-zA-Z]/, c => c.toUpperCase());
     }
     // Preserve intentional mixed-case / camelCase brand names when source is not all-caps (e.g. iTech, FlexiPack, eBay)
     if (!isAllCapsSource && /[a-z]/.test(token) && /[A-Z]/.test(token.slice(1)) && !token.includes("-") && !/[&\/]/.test(token)) {
       return token;
-    }
-    // Compound tokens joined by & or / without spaces (e.g. "Manufacturing&Engineering")
-    if (token.length > 1 && /[&\/]/.test(token)) {
-      return token.split(/([&\/])/).map(part => (part === "&" || part === "/") ? part : titleCaseToken(part, isAllCapsSource)).join("");
-    }
-    // Hyphenated words (e.g. "Store-rite" -> "Store-Rite")
-    if (token.length > 1 && token.includes("-")) {
-      return token.split("-").map(part => part ? titleCaseToken(part, isAllCapsSource) : "").join("-");
     }
     // Apostrophe names in all-caps/mixed-case (e.g. "O'CONNOR" -> "O'Connor", "D'ANGELO" -> "D'Angelo"), while keeping possessive 's lowercase
     const lowerRest = token.slice(1).toLowerCase();
@@ -230,6 +233,33 @@ const CompanyNormalizer = (() => {
 
     // Clean duplicate commas if any, without inserting artificial commas
     raw = raw.replace(/\bCompany,\s*,+\s*Limited\b/g, "Company, Limited");
+
+    // 7. Deduplicate repeated company name halves/segments and consecutive duplicate words
+    // e.g. "Acme Ltd. | Acme Ltd." or "Acme Company, Limited Acme Company, Limited" -> "Acme Company, Limited"
+    const delimParts = raw.split(/\s*[|•–—]\s*/).map(s => s.trim()).filter(Boolean);
+    if (delimParts.length >= 2 && delimParts[0].toLowerCase() === delimParts[1].toLowerCase()) {
+      raw = delimParts[0];
+    }
+    raw = raw.replace(/\b(Company,\s*Limited)\s*,?\s*\1\b/gi, "$1");
+    raw = raw.replace(/\b(Private\s+Limited|Proprietary\s+Limited|Sendirian\s+Berhad|Limited\s+Liability\s+Company|Limited\s+Liability\s+Partnership|Public\s+Limited\s+Company|Limited|Incorporated|Corporation|Company)\s*,?\s*\1\b/gi, "$1");
+    const rawWords = raw.split(" ").filter(Boolean);
+    if (rawWords.length >= 4 && rawWords.length % 2 === 0) {
+      const half = rawWords.length / 2;
+      const firstHalf = rawWords.slice(0, half).join(" ").toLowerCase().replace(/[.,]+$/, "");
+      const secondHalf = rawWords.slice(half).join(" ").toLowerCase().replace(/[.,]+$/, "");
+      if (firstHalf === secondHalf) {
+        raw = rawWords.slice(0, half).join(" ");
+      }
+    }
+    const dedupWords = [];
+    for (const rw of raw.split(" ").filter(Boolean)) {
+      const prev = dedupWords[dedupWords.length - 1];
+      if (prev && prev.toLowerCase().replace(/[.,]+$/, "") === rw.toLowerCase().replace(/[.,]+$/, "")) {
+        continue;
+      }
+      dedupWords.push(rw);
+    }
+    raw = dedupWords.join(" ");
 
     // 8. Title Case the tokens while preserving special characters
     const words = raw.split(" ");
