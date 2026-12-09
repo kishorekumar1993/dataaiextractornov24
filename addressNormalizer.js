@@ -266,12 +266,12 @@ const AddressNormalizer = (() => {
       });
     }
 
-    // 1. Clean Chinese 號 character on building numbers (e.g. "No. 2號" -> "Number 2", "No.2號" -> "Number2", "2號" -> "2")
-    addr = addr.replace(/\bNo\.(\s*)(\d+)號/gi, (_, sp, d) => `Number${sp ? " " : ""}${d}`);
+    // 1. Clean Chinese 號 character on building numbers (e.g. "No. 2號" -> "Number 2", "No.2號" -> "Number 2", "2號" -> "2")
+    addr = addr.replace(/\bNo\.(\s*)(\d+)號/gi, (_, _sp, d) => `Number ${d}`);
     addr = addr.replace(/(\d+)號/g, "$1");
 
-    // 2. Expand No. / No preserving source spacing (e.g. "No.1" -> "Number1", "No. 1" -> "Number 1", "No. 45" -> "Number 45")
-    addr = addr.replace(/\b(?:no\.|no)(\s*)(\d+)/gi, (_, sp, d) => `Number${sp ? " " : ""}${d}`);
+    // 2. Expand No. / No with space before digits (e.g. "No.1" -> "Number 1", "No.472" -> "Number 472")
+    addr = addr.replace(/\b(?:no\.|no)(\s*)(\d+)/gi, (_, _sp, d) => `Number ${d}`);
     addr = addr.replace(/\bno\.(?=\s|$)/gi, "Number");
 
     // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3...")
@@ -396,7 +396,7 @@ const AddressNormalizer = (() => {
     };
     addr = addr.replace(/\b(rd|st|ave|blvd|dr|ln|ct|pl|ste|apt|rm|bldg|blk|sec|dist)\.(?=\d)/gi, (_, a) => attachedAbbrMap[a.toLowerCase()] || a);
     addr = addr.replace(/\b(lane|ln|alley|aly|sec|section)(\d+)\b/gi, (_, a, d) => `${attachedAbbrMap[a.toLowerCase()] || a}${d}`);
-    addr = addr.replace(/\b(number)\.(\s*)(?=\d)/gi, (_, w, sp) => `${w}${sp ? " " : ""}`);
+    addr = addr.replace(/\b(number)\.(\s*)(?=\d)/gi, (_, w) => `${w} `);
     addr = addr.replace(/\b(number\s*\d+)\.(?=\s|,|$)/gi, "$1");
     // Expand "Km" / "Km." -> "Kilometer" only when immediately followed by a number (e.g. "Km 606" -> "Kilometer 606")
     addr = addr.replace(/\bkm\.?(?=\s+\d)/gi, "Kilometer");

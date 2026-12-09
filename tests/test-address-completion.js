@@ -209,7 +209,7 @@ test("crawlAndExtractUrl propagates lang query param from English switcher to co
 test("AddressNormalizer expands Ln.15, LN15, Lane15, Old Ln, and Heli St. Taiping Dist. properly", () => {
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("No.16, Ln.15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
-    "Number16, Lane15, Heli Street Taiping District, Taichung City"
+    "Number 16, Lane15, Heli Street Taiping District, Taichung City"
   );
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("No.16, LN15, Heli St.", { countryName: "Taiwan" }),

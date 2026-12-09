@@ -2646,18 +2646,20 @@ ${context.crawledText}
       return namedNation[0].replace(/\b\w/g, char => char.toUpperCase());
     }
 
-    const postcode = cleanedAddress.match(/\b(BT|AB|DD|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE|CF|LD|LL|NP|SA)\d[A-Z0-9]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2}\b/i);
+    const postcode = cleanedAddress.match(/\b(GIR\s?0AA|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2})\b/i);
     if (postcode) {
-      if (/^BT/i.test(postcode[1])) return "Northern Ireland";
-      if (/^(?:AB|DD|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE)$/i.test(postcode[1])) return "Scotland";
-      if (/^(?:CF|LD|LL|NP|SA)$/i.test(postcode[1])) return "Wales";
+      const prefix = postcode[1].replace(/^([A-Z]{1,2}).*$/i, "$1").toUpperCase();
+      if (prefix === "BT") return "Northern Ireland";
+      if (/^(?:AB|DD|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE)$/.test(prefix)) return "Scotland";
+      if (/^(?:CF|LD|LL|NP|SA)$/.test(prefix)) return "Wales";
+      if (/^(?:GY|JE|IM)$/.test(prefix)) return "United Kingdom";
       return "England";
     }
 
     if (/\b(?:Belfast|Derry|Londonderry|Lisburn|Newry)\b/i.test(cleanedAddress)) return "Northern Ireland";
     if (/\b(?:Aberdeen|Dundee|Edinburgh|Glasgow|Inverness|Stirling)\b/i.test(cleanedAddress)) return "Scotland";
     if (/\b(?:Bangor|Barry|Bridgend|Caerphilly|Cardiff|Llanelli|Neath|Newport|Port\s+Talbot|Swansea|Wrexham)\b/i.test(cleanedAddress)) return "Wales";
-    if (/\b(?:Birmingham|Bristol|Cambridge|Leeds|Liverpool|London|Manchester|Newcastle|Norwich|Nottingham|Oxford|Plymouth|Sheffield|Southampton)\b/i.test(cleanedAddress)) return "England";
+    if (/\b(?:Birmingham|Bristol|Cambridge|Leeds|Liverpool|London|Manchester|Newcastle|Norwich|Nottingham|Oxford|Plymouth|Sheffield|Southampton|Chesterfield|Halifax|Colchester|Bradford|Coventry|High\s+Wycombe|Rochdale|Huddersfield|Kettering|Bury|Ulverston|Blackburn|Derbyshire|West\s+Yorkshire|South\s+Yorkshire|North\s+Yorkshire|East\s+Yorkshire|Essex|Kent|Surrey|Sussex|Lancashire|Cumbria|Buckinghamshire|Northamptonshire|Gloucestershire|Cheshire|Hertfordshire|Berkshire|Hampshire|Devon|Cornwall|Somerset|Dorset|Norfolk|Suffolk|Lincolnshire|Leicestershire|Staffordshire|Warwickshire|Worcestershire|Shropshire|Herefordshire|Bedfordshire|Cambridgeshire|Oxfordshire|Durham|Northumberland|Merseyside|Greater\s+Manchester|Greater\s+London|West\s+Midlands|Tyne\s+and\s+Wear|Wiltshire)\b/i.test(cleanedAddress)) return "England";
     return "United Kingdom";
   }
 
@@ -4449,6 +4451,14 @@ ${context.crawledText}
       }
       if (aiResult.data.companyName && aiResult.data.companyName !== "Not Available") {
         let compNameClean = aiResult.data.companyName.trim();
+        // Reject tiny 1-2 char lowercase/fragment AI hallucinations (e.g. "ro") and recover from JSON-LD / title / domain
+        const isTinyNonAcronym = compNameClean.length < 3 && !(/^[A-Z0-9]{2}$/.test(compNameClean) && context?.crawledText && new RegExp(`\\b${compNameClean}\\b`).test(context.crawledText));
+        if (isTinyNonAcronym) {
+          const ldOrgName = mainMeta?.jsonLd?.map(n => n && n.name ? String(n.name).trim() : "").find(n => n && n.length >= 3);
+          const ogName = mainMeta?.ogSiteName ? String(mainMeta.ogSiteName).trim() : "";
+          const titleStem = mainMeta?.title ? String(mainMeta.title).split(/\s*[-|:•–—]\s*/)[0].trim() : "";
+          compNameClean = ldOrgName || (ogName.length >= 3 ? ogName : "") || (titleStem.length >= 3 ? titleStem : compNameClean);
+        }
         // Global legal suffix & full-name recovery: if AI returned a short/brand name or partial Co./Company
         // without a terminal legal suffix, recover the complete legal name from JSON-LD, copyright/footer, or crawledText.
         compNameClean = recoverFullCompanyName(compNameClean, {
@@ -4636,7 +4646,7 @@ ${context.crawledText}
           }
           cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
         }
-        // Recover P.O. Box line if it sits directly between the street segment and city segment in the same address block (e.g. "19654 Eighth Street East\nP.O. Box 1608\nSonoma, CA")
+        // Recover P.O. Box line if it sits directly between the street segment and city segment, OR immediately trails the matched address block
         if (context && context.crawledText && !/\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box)\b/i.test(cleanedAddr)) {
           const poParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           if (poParts.length >= 2) {
@@ -4647,6 +4657,19 @@ ${context.crawledText}
             if (poMatch && poMatch[1]) {
               poParts.splice(1, 0, `Post Office Box ${poMatch[1].trim()}`);
               cleanedAddr = poParts.join(", ");
+            } else {
+              const lastSegEsc = poParts[poParts.length - 1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const trailingPoRe = new RegExp(`${lastSegEsc}[^\\r\\n]{0,40}[,\\s\\n]+((?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+[A-Za-z0-9-]+(?:\\s*,\\s*[A-Za-z][A-Za-z\\s]{2,25})?)(?=\\s*(?:$|\\n|\\||tel|phone|fax|email|e-mail|web|\\+\\d))`, "i");
+              const trailPoMatch = context.crawledText.match(trailingPoRe);
+              if (trailPoMatch && trailPoMatch[1]) {
+                let normPo = trailPoMatch[1].trim();
+                if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
+                  normPo = AddressNormalizer.normalizeAddress(normPo, { countryName: aiResult.data.countryName });
+                }
+                if (normPo) {
+                  cleanedAddr = `${cleanedAddr}, ${normPo}`;
+                }
+              }
             }
           }
         }
@@ -5212,15 +5235,15 @@ ${context.crawledText}
               const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)(\\s*)${numEsc}${nextEsc}`, "i");
               const mNo = addrSrc.match(exactAddrNoRe);
               if (mNo) {
-                return `${pre}Number${mNo[1] ? " " : ""}${num}`;
+                return `${pre}Number ${num}`;
               }
               return full;
             });
-            // Deterministically restore numeric ordinals (e.g. "2nd" -> never "Second") if AI spelled them out while source has "2nd"
+            // Deterministically restore numeric ordinals (e.g. "2Nd" -> never "Second") if AI spelled them out while source has "2nd"
             const ordinalWordToNum = {
-              first: "1st", second: "2nd", third: "3rd", fourth: "4th", fifth: "5th",
-              sixth: "6th", seventh: "7th", eighth: "8th", ninth: "9th", tenth: "10th",
-              eleventh: "11th", twelfth: "12th"
+              first: "1St", second: "2Nd", third: "3Rd", fourth: "4Th", fifth: "5Th",
+              sixth: "6Th", seventh: "7Th", eighth: "8Th", ninth: "9Th", tenth: "10Th",
+              eleventh: "11Th", twelfth: "12Th"
             };
             cleanedAddr = cleanedAddr.replace(/\b(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth)\b/gi, (full, word) => {
               const numOrd = ordinalWordToNum[word.toLowerCase()];
@@ -5229,6 +5252,8 @@ ${context.crawledText}
               }
               return full;
             });
+            // Ensure first letter of numeric ordinal suffixes is always capitalized (e.g. 66th -> 66Th, 195th -> 195Th, 67th -> 67Th)
+            cleanedAddr = cleanedAddr.replace(/\b(\d+)(st|nd|rd|th)\b/gi, (_, d, sfx) => `${d}${sfx.charAt(0).toUpperCase()}${sfx.slice(1).toLowerCase()}`);
             // Deterministically recover trailing state/province from Contact Page matching lines when AI picked a shorter footer address
             const lastSegTrail = (cleanedAddr.split(",").pop() || "").trim();
             if (lastSegTrail.length >= 3 && contactPages.length > 0) {
@@ -5603,9 +5628,19 @@ ${context.crawledText}
         aiStateReason = "No address found";
         aiCityReason = "No address found";
       } else if (isAiExtraction) {
-        // Use AI output only: if AI output matches "Available", mark "Available"; else "Not Available"
+        // Use AI output, but verify state availability for addresses that clearly lack any state/province/county
         aiResult.data.state = String(aiResult.data.state || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
         aiResult.data.city = String(aiResult.data.city || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
+        if (aiResult.data.state === "Available") {
+          const aiGeoCheck = classifyStateAndCityFromAddress(aiResult.data.companyAddress, aiResult.data.countryName);
+          const aiCountryLow = String(aiResult.data.countryName || "").trim().toLowerCase();
+          const hasExplicitDivWord = /\b(?:state|province|county|prefecture|region|territory|shire)\b/i.test(aiResult.data.companyAddress);
+          const isCapitalOrCityState = aiCountryLow === "singapore" || Boolean(isCountryCapitalInAddress(aiResult.data.companyAddress, aiResult.data.countryName));
+          if (aiGeoCheck.state === "Not Available" && !hasExplicitDivWord && !isCapitalOrCityState && /^(?:pakistan|south\s+africa|united\s+kingdom|england|scotland|wales|northern\s+ireland|new\s+zealand)$/i.test(aiCountryLow)) {
+            aiResult.data.state = "Not Available";
+            aiStateReason = "No State/County/Province in address";
+          }
+        }
         if (String(aiResult.data.countryName || "").trim().toLowerCase() === "singapore" && !/\bsingapore\b/i.test(aiResult.data.companyAddress)) {
           const hadCommaInSgSrc = context && context.crawledText && /,\s*singapore\b/i.test(context.crawledText);
           const sep = (hadCommaInSgSrc || /,/.test(aiResult.data.companyAddress)) ? ", " : " ";

@@ -436,6 +436,7 @@ const RestrictionValidator = (() => {
     }
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
+    const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use))\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
 
@@ -453,7 +454,12 @@ const RestrictionValidator = (() => {
           const ctxStart = Math.max(0, match.index - 80);
           const ctxEnd = Math.min(clean.length, match.index + match[0].length + 80);
           const ctx = clean.slice(ctxStart, ctxEnd);
-          const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx);
+          const wideCtx = clean.slice(Math.max(0, match.index - 300), Math.min(clean.length, match.index + match[0].length + 120));
+          const isClientListMention =
+            (pageCategory === "other" || /\b(?:faq|clients?|customers?|testimonials?|references?)\b/i.test(urlLower)) &&
+            !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
+            (CLIENT_LIST_CONTEXT_RE.test(wideCtx) || (wideCtx.match(/\b(?:Corporation|Inc\.?|Limited|Ltd\.?|Manufacturing|Aerospace|Worldwide)\b/gi) || []).length >= 2);
+          const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx) || isClientListMention;
           const isPageExcluded = pageHasExclusion && !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]);
           if (!isLocallyExcluded && !isPageExcluded) {
             matchedPattern = match[0];
@@ -611,6 +617,15 @@ const RestrictionValidator = (() => {
     }
 
     if (
+      lowerHtml.includes("add to basket") ||
+      cleanText.includes("add to basket") ||
+      /<button[^>]*>[^<]*add to basket[^<]*<\/button>/i.test(stripped) ||
+      /<input[^>]*value=["'][^"']*add to basket[^"']*["']/i.test(stripped)
+    ) {
+      signals.push("Add to Basket");
+    }
+
+    if (
       /<button[^>]*>[^<]*buy now[^<]*<\/button>/i.test(stripped) ||
       /<a[^>]*class=["'][^"']*(?:buy-now|buynow)[^"']*["']/i.test(stripped) ||
       /<input[^>]*value=["'][^"']*buy now[^"']*["']/i.test(stripped) ||
@@ -633,6 +648,18 @@ const RestrictionValidator = (() => {
       /class=["'][^"']*(?:shopping-cart|cart-contents|cart-icon)[^"']*["']/i.test(stripped)
     ) {
       signals.push("Shopping Cart");
+    }
+
+    if (
+      lowerHtml.includes("shopping basket") ||
+      cleanText.includes("shopping basket") ||
+      lowerHtml.includes("view basket") ||
+      cleanText.includes("view basket") ||
+      /class=["'][^"']*(?:shopping-basket|basket-link|basket-contents|basket-icon)[^"']*["']/i.test(stripped) ||
+      /id=["'][^"']*basket-summary[^"']*["']/i.test(stripped) ||
+      /<a[^>]*href=["'][^"']*\/basket["'][^>]*>/i.test(stripped)
+    ) {
+      signals.push("Shopping Basket");
     }
 
     // 2. Payment Gateway integration signals
