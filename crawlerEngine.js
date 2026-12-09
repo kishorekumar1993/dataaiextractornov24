@@ -394,10 +394,32 @@ const CrawlerEngine = (() => {
           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
         }
       };
+      const hopTimeoutMs = options.timeoutMs || 15000;
+      const runHopFetch = async (opts) => {
+        const controller = (!fetchFn._isMock && typeof AbortController !== "undefined") ? new AbortController() : null;
+        let timer = null;
+        try {
+          const reqOpts = controller ? { ...opts, signal: controller.signal } : opts;
+          const fetchCall = fetchFn(currentUrl, reqOpts);
+          if (!controller) return await fetchCall;
+          const timeoutCall = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              controller.abort();
+              reject(new Error(`Request timed out after ${hopTimeoutMs}ms`));
+            }, hopTimeoutMs);
+          });
+          return await Promise.race([fetchCall, timeoutCall]);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      };
       try {
         try {
-          resp = await fetchFn(currentUrl, fetchOpts);
+          resp = await runHopFetch(fetchOpts);
         } catch (fetchErr) {
+          if (fetchErr && (fetchErr.name === "AbortError" || /timed out/i.test(fetchErr.message || ""))) {
+            throw fetchErr;
+          }
           resp = await fetchFn(currentUrl);
         }
       } catch (err) {
@@ -412,7 +434,7 @@ const CrawlerEngine = (() => {
       // with no Location header. Fall back to redirect: "follow" so the browser resolves the redirect cleanly.
       if (resp && (resp.type === "opaqueredirect" || resp.status === 0)) {
         try {
-          resp = await fetchFn(currentUrl, {
+          resp = await runHopFetch({
             method: "GET",
             redirect: "follow",
             headers: fetchOpts.headers
@@ -425,13 +447,38 @@ const CrawlerEngine = (() => {
       httpStatus = resp ? resp.status : 0;
 
       // Handle HTTP redirects (301, 302, 303, 307, 308)
-      if (resp.status >= 300 && resp.status < 400) {
+      if (resp && resp.status >= 300 && resp.status < 400) {
         let location = null;
         if (resp.headers && typeof resp.headers.get === "function") {
           location = resp.headers.get("location");
         }
         if (!location && resp.url && resp.url !== currentUrl) {
           location = resp.url;
+        }
+
+        // In browser fetch(), HSTS 307 internal redirects or CORS-restricted redirects may omit Location with redirect:"manual".
+        // Retry with redirect:"follow", or upgrade http:// -> https:// on 307/308 if no Location is exposed.
+        if (!location && !fetchFn._isMock) {
+          try {
+            const followedResp = await runHopFetch({
+              method: "GET",
+              redirect: "follow",
+              headers: fetchOpts.headers
+            });
+            if (followedResp) {
+              resp = followedResp;
+              httpStatus = resp.status || httpStatus;
+              if (resp.headers && typeof resp.headers.get === "function") {
+                location = resp.headers.get("location");
+              }
+              if (!location && resp.url && resp.url !== currentUrl) {
+                location = resp.url;
+              }
+            }
+          } catch (_) { }
+        }
+        if (!location && resp && resp.status >= 300 && resp.status < 400 && /^http:\/\//i.test(currentUrl)) {
+          location = currentUrl.replace(/^http:\/\//i, "https://");
         }
 
         if (location) {
@@ -2768,7 +2815,10 @@ ${context.crawledText}
           opts.signal = controller.signal;
         }
         return !fetchFn._isMock && Object.keys(opts).length > 0
-          ? fetchFn(safeUrl, opts).catch(() => fetchFn(safeUrl))
+          ? fetchFn(safeUrl, opts).catch((err) => {
+              if (err && err.name === "AbortError") throw err;
+              return fetchFn(safeUrl);
+            })
           : fetchFn(safeUrl);
       };
       const fetchPromise = attemptFetch().catch(async (err) => {
@@ -3096,10 +3146,16 @@ ${context.crawledText}
     let mainHtml = statusResult.finalHtml;
     if (!mainHtml) {
       const mainResp = await fetchWithTimeout(fetchFn, cleanUrl, options.subpageTimeoutMs || 15000);
-      if (!mainResp || !mainResp.ok) {
+      if (mainResp && mainResp.ok) {
+        mainHtml = await mainResp.text();
+      } else if (typeof options.renderTabFallback === "function") {
+        try {
+          mainHtml = (await options.renderTabFallback(cleanUrl)) || "";
+        } catch (_) { }
+      }
+      if (!mainHtml) {
         throw new Error(`Failed to fetch ${cleanUrl}: HTTP ${mainResp ? mainResp.status : "unsupported URL"}`);
       }
-      mainHtml = await mainResp.text();
     }
     let mainText = cleanHtmlToText(mainHtml);
 
@@ -3259,7 +3315,9 @@ ${context.crawledText}
           let subHtml = "";
           if (resp && resp.ok) {
             subHtml = await resp.text();
-          } else if ((link.category === "contact" || link.category === "about") && typeof options.renderTabFallback === "function") {
+          } else if ((link.category === "contact" || link.category === "about") &&
+            (!resp || (resp.status !== 404 && resp.status !== 410)) &&
+            typeof options.renderTabFallback === "function") {
             try {
               subHtml = (await options.renderTabFallback(link.url)) || "";
             } catch (_) { }
@@ -3441,10 +3499,16 @@ ${context.crawledText}
       }
       const isHighPriEmailUrl = (u) => /sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(String(u || ""));
       const EXTRA_CONCURRENCY = 10;
-      while (discoveredLinksMap.size > 0) {
+      const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : Infinity;
+      const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : Infinity;
+      const extraStartMs = Date.now();
+      let extraPagesCrawled = 0;
+      while (discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs) {
+        const remainingSlots = Number.isFinite(maxExtraPages) ? Math.max(1, maxExtraPages - extraPagesCrawled) : EXTRA_CONCURRENCY;
         const extraCandidates = Array.from(discoveredLinksMap.values())
           .sort((a, b) => (isHighPriEmailUrl(a.url) ? 0 : 1) - (isHighPriEmailUrl(b.url) ? 0 : 1))
-          .slice(0, EXTRA_CONCURRENCY);
+          .slice(0, Math.min(EXTRA_CONCURRENCY, remainingSlots));
+        extraPagesCrawled += extraCandidates.length;
         for (const link of extraCandidates) {
           const normU = stripProtoSlash(link.url);
           discoveredLinksMap.delete(normU);
@@ -3742,15 +3806,20 @@ ${context.crawledText}
 
     // 5b. Scan every discovered same-site PDF, including when two emails have already been found.
     {
+      const maxPdfFiles = typeof options.maxPdfFiles === "number" && options.maxPdfFiles > 0 ? options.maxPdfFiles : Infinity;
+      const pdfCrawlBudgetMs = typeof options.pdfCrawlBudgetMs === "number" && options.pdfCrawlBudgetMs > 0 ? options.pdfCrawlBudgetMs : Infinity;
+      const pdfStartMs = Date.now();
       const pdfCandidates = Array.from(pdfLinksMap.values())
         .sort((a, b) => {
           const score = (x) => (/contact|about|profile|company|imprint|terms/i.test(x.url) ? 0 : (/brochure|catalog|catalogue|datasheet|spec/i.test(x.url) ? 2 : 1));
           return score(a) - score(b);
-        });
+        })
+        .slice(0, Number.isFinite(maxPdfFiles) ? maxPdfFiles : undefined);
       if (pdfCandidates.length > 0) {
         const MAX_PDF_BYTES = 10 * 1024 * 1024;
         const PDF_CONCURRENCY = 4;
         for (let pi = 0; pi < pdfCandidates.length; pi += PDF_CONCURRENCY) {
+          if ((Date.now() - pdfStartMs) >= pdfCrawlBudgetMs) break;
           const pdfBatch = pdfCandidates.slice(pi, pi + PDF_CONCURRENCY);
           const pdfResults = await Promise.all(pdfBatch.map(async (pdfLink) => {
             try {

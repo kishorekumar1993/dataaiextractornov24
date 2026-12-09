@@ -264,25 +264,52 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         const renderTabFallback = async (url) => {
           if (!chrome.tabs || !chrome.scripting) return "";
+          try {
+            const parsed = new URL(url);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+            if (/\.(?:pdf|zip|rar|7z|exe|dmg|docx?|xlsx?|pptx?|png|jpe?g|gif|webp|svg|mp4|mp3)(?:$|\?)/i.test(parsed.pathname)) {
+              return "";
+            }
+          } catch (_) {
+            return "";
+          }
           let tabId = null;
           try {
             const tab = await chrome.tabs.create({ url, active: false });
             tabId = tab.id;
-            await new Promise((resolve) => {
-              const timer = setTimeout(() => {
-                chrome.tabs.onUpdated.removeListener(onUpdated);
-                resolve();
-              }, 6500);
-              const onUpdated = (id, info) => {
-                if (id === tabId && info.status === "complete") {
+            const hydrationDelayMs = (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)))
+              ? 700
+              : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 900 : 250);
+
+            if (tab.status !== "complete") {
+              await new Promise((resolve) => {
+                let settled = false;
+                const finish = (delayMs = 0) => {
+                  if (settled) return;
+                  settled = true;
                   clearTimeout(timer);
                   chrome.tabs.onUpdated.removeListener(onUpdated);
-                  setTimeout(resolve, (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url))) ? 900 : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 1200 : 400)); // allow SPA / Maps card / Facebook / LinkedIn hydration
-                }
-              };
-              chrome.tabs.onUpdated.addListener(onUpdated);
-            });
-            const [res] = await chrome.scripting.executeScript({
+                  chrome.tabs.onRemoved.removeListener(onRemoved);
+                  if (delayMs > 0) setTimeout(resolve, delayMs);
+                  else resolve();
+                };
+                const timer = setTimeout(() => finish(0), 4500);
+                const onUpdated = (id, info) => {
+                  if (id === tabId && info.status === "complete") {
+                    finish(hydrationDelayMs);
+                  }
+                };
+                const onRemoved = (id) => {
+                  if (id === tabId) finish(0);
+                };
+                chrome.tabs.onUpdated.addListener(onUpdated);
+                chrome.tabs.onRemoved.addListener(onRemoved);
+              });
+            } else {
+              await new Promise((r) => setTimeout(r, hydrationDelayMs));
+            }
+
+            const execPromise = chrome.scripting.executeScript({
               target: { tabId },
               func: async (isMapsUrl, isFbUrl, isLiUrl) => {
                 if (isFbUrl) {
@@ -317,6 +344,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
                 /linkedin\.com\/company/i.test(url)
               ]
             });
+            const [res] = await Promise.race([
+              execPromise,
+              new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 3500))
+            ]);
             return res && res.result ? res.result : "";
           } catch (_) {
             return "";
@@ -328,38 +359,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         };
 
         const browserFetch = async (url, fetchOptions = {}) => {
-          let lastFetchError = null;
-          try {
-            const safeOptions = { ...fetchOptions };
-            if (safeOptions.headers && typeof safeOptions.headers === "object") {
-              const headers = { ...safeOptions.headers };
-              delete headers["User-Agent"];
-              delete headers["user-agent"];
-              safeOptions.headers = headers;
-            }
-            const response = await fetch(url, safeOptions);
-            if (response && (response.ok || (response.status >= 300 && response.status < 400))) {
-              return response;
-            }
-            lastFetchError = new Error(`HTTP ${response ? response.status : "unknown"} while fetching ${url}`);
-          } catch (err) {
-            lastFetchError = err;
+          const safeOptions = { ...fetchOptions };
+          if (safeOptions.headers && typeof safeOptions.headers === "object") {
+            const headers = { ...safeOptions.headers };
+            delete headers["User-Agent"];
+            delete headers["user-agent"];
+            safeOptions.headers = headers;
           }
-
-          const renderedHtml = await renderTabFallback(url);
-          if (renderedHtml) {
-            return {
-              ok: true,
-              status: 200,
-              type: "basic",
-              url,
-              headers: {
-                get: (name) => String(name).toLowerCase() === "content-type" ? "text/html" : null
-              },
-              text: async () => renderedHtml
-            };
-          }
-          throw lastFetchError || new Error(`Failed to fetch ${url}`);
+          return await fetch(url, safeOptions);
         };
 
         const result = await CrawlerEngine.crawlAndExtractUrl(request.targetUrl, {
@@ -369,6 +376,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           backendProxyUrl,
           backendProxyToken,
           crawlDepth,
+          subpageTimeoutMs: 5000,
+          maxExtraPages: 25,
+          extraCrawlBudgetMs: 8000,
+          maxPdfFiles: 6,
+          pdfCrawlBudgetMs: 8000,
           renderTabFallback,
           fetchFn: browserFetch
         });
