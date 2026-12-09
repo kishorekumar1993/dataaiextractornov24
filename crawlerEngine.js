@@ -2852,6 +2852,7 @@ ${context.crawledText}
     // 1. Strip trailing country names & common political/constituent suffixes
     addr = addr.replace(/[\s,.]+$/, "");
     const countryPatterns = [
+      /,?\s*\bTaiwan\s*,\s*(?:KHQ|TXQ|KHH|TPE|TAO|TNN|CYQ|CYI|HSQ|HSZ|HUA|ILA|KEE|MIA|NAN|NWT|PEN|PIF|TTT|YUN)\b\s*$/i,
       /,?\s*\bTaiwan\s*,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
       /,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
       /,?\s*\bP\.?R\.?C\.?\s*$/i,
@@ -4118,19 +4119,17 @@ ${context.crawledText}
       };
 
       // Priority: Footer > Visible Content (Contact / About / Body) > Metadata (Title / Site Name / JSON-LD)
-      // If footer omits comma only as a short copyright while visible non-footer Contact/About/Body uses comma, preserve comma.
+      // If footer copyright omits comma while non-head/non-footer body text explicitly uses comma, preserve comma.
       let useComma = checkSourceBucket(footerText);
-      const visibleCheck = checkSourceBucket(visibleText);
-      if (useComma === false && visibleCheck === true) {
-        const nonFooterVisible = footerText ? visibleText.split(footerText).join(" ") : visibleText;
-        const commaCount = (nonFooterVisible.match(new RegExp(commaInSrcRe.source, "gi")) || []).length;
-        const noCommaCount = (nonFooterVisible.match(new RegExp(noCommaInSrcRe.source, "gi")) || []).length;
+      if (useComma === false && fullPagesText && commaInSrcRe.test(fullPagesText)) {
+        const commaCount = (fullPagesText.match(new RegExp(commaInSrcRe.source, "gi")) || []).length;
+        const noCommaCount = (fullPagesText.match(new RegExp(noCommaInSrcRe.source, "gi")) || []).length;
         if (commaCount > 0 && commaCount >= noCommaCount) {
           useComma = true;
         }
       }
       if (useComma === null) {
-        useComma = visibleCheck;
+        useComma = checkSourceBucket(visibleText);
       }
       if (useComma === null) {
         useComma = checkSourceBucket(metadataText);
@@ -4148,11 +4147,11 @@ ${context.crawledText}
     // Heuristic corporate intelligence fallback if Gemini AI is unavailable or fails
     function extractHeuristicCorporateData(targetCleanUrl, htmlSource, pagesList, ctx) {
       let compName = "";
+      const isHeadingNoise = (s) => /\b(?:contact\s+information|contact\s+us|about\s+us|home\s+page|welcome\s+to)\b/i.test(String(s || ""));
       if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
-        const ldWithLegal = mainMeta.jsonLd.find(n => n && n.name && TERMINAL_LEGAL_SUFFIX_RE.test(String(n.name).trim()));
-        const ldAny = ldWithLegal || mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90);
-        if (ldAny && ldAny.name) {
-          compName = String(ldAny.name).trim();
+        const ldWithLegal = mainMeta.jsonLd.find(n => n && n.name && TERMINAL_LEGAL_SUFFIX_RE.test(String(n.name).trim()) && !isHeadingNoise(n.name));
+        if (ldWithLegal && ldWithLegal.name) {
+          compName = String(ldWithLegal.name).trim();
         }
       }
       if (!compName && mainFooter) {
@@ -4173,8 +4172,24 @@ ${context.crawledText}
           let t = cleanHtmlToText(titleMatch[1]).trim();
           const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
           const corpSegment = segments.find(s => /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|gmbh|co\.|company|plc|sdn\s+bhd|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?)\b/i.test(s));
-          const chosen = corpSegment || segments[0] || "";
-          if (chosen && chosen.length > 2 && chosen.length < 80 && !/^(?:home|welcome|index|default)$/i.test(chosen)) {
+          if (corpSegment && corpSegment.length > 2 && corpSegment.length < 80) {
+            compName = corpSegment;
+          }
+        }
+      }
+      if (!compName && mainMeta && Array.isArray(mainMeta.jsonLd)) {
+        const ldAny = mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
+        if (ldAny && ldAny.name) {
+          compName = String(ldAny.name).trim();
+        }
+      }
+      if (!compName && htmlSource) {
+        const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+        if (titleMatch && titleMatch[1]) {
+          let t = cleanHtmlToText(titleMatch[1]).trim();
+          const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
+          const chosen = segments[0] || "";
+          if (chosen && chosen.length > 2 && chosen.length < 80 && !/^(?:home|welcome|index|default)$/i.test(chosen) && !isHeadingNoise(chosen)) {
             compName = chosen;
           }
         }
@@ -4280,6 +4295,19 @@ ${context.crawledText}
           cAddress = AddressNormalizer.normalizeAddress(cAddress, { countryName: cName });
         }
         cAddress = cleanAddressCountryAndPostal(cAddress, cName);
+        if (cAddress && !/,/.test(cAddress) && ctx && ctx.crawledText) {
+          const anchorToks = cAddress.toLowerCase().replace(/[^a-z0-9-\s]/g, " ").split(/\s+/).filter(t => !/^(?:number|road|street|avenue|boulevard|drive|lane|district|city|county|province|state)$/.test(t) && (t.length >= 4 || /\d/.test(t))).slice(0, 4);
+          if (anchorToks.length >= 2) {
+            const commaLine = ctx.crawledText.split(/\r?\n/).map(l => l.trim()).find(l => (l.match(/,/g) || []).length >= 2 && l.length <= 220 && anchorToks.every(t => l.toLowerCase().includes(t)));
+            if (commaLine) {
+              let normComma = AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(commaLine, { countryName: cName }) : commaLine;
+              normComma = cleanAddressCountryAndPostal(normComma, cName);
+              if (/,/.test(normComma) && normComma.length >= cAddress.length * 0.8) {
+                cAddress = normComma;
+              }
+            }
+          }
+        }
         if (/^(?:united\s+kingdom|uk|great\s+britain)$/i.test(cName)) {
           cName = ukNation(cAddress, ctx?.crawledText || "");
         }
@@ -4544,7 +4572,11 @@ ${context.crawledText}
         // put comma ONLY if available in authoritative source, remove if not available.
         compNameClean = syncCompanySuffixComma(compNameClean, {
           crawledText: context?.crawledText || "",
-          fullPagesText: Array.isArray(crawledPages) ? crawledPages.map(p => p.fullText || p.textSnippet || "").join("\n") : "",
+          fullPagesText: Array.isArray(crawledPages)
+            ? crawledPages.map(p => p.html
+              ? cleanHtmlToText(p.html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, " ").replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, " "))
+              : (p.fullText || p.textSnippet || "")).join("\n")
+            : "",
           footerText: mainFooter || ""
         });
         aiResult.data.companyName = compNameClean;
@@ -4669,6 +4701,21 @@ ${context.crawledText}
             cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
           }
           cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
+        }
+        // If extracted address has 0 commas while another line on the site has the same address WITH commas, adopt the source commas
+        if (cleanedAddr && !/,/.test(cleanedAddr) && allFullTextsForAddr.length > 0) {
+          const anchorToks = cleanedAddr.toLowerCase().replace(/[^a-z0-9-\s]/g, " ").split(/\s+/).filter(t => !/^(?:number|road|street|avenue|boulevard|drive|lane|district|city|county|province|state)$/.test(t) && (t.length >= 4 || /\d/.test(t))).slice(0, 4);
+          if (anchorToks.length >= 2) {
+            const allLines = allFullTextsForAddr.join("\n").split(/\r?\n/).map(l => l.trim()).filter(l => (l.match(/,/g) || []).length >= 2 && l.length <= 220);
+            const commaLine = allLines.find(l => anchorToks.every(t => l.toLowerCase().includes(t)));
+            if (commaLine) {
+              let normComma = AddressNormalizer && AddressNormalizer.normalizeAddress ? AddressNormalizer.normalizeAddress(commaLine, { countryName: aiResult.data.countryName }) : commaLine;
+              normComma = cleanAddressCountryAndPostal(normComma, aiResult.data.countryName);
+              if (/,/.test(normComma) && normComma.length >= cleanedAddr.length * 0.8) {
+                cleanedAddr = normComma;
+              }
+            }
+          }
         }
         // Recover P.O. Box line if it sits directly between the street segment and city segment, OR immediately trails the matched address block
         if (context && context.crawledText && !/\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box)\b/i.test(cleanedAddr)) {
