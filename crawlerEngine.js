@@ -4054,8 +4054,9 @@ ${context.crawledText}
       if (!stem) return name;
 
       const crawledText = String(sources.crawledText || "");
+      const fullPagesText = String(sources.fullPagesText || "");
       const footerText = String(sources.footerText || "").trim();
-      if (!crawledText && !footerText) return name;
+      if (!crawledText && !footerText && !fullPagesText) return name;
 
       // Build flexible stem regex allowing source abbreviations to match normalized words
       const wordAltMap = {
@@ -4106,7 +4107,7 @@ ${context.crawledText}
       // Separate visible page/footer text from metadata-only lines (Page Title / Site Name / Logo Alt / JSON-LD)
       const lines = crawledText ? crawledText.split(/\r?\n/) : [];
       const metaLineRe = /^(?:Page Title|Site Name \(og:site_name\)|Logo Alt|JSON-LD Organization\/Business)\s*:/i;
-      const visibleText = lines.filter(l => !metaLineRe.test(l.trim())).join("\n");
+      const visibleText = [lines.filter(l => !metaLineRe.test(l.trim())).join("\n"), fullPagesText].filter(Boolean).join("\n");
       const metadataText = lines.filter(l => metaLineRe.test(l.trim())).join("\n");
 
       const checkSourceBucket = (text) => {
@@ -4117,9 +4118,19 @@ ${context.crawledText}
       };
 
       // Priority: Footer > Visible Content (Contact / About / Body) > Metadata (Title / Site Name / JSON-LD)
+      // If footer omits comma only as a short copyright while visible non-footer Contact/About/Body uses comma, preserve comma.
       let useComma = checkSourceBucket(footerText);
+      const visibleCheck = checkSourceBucket(visibleText);
+      if (useComma === false && visibleCheck === true) {
+        const nonFooterVisible = footerText ? visibleText.split(footerText).join(" ") : visibleText;
+        const commaCount = (nonFooterVisible.match(new RegExp(commaInSrcRe.source, "gi")) || []).length;
+        const noCommaCount = (nonFooterVisible.match(new RegExp(noCommaInSrcRe.source, "gi")) || []).length;
+        if (commaCount > 0 && commaCount >= noCommaCount) {
+          useComma = true;
+        }
+      }
       if (useComma === null) {
-        useComma = checkSourceBucket(visibleText);
+        useComma = visibleCheck;
       }
       if (useComma === null) {
         useComma = checkSourceBucket(metadataText);
@@ -4239,6 +4250,15 @@ ${context.crawledText}
           if (cleaned && cleaned.length > 5) cAddress = cleaned;
         }
       }
+      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
+        const ukPostLine = ctx.crawledText
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .find(l => l.length >= 12 && l.length <= 200 && /\d/.test(l) && /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(l) && !/^(?:tel|phone|fax|email|copyright|©)/i.test(l));
+        if (ukPostLine) {
+          cAddress = ukPostLine;
+        }
+      }
       if (cAddress !== "Not Available") {
         cAddress = cAddress.trim();
         if (cName === "Not Available") {
@@ -4260,6 +4280,9 @@ ${context.crawledText}
           cAddress = AddressNormalizer.normalizeAddress(cAddress, { countryName: cName });
         }
         cAddress = cleanAddressCountryAndPostal(cAddress, cName);
+        if (/^(?:united\s+kingdom|uk|great\s+britain)$/i.test(cName)) {
+          cName = ukNation(cAddress, ctx?.crawledText || "");
+        }
       }
 
       const detectedE = ctx?.detectedEmails || [];
@@ -4521,6 +4544,7 @@ ${context.crawledText}
         // put comma ONLY if available in authoritative source, remove if not available.
         compNameClean = syncCompanySuffixComma(compNameClean, {
           crawledText: context?.crawledText || "",
+          fullPagesText: Array.isArray(crawledPages) ? crawledPages.map(p => p.fullText || p.textSnippet || "").join("\n") : "",
           footerText: mainFooter || ""
         });
         aiResult.data.companyName = compNameClean;

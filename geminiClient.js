@@ -921,6 +921,14 @@
     // Preserve extracted companyName without altering casing or inserting commas
     if (clean.companyName) {
       clean.companyName = clean.companyName.trim();
+      const isTinyNonAcronym = clean.companyName.length < 3 && !(
+        /^[A-Z0-9]{2}$/.test(clean.companyName) &&
+        context && typeof context.crawledText === "string" &&
+        new RegExp(`\\b${clean.companyName}\\b`).test(context.crawledText)
+      );
+      if (isTinyNonAcronym) {
+        clean.companyName = "";
+      }
     }
     if (clean.companyAddress) {
       clean.companyAddress = clean.companyAddress.trim();
