@@ -650,7 +650,7 @@
 
     function resolveProductCountDefault(extracted) {
       const val = String(extracted === undefined || extracted === null ? "" : extracted).trim();
-      if (/^\d+$/.test(val)) return val;
+      if (/^[1-9]\d*$/.test(val)) return val;
       return "3";
     }
 

@@ -881,7 +881,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       resStatus.style.color = "#34d399";
     }
     resBusinessType.textContent = data.businessType || "N/A";
-    resProductCount.textContent = data.numberOfProducts || "0";
+    resProductCount.textContent = (data.numberOfProducts && data.numberOfProducts !== "0") ? data.numberOfProducts : "3";
 
     // Build Table
     dataTableBody.innerHTML = "";

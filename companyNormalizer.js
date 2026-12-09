@@ -211,8 +211,9 @@ const CompanyNormalizer = (() => {
       raw = raw.replace(/\s*[-|•–—]\s*(?:manufacturer|supplier)\b.*$/i, "");
     }
 
-    // 3. Remove leading labels: "Company Name:", "Name:", "Welcome to "
+    // 3. Remove leading labels & accessibility/nav noise: "Company Name:", "Name:", "Welcome to ", "Skip to content"
     raw = raw.replace(/^(?:company\s+name|business\s+name|legal\s+name|name|welcome\s+to)\s*[:\-]?\s*/i, "");
+    raw = raw.replace(/\b(?:skip\s+to\s+(?:main\s+)?content|skip\s+(?:to\s+)?navigation|toggle\s+navigation)\b/gi, " ");
 
     // 4. Remove brackets around secondary corporate terms, e.g. "Four C Plus (Internet) Company Limited" -> "Four C Plus Internet Company Limited"
     raw = raw.replace(/\(([^)]+)\)/g, " $1 ");
@@ -234,32 +235,69 @@ const CompanyNormalizer = (() => {
     // Clean duplicate commas if any, without inserting artificial commas
     raw = raw.replace(/\bCompany,\s*,+\s*Limited\b/g, "Company, Limited");
 
-    // 7. Deduplicate repeated company name halves/segments and consecutive duplicate words
-    // e.g. "Acme Ltd. | Acme Ltd." or "Acme Company, Limited Acme Company, Limited" -> "Acme Company, Limited"
-    const delimParts = raw.split(/\s*[|•–—]\s*/).map(s => s.trim()).filter(Boolean);
-    if (delimParts.length >= 2 && delimParts[0].toLowerCase() === delimParts[1].toLowerCase()) {
-      raw = delimParts[0];
+    // 7. Deduplicate repeated company name halves/segments, repeated N-word phrases, and consecutive duplicate words
+    const normSeg = (s) => String(s || "").toLowerCase().replace(/[.,]+/g, "").replace(/\s+/g, " ").trim();
+
+    // 7a. Delimiter-separated duplicates or containment (e.g. "Acme Limited | Acme Limited", "Acme Limited - Acme", "Acme - Acme Limited")
+    const delimParts = raw.split(/\s*(?:\||•|–|—|\s+-\s+|\s+\/\s+|,\s+)\s*/).map(s => s.trim()).filter(Boolean);
+    if (delimParts.length >= 2) {
+      const n0 = normSeg(delimParts[0]);
+      const n1 = normSeg(delimParts[1]);
+      if (n0 && n1) {
+        if (n0 === n1) {
+          raw = delimParts[0];
+        } else if (n1.startsWith(n0 + " ") && /\b(?:limited|incorporated|corporation|company|llc|llp|plc|gmbh|berhad)\b/i.test(delimParts[1])) {
+          raw = delimParts[1];
+        } else if (n0.startsWith(n1 + " ") && /\b(?:limited|incorporated|corporation|company|llc|llp|plc|gmbh|berhad)\b/i.test(delimParts[0])) {
+          raw = delimParts[0];
+        }
+      }
     }
-    raw = raw.replace(/\b(Company,\s*Limited)\s*,?\s*\1\b/gi, "$1");
-    raw = raw.replace(/\b(Private\s+Limited|Proprietary\s+Limited|Sendirian\s+Berhad|Limited\s+Liability\s+Company|Limited\s+Liability\s+Partnership|Public\s+Limited\s+Company|Limited|Incorporated|Corporation|Company)\s*,?\s*\1\b/gi, "$1");
+
+    // 7b. Repeated legal entity suffixes (including "Private Limited Limited" or "Company, Limited Limited")
+    raw = raw.replace(/\b(Company,?\s*Limited)\s*,?\s*(?:\1|Limited)\b/gi, "$1");
+    raw = raw.replace(/\b(Private\s+Limited|Proprietary\s+Limited|Sendirian\s+Berhad|Limited\s+Liability\s+Company|Limited\s+Liability\s+Partnership|Public\s+Limited\s+Company)\s*,?\s*(?:\1|Limited)\b/gi, "$1");
+    raw = raw.replace(/\b(Limited|Incorporated|Corporation|Company|LLC|LLP|PLC|GmbH)\s*,?\s*\1\b/gi, "$1");
+
+    // 7c. Exact or comma-variant repeated halves (e.g. "Acme Company, Limited Acme Company, Limited")
     const rawWords = raw.split(" ").filter(Boolean);
     if (rawWords.length >= 4 && rawWords.length % 2 === 0) {
       const half = rawWords.length / 2;
-      const firstHalf = rawWords.slice(0, half).join(" ").toLowerCase().replace(/[.,]+$/, "");
-      const secondHalf = rawWords.slice(half).join(" ").toLowerCase().replace(/[.,]+$/, "");
-      if (firstHalf === secondHalf) {
+      const firstHalf = normSeg(rawWords.slice(0, half).join(" "));
+      const secondHalf = normSeg(rawWords.slice(half).join(" "));
+      if (firstHalf && firstHalf === secondHalf) {
         raw = rawWords.slice(0, half).join(" ");
       }
     }
-    const dedupWords = [];
-    for (const rw of raw.split(" ").filter(Boolean)) {
-      const prev = dedupWords[dedupWords.length - 1];
-      if (prev && prev.toLowerCase().replace(/[.,]+$/, "") === rw.toLowerCase().replace(/[.,]+$/, "")) {
-        continue;
+
+    // 7d. Consecutive repeated multi-word phrases (N-grams from half-length down to 1 word)
+    const wordsArr = raw.split(" ").filter(Boolean);
+    const maxPhraseLen = Math.floor(wordsArr.length / 2);
+    for (let n = maxPhraseLen; n >= 1; n--) {
+      let i = 0;
+      while (i + 2 * n <= wordsArr.length) {
+        const segA = normSeg(wordsArr.slice(i, i + n).join(" "));
+        const segB = normSeg(wordsArr.slice(i + n, i + 2 * n).join(" "));
+        if (segA && segA === segB) {
+          wordsArr.splice(i + n, n);
+        } else {
+          i++;
+        }
       }
-      dedupWords.push(rw);
     }
-    raw = dedupWords.join(" ");
+    // 7e. Non-adjacent identical corporate prefix & suffix (e.g. "Divelbiss Corporation <noise> Divelbiss Corporation")
+    if (wordsArr.length >= 5) {
+      const maxEdgeLen = Math.floor(wordsArr.length / 2);
+      for (let k = maxEdgeLen; k >= 2; k--) {
+        const edgeA = normSeg(wordsArr.slice(0, k).join(" "));
+        const edgeB = normSeg(wordsArr.slice(wordsArr.length - k).join(" "));
+        if (edgeA && edgeA === edgeB && /\b(?:limited|incorporated|corporation|company|llc|llp|plc|gmbh|berhad)\b$/i.test(edgeA)) {
+          wordsArr.splice(k);
+          break;
+        }
+      }
+    }
+    raw = wordsArr.join(" ");
 
     // 8. Title Case the tokens while preserving special characters
     const words = raw.split(" ");

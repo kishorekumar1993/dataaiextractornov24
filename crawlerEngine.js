@@ -5742,9 +5742,12 @@ ${context.crawledText}
           aiResult.data.secondaryEmailId = secLower;
         }
 
-        aiResult.data.numberOfProducts = String(Math.min(3, Math.max(0, productPageProducts)));
-        aiResult.data.productImages = String(Math.min(3, Math.max(0, productPageImages)));
-        aiResult.data.numberOfProductDescriptions = String(Math.min(3, Math.max(0, productPageDescriptions)));
+        const resolvedProd = productPageProducts > 0 ? productPageProducts : (totalProducts > 0 ? totalProducts : 3);
+        const resolvedImgs = productPageImages > 0 ? productPageImages : (totalImages > 0 ? totalImages : 3);
+        const resolvedDesc = productPageDescriptions > 0 ? productPageDescriptions : (totalDescriptions > 0 ? totalDescriptions : 3);
+        aiResult.data.numberOfProducts = String(Math.min(3, resolvedProd));
+        aiResult.data.productImages = String(Math.min(3, resolvedImgs));
+        aiResult.data.numberOfProductDescriptions = String(Math.min(3, resolvedDesc));
       }
     }
 
