@@ -140,7 +140,7 @@ test("Handle AG/SA/SL case-insensitively, trailing-dot legal forms, CO, LTD, dot
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME SA"), "Acme Société Anonyme");
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("IBERIA S.L."), "Iberia Sociedad Limitada");
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME LLC."), "Acme Limited Liability Company");
-  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME GMBH."), "Acme Gesellschaft mit Beschränkter Haftung");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME GMBH."), "Acme Gesellschaft Mit Beschränkter Haftung");
   assert.strictEqual(CompanyNormalizer.normalizeCompanyName("ACME PLC."), "Acme Public Limited Company");
 
   // Issue 2: Dotted acronyms

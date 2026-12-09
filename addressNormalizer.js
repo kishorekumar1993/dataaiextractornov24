@@ -545,10 +545,25 @@ const AddressNormalizer = (() => {
 
     const dedupedSegments = [];
     const seenSegKeys = new Set();
+    const stemKey = (s) => String(s || "")
+      .toLowerCase()
+      .replace(/\b(?:business\s+park|industrial\s+estate|trading\s+estate|technology\s+park|park|estate|road|rd\.?|street|st\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|close|place|pl\.?)\b/gi, "")
+      .replace(/[^a-z0-9]/g, "");
     for (const seg of normalizedSegments) {
       if (!seg || !seg.trim()) continue;
       const key = normKey(seg);
       if (key && seenSegKeys.has(key)) continue;
+      const prev = dedupedSegments[dedupedSegments.length - 1];
+      if (prev && /^(?:unit|suite|ste|apt|apartment|block|blk|lot|plot)\s+\d+/i.test(prev) && /^(?:unit|suite|ste|apt|apartment|block|blk|lot|plot)\s+\d+/i.test(seg)) {
+        const prevStem = stemKey(prev);
+        const curStem = stemKey(seg);
+        if (prevStem.length >= 8 && prevStem === curStem) {
+          if (/\b(?:road|street|avenue|drive|lane|way|court|close|place)\b/i.test(seg) && !/\b(?:road|street|avenue|drive|lane|way|court|close|place)\b/i.test(prev)) {
+            dedupedSegments[dedupedSegments.length - 1] = seg.trim();
+          }
+          continue;
+        }
+      }
       if (key) seenSegKeys.add(key);
       dedupedSegments.push(seg.trim());
     }

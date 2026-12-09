@@ -4735,8 +4735,12 @@ ${context.crawledText}
             const c0Norm = cParts0[0] ? normNoSpace(cParts0[0]) : "";
             const firstNumMatch = firstMapSeg.match(/^(\d+[A-Za-z]?)\b/);
             const c0NumMatch = (cParts0[0] || "").match(/^(\d+[A-Za-z]?)\b/);
+            const unitNumRe = /^(?:unit|suite|ste|apt|apartment|block|blk|lot|plot)\s+([a-z0-9-]+)\b/i;
+            const firstUnitM = firstMapSeg.match(unitNumRe);
+            const c0UnitM = (cParts0[0] || "").match(unitNumRe);
             const sameLeadingStreetNum = Boolean(firstNumMatch && c0NumMatch && firstNumMatch[1].toLowerCase() === c0NumMatch[1].toLowerCase());
-            const isBuildingPrefix = !sameLeadingStreetNum && /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block|gardens|garden|terrace|square|mews|grove|arcade|heights|mall|complex)\b/i.test(firstMapSeg);
+            const sameLeadingUnit = Boolean(firstUnitM && c0UnitM && firstUnitM[1].toLowerCase() === c0UnitM[1].toLowerCase());
+            const isBuildingPrefix = !sameLeadingStreetNum && !sameLeadingUnit && /\b(?:house|building|bldg|tower|court|manor|hall|centre|center|chambers|plaza|park|estate|works|mill|unit|suite|block|gardens|garden|terrace|square|mews|grove|arcade|heights|mall|complex)\b/i.test(firstMapSeg);
             const streetMatches = secondMapNorm.length >= 4 && c0Norm.length >= 4 && (c0Norm.includes(secondMapNorm) || secondMapNorm.includes(c0Norm));
             if (
               firstMapNorm.length >= 4 &&
@@ -4858,6 +4862,11 @@ ${context.crawledText}
           if (filteredPin.length > 0 && filteredPin.length < segsPin.length) {
             cleanedAddr = filteredPin.join(", ");
           }
+        }
+        // Re-normalize after map-embed merging so newly inserted segments (e.g. "Rd" -> "Road") are expanded and deduplicated
+        if (cleanedAddr && AddressNormalizer && AddressNormalizer.normalizeAddress) {
+          cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
+          cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
         }
         // Also ensure Contact Page City is not dropped if AI adopted Embedded Map sub-locality instead (e.g. "550 Oakdale Road, North York, Ontario" + Contact "550 Oakdale Road, Toronto, ON" -> "550 Oakdale Road, North York, Toronto, Ontario")
         if (allContactMaps.length > 0 && contactPages.length > 0) {

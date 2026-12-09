@@ -167,7 +167,7 @@ test("Expand PLC", () => {
 test("Expand GmbH", () => {
     expect(
         "ACME GmbH",
-        "Acme Gesellschaft mit Beschränkter Haftung"
+        "Acme Gesellschaft Mit Beschränkter Haftung"
     );
 });
 
@@ -199,7 +199,7 @@ test("Handle legal forms with trailing dots", () => {
     expect("ACME LLC.", "Acme Limited Liability Company");
     expect(
         "ACME GMBH.",
-        "Acme Gesellschaft mit Beschränkter Haftung"
+        "Acme Gesellschaft Mit Beschränkter Haftung"
     );
     expect(
         "ACME PLC.",

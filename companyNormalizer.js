@@ -310,11 +310,6 @@ const CompanyNormalizer = (() => {
         const prefix = m[1] || "";
         const core = m[2] || "";
         const suffix = m[3] || "";
-        // Special words in German/French/Spanish that stay lower
-        const lowerWords = new Set(["de", "mit", "par", "per", "à", "en", "nom"]);
-        if (lowerWords.has(core.toLowerCase()) && prefix === "" && suffix === "") {
-          return core.toLowerCase();
-        }
         return prefix + titleCaseToken(core, isAllCapsSource) + suffix;
       }
       return titleCaseToken(w, isAllCapsSource);
