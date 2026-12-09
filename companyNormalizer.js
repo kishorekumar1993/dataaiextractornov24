@@ -141,7 +141,9 @@ const CompanyNormalizer = (() => {
       const isUnpronounceableMixedAcronym = !isAllCapsSource && tokenNoDots.length >= 3 && tokenNoDots.length <= 5 &&
         /[BCDFGHJKLMNPQRSTVWXZ]{3,}/.test(tokenNoDots) &&
         !/^(?:WORLD|NORTH|FIRST|WORKS|PARTS|LIGHT|RIGHT|NIGHT|SIGHT|MIGHT|FIGHT|TIGHT|EIGHT|PATCH|WATCH|MATCH|EARTH|WORTH|BIRTH|MONTH|DEPTH|WIDTH|SIXTH|FIFTH|NINTH|TENTH)$/i.test(tokenNoDots);
-      if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || isUnpronounceableMixedAcronym || tokenNoDots.length <= 2) {
+      const isMixedCaseShortAcronym = !isAllCapsSource && /^[A-Z]{2,3}$/.test(tokenNoDots) &&
+        !/^(?:NEW|OLD|RED|TOP|BIG|PRO|ACE|ONE|TWO|SUN|SEA|SKY|AIR|OIL|GAS|ART|WEB|NET|BIO|ECO|MAX|ALL|OUR|YOU|FOR|AND|THE|SON|MAN|MEN|BOX|CAR|BUS|VAN|JET|PET|VET|DOC|LAB|MED|FIT|FUN|HOT|ICE|KEY|LAW|MAP|MIX|MOD|NOW|OPT|OUT|PAY|PEN|PIN|POD|POP|PUB|RAW|RUN|SET|SIX|TEN|TIP|TOY|TRY|USE|WAY|WIN|YES|ZEN)$/i.test(tokenNoDots);
+      if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || isUnpronounceableMixedAcronym || isMixedCaseShortAcronym || tokenNoDots.length <= 2) {
         return token;
       }
     }

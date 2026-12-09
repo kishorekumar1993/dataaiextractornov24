@@ -4025,7 +4025,7 @@ ${context.crawledText}
       while ((copyrightMatch = copyrightRe.exec(String(sources.footerText || ""))) !== null) {
         const line = copyrightMatch[1]
           .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
-          .replace(/\s*[-–—|•].*$/, "")
+          .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
           .trim();
         const valid = validCandidate(line) || findFirstTextMatch(line);
         if (valid) return valid;
@@ -4147,7 +4147,7 @@ ${context.crawledText}
         if (cpMatch && cpMatch[1]) {
           const cpCand = cpMatch[1]
             .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
-            .replace(/\s*[-–—|•].*$/, "")
+            .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
             .trim();
           if (cpCand && cpCand.length > 2 && cpCand.length < 90 && TERMINAL_LEGAL_SUFFIX_RE.test(cpCand)) {
             compName = cpCand;
@@ -4158,7 +4158,7 @@ ${context.crawledText}
         const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
         if (titleMatch && titleMatch[1]) {
           let t = cleanHtmlToText(titleMatch[1]).trim();
-          const segments = t.split(/[\|\-–—:•]/).map(s => s.trim()).filter(Boolean);
+          const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
           const corpSegment = segments.find(s => /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|gmbh|co\.|company|plc|sdn\s+bhd|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?)\b/i.test(s));
           const chosen = corpSegment || segments[0] || "";
           if (chosen && chosen.length > 2 && chosen.length < 80 && !/^(?:home|welcome|index|default)$/i.test(chosen)) {
