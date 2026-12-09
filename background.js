@@ -327,6 +327,41 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           }
         };
 
+        const browserFetch = async (url, fetchOptions = {}) => {
+          let lastFetchError = null;
+          try {
+            const safeOptions = { ...fetchOptions };
+            if (safeOptions.headers && typeof safeOptions.headers === "object") {
+              const headers = { ...safeOptions.headers };
+              delete headers["User-Agent"];
+              delete headers["user-agent"];
+              safeOptions.headers = headers;
+            }
+            const response = await fetch(url, safeOptions);
+            if (response && (response.ok || (response.status >= 300 && response.status < 400))) {
+              return response;
+            }
+            lastFetchError = new Error(`HTTP ${response ? response.status : "unknown"} while fetching ${url}`);
+          } catch (err) {
+            lastFetchError = err;
+          }
+
+          const renderedHtml = await renderTabFallback(url);
+          if (renderedHtml) {
+            return {
+              ok: true,
+              status: 200,
+              type: "basic",
+              url,
+              headers: {
+                get: (name) => String(name).toLowerCase() === "content-type" ? "text/html" : null
+              },
+              text: async () => renderedHtml
+            };
+          }
+          throw lastFetchError || new Error(`Failed to fetch ${url}`);
+        };
+
         const result = await CrawlerEngine.crawlAndExtractUrl(request.targetUrl, {
           apiKey,
           primaryModel,
@@ -334,7 +369,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           backendProxyUrl,
           backendProxyToken,
           crawlDepth,
-          renderTabFallback
+          renderTabFallback,
+          fetchFn: browserFetch
         });
 
         if (result && result.data && CrawlerEngine.applyBusinessTypeEligibilityRule) {

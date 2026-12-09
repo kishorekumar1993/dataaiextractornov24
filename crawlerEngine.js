@@ -391,7 +391,6 @@ const CrawlerEngine = (() => {
         method: "GET",
         redirect: "manual",
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
         }
       };
@@ -2759,6 +2758,12 @@ ${context.crawledText}
     try {
       const attemptFetch = async () => {
         const opts = { ...extraOptions };
+        if (opts.headers && typeof opts.headers === "object") {
+          const headers = { ...opts.headers };
+          delete headers["User-Agent"];
+          delete headers["user-agent"];
+          opts.headers = headers;
+        }
         if (controller && !fetchFn._isMock) {
           opts.signal = controller.signal;
         }
