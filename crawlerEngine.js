@@ -4558,8 +4558,8 @@ ${context.crawledText}
             const upper = word.toUpperCase();
             const hasTitleInSrc = new RegExp(`\\b${word}\\b`).test(context.crawledText);
             if (hasTitleInSrc) return word;
-            // Match uppercase token in source when adjacent text is not also all-caps (e.g. "ICSN, Inc."), OR token is an unpronounceable consonant acronym (e.g. ICSN, KPT, SMC)
-            const hasMixedContextUpper = new RegExp(`\\b${upper}\\b(?=[,\\s]+(?:Inc|Ltd|Corp|Co|LLC|LLP|PLC|[A-Z][a-z]))`).test(context.crawledText);
+            // Match uppercase token in source when adjacent text is not also all-caps (e.g. "ICSN, Inc.", "SE FA Enterprise"), OR token is an unpronounceable consonant acronym (e.g. ICSN, KPT, SMC)
+            const hasMixedContextUpper = new RegExp(`\\b${upper}\\b(?=[,\\s]+(?:Inc|Ltd|Corp|Co|LLC|LLP|PLC|[A-Z][a-z]|[A-Z]{2,4}\\s+[A-Z][a-z]))`).test(context.crawledText);
             const isConsonantAcronym = upper.length <= 4 && !/[AEIOUY]/.test(upper);
             const isUnpronounceableUpper = upper.length <= 5 && /[BCDFGHJKLMNPQRSTVWXZ]{3,}/.test(upper) && new RegExp(`\\b${upper}\\b`).test(context.crawledText);
             if (hasMixedContextUpper || (isConsonantAcronym && new RegExp(`\\b${upper}\\b`).test(context.crawledText)) || isUnpronounceableUpper) {
@@ -4730,7 +4730,7 @@ ${context.crawledText}
               cleanedAddr = poParts.join(", ");
             } else {
               const lastSegEsc = poParts[poParts.length - 1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const trailingPoRe = new RegExp(`${lastSegEsc}[^\\r\\n]{0,40}[,\\s\\n]+((?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+[A-Za-z0-9-]+(?:\\s*,\\s*[A-Za-z][A-Za-z\\s]{2,25})?)(?=\\s*(?:$|\\n|\\||tel|phone|fax|email|e-mail|web|\\+\\d))`, "i");
+              const trailingPoRe = new RegExp(`${lastSegEsc}[^\\r\\n]{0,40}[,\\s\\n]+((?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+[A-Za-z0-9-]+(?:\\s*,\\s*[A-Za-z][A-Za-z\\s]{2,25})?)(?=\\s*(?:$|\\r|\\n|,|\\(|\\||tel|phone|fax|email|e-mail|web|\\+\\d|\\d{4,6}))`, "i");
               const trailPoMatch = context.crawledText.match(trailingPoRe);
               if (trailPoMatch && trailPoMatch[1]) {
                 let normPo = trailPoMatch[1].trim();
