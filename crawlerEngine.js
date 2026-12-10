@@ -5261,6 +5261,7 @@ ${context.crawledText}
         }
 
         let matchedSourceHasNoCommas = false;
+        let visibleSourceLines = [];
         // Deterministically sync administrative suffixes ("City", "Province", "County", "District", "Township", "Prefecture", "Municipality")
         // ONLY against actual address lines matching this address (never from unrelated About/News paragraphs).
         if (context && context.crawledText && cleanedAddr) {
@@ -5293,6 +5294,7 @@ ${context.crawledText}
             collectMatchingBlockLines(mLine);
           }
           const srcForSuffix = visibleAddrCount > 0 ? matchingAddrLines.slice(0, visibleAddrCount) : matchingAddrLines;
+          visibleSourceLines = srcForSuffix;
           const srcFlat = (srcForSuffix.length > 0 ? srcForSuffix.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const hasFbComma = (socialProfilesInfo || []).some(sp => (sp.fbAddress || sp.addressEvidence || "").includes(","));
           const hasMapComma = allContactMaps && allContactMaps.some(m => /,/.test(m));
@@ -5675,9 +5677,9 @@ ${context.crawledText}
         // If the matched source address block on the site has ZERO commas (and no comma-rich map address was merged), strip AI-inserted commas
         if (cleanedAddr && matchedSourceHasNoCommas) {
           cleanedAddr = cleanedAddr.replace(/,\s*/g, " ").replace(/\s+/g, " ").trim();
-        } else if (cleanedAddr && cleanedAddr.includes(",") && typeof srcForSuffix !== "undefined" && srcForSuffix.length > 0) {
+        } else if (cleanedAddr && cleanedAddr.includes(",") && visibleSourceLines.length > 0) {
           // Strip only artificial commas between segments that had NO comma in the visible website source lines
-          const srcJoined = srcForSuffix.join("\n");
+          const srcJoined = visibleSourceLines.join("\n");
           const segsComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           if (segsComma.length > 1) {
             let rebuilt = segsComma[0];
