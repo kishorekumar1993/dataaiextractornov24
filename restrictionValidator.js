@@ -593,78 +593,82 @@ const RestrictionValidator = (() => {
   function detectOnlineShopping(html, text = "", url = "") {
     if (!html && !text) return { detected: false, signals: [] };
 
-    const stripped = (html || "").replace(SCRIPT_STYLE_REGEX, " ");
-    const lowerHtml = stripped.toLowerCase();
-    const cleanText = (text || stripHtml(html)).toLowerCase();
+    const stripped = (html || "")
+      .replace(SCRIPT_STYLE_REGEX, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ");
+    const cleanText = (text || stripHtml(stripped)).toLowerCase();
+    const cleanTextNoQuoteCart = cleanText.replace(/\b(?:quote|inquiry|enquiry|rfq)\s+(?:cart|basket|bag)\b/g, " ");
+    const hasNegatedShopProse = (termRe) => {
+      const m = cleanTextNoQuoteCart.match(termRe);
+      if (!m || m.index === undefined) return false;
+      const before = cleanTextNoQuoteCart.slice(Math.max(0, m.index - 45), m.index);
+      return /\b(?:no|not|without|don't|do not|never)\b/i.test(before);
+    };
     const signals = [];
 
-    // 1. Explicit button text / labels
+    // 1. Explicit button / link / input / visible CTA text
     if (
-      lowerHtml.includes("add to cart") ||
-      cleanText.includes("add to cart") ||
-      /<button[^>]*>[^<]*add to cart[^<]*<\/button>/i.test(stripped) ||
-      /<input[^>]*value=["'][^"']*add to cart[^"']*["']/i.test(stripped)
+      /<button\b[^>]*>[\s\S]*?\badd\s+to\s+cart\b[\s\S]*?<\/button>/i.test(stripped) ||
+      /<a\b[^>]*>[\s\S]*?\badd\s+to\s+cart\b[\s\S]*?<\/a>/i.test(stripped) ||
+      /<input\b[^>]*value=["'][^"']*\badd\s+to\s+cart\b[^"']*["']/i.test(stripped) ||
+      /\b(?:aria-label|title)=["'][^"']*\badd\s+to\s+cart\b[^"']*["']/i.test(stripped) ||
+      (/\badd\s+to\s+cart\b/i.test(cleanTextNoQuoteCart) && !hasNegatedShopProse(/\badd\s+to\s+cart\b/i))
     ) {
       signals.push("Add to Cart");
     }
 
     if (
-      lowerHtml.includes("add to bag") ||
-      cleanText.includes("add to bag") ||
-      /<button[^>]*>[^<]*add to bag[^<]*<\/button>/i.test(stripped)
+      /<button\b[^>]*>[\s\S]*?\badd\s+to\s+bag\b[\s\S]*?<\/button>/i.test(stripped) ||
+      /<a\b[^>]*>[\s\S]*?\badd\s+to\s+bag\b[\s\S]*?<\/a>/i.test(stripped) ||
+      /<input\b[^>]*value=["'][^"']*\badd\s+to\s+bag\b[^"']*["']/i.test(stripped) ||
+      (/\badd\s+to\s+bag\b/i.test(cleanTextNoQuoteCart) && !hasNegatedShopProse(/\badd\s+to\s+bag\b/i))
     ) {
       signals.push("Add to Bag");
     }
 
     if (
-      lowerHtml.includes("add to basket") ||
-      cleanText.includes("add to basket") ||
-      /<button[^>]*>[^<]*add to basket[^<]*<\/button>/i.test(stripped) ||
-      /<input[^>]*value=["'][^"']*add to basket[^"']*["']/i.test(stripped)
+      /<button\b[^>]*>[\s\S]*?\badd\s+to\s+basket\b[\s\S]*?<\/button>/i.test(stripped) ||
+      /<a\b[^>]*>[\s\S]*?\badd\s+to\s+basket\b[\s\S]*?<\/a>/i.test(stripped) ||
+      /<input\b[^>]*value=["'][^"']*\badd\s+to\s+basket\b[^"']*["']/i.test(stripped) ||
+      (/\badd\s+to\s+basket\b/i.test(cleanTextNoQuoteCart) && !hasNegatedShopProse(/\badd\s+to\s+basket\b/i))
     ) {
       signals.push("Add to Basket");
     }
 
     if (
-      /<button[^>]*>[^<]*buy now[^<]*<\/button>/i.test(stripped) ||
-      /<a[^>]*class=["'][^"']*(?:buy-now|buynow)[^"']*["']/i.test(stripped) ||
-      /<input[^>]*value=["'][^"']*buy now[^"']*["']/i.test(stripped) ||
-      (/\bbuy now\b[\s\S]{0,80}(?:price|\$\d+|€\d+|₹\d+|cart|order total)/i.test(cleanText) && !/\b(?:don't buy now|buy now pay later)\b/i.test(cleanText))
+      /<button\b[^>]*>[\s\S]*?\bbuy\s+now\b[\s\S]*?<\/button>/i.test(stripped) ||
+      /<a\b[^>]*class=["'][^"']*\b(?:buy-now|buynow)\b[^"']*["']/i.test(stripped) ||
+      /<input\b[^>]*value=["'][^"']*\bbuy\s+now\b[^"']*["']/i.test(stripped) ||
+      (/\bbuy\s+now\b[\s\S]{0,80}(?:price|\$\d+|€\d+|₹\d+|£\d+|cart|order total)/i.test(cleanTextNoQuoteCart) && !/\b(?:don't buy now|buy now pay later)\b/i.test(cleanTextNoQuoteCart))
     ) {
       signals.push("Buy Now");
     }
 
     if (
-      /<a[^>]*href=["'][^"']*\/(?:checkout|cart\/checkout)["']/i.test(stripped) ||
-      /<button[^>]*>[^<]*checkout[^<]*<\/button>/i.test(stripped) ||
-      /\bcheckout\b[\s\S]{0,80}(?:order total|proceed to|shopping cart)/i.test(cleanText)
+      /<a\b[^>]*href=["'][^"']*\/(?:checkout|cart\/checkout)(?:[/?#"']|$)/i.test(stripped) ||
+      /<button\b[^>]*>[\s\S]*?\bcheckout\b[\s\S]*?<\/button>/i.test(stripped) ||
+      /\bcheckout\b[\s\S]{0,80}(?:order total|proceed to|shopping cart)/i.test(cleanTextNoQuoteCart)
     ) {
       signals.push("Checkout");
     }
 
     if (
-      lowerHtml.includes("shopping cart") ||
-      cleanText.includes("shopping cart") ||
-      /class=["'][^"']*(?:shopping-cart|cart-contents|cart-icon)[^"']*["']/i.test(stripped)
+      (/\bshopping\s+cart\b/i.test(cleanTextNoQuoteCart) && !hasNegatedShopProse(/\bshopping\s+cart\b/i)) ||
+      /<a\b[^>]*href=["'][^"']*\/(?:cart|shopping-cart)(?:[/?#"']|$)/i.test(stripped)
     ) {
       signals.push("Shopping Cart");
     }
 
     if (
-      lowerHtml.includes("shopping basket") ||
-      cleanText.includes("shopping basket") ||
-      lowerHtml.includes("view basket") ||
-      cleanText.includes("view basket") ||
-      /class=["'][^"']*(?:shopping-basket|basket-link|basket-contents|basket-icon)[^"']*["']/i.test(stripped) ||
-      /id=["'][^"']*basket-summary[^"']*["']/i.test(stripped) ||
-      /<a[^>]*href=["'][^"']*\/basket["'][^>]*>/i.test(stripped)
+      (/\b(?:shopping\s+basket|view\s+basket)\b/i.test(cleanTextNoQuoteCart) && !hasNegatedShopProse(/\b(?:shopping\s+basket|view\s+basket)\b/i)) ||
+      /<a\b[^>]*href=["'][^"']*\/(?:basket|shopping-basket)(?:[/?#"']|$)/i.test(stripped)
     ) {
       signals.push("Shopping Basket");
     }
 
-    // 2. Payment Gateway integration signals
+    // 2. Payment Gateway integration signals (excluding bare catalog-mode woocommerce_params)
     if (
-      /https:\/\/js\.stripe\.com\/v\d|paypal\.com\/sdk\/js|checkout\.shopify\.com|woocommerce_params|square\.com\/v\d\/paymentform|razorpay\.com\/v\d\/checkout/i.test(html)
+      /https?:\/\/(?:js\.stripe\.com\/v\d|checkout\.stripe\.com|www\.paypal\.com\/sdk\/js|paypal\.com\/sdk\/js|checkout\.shopify\.com|js\.squareup\.com|square\.com\/v\d\/paymentform|checkout\.razorpay\.com|razorpay\.com\/v\d\/checkout)/i.test(html || "")
     ) {
       signals.push("Payment Gateway");
     }
@@ -891,7 +895,10 @@ const RestrictionValidator = (() => {
       "wholesaler"
     ];
 
-    const isEligibleType = ELIGIBLE_TYPES.some(t => rawType.toLowerCase().includes(t));
+    const hasIneligibleMixedType =
+      /\bservice\s*providers?\b/i.test(rawType) ||
+      /\b(?:online\s+shopping|retail(?:er|ers|ing)?|restricted\s+site)\b/i.test(rawType);
+    const isEligibleType = !hasIneligibleMixedType && ELIGIBLE_TYPES.some(t => rawType.toLowerCase().includes(t));
     if (!isEligibleType && currentStatus === "Working") {
       extractedData.websiteStatus = "Not Working";
       const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;

@@ -544,11 +544,20 @@
     if (exact) return exact;
     if (str === "distributor") return "Distributer";
 
+    // Multiple business types including Service Provider -> Service Provider (Not Working)
+    if (/\bservice\s*providers?\b/i.test(str)) {
+      return "Service Provider";
+    }
+
     // Manufacturer first
     if (str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) return "Manufacturer";
 
     // Ineligible retail/restricted before non-manufacturer commercial types
-    if (str.includes("retail") || str.includes("shopping") || str.includes("store") || str.includes("shop") || str.includes("ecommerce") || str.includes("e-commerce") || str.includes("marketplace")) {
+    const strWithoutIndustrialShop = str.replace(/\b(?:machine\s+shop|job\s+shop|workshop|tool\s+shop|cold\s+storage|storage)\b/gi, " ");
+    if (
+      /\b(?:retail(?:er|ers|ing)?|shopping|ecommerce|e-commerce|marketplace)\b/i.test(str) ||
+      /\b(?:store|stores|shop|shops)\b/i.test(strWithoutIndustrialShop)
+    ) {
       return "Online Shopping";
     }
     if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
@@ -573,6 +582,9 @@
   function isEligibleWorkingBusinessType(businessType) {
     if (!businessType) return false;
     const b = String(businessType).toLowerCase().trim();
+    if (/\bservice\s*providers?\b/i.test(b) || /\b(?:online\s+shopping|retail(?:er|ers|ing)?|restricted\s+site)\b/i.test(b)) {
+      return false;
+    }
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 

@@ -870,7 +870,7 @@
       if (!e || typeof e !== "string") return false;
       const lower = e.trim().toLowerCase();
       if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(lower)) return false;
-      if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?)$/i.test(lower)) return false;
+      if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?|non|nospam|invalid|remove|spam|fake|null|undefined|html?|php|aspx?|cfm|jsp|xml|json)$/i.test(lower)) return false;
       const [localPart = "", dom = ""] = lower.split("@");
       if (/^(?:primary_email|secondary_email|contact_privacy|your|you|name|yourname|your_name|user|username|youremail|your\.email|myemail|someone|sample|demo|placeholder|fake|dummy|test|testing|abc|xyz|john\.?doe|jane\.?doe|noreply|no-reply|donotreply|do-not-reply|mailer-daemon)$/i.test(localPart)) {
         return false;

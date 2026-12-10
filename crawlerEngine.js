@@ -194,22 +194,15 @@ const CrawlerEngine = (() => {
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.detectOnlineShopping) {
       return RestrictionValidator.detectOnlineShopping(html, text, url).detected;
     }
-    const stripped = (html || "").replace(SCRIPT_STYLE_REGEX, " ");
-    const lower = stripped.toLowerCase();
-    const cleanText = cleanHtmlToText(html).toLowerCase();
+    const stripped = (html || "").replace(SCRIPT_STYLE_REGEX, " ").replace(/<!--[\s\S]*?-->/g, " ");
+    const cleanText = cleanHtmlToText(stripped).toLowerCase().replace(/\b(?:quote|inquiry|enquiry|rfq)\s+(?:cart|basket|bag)\b/g, " ");
+    const hasNegatedShopProse = /\b(?:no|not|without|don't|do not|never)\s+(?:an?\s+)?(?:online\s+)?(?:shopping\s+cart|shopping\s+basket|add\s+to\s+cart|add\s+to\s+bag|add\s+to\s+basket)\b/i.test(cleanText);
 
     return (
-      lower.includes("add to cart") ||
-      lower.includes("add to bag") ||
-      lower.includes("buy now") ||
-      lower.includes("shopping cart") ||
-      cleanText.includes("add to cart") ||
-      cleanText.includes("add to bag") ||
-      cleanText.includes("buy now") ||
-      cleanText.includes("shopping cart") ||
+      (!hasNegatedShopProse && /\b(?:add to cart|add to bag|add to basket|shopping cart|shopping basket|view basket)\b/i.test(cleanText)) ||
       (cleanText.includes("checkout") && cleanText.includes("payment")) ||
-      /<button[^>]*>(?:[^<]*)(?:add to cart|add to bag|buy now|checkout)(?:[^<]*)<\/button>/i.test(stripped) ||
-      /<input[^>]*value=["'](?:add to cart|add to bag|buy now|checkout)["']/i.test(stripped)
+      /<button[^>]*>[\s\S]*?(?:add to cart|add to bag|add to basket|buy now|checkout)[\s\S]*?<\/button>/i.test(stripped) ||
+      /<input[^>]*value=["'][^"']*(?:add to cart|add to bag|add to basket|buy now|checkout)[^"']*["']/i.test(stripped)
     );
   }
 
@@ -905,6 +898,11 @@ const CrawlerEngine = (() => {
     if (exact) return exact;
     if (str === "distributor") return "Distributer";
 
+    // 1b. If multiple business types include Service Provider (e.g. "Supplier and Service Provider"), mark as Service Provider (Not Working)
+    if (/\bservice\s*providers?\b/i.test(str)) {
+      return "Service Provider";
+    }
+
     // 2. Manufacturer first (Manufacturers are eligible even with online selling or service phrasing)
     if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg)$/i.test(str) || str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) {
       return "Manufacturer";
@@ -944,6 +942,9 @@ const CrawlerEngine = (() => {
   function isEligibleWorkingBusinessType(businessType) {
     if (!businessType) return false;
     const b = String(businessType).toLowerCase().trim();
+    if (/\bservice\s*providers?\b/i.test(b) || /\b(?:online\s+shopping|retail(?:er|ers|ing)?|restricted\s+site)\b/i.test(b)) {
+      return false;
+    }
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
@@ -1020,9 +1021,20 @@ const CrawlerEngine = (() => {
       return count;
     };
 
+    const bodyTextForMfg = bodyText
+      .replace(/\b(?:leading|major|top|various|multiple|all|from\s+(?:the|top|leading))\s+manufacturers?\b/gi, " ")
+      .replace(/\bmanufacturers?(?:'s|s')?\s+(?:warranty|guarantee|authorized|parts|pricing)\b/gi, " ")
+      .replace(/\bfactory\s+(?:warranty|authorized|outlet|seconds)\b/gi, " ");
+    const priorityTextForMfg = priorityText
+      .replace(/\b(?:leading|major|top|various|multiple|all|from\s+(?:the|top|leading))\s+manufacturers?\b/gi, " ")
+      .replace(/\bmanufacturers?(?:'s|s')?\s+(?:warranty|guarantee|authorized|parts|pricing)\b/gi, " ")
+      .replace(/\bfactory\s+(?:warranty|authorized|outlet|seconds)\b/gi, " ");
+
     const add = (type, pattern, points, cap = 4) => {
-      const bodyHits = countMatches(bodyText, pattern, cap);
-      const priorityHits = countMatches(priorityText, pattern, 2);
+      const bText = type === "Manufacturer" ? bodyTextForMfg : bodyText;
+      const pText = type === "Manufacturer" ? priorityTextForMfg : priorityText;
+      const bodyHits = countMatches(bText, pattern, cap);
+      const priorityHits = countMatches(pText, pattern, 2);
       const footerHits = countMatches(footerText, pattern, 2);
       if (bodyHits > 0) scores[type] += bodyHits * points;
       if (priorityHits > 0) scores[type] += priorityHits * points;
@@ -1032,14 +1044,14 @@ const CrawlerEngine = (() => {
     add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|cnc machining|custom fabrication|contract manufacturer|fabrication|iso\s*9001(?::\d{4})?\s+manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 4);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
-    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining)\b/i, 6);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
     add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor)\b/i, 6);
     add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 6);
     add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 5);
-    add("Online Shopping", /\b(?:add to cart|buy now|checkout|online (?:shopping|store)|e-commerce|payment gateway)\b/i, 6);
-    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide services?)\b/i, 6);
+    add("Online Shopping", /\b(?:add to cart|buy now|checkout|shopping cart|online (?:shopping|store)|e-commerce|retail store|shop online|payment gateway)\b/i, 4, 2);
+    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide services?|marketing agency|web design|software development|legal services?|accounting services?|financial services?|staffing|cleaning services?)\b/i, 6);
 
     let inferredType = "Other";
     let highest = 0;
@@ -1053,8 +1065,7 @@ const CrawlerEngine = (() => {
     const combinedCleanText = `${bodyText} ${footerText}`.trim();
     const hasFirstPartyManufacturerSignal = FIRST_PARTY_MANUFACTURER_REGEX.test(combinedCleanText);
     const hasStrongerDistributorOrRetailerSignal =
-      scores["Distributer"] >= scores["Manufacturer"] ||
-      scores["Online Shopping"] >= scores["Manufacturer"];
+      scores["Distributer"] >= scores["Manufacturer"];
 
     return {
       inferredType: highest > 0 ? inferredType : "Other",
@@ -1184,18 +1195,35 @@ const CrawlerEngine = (() => {
       : "";
     const {
       inferredType,
+      scores,
       hasFirstPartyManufacturerSignal,
       hasStrongerDistributorOrRetailerSignal
     } = analyzeBusinessTypeSignals(html, crawledText);
     const normalizedRawType = normalizeBusinessType(rawType);
     const OVERRIDABLE_BY_MANUFACTURER = new Set(["Supplier", "Trader", "Distributer", "Service Provider"]);
+    const OVERRIDABLE_BY_INDUSTRIAL_SERVICES = new Set(["Service Provider", "Supplier", "Trader", "Distributer"]);
+    const hasDominantIndustrialServices =
+      inferredType === "Industrial Services" &&
+      (scores["Industrial Services"] || 0) >= 18 &&
+      (scores["Industrial Services"] || 0) >= ((scores[normalizedRawType] || 0) * 2);
     // Trust Gemini's specific businessType classification; fall back to keyword inference
     // when Gemini returned "Other" / "Restricted Site", misclassified an explicit Manufacturer as "Online Shopping",
+    // misclassified a dominant Industrial Services company as Service Provider/Supplier/Trader/Distributer,
     // or misclassified a first-party Manufacturer as Supplier/Trader/Distributer/Service Provider.
-    const shouldOverrideWithInferred = inferredType !== "Other" && (
+    const hasExplicitMixedServiceProvider =
+      /\bservice\s*providers?\b/i.test(rawType) &&
+      ELIGIBLE_WORKING_BUSINESS_TYPES.some(t => rawType.toLowerCase().includes(t));
+    const shouldOverrideToManufacturer =
+      !hasExplicitMixedServiceProvider &&
+      normalizedRawType === "Online Shopping" &&
+      hasFirstPartyManufacturerSignal &&
+      !hasStrongerDistributorOrRetailerSignal;
+    const shouldOverrideWithInferred = !hasExplicitMixedServiceProvider && inferredType !== "Other" && (
       normalizedRawType === "Other" ||
       normalizedRawType === "Restricted Site" ||
       (normalizedRawType === "Online Shopping" && inferredType === "Manufacturer") ||
+      (normalizedRawType === "Service Provider" && inferredType === "Industrial Services") ||
+      (OVERRIDABLE_BY_INDUSTRIAL_SERVICES.has(normalizedRawType) && hasDominantIndustrialServices) ||
       (
         OVERRIDABLE_BY_MANUFACTURER.has(normalizedRawType) &&
         inferredType === "Manufacturer" &&
@@ -1203,7 +1231,9 @@ const CrawlerEngine = (() => {
         !hasStrongerDistributorOrRetailerSignal
       )
     );
-    const correctedType = shouldOverrideWithInferred ? inferredType : normalizedRawType;
+    const correctedType = shouldOverrideToManufacturer
+      ? "Manufacturer"
+      : (shouldOverrideWithInferred ? inferredType : normalizedRawType);
     data.businessType = correctedType;
 
     // Use Centralized RestrictionValidator if available
@@ -1213,13 +1243,14 @@ const CrawlerEngine = (() => {
       const normalizedCorrectedType = normalizeBusinessType(correctedType);
       if (
         currentStatus === "Working" &&
-        (normalizedCorrectedType === "Online Shopping" || normalizedCorrectedType === "Service Provider" || normalizedCorrectedType === "Other") &&
+        !isEligibleWorkingBusinessType(normalizedCorrectedType) &&
         (
           qcResult.websiteStatus === "Working" ||
           String(qcResult.notWorkingReason || qcResult.nonWorkingReason || "").includes("Ineligible Business Type")
         )
       ) {
-        const reason = `Ineligible Business Type: "${rawType || correctedType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
+        const displayType = (shouldOverrideWithInferred ? correctedType : rawType) || correctedType || 'Other';
+        const reason = `Ineligible Business Type: "${displayType}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
         qcResult.websiteStatus = "Not Working";
         qcResult.notWorkingReason = reason;
         qcResult.nonWorkingReason = reason;
@@ -1230,29 +1261,30 @@ const CrawlerEngine = (() => {
 
     if (currentStatus === "Working") {
       // Rule 4: Business Type Eligibility (Manufacturer to Wholesaler only)
-      if (!isEligibleWorkingBusinessType(rawType)) {
+      if (!isEligibleWorkingBusinessType(correctedType)) {
         data.websiteStatus = "Not Working";
-        const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
+        const displayType = (shouldOverrideWithInferred ? correctedType : rawType) || correctedType || 'Other';
+        const reason = `Ineligible Business Type: "${displayType}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
         data.notWorkingReason = reason;
         data.nonWorkingReason = reason;
-        data.businessType = normalizeBusinessType(rawType);
+        data.businessType = normalizeBusinessType(correctedType);
         return data;
       }
 
       // Rules 11 & 16: Online product selling options (Add to Cart, Buy Now, Payment Gateway), except for Manufacturers
       if (html && hasOnlineSellingOptions(html)) {
-        const isManufacturer = rawType.toLowerCase().includes("manufacturer");
+        const isManufacturer = String(correctedType || "").toLowerCase().includes("manufacturer");
         if (!isManufacturer) {
           data.websiteStatus = "Not Working";
           const reason = `Unpaid Category: Non-manufacturer website with online product selling options (Add to Cart, Payment Gateway, Buy Now). Only manufacturers with online selling are eligible.`;
           data.notWorkingReason = reason;
           data.nonWorkingReason = reason;
-          data.businessType = normalizeBusinessType(rawType);
+          data.businessType = normalizeBusinessType(correctedType);
           return data;
         }
       }
     }
-    data.businessType = normalizeBusinessType(rawType);
+    data.businessType = normalizeBusinessType(correctedType);
     return applyUnsupportedCountryRule(data);
   }
 
@@ -1308,12 +1340,14 @@ const CrawlerEngine = (() => {
     return result;
   }
 
-  async function resolveMapEmbedAddress(html, fetchFn = (typeof fetch !== "undefined" ? fetch : null), renderTabFallback = null) {
+  async function resolveMapEmbedAddress(html, fetchFn = (typeof fetch !== "undefined" ? fetch : null)) {
     if (!html || !fetchFn) return [];
     const iframeAttrRegex = /\b(?:data-lazy-src|data-src|src)=["']([^"']+)["']/gi;
     const iframeTagRegex = /<iframe\b[^>]*>/gi;
     const addrs = [];
     const seenSrcs = new Set();
+    const addressKeywordRe = /\b(?:road|rd|street|st|way|lane|ln|avenue|ave|park|drive|dr|court|ct|boulevard|blvd|hwy|highway|pkwy|parkway|unit|bldg|building|suite|ste|box|po|mill|lodge|house|centre|center|square|close|place|terrace|gardens|hill|estate|industrial|trading|wharf|quay|mews|row|green|common|crescent|walk|rise|view|vale|bank|grove|bridge|cross|gate|end|yard|works|factory|plaza|tower|block|floor|room)\b/i;
+    const ukPostcodeRe = /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i;
     let tagMatch;
     while ((tagMatch = iframeTagRegex.exec(html)) !== null) {
       iframeAttrRegex.lastIndex = 0;
@@ -1330,35 +1364,21 @@ const CrawlerEngine = (() => {
             const fullUrl = cleanSrc.startsWith("//") ? "https:" + cleanSrc : cleanSrc;
             if (!/^https?:\/\//i.test(fullUrl)) continue;
 
-            // If running in the extension with renderTabFallback, render the 1st HQ map embed to capture JS-loaded sub-localities
-            if (typeof renderTabFallback === "function" && seenSrcs.size === 1) {
-              try {
-                const renderedMapHtml = await renderTabFallback(fullUrl);
-                if (renderedMapHtml) {
-                  const cardAddrMatch = renderedMapHtml.match(/class=["'][^"']*\baddress\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|span)>/i);
-                  if (cardAddrMatch && cardAddrMatch[1]) {
-                    const cardAddr = cleanHtmlToText(cardAddrMatch[1], false).replace(/\s+/g, " ").trim();
-                    if (cardAddr.length > 8) addrs.push(cardAddr);
-                  }
-                  const renderedText = cleanHtmlToText(renderedMapHtml, false).replace(/\s+/g, " ").trim();
-                  if (renderedText.length > 12) {
-                    addrs.push(renderedText.slice(0, 350));
-                  }
-                }
-              } catch (_) { }
-            }
-
             const res = await fetchFn(fullUrl);
             if (res && res.ok) {
               const embedHtml = await res.text();
 
-              // 1a. Look for 3-element structured address array: ["Unit, B3, Sapphire Way","Rhombus Business Park","Norwich NR6 6NN"]
+              // 1a. Look for 3-element structured Google Map card address array: ["The Lodge Meadowcroft Mill","Rochdale OL11 4AU","United Kingdom"]
               const arrayRegex = /\["([^"]+?)","([^"]+?)","([^"]+?)"\]/g;
               let m;
               while ((m = arrayRegex.exec(embedHtml)) !== null) {
-                const combined = `${m[1].trim()}, ${m[2].trim()}, ${m[3].trim()}`;
-                if (/\b(?:road|rd|street|st|way|lane|ln|avenue|ave|park|drive|dr|court|ct|boulevard|blvd|hwy|highway|pkwy|parkway|unit|bldg|building|suite|ste|box|po)\b/i.test(combined)) {
-                  const fullUK = /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(combined) && !/united kingdom|uk\b/i.test(combined)
+                const seg1 = m[1].trim();
+                const seg2 = m[2].trim();
+                const seg3 = m[3].trim();
+                if (/^0x[a-f0-9]+:0x[a-f0-9]+$/i.test(seg1) || /^\/url\?/i.test(seg1) || /^https?:\/\//i.test(seg1)) continue;
+                const combined = `${seg1}, ${seg2}, ${seg3}`;
+                if (addressKeywordRe.test(combined) || ukPostcodeRe.test(combined)) {
+                  const fullUK = ukPostcodeRe.test(combined) && !/united kingdom|uk\b/i.test(combined)
                     ? `${combined}, United Kingdom`
                     : combined;
                   addrs.push(fullUK);
@@ -1366,24 +1386,26 @@ const CrawlerEngine = (() => {
                 }
               }
 
-              // 1b. Look for 2-element structured address array: ["3416 Sylvester Rd #6403","Albany, GA 31705"]
+              // 1b. Look for 2-element structured Google Map card address array: ["3416 Sylvester Rd #6403","Albany, GA 31705"]
               const array2Regex = /\["([^"]+?)","([^"]+?)"\]/g;
               while ((m = array2Regex.exec(embedHtml)) !== null) {
                 const seg1 = m[1].trim();
                 const seg2 = m[2].trim();
-                if (/^0x[a-f0-9]+:0x[a-f0-9]+$/i.test(seg1) || /^\/url\?/i.test(seg1)) continue;
+                if (/^0x[a-f0-9]+:0x[a-f0-9]+$/i.test(seg1) || /^\/url\?/i.test(seg1) || /^https?:\/\//i.test(seg1)) continue;
                 const combined = `${seg1}, ${seg2}`;
-                if (/\b(?:road|rd|street|st|way|lane|ln|avenue|ave|park|drive|dr|court|ct|boulevard|blvd|hwy|highway|pkwy|parkway|unit|bldg|building|suite|ste|box|po)\b/i.test(seg1)) {
+                if (addressKeywordRe.test(seg1) || ukPostcodeRe.test(seg2)) {
                   addrs.push(combined);
                 }
               }
 
-              // 2. Full place string in [["0x...:0x...", "..."]
+              // 2. Full place string in [["0x...:0x...", "Company, Address"]
               const placeFullRegex = /\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/gi;
               while ((m = placeFullRegex.exec(embedHtml)) !== null) {
                 let rawPlace = m[1].trim();
-                rawPlace = rawPlace.replace(/,\s*[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|corp|llc)\b\s*,/i, ",");
-                if (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(rawPlace) && !/united kingdom|uk\b/i.test(rawPlace)) {
+                rawPlace = rawPlace
+                  .replace(/^(?:[^,]+?\b(?:ltd|limited|inc|corp|corporation|llc|llp|plc|gmbh|co\.?)\b\.?\s*,\s*)/i, "")
+                  .replace(/,\s*[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|corp|llc)\b\s*,/i, ",");
+                if (ukPostcodeRe.test(rawPlace) && !/united kingdom|uk\b/i.test(rawPlace)) {
                   addrs.push(`${rawPlace}, United Kingdom`);
                 }
                 addrs.push(rawPlace);
@@ -1405,7 +1427,10 @@ const CrawlerEngine = (() => {
               const placeMatch = embedHtml.match(/\["0x[a-f0-9]+:0x[a-f0-9]+","([^"]+)"/i);
               if (placeMatch && placeMatch[1]) {
                 let cleaned = placeMatch[1].trim();
-                cleaned = cleaned.replace(/\s*[\u4e00-\u9fa5]+\/[^,]+$/i, "").trim();
+                cleaned = cleaned
+                  .replace(/^(?:[^,]+?\b(?:ltd|limited|inc|corp|corporation|llc|llp|plc|gmbh|co\.?)\b\.?\s*,\s*)/i, "")
+                  .replace(/\s*[\u4e00-\u9fa5]+\/[^,]+$/i, "")
+                  .trim();
                 addrs.push(cleaned);
               }
             }
@@ -1462,11 +1487,12 @@ const CrawlerEngine = (() => {
     return Array.from(new Set(snippets));
   }
 
-  function extractMapAddresses(html) {
+  function extractMapAddresses(html, options = {}) {
     if (!html) return [];
+    const googleIframeOnly = Boolean(options && options.googleIframeOnly);
     const mapAddresses = [];
 
-    // 1. Check iframes with map sources (Google Maps, OpenStreetMap, Bing, etc.) including lazy-loaded data-src / data-lazy-src
+    // 1. Check iframes with map sources (Google Maps only when googleIframeOnly is true; otherwise also OpenStreetMap, Bing)
     const iframeTagRegex = /<iframe\b[^>]*>/gi;
     const iframeAttrRegex = /\b(?:data-lazy-src|data-src|src)=["']([^"']+)["']/gi;
     let tagMatch;
@@ -1475,7 +1501,10 @@ const CrawlerEngine = (() => {
       let attrMatch;
       while ((attrMatch = iframeAttrRegex.exec(tagMatch[0])) !== null) {
         const src = attrMatch[1].replace(/&amp;/g, "&");
-        if (/maps\.google|google\.[a-z.]{2,6}\/maps|openstreetmap|bing\.com\/maps/i.test(src)) {
+        const isMapIframe = googleIframeOnly
+          ? /maps\.google|google\.[a-z.]{2,6}\/maps/i.test(src)
+          : /maps\.google|google\.[a-z.]{2,6}\/maps|openstreetmap|bing\.com\/maps/i.test(src);
+        if (isMapIframe) {
           try {
             const u = new URL(src.startsWith("//") ? "https:" + src : src);
             const q = u.searchParams.get("q") || u.searchParams.get("query");
@@ -1505,9 +1534,10 @@ const CrawlerEngine = (() => {
       }
     }
 
-    // 2. Check <a> links to Google Maps
-    const aRegex = /<a\b[^>]*\bhref=["']([^"']*(?:maps\.google|google\.[a-z.]{2,6}\/maps|goo\.gl\/maps)[^"']*)["'][^>]*>/gi;
+    // 2. Check <a> links to Google Maps (skip when googleIframeOnly is true so redirect map links are not followed)
     let match;
+    if (!googleIframeOnly) {
+    const aRegex = /<a\b[^>]*\bhref=["']([^"']*(?:maps\.google|google\.[a-z.]{2,6}\/maps|goo\.gl\/maps)[^"']*)["'][^>]*>/gi;
     while ((match = aRegex.exec(html)) !== null) {
       const href = match[1].replace(/&amp;/g, "&");
       try {
@@ -1559,6 +1589,7 @@ const CrawlerEngine = (() => {
       if (addr.length > 8 && /\d/.test(addr)) {
         mapAddresses.push(addr);
       }
+    }
     }
 
     return Array.from(new Set(mapAddresses.filter(Boolean)))
@@ -2127,7 +2158,7 @@ const CrawlerEngine = (() => {
     const lower = email.trim().toLowerCase();
     if (/^%[0-9a-f]{2}/i.test(lower) || /[\s%]/.test(lower)) return false;
     if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(lower)) return false;
-    if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?)$/i.test(lower)) return false;
+    if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?|non|nospam|invalid|remove|spam|fake|null|undefined|html?|php|aspx?|cfm|jsp|xml|json)$/i.test(lower)) return false;
     const [localPart = "", domain = ""] = lower.split("@");
     if (/^(?:primary_email|secondary_email|contact_privacy|your|you|name|yourname|your_name|user|username|youremail|your\.email|myemail|someone|sample|demo|placeholder|fake|dummy|test|testing|abc|xyz|john\.?doe|jane\.?doe|noreply|no-reply|donotreply|do-not-reply|mailer-daemon)$/i.test(localPart)) {
       return false;
@@ -2445,7 +2476,7 @@ CORE RULE - SPECIAL CHARACTER PRESERVATION:
 
 FIELD RULES:
 1. "websiteStatus": "Working" ONLY if the site loaded AND "businessType" is eligible ("Manufacturer" to "Wholesaler": Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler). Otherwise mark "Not Working" (or "Non English", "Redirect Site", "Flash", "Manual Review") and explain in "notWorkingReason".
-2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
+2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". If a business has multiple business types and includes "Service Provider", classify it as "Service Provider" (which marks it "Not Working"). Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
 4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
    - BRACKETS & COUNTRY IN NAME (STRICT): Remove all brackets/parentheses/square brackets from the company name while keeping the words inside (e.g. "Manufacturing Group (China) Limited" -> "Manufacturing Group China Limited"). If a country name or country code (e.g. China, Taiwan, India, USA, U.S.A., UK, U.K., America, Canada, Singapore, Japan, etc.) is mentioned anywhere in the company name, ALWAYS KEEP IT AS IT IS—NEVER remove it from "companyName" (only strip country names from "companyAddress") and NEVER rewrite or expand it (e.g. keep "UK" as "UK" NEVER "United Kingdom", keep "USA" as "USA"/"Usa" NEVER "United States Of America", keep "America" as "America", "U.S.A." as "U.S.A.").
@@ -3341,9 +3372,9 @@ ${context.crawledText}
               }
             } catch (_) { }
           }
-          let subMapAddresses = extractMapAddresses(subHtml);
+          let subMapAddresses = extractMapAddresses(subHtml, { googleIframeOnly: true });
           if (link.category === "contact" || subMapAddresses.length === 0) {
-            const embedAddrs = await resolveMapEmbedAddress(subHtml, fetchFn, link.category === "contact" ? options.renderTabFallback : null);
+            const embedAddrs = await resolveMapEmbedAddress(subHtml, fetchFn);
             if (embedAddrs.length > 0) subMapAddresses = Array.from(new Set([...subMapAddresses, ...embedAddrs]));
           }
           const subFooter = extractFooterText(subHtml);
@@ -3407,7 +3438,9 @@ ${context.crawledText}
             if (!subHtml) return null;
             const subText = cleanHtmlToText(subHtml);
             if (!subText || subText.length < 40) return null;
-            const subMapAddresses = extractMapAddresses(subHtml);
+            let subMapAddresses = extractMapAddresses(subHtml, { googleIframeOnly: true });
+            const embedAddrs = await resolveMapEmbedAddress(subHtml, fetchFn);
+            if (embedAddrs.length > 0) subMapAddresses = Array.from(new Set([...subMapAddresses, ...embedAddrs]));
             const subFooter = extractFooterText(subHtml);
             const subContacts = extractContactsAndProducts(subText, subHtml);
             const contactSnippet = subText.length > 7500
@@ -3556,7 +3589,7 @@ ${context.crawledText}
       const addrCheckSources = [
         ...crawledPages.filter(p => p.category === "contact").flatMap(p => [p.textSnippet, p.footerText, ...(p.mapAddresses || [])]),
         extractFooterText(mainHtml),
-        ...extractMapAddresses(mainHtml)
+        ...extractMapAddresses(mainHtml, { googleIframeOnly: true })
       ];
       if (needsLeadingUnitOrNumberCheck(addrCheckSources)) {
         const crawledUrlSet = new Set([cleanUrl, cleanUrl + "/", ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))]);
@@ -3631,7 +3664,7 @@ ${context.crawledText}
 
     const mainMeta = extractStructuredMetadata(mainHtml);
     const mainFooter = extractFooterText(mainHtml);
-    let mainMapAddresses = extractMapAddresses(mainHtml);
+    let mainMapAddresses = extractMapAddresses(mainHtml, { googleIframeOnly: true });
 
     // Run main-page map embed resolution and linked social profile fetches in parallel with short timeouts
     const [mainEmbedResult, socialProfilesInfo] = await Promise.all([
@@ -3890,7 +3923,7 @@ ${context.crawledText}
       pagesText += `--- CONTACT PAGE (PRIMARY SOURCE${isHqSub ? " - HEADQUARTERS PRIORITY" : ""}) ${idx + 1}: ${p.url} ---\n`;
       pagesText += `Content:\n${p.textSnippet}\n`;
       if (p.mapAddresses && p.mapAddresses.length > 0) {
-        pagesText += `\n--- EMBEDDED MAP VERIFICATION SOURCE ---\nMap Location / Address: ${p.mapAddresses.join(" | ")}\n`;
+        pagesText += `\nMap Location / Address: ${p.mapAddresses.join(" | ")}\n`;
       }
       if (p.footerText && p.footerText.length > 10) {
         const hasHqFooter = isHqContent(p.footerText);
@@ -3914,7 +3947,7 @@ ${context.crawledText}
       : mainText;
     pagesText += `Content:\n${mainSnippet}\n`;
     if (mainMapAddresses.length > 0) {
-      pagesText += `\n--- EMBEDDED MAP VERIFICATION SOURCE ---\nMap Location / Address: ${mainMapAddresses.join(" | ")}\n`;
+      pagesText += `\nMap Location / Address: ${mainMapAddresses.join(" | ")}\n`;
     }
     if (mainFooter && mainFooter.length > 10) {
       const hasHqFooter = isHqContent(mainFooter);
@@ -3942,7 +3975,7 @@ ${context.crawledText}
       pagesText += `--- CRAWLED SUBPAGE ${idx + 1}: [${categoryTag}] ${p.url} ---\n`;
       pagesText += `Content:\n${p.textSnippet}\n`;
       if (p.mapAddresses && p.mapAddresses.length > 0) {
-        pagesText += `\n--- EMBEDDED MAP VERIFICATION SOURCE ---\nMap Location / Address: ${p.mapAddresses.join(" | ")}\n`;
+        pagesText += `\nMap Location / Address: ${p.mapAddresses.join(" | ")}\n`;
       }
       if (p.footerText && p.footerText.length > 10) {
         pagesText += `\n--- FOOTER (SECONDARY SOURCE) ---\n${p.footerText}\n`;
@@ -4730,10 +4763,10 @@ ${context.crawledText}
               cleanedAddr = poParts.join(", ");
             } else {
               const lastSegEsc = poParts[poParts.length - 1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              const trailingPoRe = new RegExp(`${lastSegEsc}[^\\r\\n]{0,40}[,\\s\\n]+((?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+[A-Za-z0-9-]+(?:\\s*,\\s*[A-Za-z][A-Za-z\\s]{2,25})?)(?=\\s*(?:$|\\r|\\n|,|\\(|\\||tel|phone|fax|email|e-mail|web|\\+\\d|\\d{4,6}))`, "i");
+              const trailingPoRe = new RegExp(`${lastSegEsc}[^\\r\\n]{0,40}[,\\s\\n]+((?:p\\.?\\s*o\\.?\\s*box|post\\s+office\\s+box)\\s+[A-Za-z0-9-]+(?:\\s*,\\s*[A-Za-z][A-Za-z ]{2,25}?)?)(?=\\s*(?:$|\\r|\\n|,|\\(|\\||tel|phone|fax|email|e-mail|web|\\+\\d|\\d{4,6}))`, "i");
               const trailPoMatch = context.crawledText.match(trailingPoRe);
               if (trailPoMatch && trailPoMatch[1]) {
-                let normPo = trailPoMatch[1].trim();
+                let normPo = trailPoMatch[1].replace(/\s+\b(?:Phone|Tel|Telephone|Fax|Email|E-Mail|Mobile|Mob|Address|Website|Web)\b\s*$/i, "").trim();
                 if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
                   normPo = AddressNormalizer.normalizeAddress(normPo, { countryName: aiResult.data.countryName });
                 }
@@ -6003,18 +6036,29 @@ ${context.crawledText}
     const checkRawText = [rawPreCleanAddr, addrSourceText].filter(Boolean).join("\n");
     if (dObj.companyAddress && dObj.companyAddress !== "Not Available") {
       // Detect postcode stripped either from rawPreCleanAddr or near the street/city in addrSourceText
+      const isUkCountry = /^(?:england|scotland|wales|northern ireland|united kingdom|uk)$/i.test(String(dObj.countryName || "").trim());
+      const pcRegex = isUkCountry
+        ? /\b([A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2})\b/i
+        : /\b([A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}|\d{5,6}(?:-\d{4})?)\b/i;
+      const isPhoneDigitsContext = (str, matchObj) => {
+        if (!matchObj || !/^\d/.test(matchObj[1])) return false;
+        const idx = matchObj.index || 0;
+        const before = str.slice(Math.max(0, idx - 20), idx);
+        const after = str.slice(idx + matchObj[1].length, idx + matchObj[1].length + 12);
+        return /(?:tel|phone|fax|call|ph|mob|mobile|\+)\s*[:.\-]?\s*$/i.test(before) || /^\s+\d{2,}/.test(after);
+      };
       let pcFound = "";
       if (rawPreCleanAddr && rawPreCleanAddr !== dObj.companyAddress) {
-        const pcM = rawPreCleanAddr.match(/\b([A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}|\d{5,6}(?:-\d{4})?)\b/i);
-        if (pcM && !dObj.companyAddress.includes(pcM[1])) pcFound = pcM[1];
+        const pcM = rawPreCleanAddr.match(pcRegex);
+        if (pcM && !dObj.companyAddress.includes(pcM[1]) && !isPhoneDigitsContext(rawPreCleanAddr, pcM)) pcFound = pcM[1];
       }
       if (!pcFound && addrSourceText && addrParts.length > 0) {
         const anchor = (addrParts[addrParts.length - 1] || addrParts[0]).slice(0, 20);
         const aIdx = anchor ? addrSourceText.toLowerCase().indexOf(anchor.toLowerCase()) : -1;
         if (aIdx !== -1) {
           const near = addrSourceText.slice(Math.max(0, aIdx - 80), aIdx + 100);
-          const pcM = near.match(/\b([A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}|\d{5,6}(?:-\d{4})?)\b/i);
-          if (pcM && !dObj.companyAddress.includes(pcM[1])) pcFound = pcM[1];
+          const pcM = near.match(pcRegex);
+          if (pcM && !dObj.companyAddress.includes(pcM[1]) && !isPhoneDigitsContext(near, pcM)) pcFound = pcM[1];
         }
       }
       if (pcFound) strippedNotes.push(`Postcode ${pcFound} stripped`);
@@ -6045,10 +6089,11 @@ ${context.crawledText}
         ? (lastPart ? `${lastPart} (State/County/Province)` : "State/County/Province present")
         : "No State/County/Province in address")
       : aiStateReason;
+    const cityCandidate = isStateAvail ? (cleanLocality || lastPart) : (lastPart || cleanLocality);
     const cityReason = (!aiCityReason || cityReasonContradicts)
       ? (isCityAvail
-        ? (cleanLocality ? `${cleanLocality} (City/Town)` : (lastPart ? `${lastPart} (City/Capital)` : "City/Town present"))
-        : (cleanLocality ? `${cleanLocality} (Not official City/Town)` : "No official City/Town in address"))
+        ? (cityCandidate ? `${cityCandidate} (City/Town)` : "City/Town present")
+        : (cityCandidate ? `${cityCandidate} (Not official City/Town)` : "No official City/Town in address"))
       : aiCityReason;
     const fieldReasons = {
       companyAddress: addrReason,
