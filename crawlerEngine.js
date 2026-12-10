@@ -5920,7 +5920,31 @@ ${context.crawledText}
               }
             }
           }
+          if (!finalPh && Array.isArray(socialProfilesInfo)) {
+            for (const sp of socialProfilesInfo) {
+              if (sp && sp.fbPhone) {
+                const cleanFb = gemini.sanitizePhoneNumber(sp.fbPhone, aiResult.data.countryName);
+                if (cleanFb && cleanFb.length >= 7 && cleanFb.length <= 15 && !isTruncatedTollTail(cleanFb)) {
+                  finalPh = cleanFb;
+                  break;
+                }
+              }
+            }
+          }
           aiResult.data.phoneNumber = finalPh || "";
+        }
+        // If neither website nor Facebook has a valid non-toll-free phone number (or only toll-free is available), mark Not Working
+        if (!aiResult.data.phoneNumber || aiResult.data.phoneNumber === "Not Available") {
+          const hadAnyRawPhone = Boolean(
+            (context && Array.isArray(context.detectedPhones) && context.detectedPhones.length > 0) ||
+            (Array.isArray(socialProfilesInfo) && socialProfilesInfo.some(sp => sp && sp.fbPhone))
+          );
+          const noPhoneReason = hadAnyRawPhone
+            ? "Only toll-free phone number available on website and Facebook (no valid non-toll-free phone number found)."
+            : "No valid phone number available on website or Facebook.";
+          aiResult.data.websiteStatus = "Not Working";
+          aiResult.data.notWorkingReason = noPhoneReason;
+          aiResult.data.nonWorkingReason = noPhoneReason;
         }
         // Deterministically backfill emailId / secondaryEmailId from all crawled pages & linked social emails
         const validDetectedEmails = Array.from(new Set(
