@@ -5675,7 +5675,7 @@ ${context.crawledText}
         // If the matched source address block on the site has ZERO commas (and no comma-rich map address was merged), strip AI-inserted commas
         if (cleanedAddr && matchedSourceHasNoCommas) {
           cleanedAddr = cleanedAddr.replace(/,\s*/g, " ").replace(/\s+/g, " ").trim();
-        } else if (cleanedAddr && cleanedAddr.includes(",") && typeof srcForSuffix !== "undefined" && srcForSuffix.length > 0 && !hasMapComma) {
+        } else if (cleanedAddr && cleanedAddr.includes(",") && typeof srcForSuffix !== "undefined" && srcForSuffix.length > 0) {
           // Strip only artificial commas between segments that had NO comma in the visible website source lines
           const srcJoined = srcForSuffix.join("\n");
           const segsComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
