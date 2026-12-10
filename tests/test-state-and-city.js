@@ -65,6 +65,7 @@ test("USA: Census Gazetteer borough, village, and CDP place types are available"
   assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Arden, Delaware", "United States Of America"), "village");
   assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Abanda, Alabama", "United States Of America"), "cdp");
   assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Austin, Texas", "United States Of America"), "");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("Durham, Connecticut", "United States Of America"), "");
 });
 
 // 2. India States & Cities

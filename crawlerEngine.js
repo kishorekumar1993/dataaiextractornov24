@@ -2652,7 +2652,12 @@ ${context.crawledText}
         .replace(/\b\d{5}(?:-\d{4})?\b/g, "")
         .trim();
     }
-    return USNonCityPlaceTypes[`${stateCode}|${String(locality || "").toLowerCase()}`] || "";
+    const placeType = USNonCityPlaceTypes[`${stateCode}|${String(locality || "").toLowerCase()}`] || "";
+    // In New England (CT, MA, ME, NH, RI, VT), Census CDPs often share the name of an incorporated Town.
+    if (placeType === "cdp" && /^(?:CT|MA|ME|NH|RI|VT)$/i.test(stateCode)) {
+      return "";
+    }
+    return placeType;
   }
 
   function ukNation(address, sourceText = "") {
@@ -5670,6 +5675,24 @@ ${context.crawledText}
         // If the matched source address block on the site has ZERO commas (and no comma-rich map address was merged), strip AI-inserted commas
         if (cleanedAddr && matchedSourceHasNoCommas) {
           cleanedAddr = cleanedAddr.replace(/,\s*/g, " ").replace(/\s+/g, " ").trim();
+        } else if (cleanedAddr && cleanedAddr.includes(",") && typeof srcForSuffix !== "undefined" && srcForSuffix.length > 0 && !hasMapComma) {
+          // Strip only artificial commas between segments that had NO comma in the visible website source lines
+          const srcJoined = srcForSuffix.join("\n");
+          const segsComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+          if (segsComma.length > 1) {
+            let rebuilt = segsComma[0];
+            for (let ci = 0; ci < segsComma.length - 1; ci++) {
+              const prevSeg = segsComma[ci];
+              const lastTok = prevSeg.split(/\s+/).pop() || "";
+              const tokEsc = lastTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              // Also allow common thoroughfare abbreviations when matching source comma (e.g. Street -> St., Road -> Rd.)
+              const abbrAlt = { street: "st\\.?", road: "rd\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", district: "dist\\.?" }[lastTok.toLowerCase()];
+              const pat = abbrAlt ? `(?:${tokEsc}|${abbrAlt})` : tokEsc;
+              const hadCommaAfterTok = lastTok && new RegExp(`\\b${pat}\\s*,`, "i").test(srcJoined);
+              rebuilt += (hadCommaAfterTok ? ", " : " ") + segsComma[ci + 1];
+            }
+            cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
+          }
         }
         aiResult.data.companyAddress = cleanedAddr;
       }
