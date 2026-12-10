@@ -4274,8 +4274,12 @@ ${context.crawledText}
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
         const explicitAddrMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location)\s*[:：\-]\s*([^\r\n]{10,220})/i);
-        if (explicitAddrMatch && explicitAddrMatch[1] && !/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(explicitAddrMatch[1].trim())) {
-          cAddress = explicitAddrMatch[1].trim();
+        if (explicitAddrMatch && explicitAddrMatch[1]) {
+          const cand = explicitAddrMatch[1].trim();
+          const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
+          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isContactCtaNoise) {
+            cAddress = cand;
+          }
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
@@ -4300,7 +4304,8 @@ ${context.crawledText}
         const addrTagMatch = (htmlSource || "").match(/<address\b[^>]*>([\s\S]*?)<\/address>/i);
         if (addrTagMatch && addrTagMatch[1]) {
           const cleaned = cleanHtmlToText(addrTagMatch[1], false);
-          if (cleaned && cleaned.length > 5) cAddress = cleaned;
+          const isContactCtaNoise = /@/.test(cleaned) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cleaned);
+          if (cleaned && cleaned.length > 5 && !isContactCtaNoise) cAddress = cleaned;
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
@@ -4314,20 +4319,22 @@ ${context.crawledText}
       }
       if (cAddress !== "Not Available") {
         cAddress = cAddress.trim();
-        if (cName === "Not Available") {
-          const addrTokens = cAddress.toLowerCase().split(/[\s,]+/).filter(Boolean);
-          for (const kc of ALLOWED_COUNTRIES) {
-            if (new RegExp(`\\b${kc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cAddress)) {
-              cName = kc.replace(/\b\w/g, ch => ch.toUpperCase());
-              break;
-            }
+        let addrCountry = "";
+        const addrTokens = cAddress.toLowerCase().split(/[\s,]+/).filter(Boolean);
+        for (const kc of ALLOWED_COUNTRIES) {
+          if (new RegExp(`\\b${kc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cAddress)) {
+            addrCountry = kc.replace(/\b\w/g, ch => ch.toUpperCase());
+            break;
           }
-          if (cName === "Not Available" && addrTokens.length > 0) {
-            const lastTok = addrTokens[addrTokens.length - 1];
-            if (ALLOWED_COUNTRIES.has(lastTok)) {
-              cName = lastTok.replace(/\b\w/g, ch => ch.toUpperCase());
-            }
+        }
+        if (!addrCountry && addrTokens.length > 0) {
+          const lastTok = addrTokens[addrTokens.length - 1];
+          if (ALLOWED_COUNTRIES.has(lastTok)) {
+            addrCountry = lastTok.replace(/\b\w/g, ch => ch.toUpperCase());
           }
+        }
+        if (addrCountry) {
+          cName = addrCountry;
         }
         if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
           cAddress = AddressNormalizer.normalizeAddress(cAddress, { countryName: cName });
