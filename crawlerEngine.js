@@ -1041,7 +1041,7 @@ const CrawlerEngine = (() => {
       if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
     };
 
-    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|cnc machining|custom fabrication|contract manufacturer|fabrication|iso\s*9001(?::\d{4})?\s+manufacturer)\b/i, 7);
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 4);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
@@ -1567,8 +1567,9 @@ const CrawlerEngine = (() => {
         mapAddresses.push(addr);
       }
     }
+    }
 
-    // 4. Check inline JS map marker widgets (gMap, google.maps InfoWindow, Leaflet bindPopup)
+    // 4. Check inline JS map marker widgets (gMap, google.maps InfoWindow, Leaflet bindPopup) - on-page only, no redirect
     for (const snippet of extractJsMapMarkerSnippets(html)) {
       let addr = snippet
         .replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|e-?mail|web|website)\s*[:.\-]\s*.*)$/i, "")
@@ -1589,7 +1590,6 @@ const CrawlerEngine = (() => {
       if (addr.length > 8 && /\d/.test(addr)) {
         mapAddresses.push(addr);
       }
-    }
     }
 
     return Array.from(new Set(mapAddresses.filter(Boolean)))
@@ -2880,7 +2880,8 @@ ${context.crawledText}
     if (!rawAddr || rawAddr === "Not Available") return rawAddr || "";
     let addr = String(rawAddr).trim();
 
-    // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:") and trailing phone/fax/email/company registration clutter
+    // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:"), copyright year+company prefixes, and trailing phone/fax/email/company registration clutter
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
     addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
@@ -4238,6 +4239,18 @@ ${context.crawledText}
           }
         }
       }
+      if (!compName && mainFooter) {
+        const cpMatch = mainFooter.match(/(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/i);
+        if (cpMatch && cpMatch[1]) {
+          const cpCand = cpMatch[1]
+            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
+            .trim();
+          if (cpCand && cpCand.length > 2 && cpCand.length < 90 && !/^(?:home|welcome|privacy|terms|website\s+by)\b/i.test(cpCand)) {
+            compName = cpCand;
+          }
+        }
+      }
       if (!compName) {
         const domainParts = hostname.replace(/^www\./i, "").split(".");
         const mainPart = domainParts[0] || "Company";
@@ -5568,7 +5581,13 @@ ${context.crawledText}
             "queensland": "qld", "new south wales": "nsw", "victoria": "vic", "western australia": "wa",
             "south australia": "sa", "tasmania": "tas", "australian capital territory": "act", "northern territory": "nt",
             "ontario": "on", "quebec": "qc", "british columbia": "bc", "alberta": "ab", "manitoba": "mb",
-            "saskatchewan": "sk", "nova scotia": "ns", "new brunswick": "nb", "prince edward island": "pe"
+            "saskatchewan": "sk", "nova scotia": "ns", "new brunswick": "nb", "prince edward island": "pe",
+            "andhra pradesh": "ap", "arunachal pradesh": "ar", "assam": "as", "bihar": "br", "chhattisgarh": "cg",
+            "goa": "ga", "gujarat": "gj", "haryana": "hr", "himachal pradesh": "hp", "jharkhand": "jh",
+            "karnataka": "ka", "kerala": "kl", "madhya pradesh": "mp", "maharashtra": "mh", "manipur": "mn",
+            "meghalaya": "ml", "mizoram": "mz", "nagaland": "nl", "odisha": "od", "punjab": "pb",
+            "rajasthan": "rj", "sikkim": "sk", "tamil nadu": "tn", "telangana": "ts", "tripura": "tr",
+            "uttar pradesh": "up", "uttarakhand": "uk", "west bengal": "wb", "delhi": "dl", "new delhi": "dl"
           };
           const stateAlternation = Object.keys(stateRestoreMap)
             .sort((a, b) => b.length - a.length)
@@ -5608,7 +5627,13 @@ ${context.crawledText}
             "queensland": "qld", "new south wales": "nsw", "victoria": "vic", "western australia": "wa",
             "south australia": "sa", "tasmania": "tas", "australian capital territory": "act", "northern territory": "nt",
             "ontario": "on", "quebec": "qc", "british columbia": "bc", "alberta": "ab", "manitoba": "mb",
-            "saskatchewan": "sk", "nova scotia": "ns", "new brunswick": "nb", "prince edward island": "pe"
+            "saskatchewan": "sk", "nova scotia": "ns", "new brunswick": "nb", "prince edward island": "pe",
+            "andhra pradesh": "ap", "arunachal pradesh": "ar", "assam": "as", "bihar": "br", "chhattisgarh": "cg",
+            "goa": "ga", "gujarat": "gj", "haryana": "hr", "himachal pradesh": "hp", "jharkhand": "jh",
+            "karnataka": "ka", "kerala": "kl", "madhya pradesh": "mp", "maharashtra": "mh", "manipur": "mn",
+            "meghalaya": "ml", "mizoram": "mz", "nagaland": "nl", "odisha": "od", "punjab": "pb",
+            "rajasthan": "rj", "sikkim": "sk", "tamil nadu": "tn", "telangana": "ts", "tripura": "tr",
+            "uttar pradesh": "up", "uttarakhand": "uk", "west bengal": "wb", "delhi": "dl", "new delhi": "dl"
           };
           const lastLow = lastSegCheck.toLowerCase();
           const abbr = stateAbbrReverse[lastLow];
@@ -5697,7 +5722,7 @@ ${context.crawledText}
               // Also allow common thoroughfare abbreviations when matching source comma (e.g. Street -> St., Road -> Rd.)
               const abbrAlt = { street: "st\\.?", road: "rd\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", district: "dist\\.?" }[lastTok.toLowerCase()];
               const pat = abbrAlt ? `(?:${tokEsc}|${abbrAlt})` : tokEsc;
-              const hadCommaAfterTok = lastTok && new RegExp(`\\b${pat}\\s*,`, "i").test(srcJoined);
+              const hadCommaAfterTok = lastTok && new RegExp(`\\b${pat}(?:\\s*[-,]?\\s*(?:[A-Z]{1,2}\\d[A-Z0-9]?\\s*\\d[A-Z]{2}|\\d{3,6}(?:[-\\s]\\d{3,4})?))?\\s*,`, "i").test(srcJoined);
               rebuilt += (hadCommaAfterTok ? ", " : " ") + segsComma[ci + 1];
             }
             cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
@@ -5804,8 +5829,12 @@ ${context.crawledText}
         // Use AI output, but verify state availability for addresses that clearly lack any state/province/county
         aiResult.data.state = String(aiResult.data.state || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
         aiResult.data.city = String(aiResult.data.city || "").trim().toLowerCase() === "available" ? "Available" : "Not Available";
+        const aiGeoCheck = classifyStateAndCityFromAddress(aiResult.data.companyAddress, aiResult.data.countryName);
+        if (aiResult.data.state === "Not Available" && aiGeoCheck.state === "Available") {
+          aiResult.data.state = "Available";
+          aiStateReason = "State / County / Province / Prefecture in address";
+        }
         if (aiResult.data.state === "Available") {
-          const aiGeoCheck = classifyStateAndCityFromAddress(aiResult.data.companyAddress, aiResult.data.countryName);
           const aiCountryLow = String(aiResult.data.countryName || "").trim().toLowerCase();
           const hasExplicitDivWord = /\b(?:state|province|county|prefecture|region|territory|shire)\b/i.test(aiResult.data.companyAddress);
           const isCapitalOrCityState = aiCountryLow === "singapore" || Boolean(isCountryCapitalInAddress(aiResult.data.companyAddress, aiResult.data.countryName));

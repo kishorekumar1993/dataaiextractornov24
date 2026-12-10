@@ -141,8 +141,8 @@ const CompanyNormalizer = (() => {
       const isUnpronounceableMixedAcronym = !isAllCapsSource && tokenNoDots.length >= 3 && tokenNoDots.length <= 5 &&
         /[BCDFGHJKLMNPQRSTVWXZ]{3,}/.test(tokenNoDots) &&
         !/^(?:WORLD|NORTH|FIRST|WORKS|PARTS|LIGHT|RIGHT|NIGHT|SIGHT|MIGHT|FIGHT|TIGHT|EIGHT|PATCH|WATCH|MATCH|EARTH|WORTH|BIRTH|MONTH|DEPTH|WIDTH|SIXTH|FIFTH|NINTH|TENTH)$/i.test(tokenNoDots);
-      const isMixedCaseShortAcronym = !isAllCapsSource && /^[A-Z]{2,3}$/.test(tokenNoDots) &&
-        !/^(?:NEW|OLD|RED|TOP|BIG|PRO|ACE|ONE|TWO|SUN|SEA|SKY|AIR|OIL|GAS|ART|WEB|NET|BIO|ECO|MAX|ALL|OUR|YOU|FOR|AND|THE|SON|MAN|MEN|BOX|CAR|BUS|VAN|JET|PET|VET|DOC|LAB|MED|FIT|FUN|HOT|ICE|KEY|LAW|MAP|MIX|MOD|NOW|OPT|OUT|PAY|PEN|PIN|POD|POP|PUB|RAW|RUN|SET|SIX|TEN|TIP|TOY|TRY|USE|WAY|WIN|YES|ZEN)$/i.test(tokenNoDots);
+      const isMixedCaseShortAcronym = !isAllCapsSource && /^[A-Z]{2,4}$/.test(tokenNoDots) &&
+        !/^(?:NEW|OLD|RED|TOP|BIG|PRO|ACE|ONE|TWO|SUN|SEA|SKY|AIR|OIL|GAS|ART|WEB|NET|BIO|ECO|MAX|ALL|OUR|YOU|FOR|AND|THE|SON|MAN|MEN|BOX|CAR|BUS|VAN|JET|PET|VET|DOC|LAB|MED|FIT|FUN|HOT|ICE|KEY|LAW|MAP|MIX|MOD|NOW|OPT|OUT|PAY|PEN|PIN|POD|POP|PUB|RAW|RUN|SET|SIX|TEN|TIP|TOY|TRY|USE|WAY|WIN|YES|ZEN|HOME|WEST|EAST|BEST|FAST|GOOD|HIGH|KING|LION|STAR|GOLD|IRON|WOOD|TOOL|PIPE|PUMP|WIRE|AUTO|TECH|CORP|MILL|FARM|PLUS|MINI|MEGA|SAFE|PURE|TRUE|BLUE|GRAY|GREY|HARD|SOFT|FINE|REAL|FULL|MAIN|NEXT|OPEN|DATA|INFO|LIFE|WORK|TEAM|ZONE|LINE|LINK|GEAR|CAST|FORGE|WELD|MOLD)$/i.test(tokenNoDots);
       if (KNOWN_ACRONYMS.has(tokenNoDots) || isConsonantAcronym || isUnpronounceableMixedAcronym || isMixedCaseShortAcronym || tokenNoDots.length <= 2) {
         return token;
       }
@@ -213,8 +213,9 @@ const CompanyNormalizer = (() => {
       raw = raw.replace(/\s*[-|•–—]\s*(?:manufacturer|supplier)\b.*$/i, "");
     }
 
-    // 3. Remove leading labels & accessibility/nav noise: "Company Name:", "Name:", "Welcome to ", "Skip to content"
+    // 3. Remove leading labels & accessibility/nav/page-title noise: "Company Name:", "Welcome to ", "Home - ", "Contact Us | "
     raw = raw.replace(/^(?:company\s+name|business\s+name|legal\s+name|name|welcome\s+to)\s*[:\-]?\s*/i, "");
+    raw = raw.replace(/^(?:home|home\s+page|about\s+us|contact\s+us|contact|products?)\s*(?:[-|•–—:]\s*)+(?=[A-Za-z0-9])/i, "");
     raw = raw.replace(/\b(?:skip\s+to\s+(?:main\s+)?content|skip\s+(?:to\s+)?navigation|toggle\s+navigation)\b/gi, " ");
 
     // 4. Remove brackets around secondary corporate terms, e.g. "Four C Plus (Internet) Company Limited" -> "Four C Plus Internet Company Limited"
