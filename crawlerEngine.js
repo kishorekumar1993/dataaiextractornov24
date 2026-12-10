@@ -5869,11 +5869,17 @@ ${context.crawledText}
       if (String(aiResult.data.websiteStatus || "").trim().toLowerCase() === "working") {
         // Final phone sanitization pass with finalized countryName (strips country codes & rejects toll-free numbers)
         if (gemini && gemini.sanitizePhoneNumber) {
+          const isTruncatedTollTail = (digits) => {
+            if (!digits || digits.length < 6 || digits.length > 9 || !context || !context.crawledText) return false;
+            const tailPat = digits.split("").join("\\D{0,2}");
+            return new RegExp(`(?:800|888|877|866|855|844|833|0800|0808|0500|1800|1850|1890|1860|0120|400)\\D{0,3}${tailPat}`, "i").test(context.crawledText);
+          };
           let finalPh = gemini.sanitizePhoneNumber(aiResult.data.phoneNumber, aiResult.data.countryName);
+          if (isTruncatedTollTail(finalPh)) finalPh = "";
           if (!finalPh && context && Array.isArray(context.detectedPhones)) {
             for (const rawCand of context.detectedPhones) {
               const cleanCand = gemini.sanitizePhoneNumber(rawCand, aiResult.data.countryName);
-              if (cleanCand && cleanCand.length >= 7 && cleanCand.length <= 15) {
+              if (cleanCand && cleanCand.length >= 7 && cleanCand.length <= 15 && !isTruncatedTollTail(cleanCand)) {
                 finalPh = cleanCand;
                 break;
               }

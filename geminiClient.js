@@ -902,16 +902,26 @@
       clean.secondaryEmailId = "";
     }
 
+    const isTruncatedTollFreeTail = (digits) => {
+      if (!digits || digits.length < 6 || digits.length > 9 || !context || !context.crawledText) return false;
+      const tailPat = digits.split("").join("\\D{0,2}");
+      const tollWithTail = new RegExp(`(?:800|888|877|866|855|844|833|0800|0808|0500|1800|1850|1890|1860|0120|400)\\D{0,3}${tailPat}`, "i");
+      return tollWithTail.test(context.crawledText);
+    };
+
     // Sanitize phone number (strip country code, leading zeros, toll-free, spaces)
     if (clean.phoneNumber) {
       clean.phoneNumber = sanitizePhoneNumber(clean.phoneNumber, clean.countryName);
+      if (isTruncatedTollFreeTail(clean.phoneNumber)) {
+        clean.phoneNumber = "";
+      }
     }
 
     // Secondary Phone Fallback: If phone is empty (e.g. main was toll-free) or Not Available, scan detectedPhones in context
     if ((!clean.phoneNumber || clean.phoneNumber === "Not Available") && context && Array.isArray(context.detectedPhones)) {
       for (const rawCandidate of context.detectedPhones) {
         const sanitized = sanitizePhoneNumber(rawCandidate, clean.countryName);
-        if (sanitized && sanitized.length >= 7 && sanitized.length <= 15) {
+        if (sanitized && sanitized.length >= 7 && sanitized.length <= 15 && !isTruncatedTollFreeTail(sanitized)) {
           clean.phoneNumber = sanitized;
           break;
         }
@@ -1088,10 +1098,10 @@
       return "";
     }
 
-    // Check toll-free prefixes before stripping punctuation (handles +1 (800), (800), 1-833, 0800, 0808, 0500, 00800, 1800, 1860, 0120, 400)
+    // Check toll-free prefixes before stripping punctuation (handles +1 (800), 1 -800, (800), 1-833, 0800, 0808, 0500, 00800, 1800, 1860, 0120, 400)
     if (
-      /^(?:\+?1[-.\s]?)?\(?(?:800|888|877|866|855|844|833)\)?[-.\s]?\d/.test(phone) ||
-      /^(?:0800|0808|0500|00800|1800|1850|1890|1860|0120|400)[-.\s]?\d/.test(phone) ||
+      /^(?:\+?1[-.\s]*)?\(?(?:800|888|877|866|855|844|833)\)?[-.\s]*\d/.test(phone) ||
+      /^(?:0800|0808|0500|00800|1800|1850|1890|1860|0120|400)[-.\s]*\d/.test(phone) ||
       /^1?(?:800|888|877|866|855|844|833)\d{7}$/.test(rawDigits) ||
       /^(?:0800|0808|0500|00800|1800|1850|1890|1860|0120)\d{5,}$/.test(rawDigits)
     ) {
@@ -1163,9 +1173,10 @@
       return "";
     }
 
-    // Reject invalid/too-short/too-long numbers, repeated dummy digits (e.g. 0000000, 1111111, 5555555555), sequential/fictional placeholders, or anything still starting with 0
+    // Reject invalid/too-short/too-long numbers, 7-digit NANP numbers missing area code, repeated dummy digits, sequential/fictional placeholders, or anything still starting with 0
     const SEQUENTIAL_PLACEHOLDERS = /^(?:0?1234567890?|123456789|12345678|1234567|2345678901|23456789|9876543210?|987654321|98765432|55501\d{2}|5551234567|5555555555)$/;
-    if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || /^(\d)\1+$/.test(phone) || SEQUENTIAL_PLACEHOLDERS.test(phone)) {
+    const isIncompleteNanp = matchedCountry && matchedCountry.code === "1" && phone.length < 10;
+    if (!phone || phone.startsWith("0") || phone.length < 7 || phone.length > 15 || isIncompleteNanp || /^(\d)\1+$/.test(phone) || SEQUENTIAL_PLACEHOLDERS.test(phone)) {
       return "";
     }
 
