@@ -1463,10 +1463,10 @@ const CrawlerEngine = (() => {
           let raw = m[2] || "";
           if (!raw || raw.length < 6) continue;
           raw = raw
-            .replace(/\\r\\n|\\n|\\r/g, ", ")
+            .replace(/\\r\\n|\\n|\\r/g, " ")
             .replace(/\\t/g, " ")
             .replace(/\\(['"\\/])/g, "$1")
-            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, ", ")
+            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, " ")
             .replace(/<[^>]+>/g, " ")
             .replace(/&amp;/gi, "&")
             .replace(/&nbsp;/gi, " ")
@@ -1653,7 +1653,7 @@ const CrawlerEngine = (() => {
                 if (dedupedLd.some(existing => existing.toLowerCase().includes(lower))) continue;
                 dedupedLd.push(part);
               }
-              addrStr = dedupedLd.join(", ");
+              addrStr = dedupedLd.join(" ");
             }
             jsonLd.push({
               type: node["@type"] || "",
@@ -3113,7 +3113,7 @@ ${context.crawledText}
     if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
       return null;
     }
-    const joinedHqAddr = addrLines.join(", ");
+    const joinedHqAddr = addrLines.join(" ");
     if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
       return null;
     }
@@ -5280,6 +5280,9 @@ ${context.crawledText}
             collectMatchingBlockLines(p.footerText);
           }
           collectMatchingBlockLines(mainFooter);
+          if (matchingAddrLines.length === 0) {
+            collectMatchingBlockLines(mainText);
+          }
           const visibleAddrCount = matchingAddrLines.length;
           for (const mLine of [...allContactMaps, ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")]) {
             collectMatchingBlockLines(mLine);
@@ -5288,10 +5291,9 @@ ${context.crawledText}
           const srcFlat = (srcForSuffix.length > 0 ? srcForSuffix.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const hasFbComma = (socialProfilesInfo || []).some(sp => (sp.fbAddress || sp.addressEvidence || "").includes(","));
           const hasMapComma = allContactMaps && allContactMaps.some(m => /,/.test(m));
-          matchedSourceHasNoCommas = matchingAddrLines.length > 0 &&
-            !matchingAddrLines.some(l => /,/.test(l)) &&
-            !hasMapComma &&
-            !hasFbComma;
+          matchedSourceHasNoCommas = srcForSuffix.length > 0
+            ? !srcForSuffix.some(l => /,/.test(l))
+            : (matchingAddrLines.length > 0 && !matchingAddrLines.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma);
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;
           for (let si = 0; si < segsSuffix.length; si++) {
