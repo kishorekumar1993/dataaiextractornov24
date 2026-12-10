@@ -606,6 +606,17 @@
       data.notWorkingReason = reason;
       data.nonWorkingReason = reason;
     }
+    const rawPhoneDigits = String(data.phoneNumber || "").replace(/\D/g, "");
+    const isTollFreeOnly = rawPhoneDigits && /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(rawPhoneDigits);
+    if (String(data.websiteStatus || "").trim().toLowerCase() === "working" && (!rawPhoneDigits || isTollFreeOnly)) {
+      data.websiteStatus = "Not Working";
+      const reason = isTollFreeOnly
+        ? "Only toll-free phone number available on website and Facebook (no valid non-toll-free phone number found)."
+        : "No valid phone number available on website or Facebook.";
+      data.notWorkingReason = reason;
+      data.nonWorkingReason = reason;
+      data.phoneNumber = "";
+    }
     data.businessType = normalizeBusinessType(rawType);
     return data;
   }

@@ -2519,7 +2519,7 @@ FIELD RULES:
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" preserving exact source spacing and NO dot — if NO space was given in source, do NOT add a space ("No.1" -> "Number1", "No.2" -> "Number2"); if a space WAS given in source, keep the space ("No. 1" -> "Number 1", "No. 10" -> "Number 10"); NEVER output "Number.1" or "Number.2". ONLY expand if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
      * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words, and capitalize the first letter of ordinal suffixes ("1st" -> "1St", "2nd" -> "2Nd", "3rd" -> "3Rd", "4th" -> "4Th", "10th" -> "10Th", NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
      * If the address is split across lines, join the parts with ', '.
-     * Commas: Preserve source commas exactly as written on the website; do not insert artificial commas except to join address lines or between State/Province components, and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
+     * Commas: Preserve source commas exactly as written on the website; do NOT insert artificial commas when joining multi-line or HTML <br>-separated address lines (join lines with a single space unless a comma already exists at the end of a line, or between State/Province components), and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
 7. "state": Strictly "Available" or "Not Available". If the state name is given in "companyAddress", select "Available"; if not, select "Not Available".
@@ -5903,36 +5903,58 @@ ${context.crawledText}
       }
       if (String(aiResult.data.websiteStatus || "").trim().toLowerCase() === "working") {
         // Final phone sanitization pass with finalized countryName (strips country codes & rejects toll-free numbers)
-        if (gemini && gemini.sanitizePhoneNumber) {
-          const isTruncatedTollTail = (digits) => {
-            if (!digits || digits.length < 6 || digits.length > 9 || !context || !context.crawledText) return false;
-            const tailPat = digits.split("").join("\\D{0,2}");
-            return new RegExp(`(?:800|888|877|866|855|844|833|0800|0808|0500|1800|1850|1890|1860|0120|400)\\D{0,3}${tailPat}`, "i").test(context.crawledText);
-          };
-          let finalPh = gemini.sanitizePhoneNumber(aiResult.data.phoneNumber, aiResult.data.countryName);
-          if (isTruncatedTollTail(finalPh)) finalPh = "";
-          if (!finalPh && context && Array.isArray(context.detectedPhones)) {
-            for (const rawCand of context.detectedPhones) {
-              const cleanCand = gemini.sanitizePhoneNumber(rawCand, aiResult.data.countryName);
-              if (cleanCand && cleanCand.length >= 7 && cleanCand.length <= 15 && !isTruncatedTollTail(cleanCand)) {
-                finalPh = cleanCand;
+        const isTollFreePhone = (val) => {
+          const digits = String(val || "").replace(/\D/g, "");
+          if (!digits) return false;
+          if (/^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(digits)) {
+            return true;
+          }
+          if (PhoneNormalizer && PhoneNormalizer.classifyPhoneNumber) {
+            const kind = PhoneNormalizer.classifyPhoneNumber(String(val), aiResult.data.countryName || "");
+            if (kind === "toll_free" || kind === "fax") return true;
+          }
+          return false;
+        };
+        const isTruncatedTollTail = (digits) => {
+          if (!digits || digits.length < 6 || digits.length > 9 || !context || !context.crawledText) return false;
+          const tailPat = digits.split("").join("\\D{0,2}");
+          return new RegExp(`(?:800|888|877|866|855|844|833|0800|0808|0500|1800|1850|1890|1860|0120|400)\\D{0,3}${tailPat}`, "i").test(context.crawledText);
+        };
+        const sanitizeCand = (rawPh) => {
+          if (!rawPh || String(rawPh).trim().toLowerCase() === "not available") return "";
+          if (isTollFreePhone(rawPh)) return "";
+          if (gemini && gemini.sanitizePhoneNumber) {
+            const s = gemini.sanitizePhoneNumber(rawPh, aiResult.data.countryName);
+            if (!s || isTollFreePhone(s) || isTruncatedTollTail(s)) return "";
+            return s;
+          }
+          const digits = String(rawPh).replace(/\D/g, "").replace(/^0+/, "");
+          if (digits.length < 7 || digits.length > 15 || isTollFreePhone(digits) || isTruncatedTollTail(digits)) return "";
+          return digits;
+        };
+
+        let finalPh = sanitizeCand(aiResult.data.phoneNumber);
+        if (!finalPh && context && Array.isArray(context.detectedPhones)) {
+          for (const rawCand of context.detectedPhones) {
+            const cleanCand = sanitizeCand(rawCand);
+            if (cleanCand && cleanCand.length >= 7 && cleanCand.length <= 15) {
+              finalPh = cleanCand;
+              break;
+            }
+          }
+        }
+        if (!finalPh && Array.isArray(socialProfilesInfo)) {
+          for (const sp of socialProfilesInfo) {
+            if (sp && sp.fbPhone) {
+              const cleanFb = sanitizeCand(sp.fbPhone);
+              if (cleanFb && cleanFb.length >= 7 && cleanFb.length <= 15) {
+                finalPh = cleanFb;
                 break;
               }
             }
           }
-          if (!finalPh && Array.isArray(socialProfilesInfo)) {
-            for (const sp of socialProfilesInfo) {
-              if (sp && sp.fbPhone) {
-                const cleanFb = gemini.sanitizePhoneNumber(sp.fbPhone, aiResult.data.countryName);
-                if (cleanFb && cleanFb.length >= 7 && cleanFb.length <= 15 && !isTruncatedTollTail(cleanFb)) {
-                  finalPh = cleanFb;
-                  break;
-                }
-              }
-            }
-          }
-          aiResult.data.phoneNumber = finalPh || "";
         }
+        aiResult.data.phoneNumber = finalPh || "";
         // If neither website nor Facebook has a valid non-toll-free phone number (or only toll-free is available), mark Not Working
         if (!aiResult.data.phoneNumber || aiResult.data.phoneNumber === "Not Available") {
           const hadAnyRawPhone = Boolean(
