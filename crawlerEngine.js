@@ -5696,6 +5696,41 @@ ${context.crawledText}
             cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
           }
         }
+        if (cleanedAddr && cleanedAddr !== "Not Available") {
+          const cNameLow = String(aiResult.data.countryName || "").trim().toLowerCase();
+          const isUsOrCa = /^(?:united states(?:\s+of\s+america)?|usa|us|canada)$/i.test(cNameLow);
+          // 1. Expand US/CA grid directional prefixes attached to 2-6 digit numbers (e.g. N169 -> North169, W21010 -> West21010)
+          if (isUsOrCa || /\b[NS]\d{2,6}\s+[EW]\d{2,6}\b/i.test(cleanedAddr)) {
+            const dirPrefixMap = { N: "North", S: "South", E: "East", W: "West" };
+            cleanedAddr = cleanedAddr.replace(/\b([NSEW])(\d{2,6})\b/g, (_, d, num) => `${dirPrefixMap[d]}${num}`);
+          }
+          // 2. Expand common thoroughfare, unit, and administrative abbreviations in place (never adding/removing commas)
+          cleanedAddr = cleanedAddr
+            .replace(/\bRd\.?(?=\s|,|$)/gi, "Road")
+            .replace(/(?<=\d\s+(?:[A-Za-z0-9'-]+\s+){1,4})St\.?(?=\s*(?:,|$|\b(?:North|South|East|West|Suite|Unit)\b))/gi, "Street")
+            .replace(/\bAve\.?(?=\s|,|$)/gi, "Avenue")
+            .replace(/\bBlvd\.?(?=\s|,|$)/gi, "Boulevard")
+            .replace(/\bDr\.?(?=\s|,|$)/gi, "Drive")
+            .replace(/\bLn\.?(?=\s|,|$)/gi, "Lane")
+            .replace(/\bCt\.?(?=\s|,|$)/gi, "Court")
+            .replace(/\bPl\.?(?=\s|,|$)/gi, "Place")
+            .replace(/\bPkwy\.?(?=\s|,|$)/gi, "Parkway")
+            .replace(/\bHwy\.?(?=\s|,|$)/gi, "Highway")
+            .replace(/\bTerr?\.?(?=\s|,|$)/gi, "Terrace")
+            .replace(/\bCir\.?(?=\s|,|$)/gi, "Circle")
+            .replace(/\bSte\.?(?=\s|,|$)/gi, "Suite")
+            .replace(/\bBldg\.?(?=\s|,|$)/gi, "Building")
+            .replace(/\bApt\.?(?=\s|,|$)/gi, "Apartment")
+            .replace(/\bDist\.?(?=\s|,|$)/gi, "District")
+            .replace(/\bSec\.?(?=\s|\d|,|$)/gi, "Section");
+          // 3. Expand trailing 2-letter US state abbreviation if left unexpanded (e.g. "Jackson, WI" -> "Jackson, Wisconsin")
+          if (/^(?:united states(?:\s+of\s+america)?|usa|us)$/i.test(cNameLow) && StateNormalizer && StateNormalizer.US_STATES) {
+            cleanedAddr = cleanedAddr.replace(/([,\s]+)([A-Z]{2})\s*$/, (m, sep, code) => {
+              const full = StateNormalizer.US_STATES[code];
+              return full ? `${sep}${full}` : m;
+            });
+          }
+        }
         aiResult.data.companyAddress = cleanedAddr;
       }
       // Enforce Taiwan State rule (13 active Counties + Taipei City capital only) and explicit District/Town/Municipality City rule
