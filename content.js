@@ -592,7 +592,7 @@
     "united states of america", "taiwan", "england", "canada", "china",
     "united kingdom", "scotland", "wales", "northern ireland", "australia", "india", "south africa",
     "new zealand", "ireland", "thailand",
-    "singapore", "hong kong", "pakistan",
+    "singapore", "pakistan",
     "united arab emirates", "kenya"
   ]);
 
@@ -616,6 +616,13 @@
       data.notWorkingReason = reason;
       data.nonWorkingReason = reason;
       data.phoneNumber = "";
+    }
+    const rawCountry = String(data.countryName || "").trim();
+    if (String(data.websiteStatus || "").trim().toLowerCase() === "working" && /^(?:turkey|türkiye|turkiye|republic\s+of\s+t(?:u|ü)rkiye?|germany|deutschland|federal\s+republic\s+of\s+germany|italy|italia|italian\s+republic|indonesia|republic\s+of\s+indonesia)$/i.test(rawCountry)) {
+      data.websiteStatus = "Not Working";
+      const reason = `Unsupported Country: "${rawCountry}". Websites from Turkey, Germany, Italy, and Indonesia are marked Not Working.`;
+      data.notWorkingReason = reason;
+      data.nonWorkingReason = reason;
     }
     data.businessType = normalizeBusinessType(rawType);
     return data;
@@ -666,7 +673,7 @@
         "roc": "Taiwan", "r.o.c.": "Taiwan", "chinese taipei": "Taiwan",
         "rok": "South Korea", "republic of korea": "South Korea", "korea": "South Korea",
         "czechia": "Czech Republic", "holland": "Netherlands", "turkiye": "Turkey", "türkiye": "Turkey",
-        "russian federation": "Russia", "viet nam": "Vietnam", "hong kong sar": "Hong Kong"
+        "russian federation": "Russia", "viet nam": "Vietnam", "hong kong": "China", "hong kong sar": "China"
       };
       return aliases[c.toLowerCase()] || c;
     }

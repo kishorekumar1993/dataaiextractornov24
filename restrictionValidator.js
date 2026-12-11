@@ -907,6 +907,15 @@ const RestrictionValidator = (() => {
       return extractedData;
     }
 
+    const rawCountry = String(extractedData.countryName || "").trim();
+    if (currentStatus === "Working" && /^(?:turkey|türkiye|turkiye|republic\s+of\s+t(?:u|ü)rkiye?|germany|deutschland|federal\s+republic\s+of\s+germany|italy|italia|italian\s+republic|indonesia|republic\s+of\s+indonesia)$/i.test(rawCountry)) {
+      extractedData.websiteStatus = "Not Working";
+      const reason = `Unsupported Country: "${rawCountry}". Websites from Turkey, Germany, Italy, and Indonesia are marked Not Working.`;
+      extractedData.notWorkingReason = reason;
+      extractedData.nonWorkingReason = reason;
+      return extractedData;
+    }
+
     // 3. Prohibited Image exclusion from product count & QC rule compliance
     if (restrictionCheck.imageStats) {
       if (restrictionCheck.imageStats.clean === 0 && restrictionCheck.imageStats.total > 0) {
