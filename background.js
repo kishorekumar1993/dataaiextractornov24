@@ -161,7 +161,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
       })
       .catch((error) => {
-        sendResponse({ success: false, error: error.name === "AbortError" ? "Fetch timed out after 20s" : error.message });
+        sendResponse({ success: false, error: error.name === "AbortError" ? "Fetch timed out after 12s" : error.message });
       })
       .finally(() => {
         if (timeoutId) clearTimeout(timeoutId);

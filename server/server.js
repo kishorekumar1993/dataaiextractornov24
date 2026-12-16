@@ -65,7 +65,7 @@ function setCorsHeaders(req, res) {
 }
 
 function isAuthorized(req) {
-  if (!PROXY_AUTH_TOKEN) return true;
+  if (!PROXY_AUTH_TOKEN) return false;
   const apiKeyHeader = req.headers["x-api-key"];
   const authHeader = req.headers["authorization"] || "";
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -205,6 +205,11 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ error: "Endpoint not found" }));
 });
+
+if (!PROXY_AUTH_TOKEN) {
+  console.error("[Crawler Proxy Server] Refusing to start: PROXY_AUTH_TOKEN is not set in .env. Set a strong secret token, then enter the same value in the extension's Backend Proxy Auth Token field.");
+  process.exit(1);
+}
 
 server.listen(PORT, HOST, () => {
   console.log(`[Crawler Proxy Server] Running on http://${HOST}:${PORT}`);

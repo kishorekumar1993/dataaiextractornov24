@@ -1478,7 +1478,8 @@ const CrawlerEngine = (() => {
             .replace(/\\r\\n|\\n|\\r/g, " ")
             .replace(/\\t/g, " ")
             .replace(/\\(['"\\/])/g, "$1")
-            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, " ")
+            // A source line break (<br>) separates address parts, so keep it as a comma
+            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, ", ")
             .replace(/<[^>]+>/g, " ")
             .replace(/&amp;/gi, "&")
             .replace(/&nbsp;/gi, " ")
