@@ -121,6 +121,12 @@ const CrawlerEngine = (() => {
     return true;
   }
 
+  function isIneligibleTld(urlOrHostname) {
+    const host = getHostname(urlOrHostname);
+    if (!host) return false;
+    return /(?:^|\.)(?:edu|org|gov|mil)(?:\.[a-z]{2})?$/i.test(host) || /(?:^|\.)ac\.[a-z]{2}$/i.test(host);
+  }
+
   function checkUnpaidWebsiteContent(html, url) {
     if (!html && !url) return null;
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.detectTextRestrictions) {
@@ -826,6 +832,11 @@ const CrawlerEngine = (() => {
     else if (isIneligibleSubdomain(finalUrl)) {
       websiteStatus = "Not Working";
       nonWorkingReason = `Unpaid Category: Subdomain website not hosted at root level (${finalUrl}).`;
+    }
+    // 15c-2. Unpaid Category: .edu / .org / .gov / .ac.* non-commercial domains
+    else if (isIneligibleTld(finalDomain) || isIneligibleTld(finalUrl)) {
+      websiteStatus = "Not Working";
+      nonWorkingReason = `Unpaid Category: Non-commercial/educational/organization/government domain (${finalDomain || finalUrl}).`;
     }
     // 15d. Unpaid Category: Prohibited Industry / Content (20 Categories)
     else {
@@ -6586,6 +6597,7 @@ ${context.crawledText}
     FREE_HOSTING_DOMAINS,
     isFreeHostingPlatform,
     isIneligibleSubdomain,
+    isIneligibleTld,
     checkUnpaidWebsiteContent,
     hasOnlineSellingOptions,
     PORTAL_BUSINESS_TYPES,

@@ -624,6 +624,18 @@
       data.notWorkingReason = reason;
       data.nonWorkingReason = reason;
     }
+    const rawSiteUrl = String(data.websiteName || data.websiteUrl || data.url || "").trim();
+    if (String(data.websiteStatus || "").trim().toLowerCase() === "working" && rawSiteUrl) {
+      try {
+        const host = new URL(/^https?:\/\//i.test(rawSiteUrl) ? rawSiteUrl : `https://${rawSiteUrl}`).hostname.toLowerCase();
+        if (/(?:^|\.)(?:edu|org|gov|mil)(?:\.[a-z]{2})?$/i.test(host) || /(?:^|\.)ac\.[a-z]{2}$/i.test(host)) {
+          data.websiteStatus = "Not Working";
+          const reason = `Unpaid Category: Non-commercial/educational/organization/government domain (${host}).`;
+          data.notWorkingReason = reason;
+          data.nonWorkingReason = reason;
+        }
+      } catch (_) {}
+    }
     data.businessType = normalizeBusinessType(rawType);
     return data;
   }
