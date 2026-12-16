@@ -109,6 +109,15 @@ node server.js
 ```
 The server will start on `http://localhost:3000`. In the extension settings, enter `http://localhost:3000/api/analyze` as the **Backend Proxy URL**.
 
+### Forager company lookup (server-side)
+
+`server/foragerClient.js` adds one Forager organization lookup by company domain. It uses `https://api-v2.forager.ai` and sends the API key in the `X-API-KEY` header. Both values are read only on the server from `server/.env`:
+
+- `FORAGER_API_KEY`: your Forager API key.
+- `FORAGER_ACCOUNT_ID`: the account ID shown on your Forager Profile page.
+
+The organization search endpoint costs 1 credit per request, and a search with no results is free. Run the local mocked test with `node tests/test-forager-lookup.js`. It makes no live calls.
+
 ---
 
 ## 🧪 Automated Reliability Test Suite
@@ -160,6 +169,7 @@ d:\extension\crawlerextension/
 ├── icons/                         # Extension icons (16x16, 48x48, 128x128)
 ├── server/
 │   ├── server.js                  # Secure Node.js proxy server
+│   ├── foragerClient.js           # Server-side Forager company lookup
 │   ├── package.json               # Server metadata & dependencies
 │   └── .env.example               # Example server environment configuration
 ├── tests/
