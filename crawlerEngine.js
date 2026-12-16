@@ -4569,9 +4569,12 @@ ${context.crawledText}
         if (isMissingCountry || isMisclassifiedUk) {
           if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(addrForCountry) ||
             /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(addrForCountry) ||
-            (isMissingCountry && /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WV|WI|WY|DC)\s*$/.test(addrForCountry))) {
+            (isMissingCountry && /(?:,\s*|\s+)(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s*$/.test(addrForCountry) && /\b\d{5}(?:-\d{4})?\b/.test(`${addrForCountry} ${context && context.crawledText || ""}`))) {
             aiResult.data.countryName = "United States Of America";
-          } else if (isMissingCountry && /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addrForCountry)) {
+          } else if (isMissingCountry && (
+            /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addrForCountry) ||
+            (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\s*$/i.test(addrForCountry) && (/\bCanada\b/i.test(`${addrForCountry} ${context && context.crawledText || ""}`) || /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(`${addrForCountry} ${context && context.crawledText || ""}`)))
+          )) {
             aiResult.data.countryName = "Canada";
           } else if (isMissingCountry && /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(addrForCountry)) {
             aiResult.data.countryName = "Australia";
@@ -4579,7 +4582,7 @@ ${context.crawledText}
             aiResult.data.countryName = "Singapore";
           } else if (isMissingCountry && /\b(?:Taipei|Taichung|Kaohsiung|Tainan|Taoyuan|Hsinchu|Changhua|Miaoli)\b/i.test(addrForCountry)) {
             aiResult.data.countryName = "Taiwan";
-          } else if (isMissingCountry && /\bDublin\b/i.test(addrForCountry)) {
+          } else if (isMissingCountry && /\bDublin\b/i.test(addrForCountry) && !/\b(?:Canada|Ontario|Quebec|British\s+Columbia|Alberta|Nova\s+Scotia|New\s+Brunswick)\b/i.test(String(context && context.crawledText || ""))) {
             aiResult.data.countryName = "Ireland";
           }
         }
@@ -4848,8 +4851,11 @@ ${context.crawledText}
         // Deterministically recover missing leading street number if AI omitted it (e.g. "North Airport Road" when source has "1300 N. Airport Rd.")
         if (context && context.crawledText && !/^(?:\d+|Number|Unit|Suite|Post|P\.?O\.?|Box|Lot|Plot|Floor|Building|Block|House|Room|Apartment)\b/i.test(cleanedAddr)) {
           const firstSeg = (cleanedAddr.split(",")[0] || "").trim();
+          const firstSegN = normNoSpace(firstSeg);
+          const compNameN = normNoSpace(aiResult.data.companyName || "");
+          const firstSegIsBrand = firstSegN.length >= 4 && compNameN.length >= 4 && (compNameN.includes(firstSegN) || firstSegN.includes(compNameN));
           const segWords = firstSeg.split(/\s+/).filter(w => w.length >= 2);
-          if (segWords.length >= 2) {
+          if (!firstSegIsBrand && segWords.length >= 2) {
             const dirMap = { north: "N\\.?", south: "S\\.?", east: "E\\.?", west: "W\\.?", northeast: "NE\\.?", northwest: "NW\\.?", southeast: "SE\\.?", southwest: "SW\\.?" };
             const w0Lower = segWords[0].toLowerCase();
             const hasLeadingDir = Boolean(dirMap[w0Lower]);
@@ -5149,8 +5155,14 @@ ${context.crawledText}
           const dedupParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           const cleanedParts = [];
           const seenNorm = new Set();
+          let dedupPartIdx = -1;
           for (const part of dedupParts) {
+            dedupPartIdx++;
             if (coreCompNorm && coreCompNorm.length >= 4 && normNoSpace(part) === coreCompNorm) continue;
+            if (dedupPartIdx === 0 && coreCompNorm && coreCompNorm.length >= 4 && !/\d/.test(part) && !/\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy|highway|hwy|boulevard|blvd\.?|terrace|crescent|close|square|estate|park|plaza|industrial|unit|suite|floor|building|bldg|block|plot|sector|zone)\b/i.test(part)) {
+              const partN = normNoSpace(part);
+              if (partN.length >= 4 && (coreCompNorm.includes(partN) || partN.includes(coreCompNorm))) continue;
+            }
             // Strip embedded AU/UK/CA state+postcode from a segment and deduplicate abbreviated/possessive vs expanded duplicates
             const strippedPart = part
               .replace(/\b(?:QLD|NSW|VIC|WA|SA|TAS|ACT|NT)\s+\d{4}\b/gi, "")
@@ -5805,6 +5817,39 @@ ${context.crawledText}
               const full = StateNormalizer.US_STATES[code];
               return full ? `${sep}${full}` : m;
             });
+          }
+        }
+        // ── HQ Address Unit Repair ──
+        // If the address starts with a collapsed slash unit ("28/38-46 South Street") but any HQ source
+        // (contact page, footer, map, JSON-LD, social) shows "Unit 28, 38-46 South Street", restore the unit label.
+        if (cleanedAddr && cleanedAddr !== "Not Available") {
+          const unitSlashFirst = cleanedAddr.match(/^(\d+[A-Za-z]?)\s*\/\s*(.+?)(?=,|$)/);
+          if (unitSlashFirst) {
+            const uNum = unitSlashFirst[1];
+            const uRest = unitSlashFirst[2].trim();
+            const uRestNorm = normNoSpace(expandStreetForKey(uRest));
+            const unitSources = [
+              ...contactPages.map(p => `${p.textSnippet || ""}\n${p.footerText || ""}`),
+              mainFooter || "",
+              ...allContactMaps,
+              ...(mainMeta && Array.isArray(mainMeta.jsonLd) ? mainMeta.jsonLd.map(n => n && typeof n.address === "string" ? n.address : "").filter(Boolean) : []),
+              ...(socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`)
+            ].join("\n");
+            const unitMatches = unitSources.match(/\b(Unit|Suite|Shop|Flat|Office|Apartment|Apt\.?|Room|Rm\.?|Block|Building|Floor)\s+([A-Za-z0-9-]+)\s*[,\s]\s*([A-Za-z0-9][^\r\n,]{1,60})/gi) || [];
+            let repairedUnit = "";
+            for (const um of unitMatches) {
+              const parts = um.match(/^([A-Za-z.]+)\s+([A-Za-z0-9-]+)\s*[,\s]\s*(.+)$/);
+              if (!parts) continue;
+              if (parts[2].toLowerCase() !== uNum.toLowerCase()) continue;
+              const candRestNorm = normNoSpace(expandStreetForKey(parts[3]));
+              if (!candRestNorm.startsWith(uRestNorm) && !uRestNorm.startsWith(candRestNorm)) continue;
+              const unitWord = parts[1].replace(/\.$/, "");
+              repairedUnit = unitWord.charAt(0).toUpperCase() + unitWord.slice(1).toLowerCase() + " " + parts[2];
+              break;
+            }
+            if (repairedUnit) {
+              cleanedAddr = `${repairedUnit}, ${uRest}${cleanedAddr.slice(unitSlashFirst[0].length)}`.replace(/\s+/g, " ").trim();
+            }
           }
         }
         aiResult.data.companyAddress = cleanedAddr;
