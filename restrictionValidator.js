@@ -497,6 +497,50 @@ const RestrictionValidator = (() => {
     return null;
   }
 
+  const MENU_OPTION_PROHIBITED_RULES = [
+    { id: "aerospace", name: "Aerospace", re: /^(?:aerospace(?:\s+(?:&|and)\s+defen[cs]e|\s+industry)?)$/i, reason: "Unpaid Category: Aerospace industry option detected in navigation/menu." },
+    { id: "food", name: "Food", re: /^(?:food(?:\s+(?:&|and)\s+beverages?|\s+industry|\s+products?)?)$/i, reason: "Unpaid Category: Food industry option detected in navigation/menu." },
+    { id: "medical_equipment", name: "Medical Equipment", re: /^(?:medical(?:\s+(?:devices?|equipment|products?|industry|supplies))?)$/i, reason: "Unpaid Category: Medical / Medical Equipment option detected in navigation/menu." },
+    { id: "healthcare", name: "Healthcare", re: /^(?:health\s*care(?:\s+industry)?)$/i, reason: "Unpaid Category: Healthcare option detected in navigation/menu." },
+    { id: "medicine", name: "Medicine", re: /^(?:pharma(?:ceuticals?)?|medicine|medicines)$/i, reason: "Unpaid Category: Pharmaceutical / Medicine option detected in navigation/menu." },
+    { id: "hospital", name: "Hospital", re: /^(?:hospitals?)$/i, reason: "Unpaid Category: Hospital option detected in navigation/menu." },
+    { id: "defence", name: "Defence", re: /^(?:defen[cs]e(?:\s+industry)?)$/i, reason: "Unpaid Category: Defence option detected in navigation/menu." },
+    { id: "aviation", name: "Aviation", re: /^(?:aviation(?:\s+industry)?)$/i, reason: "Unpaid Category: Aviation option detected in navigation/menu." },
+    { id: "aircraft", name: "Aircraft", re: /^(?:aircrafts?|airplanes?)$/i, reason: "Unpaid Category: Aircraft option detected in navigation/menu." },
+    { id: "marine", name: "Marine", re: /^(?:marine(?:\s+industry)?)$/i, reason: "Unpaid Category: Marine option detected in navigation/menu." },
+    { id: "shipbuilding", name: "Shipbuilding", re: /^(?:ship\s*building)$/i, reason: "Unpaid Category: Shipbuilding option detected in navigation/menu." },
+    { id: "weapons", name: "Weapons", re: /^(?:weapons?|firearms?|ammunition)$/i, reason: "Unpaid Category: Weapons / Firearms option detected in navigation/menu." },
+    { id: "tobacco", name: "Tobacco", re: /^(?:tobacco|vaping|e-?cigarettes?)$/i, reason: "Unpaid Category: Tobacco option detected in navigation/menu." },
+    { id: "alcohol", name: "Alcohol", re: /^(?:alcohol(?:ic\s+beverages?)?|beer|wine|spirits)$/i, reason: "Unpaid Category: Alcohol option detected in navigation/menu." },
+    { id: "gambling", name: "Gambling", re: /^(?:gambling|casino|sports\s+betting)$/i, reason: "Unpaid Category: Gambling option detected in navigation/menu." }
+  ];
+
+  function detectProhibitedMenuOptions(html, url = "") {
+    if (!html) return null;
+    const stripped = String(html)
+      .replace(SCRIPT_STYLE_REGEX, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ");
+    const tagRe = /<(a|li|option|button)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+    let m;
+    while ((m = tagRe.exec(stripped)) !== null) {
+      const inner = m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
+      if (!inner || inner.length > 40) continue;
+      for (const rule of MENU_OPTION_PROHIBITED_RULES) {
+        if (rule.re.test(inner)) {
+          return {
+            categoryId: rule.id,
+            categoryName: rule.name,
+            reason: rule.reason,
+            confidence: "high",
+            matchedSnippet: inner,
+            sourceUrl: url
+          };
+        }
+      }
+    }
+    return null;
+  }
+
   /**
    * Inspects all <img> tags in an HTML document across metadata attributes (src, alt, title, class, surrounding DOM).
    * Note: This inspects HTML metadata ONLY and does not perform vision/pixel verification.
@@ -756,6 +800,26 @@ const RestrictionValidator = (() => {
           manualReviewRequired: false
         };
       }
+      const menuMatch = detectProhibitedMenuOptions(page.html, page.url);
+      if (menuMatch) {
+        evidence.push({
+          type: "PROHIBITED_MENU_OPTION",
+          category: menuMatch.categoryName,
+          snippet: menuMatch.matchedSnippet,
+          sourceUrl: page.url,
+          pageCategory: page.category
+        });
+        return {
+          websiteStatus: "Not Working",
+          restrictionReason: menuMatch.reason,
+          category: menuMatch.categoryName,
+          confidence: "high",
+          evidence: evidence,
+          sourcePage: page.url,
+          isEligible: false,
+          manualReviewRequired: false
+        };
+      }
     }
 
     // 2. Image restriction detection across ALL crawled pages
@@ -930,6 +994,7 @@ const RestrictionValidator = (() => {
     PROHIBITED_CATEGORIES,
     stripHtml,
     detectTextRestrictions,
+    detectProhibitedMenuOptions,
     detectImageRestrictions,
     detectOnlineShopping,
     validateWebsiteRestrictions,
