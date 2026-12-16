@@ -984,6 +984,94 @@ document.addEventListener("DOMContentLoaded", async () => {
       tr.appendChild(tdVal);
       tr.appendChild(tdSrc);
       dataTableBody.appendChild(tr);
+
+      if (item.key === "companyAddress" && meta && Array.isArray(meta.addressDetails) && meta.addressDetails.length > 0 && val) {
+        const detailTr = document.createElement("tr");
+        const detailTd = document.createElement("td");
+        detailTd.colSpan = 3;
+        detailTd.style.padding = "4px 8px 6px";
+        detailTd.style.fontSize = "11px";
+        detailTd.style.color = "#cbd5e1";
+
+        const detailsEl = document.createElement("details");
+        const summaryEl = document.createElement("summary");
+        summaryEl.style.cursor = "pointer";
+        summaryEl.style.color = "#60a5fa";
+        summaryEl.style.fontWeight = "600";
+        summaryEl.style.display = "flex";
+        summaryEl.style.alignItems = "center";
+        summaryEl.style.justifyContent = "space-between";
+        summaryEl.style.gap = "6px";
+
+        const summaryText = document.createElement("span");
+        summaryText.textContent = `Address Paths & Details (${meta.addressDetails.length})`;
+        summaryEl.appendChild(summaryText);
+
+        const copyBtnStyle = "padding:1px 6px;font-size:10px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;cursor:pointer;";
+        const copyWithFeedback = (btn, textToCopy, origLabel) => {
+          const done = () => {
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = origLabel; }, 1400);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(done).catch(() => {});
+          }
+        };
+
+        const copyAllBtn = document.createElement("button");
+        copyAllBtn.type = "button";
+        copyAllBtn.textContent = "Copy All";
+        copyAllBtn.style.cssText = copyBtnStyle;
+        copyAllBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const lines = [
+            `Final Address: ${val}`,
+            ...meta.addressDetails.map(d => `${d.label}: ${d.address}${d.url ? ` (${d.url})` : ""}`)
+          ];
+          copyWithFeedback(copyAllBtn, lines.join("\n"), "Copy All");
+        });
+        summaryEl.appendChild(copyAllBtn);
+        detailsEl.appendChild(summaryEl);
+
+        const listEl = document.createElement("div");
+        listEl.style.marginTop = "4px";
+        listEl.style.display = "flex";
+        listEl.style.flexDirection = "column";
+        listEl.style.gap = "3px";
+        meta.addressDetails.forEach(d => {
+          const line = document.createElement("div");
+          line.style.lineHeight = "1.35";
+          const lbl = document.createElement("strong");
+          lbl.textContent = `${d.label}: `;
+          lbl.style.color = "#94a3b8";
+          line.appendChild(lbl);
+          line.appendChild(document.createTextNode(d.address));
+          if (d.url) {
+            line.appendChild(document.createTextNode(" "));
+            const lnk = document.createElement("a");
+            lnk.href = d.url;
+            lnk.target = "_blank";
+            lnk.rel = "noopener noreferrer";
+            lnk.textContent = `[${formatSourceLabel(d.url)}]`;
+            lnk.style.color = "#60a5fa";
+            lnk.style.textDecoration = "underline";
+            line.appendChild(lnk);
+          }
+          line.appendChild(document.createTextNode(" "));
+          const copyItemBtn = document.createElement("button");
+          copyItemBtn.type = "button";
+          copyItemBtn.textContent = "Copy";
+          copyItemBtn.style.cssText = copyBtnStyle;
+          copyItemBtn.addEventListener("click", () => copyWithFeedback(copyItemBtn, d.address, "Copy"));
+          line.appendChild(copyItemBtn);
+          listEl.appendChild(line);
+        });
+        detailsEl.appendChild(listEl);
+        detailTd.appendChild(detailsEl);
+        detailTr.appendChild(detailTd);
+        dataTableBody.appendChild(detailTr);
+      }
     });
 
     // Populate JSON Viewer with QC validation and extracted data

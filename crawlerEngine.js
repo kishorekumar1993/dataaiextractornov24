@@ -6488,10 +6488,61 @@ ${context.crawledText}
 
     const fieldVerification = buildFieldVerificationReport();
 
+    const addressDetails = [];
+    const seenAddrDetail = new Set();
+    const pushAddrDetail = (label, url, addrVal) => {
+      const cleanVal = String(addrVal || "").replace(/\s+/g, " ").trim();
+      if (!cleanVal || cleanVal.length < 6) return;
+      const key = `${label}|${cleanVal.toLowerCase()}`;
+      if (seenAddrDetail.has(key)) return;
+      seenAddrDetail.add(key);
+      addressDetails.push({ label, url: url || "", address: cleanVal.slice(0, 220) });
+    };
+    const addrAnchorTokens = String(dObj.companyAddress || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(t => t.length >= 4 || /^\d+$/.test(t)).slice(0, 5);
+    const findAddrSnippetInText = (txt) => {
+      if (!txt) return "";
+      const lines = String(txt).split(/\r?\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(l => l.length >= 10 && l.length <= 240);
+      if (addrAnchorTokens.length > 0) {
+        const hit = lines.find(l => addrAnchorTokens.filter(t => l.toLowerCase().includes(t)).length >= Math.min(2, addrAnchorTokens.length));
+        if (hit) return hit;
+      }
+      return lines.find(l => /\d/.test(l) && /\b(?:road|rd|street|st|avenue|ave|drive|dr|lane|ln|way|park|estate|industrial|unit|suite|floor|box|po\s+box|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2})\b/i.test(l) && !/^(?:copyright|©)/i.test(l)) || "";
+    };
+    if (mainFooter) {
+      const fSnip = findAddrSnippetInText(mainFooter);
+      if (fSnip) pushAddrDetail("Home Footer", cleanUrl, fSnip);
+    }
+    if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
+      for (const n of mainMeta.jsonLd) {
+        if (n && n.address) pushAddrDetail("Home JSON-LD", cleanUrl, n.address);
+      }
+    }
+    for (const mAddr of (mainMapAddresses || [])) {
+      pushAddrDetail("Home Map", cleanUrl, mAddr);
+    }
+    for (const p of crawledPages) {
+      const catLabel = p.category === "contact" ? "Contact Page" : (p.category === "about" ? "About Page" : (p.category === "legal" ? "Legal Page" : "Subpage"));
+      const pSnip = findAddrSnippetInText(p.fullText || p.textSnippet);
+      if (pSnip) pushAddrDetail(catLabel, p.url, pSnip);
+      if (p.footerText) {
+        const pfSnip = findAddrSnippetInText(p.footerText);
+        if (pfSnip) pushAddrDetail(`${catLabel} Footer`, p.url, pfSnip);
+      }
+      for (const pm of (p.mapAddresses || [])) {
+        pushAddrDetail(`${catLabel} Map`, p.url, pm);
+      }
+    }
+    for (const sp of (socialProfilesInfo || [])) {
+      const sLabel = /linkedin\.com/i.test(sp.url || "") ? "LinkedIn" : "Facebook";
+      const socialAddr = sp.fbAddress || sp.addressEvidence || (sp.title ? `${sp.title} (no address listed)` : "Linked profile (no address listed)");
+      pushAddrDetail(sLabel, sp.url, socialAddr);
+    }
+
     aiResult.meta = {
       ...(aiResult.meta || {}),
       sources: fieldSources,
       reasons: fieldReasons,
+      addressDetails,
       verification: fieldVerification,
       imageInspection: imageInspectionMeta,
       additionalContact: additionalContactValue ? { value: additionalContactValue, sourceUrl: additionalContactSource } : null,
