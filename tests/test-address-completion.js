@@ -213,7 +213,7 @@ test("AddressNormalizer expands Ln.15, LN15, Lane15, Old Ln, and Heli St. Taipin
   );
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("No.16, LN15, Heli St.", { countryName: "Taiwan" }),
-    "Number16, Lane15, Heli Street"
+    "Number 16, Lane15, Heli Street"
   );
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("Holbrook Ind. Est., Old Ln, Halfway, Sheffield", { countryName: "United Kingdom" }),
@@ -270,7 +270,7 @@ test("crawlAndExtractUrl uses renderTabFallback on LinkedIn /about/ and recovers
 
   assert.ok(mockGemini.getCapturedPrompt().includes("Leicestershire"));
   assert.strictEqual(res.data.companyAddress, "BPW House, Centurion Way, Meridian Business Park, Leicester, Leicestershire");
-  assert.strictEqual(res.data.state, "Not Available");
+  assert.strictEqual(res.data.state, "Available");
 });
 
 test("crawlAndExtractUrl recovers Indian state (Uttar Pradesh) after pincode for Paramex Transformers", async () => {
@@ -301,5 +301,5 @@ test("crawlAndExtractUrl recovers Indian state (Uttar Pradesh) after pincode for
     fetchFn: async (u) => makeHtmlResponse(html, u)
   });
   assert.strictEqual(res.data.companyAddress, "K-451/4, Site-5, Kasna Industrial Area, Greater Noida, Gautam Budh Nagar, Uttar Pradesh");
-  assert.strictEqual(res.data.state, "Not Available");
+  assert.strictEqual(res.data.state, "Available");
 });

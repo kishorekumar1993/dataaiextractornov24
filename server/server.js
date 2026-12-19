@@ -11,6 +11,7 @@
  */
 
 const http = require("http");
+const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
 
@@ -37,6 +38,7 @@ function loadEnv() {
 loadEnv();
 
 const GeminiClient = require("../geminiClient.js");
+const ForagerClient = require("./foragerClient.js");
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const HOST = process.env.HOST || "127.0.0.1";
@@ -64,13 +66,73 @@ function setCorsHeaders(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-api-key");
 }
 
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a || ""), "utf8");
+  const bufB = Buffer.from(String(b || ""), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 function isAuthorized(req) {
   if (!PROXY_AUTH_TOKEN) return false;
-  const apiKeyHeader = req.headers["x-api-key"];
+  const apiKeyHeader = req.headers["x-api-key"] || "";
   const authHeader = req.headers["authorization"] || "";
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  return apiKeyHeader === PROXY_AUTH_TOKEN || bearerToken === PROXY_AUTH_TOKEN;
+  const keyOk = apiKeyHeader ? safeEqual(apiKeyHeader, PROXY_AUTH_TOKEN) : false;
+  const bearerOk = bearerToken ? safeEqual(bearerToken, PROXY_AUTH_TOKEN) : false;
+  return keyOk || bearerOk;
 }
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let totalBytes = 0;
+    let failed = false;
+
+    req.on("data", chunk => {
+      if (failed) return;
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_BODY_BYTES) {
+        failed = true;
+        const err = new Error("Request payload too large.");
+        err.httpStatus = 413;
+        reject(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on("end", () => {
+      if (failed) return;
+      try {
+        const bodyText = Buffer.concat(chunks).toString("utf8");
+        resolve(JSON.parse(bodyText || "{}"));
+      } catch (_) {
+        const err = new Error("Invalid JSON request body.");
+        err.httpStatus = 400;
+        reject(err);
+      }
+    });
+
+    req.on("error", err => {
+      if (!failed) {
+        failed = true;
+        reject(err);
+      }
+    });
+  });
+}
+
+const FORAGER_ERROR_STATUS = {
+  invalid_input: 400,
+  configuration_error: 500,
+  auth_error: 502,
+  insufficient_credits: 402,
+  rate_limited: 429,
+  timeout: 504,
+  network_error: 502,
+  invalid_response: 502
+};
 
 const server = http.createServer(async (req, res) => {
   setCorsHeaders(req, res);
@@ -198,6 +260,29 @@ const server = http.createServer(async (req, res) => {
         }));
       }
     });
+    return;
+  }
+
+  // Forager company lookup by domain (server-side API key only)
+  if (req.method === "POST" && url.pathname === "/api/forager-lookup") {
+    if (!isAuthorized(req)) {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ success: false, error: "Unauthorized" }));
+      return;
+    }
+
+    try {
+      const payload = await readJsonBody(req);
+      const result = await ForagerClient.lookupCompanyByDomain(payload && payload.domain, {
+        fetchImpl: globalThis.fetch
+      });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ success: true, ...result }));
+    } catch (err) {
+      const status = (err.code && FORAGER_ERROR_STATUS[err.code]) || err.httpStatus || 500;
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 

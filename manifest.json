@@ -4,11 +4,9 @@
   "version": "1.0.60",
   "description": "Crawls website pages (Home, About, Company, Contact, Products) and extracts structured company intelligence using Google Gemini API.",
   "permissions": [
-    "activeTab",
     "storage",
     "scripting",
     "tabs",
-    "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess"
   ],
   "host_permissions": [

@@ -1,6 +1,6 @@
 /**
  * Comprehensive Automated Test Suite for Gemini AI Crawler Reliability
- * Tests all 15 scenarios required by the specification.
+ * Tests all 19 scenarios required by the specification.
  */
 
 const assert = require("assert");
@@ -63,7 +63,7 @@ function wrapCandidateJson(obj) {
 
 async function runTestSuite() {
   console.log("==========================================================");
-  console.log("  STARTING CRAWLER RELIABILITY TEST SUITE (15 SCENARIOS)  ");
+  console.log("  STARTING CRAWLER RELIABILITY TEST SUITE (19 SCENARIOS)  ");
   console.log("==========================================================\n");
 
   let passed = 0;
@@ -493,7 +493,7 @@ async function runTestSuite() {
   });
 
   // 16. Secondary Phone Fallback from detectedPhones when primary is toll-free or Not Available
-  await test("Scenario 16: Secondary Phone Fallback from detectedPhones (Toll-Free handling like ionthis.com)", async () => {
+  await test("Scenario 17: Secondary Phone Fallback from detectedPhones (Toll-Free handling like ionthis.com)", async () => {
     const contextWithSecondary = {
       detectedPhones: [
         "1-800-276-2792", // primary toll-free
@@ -522,7 +522,7 @@ async function runTestSuite() {
   });
 
   // 17. Global multi-country phone sanitization & validation
-  await test("Scenario 17: Global multi-country phone validation (India 91xxx, UK, AU, SG, TW, US, dummy rejection)", async () => {
+  await test("Scenario 18: Global multi-country phone validation (India 91xxx, UK, AU, SG, TW, US, dummy rejection)", async () => {
     // India: 10-digit local starting with 91 must NOT strip 91; +91 / 12-digit MUST strip 91
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("91234-56789", "India"), "9123456789");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("+91 91234 56789", "India"), "9123456789");
@@ -566,7 +566,7 @@ async function runTestSuite() {
   });
 
   // Scenario 18: Chinese mobile preservation without country, sequential placeholders, prose-prefixed JSON, empty detectedEmails, and proxy retry
-  await test("Scenario 18: Chinese 11-digit mobile, 9-digit placeholder, prose JSON, empty detectedEmails, and proxy retry", async () => {
+  await test("Scenario 19: Chinese 11-digit mobile, 9-digit placeholder, prose JSON, empty detectedEmails, and proxy retry", async () => {
     // 1. 11-digit Chinese mobile preserved when country is unknown; US 1+10 still strips 1 when country is US
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("13912345678", ""), "13912345678");
     assert.strictEqual(GeminiClient.sanitizePhoneNumber("18612345678", ""), "18612345678");
@@ -641,7 +641,7 @@ async function runTestSuite() {
   });
 
   console.log("\n==========================================================");
-  console.log(`  TEST RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 15)`);
+  console.log(`  TEST RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL ${passed + failed})`);
   console.log("==========================================================");
 
   if (failed > 0) {

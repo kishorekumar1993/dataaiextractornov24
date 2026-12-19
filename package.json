@@ -1,0 +1,12 @@
+{
+  "name": "crawlerextension",
+  "version": "1.0.60",
+  "private": true,
+  "description": "Site Intelligence Crawler browser extension with offline and live test scripts.",
+  "scripts": {
+    "test": "npm run test:unit && node tests/test-crawler-reliability.js && node tests/test-proxy-and-queue.js && node tests/test_add_scenario_1.js && node tests/test-address-normalization.js && node tests/test-city-state-normalization.js && node tests/test-state-and-city.js && node tests/test-company-normalization.js && node tests/test_company_download.js && node tests/test-phone-normalization.js && node tests/test-restriction-engine.js && node tests/test-unpaid-scenarios.js && node tests/test-forager-lookup.js && node tests/test-portal-form.js",
+    "test:unit": "node --test tests/test-master-suite.js tests/test-address-completion.js tests/test-uk-wales.js tests/test-requested-fixes.js",
+    "test:live": "node tests/test-real-sites.js && node tests/test-redirect-and-status.js",
+    "test:benchmark": "node tests/benchmark-accuracy.js"
+  }
+}

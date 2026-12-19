@@ -48,7 +48,7 @@ The extension outputs the exact JSON structure requested:
 
 ### 3. Centralized AI Request Queue (`requestQueue.js`)
 - **Concurrency Control:** Default concurrency of 1 (configurable) to prevent burst rate-limiting when crawling batches.
-- **Configurable Inter-Request Delay:** Ensures a clean 1,000ms delay between consecutive AI calls.
+- **Configurable Inter-Request Delay:** Ensures a 250ms delay between consecutive AI calls by default. Change it in Settings.
 - **Deduplication:** Prevents duplicate requests for the same website.
 - **Persistent State:** Saves pending, active, completed, and failed tasks to `chrome.storage.local`. If the browser or popup is closed, state is preserved and resumes cleanly.
 - **Zero Data Loss:** Successfully extracted websites are permanently saved in the local completion map.
@@ -77,10 +77,7 @@ The extension outputs the exact JSON structure requested:
 
 ### Step 3: Load Unpacked Extension
 1. Click the **Load unpacked** button (top left).
-2. Browse to and select the directory:
-   ```
-   D:\extension\crawlerextension
-   ```
+2. Browse to and select the project folder that contains `manifest.json`.
 3. Click **Select Folder**. The extension **Site Intelligence Crawler (Gemini AI)** will appear in your extensions list.
 
 ---
@@ -116,13 +113,15 @@ The server will start on `http://localhost:3000`. In the extension settings, ent
 - `FORAGER_API_KEY`: your Forager API key.
 - `FORAGER_ACCOUNT_ID`: the account ID shown on your Forager Profile page.
 
+The server exposes this lookup at `POST /api/forager-lookup` with the same `x-api-key` or `Bearer` token as `/api/analyze`. Send a JSON body with `{"domain": "example.com"}`. The route returns `{ "success": true, "found": true|false, "company": {...}, "query": {...} }`.
+
 The organization search endpoint costs 1 credit per request, and a search with no results is free. Run the local mocked test with `node tests/test-forager-lookup.js`. It makes no live calls.
 
 ---
 
 ## 🧪 Automated Reliability Test Suite
 
-A standalone test suite covering all 15 failure and recovery scenarios is included:
+A standalone test suite covering all 19 failure and recovery scenarios is included. Run all offline tests with `npm test`. The live site tests run only with `npm run test:live`.
 
 ```bash
 node tests/test-crawler-reliability.js
@@ -144,6 +143,10 @@ node tests/test-crawler-reliability.js
 - ✅ **Scenario 13:** Queue deduplication (prevents duplicate requests)
 - ✅ **Scenario 14:** Concurrency control & inter-request delay
 - ✅ **Scenario 15:** Schema & QC validation preservation (State, City, Phone)
+- ✅ **Scenario 16:** Secondary phone fallback when the primary phone is toll-free
+- ✅ **Scenario 17:** Secondary phone fallback from detected phones
+- ✅ **Scenario 18:** Global multi-country phone validation
+- ✅ **Scenario 19:** Chinese mobile numbers, 9-digit placeholder rejection, prose JSON, and proxy retry
 
 ---
 
@@ -156,23 +159,29 @@ node tests/test-crawler-reliability.js
 ## 📁 Project Structure
 
 ```
-d:\extension\crawlerextension/
 ├── manifest.json                  # Manifest V3 configuration
 ├── popup.html                     # Extension popup UI (modern dark theme)
 ├── popup.css                      # Styling, responsive layout, animations, badges
 ├── popup.js                       # Crawler orchestration & UI controller
+├── background.js                  # Background service worker
+├── content.js                     # In-page DOM inspector & link classifier
+├── crawlerEngine.js               # Crawl, extraction, prompt, and QC engine
 ├── geminiClient.js                # Resilient AI client with retry, backoff & fallback
 ├── requestQueue.js                # Centralized request queue & state persistence
-├── content.js                     # In-page DOM inspector & link classifier
-├── background.js                  # Background service worker
-├── usPlaceTypes.js                 # U.S. borough/village/CDP type lookup
+├── companyNormalizer.js           # Company name expansion and title case
+├── addressNormalizer.js           # Address expansion and standardization
+├── stateNormalizer.js             # State and province lookup
+├── cityNormalizer.js              # City lookup and city/state flagging
+├── phoneNormalizer.js             # Phone cleanup and validation
+├── restrictionValidator.js        # Unpaid category and restriction checks
+├── usPlaceTypes.js                # U.S. borough/village/CDP type lookup
+├── package.json                   # Test scripts (npm test)
 ├── icons/                         # Extension icons (16x16, 48x48, 128x128)
 ├── server/
 │   ├── server.js                  # Secure Node.js proxy server
 │   ├── foragerClient.js           # Server-side Forager company lookup
 │   ├── package.json               # Server metadata & dependencies
 │   └── .env.example               # Example server environment configuration
-├── tests/
-│   └── test-crawler-reliability.js # 15-scenario automated test runner
+├── tests/                         # Offline tests, live site tests, benchmark
 └── README.md                      # Complete documentation & operational guide
 ```

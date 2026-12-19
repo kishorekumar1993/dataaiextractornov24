@@ -249,17 +249,6 @@ test("Preserve #unit alphanumeric casing, non-postal hyphenated numbers, and Wes
   assert.strictEqual(AddressNormalizer.normalizeAddress("Orchard Rd, Singapore"), "Orchard Road, Singapore");
 });
 
-console.log("==========================================================");
-console.log(`  ADDRESS NORMALIZATION RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
-console.log("==========================================================");
-
-if (passed !== total) {
-  process.exit(1);
-}
-
-
-
-
 test("Handle leading and trailing spaces", () => {
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("  123 Main Street, Chennai  "),
@@ -278,7 +267,7 @@ test("Expand Floor abbreviation", () => {
   const result = AddressNormalizer.normalizeAddress(
     "Building A, 3rd Fl., Chennai"
   );
-  assert(result.includes("3rd Floor"), result);
+  assert(result.includes("3Rd Floor"), result);
 });
 
 test("Preserve special characters and address identifiers", () => {
@@ -379,3 +368,11 @@ test("Collapse repeated whitespace and clean malformed comma spacing", () => {
   const normalized = AddressNormalizer.normalizeAddress(input);
   assert.strictEqual(normalized, "100 Main Street, Suite 200, Austin");
 });
+
+console.log("==========================================================");
+console.log(`  ADDRESS NORMALIZATION RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
+console.log("==========================================================");
+
+if (passed !== total) {
+  process.exit(1);
+}

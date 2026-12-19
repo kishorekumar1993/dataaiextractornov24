@@ -233,7 +233,10 @@ const AddressNormalizer = (() => {
     }
 
     let addr = rawAddress.trim();
-    if (!addr || addr.toLowerCase() === "not available") {
+    if (!addr) {
+      return "";
+    }
+    if (addr.toLowerCase() === "not available") {
       return "Not Available";
     }
 
