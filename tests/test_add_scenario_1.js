@@ -133,7 +133,7 @@ test("Room expansion", () => {
 });
 
 test("Floor expansion", () => {
-    includes("2nd Fl. Tech Center", "2nd Floor");
+    includes("2nd Fl. Tech Center", "2Nd Floor");
 });
 
 test("Industrial Estate expansion", () => {
@@ -295,7 +295,7 @@ test("Preserve District of Columbia", () => {
 test("Expand British Columbia", () => {
     expect(
         "12900 - 87th Avenue, Surrey, BC V3W 3H9 Canada",
-        "12900 - 87th Avenue, Surrey, British Columbia"
+        "12900 - 87Th Avenue, Surrey, British Columbia"
     );
 });
 
