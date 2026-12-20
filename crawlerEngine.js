@@ -3275,16 +3275,22 @@ ${context.crawledText}
 
     let mainHtml = statusResult.finalHtml;
     if (!mainHtml) {
-      const mainResp = await fetchWithTimeout(fetchFn, cleanUrl, options.subpageTimeoutMs || 15000);
-      if (mainResp && mainResp.ok) {
-        mainHtml = await mainResp.text();
-      } else if (typeof options.renderTabFallback === "function") {
+      let mainResp = null;
+      try {
+        mainResp = await fetchWithTimeout(fetchFn, cleanUrl, options.subpageTimeoutMs || 15000);
+        if (mainResp && mainResp.ok) {
+          mainHtml = await mainResp.text();
+        }
+      } catch (_) {
+        mainResp = null;
+      }
+      if (!mainHtml && typeof options.renderTabFallback === "function") {
         try {
           mainHtml = (await options.renderTabFallback(cleanUrl)) || "";
         } catch (_) { }
       }
       if (!mainHtml) {
-        throw new Error(`Failed to fetch ${cleanUrl}: HTTP ${mainResp ? mainResp.status : "unsupported URL"}`);
+        throw new Error(`Failed to fetch ${cleanUrl}: HTTP ${mainResp ? mainResp.status : "connection failed"}`);
       }
     }
     let mainText = cleanHtmlToText(mainHtml);

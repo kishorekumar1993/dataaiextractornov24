@@ -2038,11 +2038,30 @@
             if (!chrome.runtime || !chrome.runtime.id) {
               return reject(new Error("Extension context invalidated. Please refresh this page (F5) to reconnect."));
             }
-            chrome.runtime.sendMessage({
+            const payload = {
               action: "crawlAndExtractForPortal",
               targetUrl: url,
               forceRefresh: Boolean(e && e.type === "click")
-            }, (res) => {
+            };
+            if (typeof chrome.runtime.connect === "function") {
+              let settled = false;
+              const port = chrome.runtime.connect({ name: "portal-crawl" });
+              port.onMessage.addListener((res) => {
+                if (settled) return;
+                settled = true;
+                try { port.disconnect(); } catch (_) { }
+                resolve(res);
+              });
+              port.onDisconnect.addListener(() => {
+                if (settled) return;
+                settled = true;
+                const errMsg = (chrome.runtime && chrome.runtime.lastError && chrome.runtime.lastError.message) || "Extension connection closed";
+                reject(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
+              });
+              port.postMessage(payload);
+              return;
+            }
+            chrome.runtime.sendMessage(payload, (res) => {
               if (chrome.runtime && chrome.runtime.lastError) {
                 const errMsg = chrome.runtime.lastError.message || "Communication failed";
                 return reject(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
@@ -2113,7 +2132,7 @@
         }
 
         const isApiKeyError = /api key/i.test(err?.message || "");
-        console.error("Widget crawl error:", err);
+        console.warn("Widget crawl error:", err?.message || err);
         if (btnText) btnText.textContent = isApiKeyError ? "⚙️ API Key Required" : "Error";
         if (actionBtn) {
           actionBtn.style.background = isApiKeyError ? "#f59e0b" : "#ef4444";

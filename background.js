@@ -222,24 +222,42 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   // 6. Crawl & Extract for Portal Autofill (orchestrated in background)
   if (request.action === "crawlAndExtractForPortal") {
-    (async () => {
-      try {
-        await queueReady;
-        const cleanKey = queueManager.normalizeCacheKey(request.targetUrl);
-        const cached = !request.forceRefresh
-          ? queueManager.getCompletedResult(cleanKey, {
-              cacheVersion: CRAWL_CACHE_VERSION,
-              maxAgeMs: CRAWL_CACHE_TTL_MS
-            })
-          : null;
-        if (cached && cached.data) {
-          sendResponse({
-            success: true,
-            data: cached.data,
-            meta: { ...(cached.meta || {}), cached: true }
-          });
-          return;
-        }
+    let responded = false;
+    const safeRespond = (payload) => {
+      if (responded) return;
+      responded = true;
+      try { sendResponse(payload); } catch (_) { }
+    };
+    handlePortalCrawl(request).then(safeRespond).catch((err) => {
+      safeRespond({ success: false, error: err && err.message ? err.message : "Crawl failed" });
+    });
+    return true;
+  }
+});
+
+async function handlePortalCrawl(request) {
+  let keepAliveTimer = null;
+  if (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getPlatformInfo === "function") {
+    keepAliveTimer = setInterval(() => {
+      try { chrome.runtime.getPlatformInfo(() => {}); } catch (_) { }
+    }, 15000);
+  }
+  try {
+    await queueReady;
+    const cleanKey = queueManager.normalizeCacheKey(request.targetUrl);
+    const cached = !request.forceRefresh
+      ? queueManager.getCompletedResult(cleanKey, {
+          cacheVersion: CRAWL_CACHE_VERSION,
+          maxAgeMs: CRAWL_CACHE_TTL_MS
+        })
+      : null;
+    if (cached && cached.data) {
+      return {
+        success: true,
+        data: cached.data,
+        meta: { ...(cached.meta || {}), cached: true }
+      };
+    }
 
         const stored = await chrome.storage.local.get([
           "geminiApiKey",
@@ -414,16 +432,63 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
         await queueManager.saveState();
 
-        sendResponse({
+        return {
           success: result.success !== false,
           data: result.data,
           meta: { ...(result.meta || {}), qcValidation: result.qcValidation || null }
-        });
+        };
       } catch (err) {
-        console.error("Portal crawl error in service worker:", err);
-        sendResponse({ success: false, error: err.message });
+        const msg = (err && err.message) ? err.message : String(err || "Unknown error");
+        const isNetErr = /failed to fetch|networkerror|timed out|aborted|econnrefused|enotfound/i.test(msg);
+        if (isNetErr) {
+          console.warn("Portal crawl network failure:", msg);
+          return {
+            success: true,
+            data: {
+              websiteStatus: "Not Working",
+              notWorkingReason: `Connection failure: ${msg}`,
+              notWorkingUrl: request.targetUrl || "",
+              websiteName: request.targetUrl || "",
+              businessType: "",
+              companyProfile: "",
+              companyName: "",
+              countryName: "",
+              companyAddress: "",
+              state: "",
+              city: "",
+              emailId: "",
+              secondaryEmailId: "",
+              phoneNumber: "",
+              numberOfProducts: "",
+              productImages: "",
+              numberOfProductDescriptions: ""
+            },
+            meta: { isExtractionSkipped: true, reason: `Connection failure: ${msg}` }
+          };
+        }
+        console.warn("Portal crawl error in service worker:", err);
+        return { success: false, error: msg };
+      } finally {
+        if (keepAliveTimer) clearInterval(keepAliveTimer);
       }
-    })();
-    return true;
-  }
-});
+}
+
+if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onConnect) {
+  chrome.runtime.onConnect.addListener((port) => {
+    if (!port || port.name !== "portal-crawl") return;
+    let disconnected = false;
+    port.onDisconnect.addListener(() => { disconnected = true; });
+    port.onMessage.addListener((msg) => {
+      if (!msg || msg.action !== "crawlAndExtractForPortal") return;
+      handlePortalCrawl(msg).then((payload) => {
+        if (!disconnected) {
+          try { port.postMessage(payload); } catch (_) { }
+        }
+      }).catch((err) => {
+        if (!disconnected) {
+          try { port.postMessage({ success: false, error: err && err.message ? err.message : "Crawl failed" }); } catch (_) { }
+        }
+      });
+    });
+  });
+}
