@@ -503,6 +503,35 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(res.meta.isExtractionSkipped, true);
   });
 
+  await test("Separate Restricted Image Sites list blocks http://www.shanggu.com.tw and custom added sites", async () => {
+    const RestrictedSites = require("../restrictedSites.js");
+    assert.strictEqual(RestrictedSites.isRestrictedImageSite("http://www.shanggu.com.tw").restricted, true);
+    assert.strictEqual(RestrictedSites.isRestrictedImageSite("https://shanggu.com.tw/products").restricted, true);
+    assert.strictEqual(RestrictedSites.isRestrictedImageSite("https://custom-bad-site.com/gallery", "https://custom-bad-site.com").restricted, true);
+
+    let fetchCalled = false;
+    const res = await CrawlerEngine.crawlAndExtractUrl("http://www.shanggu.com.tw", {
+      fetchFn: async () => {
+        fetchCalled = true;
+        return { ok: true, status: 200, url: "http://www.shanggu.com.tw", headers: { get: () => "text/html" }, text: async () => "<html></html>" };
+      },
+      apiKey: "dummy-key"
+    });
+    assert.strictEqual(fetchCalled, false, "Restricted image site should be blocked before fetching/data entry");
+    assert.strictEqual(res.websiteStatus, "Not Working");
+    assert(res.nonWorkingReason.includes("shanggu.com.tw"));
+
+    const customRes = await CrawlerEngine.crawlAndExtractUrl("https://www.another-restricted.org", {
+      fetchFn: async () => {
+        throw new Error("Should not fetch custom restricted site");
+      },
+      customRestrictedImageSites: "another-restricted.org",
+      apiKey: "dummy-key"
+    });
+    assert.strictEqual(customRes.websiteStatus, "Not Working");
+    assert(customRes.nonWorkingReason.includes("another-restricted.org"));
+  });
+
   console.log("==========================================================================");
   console.log(`  RESTRICTION ENGINE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================================");

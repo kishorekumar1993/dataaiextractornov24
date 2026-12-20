@@ -1,5 +1,5 @@
 // Background Service Worker for Manifest V3
-importScripts("companyNormalizer.js", "addressNormalizer.js", "stateNormalizer.js", "cityNormalizer.js", "usPlaceTypes.js", "phoneNormalizer.js", "restrictionValidator.js", "geminiClient.js", "requestQueue.js", "crawlerEngine.js");
+importScripts("companyNormalizer.js", "addressNormalizer.js", "stateNormalizer.js", "cityNormalizer.js", "usPlaceTypes.js", "phoneNormalizer.js", "restrictedSites.js", "restrictionValidator.js", "geminiClient.js", "requestQueue.js", "crawlerEngine.js");
 
 const CRAWL_CACHE_VERSION = (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getManifest === "function")
   ? `v${chrome.runtime.getManifest().version}`
@@ -247,7 +247,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           "fallbackModel",
           "backendProxyUrl",
           "backendProxyToken",
-          "crawlDepth"
+          "crawlDepth",
+          "customRestrictedImageSites"
         ]);
 
         const apiKey = stored.geminiApiKey || "";
@@ -256,6 +257,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const backendProxyUrl = stored.backendProxyUrl || "";
         const backendProxyToken = stored.backendProxyToken || "";
         const crawlDepth = parseInt(stored.crawlDepth, 10) || 5;
+        const customRestrictedImageSites = stored.customRestrictedImageSites || "";
 
         // If API key is not configured, CrawlerEngine runs in resilient offline heuristic extraction mode
         if (!apiKey && !backendProxyUrl) {
@@ -376,6 +378,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           backendProxyUrl,
           backendProxyToken,
           crawlDepth,
+          customRestrictedImageSites,
           subpageTimeoutMs: 5000,
           maxExtraPages: 25,
           extraCrawlBudgetMs: 8000,

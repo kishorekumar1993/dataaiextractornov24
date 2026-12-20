@@ -167,7 +167,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       "backendProxyToken",
       "crawlDepth",
       "autoCrawl",
-      "autoSubmitNotWorking"
+      "autoSubmitNotWorking",
+      "customRestrictedImageSites"
     ]);
 
     if (data.geminiApiKey) {
@@ -208,8 +209,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const autoCrawlToggle = document.getElementById("autoCrawlToggle");
     const autoSubmitNotWorkingToggle = document.getElementById("autoSubmitNotWorkingToggle");
+    const restrictedImageSitesInput = document.getElementById("restrictedImageSitesInput");
     if (autoCrawlToggle) autoCrawlToggle.checked = Boolean(data.autoCrawl);
     if (autoSubmitNotWorkingToggle) autoSubmitNotWorkingToggle.checked = Boolean(data.autoSubmitNotWorking);
+    if (restrictedImageSitesInput) restrictedImageSitesInput.value = data.customRestrictedImageSites || "";
   }
 
   function openSettings() {
@@ -240,8 +243,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const autoCrawlToggle = document.getElementById("autoCrawlToggle");
     const autoSubmitNotWorkingToggle = document.getElementById("autoSubmitNotWorkingToggle");
+    const restrictedImageSitesInput = document.getElementById("restrictedImageSitesInput");
     const autoCrawlVal = autoCrawlToggle ? Boolean(autoCrawlToggle.checked) : false;
     const autoSubmitNwVal = autoSubmitNotWorkingToggle ? Boolean(autoSubmitNotWorkingToggle.checked) : false;
+    const customRestrictedVal = restrictedImageSitesInput ? restrictedImageSitesInput.value.trim() : "";
 
     await chrome.storage.local.set({
       geminiApiKey: key,
@@ -251,7 +256,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       backendProxyToken: proxyToken,
       crawlDepth: depth,
       autoCrawl: autoCrawlVal,
-      autoSubmitNotWorking: autoSubmitNwVal
+      autoSubmitNotWorking: autoSubmitNwVal,
+      customRestrictedImageSites: customRestrictedVal
     });
 
     apiKey = key;

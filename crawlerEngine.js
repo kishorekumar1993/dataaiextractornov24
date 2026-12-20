@@ -882,6 +882,26 @@ const CrawlerEngine = (() => {
   }
 
   async function detectRedirectAndClassifyStatus(url, options = {}) {
+    if (RestrictionValidator && RestrictionValidator.isRestrictedImageSite) {
+      const siteMatch = RestrictionValidator.isRestrictedImageSite(url, options.customRestrictedImageSites || []);
+      if (siteMatch && siteMatch.restricted) {
+        const dom = getRegisteredDomain(url);
+        return {
+          originalUrl: url,
+          finalUrl: url,
+          originalDomain: dom,
+          finalDomain: dom,
+          redirectDetected: false,
+          redirectType: "NONE",
+          redirectChain: [],
+          httpStatus: null,
+          websiteStatus: "Not Working",
+          nonWorkingReason: `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`,
+          isEligibleForExtraction: false,
+          manualReviewRequired: false
+        };
+      }
+    }
     const traceResult = await traceRedirects(url, options);
     return classifyWebsiteStatus(traceResult);
   }
@@ -3192,7 +3212,10 @@ ${context.crawledText}
     const fetchFn = options.fetchFn || (typeof fetch !== "undefined" ? fetch : null);
 
     // 1. Pipeline Protection: verify redirect & website status before any AI or extraction
-    const statusResult = await detectRedirectAndClassifyStatus(targetUrl, { fetchFn });
+    const statusResult = await detectRedirectAndClassifyStatus(targetUrl, {
+      fetchFn,
+      customRestrictedImageSites: options.customRestrictedImageSites || []
+    });
     if (statusResult.websiteStatus !== "Working") {
       return {
         success: false,
@@ -4534,7 +4557,8 @@ ${context.crawledText}
         initialHtml: mainHtml,
         initialUrl: targetUrl,
         finalUrl: cleanUrl,
-        businessType: "Manufacturer"
+        businessType: "Manufacturer",
+        customRestrictedImageSites: options.customRestrictedImageSites || []
       });
       if (preAiRestriction && preAiRestriction.websiteStatus !== "Working") {
         return {

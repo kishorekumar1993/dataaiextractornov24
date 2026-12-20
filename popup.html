@@ -231,6 +231,12 @@
             </label>
           </div>
 
+          <div class="form-group" style="display:flex; flex-direction:column; gap:6px; background:#0f172a; padding:10px; border-radius:6px; border:1px solid #334155;">
+            <label for="restrictedImageSitesInput" style="margin:0; font-size:11px; color:#f87171; font-weight:700;">RESTRICTED IMAGE SITES (ONE URL/DOMAIN PER LINE)</label>
+            <textarea id="restrictedImageSitesInput" class="form-input" rows="3" placeholder="e.g. http://www.shanggu.com.tw&#10;example.com" style="resize:vertical; font-size:12px; font-family:monospace;"></textarea>
+            <span style="font-size:11px; color:#94a3b8;">Built-in list includes shanggu.com.tw (see restrictedSites.js). Add extra sites here.</span>
+          </div>
+
           <div class="form-actions">
             <button id="testApiKeyBtn" class="secondary-btn">Test Connection</button>
             <button id="saveSettingsBtn" class="primary-btn">Save Settings</button>
@@ -247,6 +253,7 @@
   <script src="stateNormalizer.js"></script>
   <script src="cityNormalizer.js"></script>
   <script src="phoneNormalizer.js"></script>
+  <script src="restrictedSites.js"></script>
   <script src="restrictionValidator.js"></script>
   <script src="geminiClient.js"></script>
   <script src="requestQueue.js"></script>

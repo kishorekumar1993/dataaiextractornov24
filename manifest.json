@@ -19,6 +19,7 @@
       ],
       "js": [
         "companyNormalizer.js",
+        "restrictedSites.js",
         "restrictionValidator.js",
         "content.js"
       ],
