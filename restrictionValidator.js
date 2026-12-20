@@ -383,7 +383,8 @@ const RestrictionValidator = (() => {
         /\bfood storage bins?\b/i,
         /\bfood service equipment manufacturing\b/i,
         /\b(?:overhead cranes?|gantry cranes?|jibs?|monorails?|materials?\s+handling|height safety)\b/i,
-        /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i
+        /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i,
+        /\b(?:beverage\s+cans?|recycl(?:ing|ed)\s+(?:aluminum|aluminium|metal|cans?|scrap)|scrap\s+(?:aluminum|aluminium|metal))\b/i
       ],
       reason: "Unpaid Category: Food, beverage, restaurant, or edible consumer products company."
     },

@@ -3434,8 +3434,8 @@ ${context.crawledText}
     addProductImgUrls(mainContacts.productImageUrls, cleanUrl);
     const allEmails = new Set(mainContacts.emails);
     const allPhones = new Set(mainContacts.phones);
-    const subpageTimeoutMs = options.subpageTimeoutMs || 6500;
-    const SUBPAGE_CONCURRENCY = 6;
+    const subpageTimeoutMs = options.subpageTimeoutMs || 4500;
+    const SUBPAGE_CONCURRENCY = 8;
 
     for (let i = 0; i < priorityLinks.length; i += SUBPAGE_CONCURRENCY) {
       const batch = priorityLinks.slice(i, i + SUBPAGE_CONCURRENCY);
@@ -3630,7 +3630,7 @@ ${context.crawledText}
         if (p && p.html) recordExpandedHtml(p.html, p.url || cleanUrl);
       }
       const isHighPriEmailUrl = (u) => /sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(String(u || ""));
-      const EXTRA_CONCURRENCY = 10;
+      const EXTRA_CONCURRENCY = 12;
       const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : Infinity;
       const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : Infinity;
       const extraStartMs = Date.now();
@@ -3648,7 +3648,7 @@ ${context.crawledText}
         }
         const extraResults = await Promise.all(extraCandidates.map(async (link) => {
           try {
-            const resp = await fetchWithTimeout(fetchFn, link.url, 3000);
+            const resp = await fetchWithTimeout(fetchFn, link.url, 2500);
             if (!resp || !resp.ok) return null;
             const cType = resp.headers && typeof resp.headers.get === "function" ? (resp.headers.get("content-type") || "") : "";
             if (/application\/pdf/i.test(cType)) return null;
@@ -3792,7 +3792,7 @@ ${context.crawledText}
             let sHtml = "";
             if (fetchFn) {
               try {
-                const sRes = await fetchWithTimeout(fetchFn, sUrl, 5000, { headers: sHeaders });
+                const sRes = await fetchWithTimeout(fetchFn, sUrl, 3500, { headers: sHeaders });
                 if (sRes && sRes.ok) {
                   sHtml = await sRes.text();
                 }
@@ -3960,7 +3960,7 @@ ${context.crawledText}
           const pdfBatch = pdfCandidates.slice(pi, pi + PDF_CONCURRENCY);
           const pdfResults = await Promise.all(pdfBatch.map(async (pdfLink) => {
             try {
-              const resp = await fetchWithTimeout(fetchFn, pdfLink.url, 8000);
+              const resp = await fetchWithTimeout(fetchFn, pdfLink.url, Math.min(4500, pdfCrawlBudgetMs));
               if (!resp || !resp.ok) return null;
               const cLenHeader = resp.headers && typeof resp.headers.get === "function" ? resp.headers.get("content-length") : null;
               if (cLenHeader && parseInt(cLenHeader, 10) > MAX_PDF_BYTES) return null;
@@ -5557,16 +5557,16 @@ ${context.crawledText}
             }
           };
           for (const p of contactPages) {
-            collectMatchingBlockLines(p.textSnippet);
+            collectMatchingBlockLines(p.html ? cleanHtmlToText(p.html, true) : p.textSnippet);
             collectMatchingBlockLines(p.footerText);
           }
           for (const p of crawledPages) {
             if (p.category === "contact") continue;
-            collectMatchingBlockLines(p.textSnippet);
+            collectMatchingBlockLines(p.html ? cleanHtmlToText(p.html, true) : p.textSnippet);
             collectMatchingBlockLines(p.footerText);
           }
           collectMatchingBlockLines(mainFooter);
-          collectMatchingBlockLines(mainText);
+          collectMatchingBlockLines(mainHtml ? cleanHtmlToText(mainHtml, true) : mainText);
           const visibleAddrCount = matchingAddrLines.length;
           for (const mLine of [...allContactMaps, ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")]) {
             collectMatchingBlockLines(mLine);
@@ -5579,9 +5579,9 @@ ${context.crawledText}
           const lastAddrSegLow = (cleanedAddr.split(",").pop() || "").trim().toLowerCase().split(/\s+/)[0] || "";
           const lastSegPat = lastAddrSegLow === "new" ? "(?:new|n\\.?s\\.?w\\.?)" : lastAddrSegLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           const srcCoversTail = !lastAddrSegLow || srcForSuffix.some(l => new RegExp(`\\b${lastSegPat}`, "i").test(l));
-          matchedSourceHasNoCommas = srcForSuffix.length > 0
+          matchedSourceHasNoCommas = srcForSuffix.length === 1
             ? (srcCoversTail && !srcForSuffix.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma)
-            : (matchingAddrLines.length > 0 && !matchingAddrLines.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma);
+            : (matchingAddrLines.length === 1 && !matchingAddrLines.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma);
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;
           for (let si = 0; si < segsSuffix.length; si++) {
@@ -5786,18 +5786,18 @@ ${context.crawledText}
             .filter(l => !/^(?:Site Name|Page Title)\s*:/i.test(l.trim()))
             .join("\n");
           const fbAddrSrc = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
-          const contactPageSrc = contactPages.map(p => stripMetaTitleLines(p.textSnippet)).join("\n");
+          const contactPageSrc = contactPages.map(p => stripMetaTitleLines(p.html ? cleanHtmlToText(p.html, true) : p.textSnippet)).join("\n");
           const otherPagesSrc = [
-            ...crawledPages.filter(p => p.category !== "contact").map(p => `${stripMetaTitleLines(p.textSnippet)}\n${stripMetaTitleLines(p.footerText)}`),
-            stripMetaTitleLines(mainText)
+            ...crawledPages.filter(p => p.category !== "contact").map(p => `${stripMetaTitleLines(p.html ? cleanHtmlToText(p.html, true) : p.textSnippet)}\n${stripMetaTitleLines(p.footerText)}`),
+            stripMetaTitleLines(mainHtml ? cleanHtmlToText(mainHtml, true) : mainText)
           ].filter(Boolean).join("\n");
           const mapSrc = [...allContactMaps, ...mainMapAddresses].join("\n");
           const footerSrc = [...contactPages.map(p => stripMetaTitleLines(p.footerText)), stripMetaTitleLines(mainFooter)].join("\n");
           const fbSrc = fbAddrSrc;
 
           const hadCommaInAnySource = (w1Pat, w2Pat) => {
-            const commaRe = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i");
-            return commaRe.test(contactPageSrc) || commaRe.test(otherPagesSrc) || commaRe.test(mapSrc) || commaRe.test(footerSrc) || commaRe.test(fbSrc);
+            const commaOrBreakRe = new RegExp(`\\b${w1Pat}\\s*(?:,|\\r?\\n)\\s*${w2Pat}\\b`, "i");
+            return commaOrBreakRe.test(contactPageSrc) || commaOrBreakRe.test(otherPagesSrc) || commaOrBreakRe.test(mapSrc) || commaOrBreakRe.test(footerSrc) || commaOrBreakRe.test(fbSrc);
           };
 
           const hadNoCommaInAnySource = (w1Pat, w2Pat) => {

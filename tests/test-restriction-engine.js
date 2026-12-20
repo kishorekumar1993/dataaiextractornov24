@@ -579,6 +579,11 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(RestrictionValidator.detectTextRestrictions(cptText, "http://www.c-p-t.com/cr-650.html"), null);
   });
 
+  await test("Aluminum/metal recycling mentioning 'beverage cans' is NOT false-flagged as Food", () => {
+    const roofText = "We collect used aluminum, including beverage cans and other items, for recycling into metal roofing.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(roofText, "https://classicmetalroofingsystems.com/about-us/manufacturing-process/"), null);
+  });
+
   console.log("==========================================================================");
   console.log(`  RESTRICTION ENGINE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================================");
