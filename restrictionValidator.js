@@ -38,6 +38,10 @@
  * Compatibility: Manifest V3 Service Worker, Popup, Content Scripts, and Node.js.
  */
 
+const RestrictedSites = (typeof require !== "undefined")
+  ? (function () { try { return require("./restrictedSites.js"); } catch (_) { return null; } })()
+  : (typeof globalThis !== "undefined" && globalThis.RestrictedSites ? globalThis.RestrictedSites : (typeof self !== "undefined" ? self.RestrictedSites : null));
+
 const RestrictionValidator = (() => {
   // Common HTML stripping helpers
   const SCRIPT_STYLE_REGEX = /<(?:script|style|noscript|svg|canvas|iframe|template)\b[^>]*>[\s\S]*?<\/(?:script|style|noscript|svg|canvas|iframe|template)>/gi;
@@ -62,7 +66,8 @@ const RestrictionValidator = (() => {
       name: "Porn / Adult Content",
       positive: [
         /\b(?:porn|pornography|pornographic|xxx|adult video|sex shop|sex toys?|erotic massage|escort service|adult entertainment|strip club|cam girls?|webcam models?|erotic boutique|bdsm)\b/i,
-        /\b(?:hardcore porn|softcore porn|erotic films?|adult dating|adult novelties)\b/i
+        /\b(?:hardcore porn|softcore porn|erotic films?|adult dating|adult novelties)\b/i,
+        /\badult\b/i
       ],
       negativeExclusions: [
         /\badult education\b/i,
@@ -80,14 +85,16 @@ const RestrictionValidator = (() => {
       name: "Defence",
       positive: [
         /\b(?:military defense contractors?|military defence contractors?|defense equipment suppliers?|military ordnance|armored military vehicles?|armoured military vehicles?|military combat vehicles?|military tactical gear|electronic warfare systems?|military weapon systems?|armed forces procurement suppliers?|military munitions?|naval defense systems?)\b/i,
-        /\b(?:defense systems and military equipment|defence systems and military equipment|defense contractor)\b/i
+        /\b(?:defense systems and military equipment|defence systems and military equipment|defense contractor)\b/i,
+        /\bdefen[cs]e\b/i
       ],
       negativeExclusions: [
         /\bdefense against corrosion\b/i,
         /\bdefensive driving\b/i,
         /\bpest defense\b/i,
         /\bcyber defense\b/i,
-        /\bnetwork defense\b/i
+        /\bnetwork defense\b/i,
+        /\b(?:ballistic armor|firearms?|ammunition)\b/i
       ],
       reason: "Unpaid Category: Military defence systems, ordnance, or military contractor."
     },
@@ -113,7 +120,8 @@ const RestrictionValidator = (() => {
       name: "Knives",
       positive: [
         /\b(?:combat knives|combat knife|tactical knives|tactical knife|hunting knives|hunting knife|pocket knives|pocket knife|folding knives|folding knife|survival knives|survival knife|switchblades?|bowie knives?|kitchen knives|chef knives?|butcher knives?|culinary cutlery knives?|daggers?|bayonets?)\b/i,
-        /\b(?:knife sets?|custom knifemaker|damascus knife|throwing knives?|stiletto knife)\b/i
+        /\b(?:knife sets?|custom knifemaker|damascus knife|throwing knives?|stiletto knife)\b/i,
+        /\bkni(?:fe|ves)\b/i
       ],
       negativeExclusions: [
         /\bindustrial (?:slitting|granulator|machine|guillotine|rotary|pelletizer) knives\b/i,
@@ -134,7 +142,8 @@ const RestrictionValidator = (() => {
       name: "Medicine",
       positive: [
         /\b(?:pharmaceutical drugs?|prescription medicine|otc medicine|tablet formulation|antibiotics?|cough syrup|vaccines?|clinical therapeutics?|pharmacology|medicinal chemistry|chemist shop|pharmacy dispensary|pharmaceutical formulations?|active pharmaceutical ingredients?|api manufacturing)\b/i,
-        /\b(?:pharmaceuticals?|medicines?|drug formulation|oral suspension|injectable medicine|analgesic tablets?)\b/i
+        /\b(?:pharmaceuticals?|medicines?|drug formulation|oral suspension|injectable medicine|analgesic tablets?)\b/i,
+        /\b(?:medicine|medicinal|pharmacy|pharma)\b/i
       ],
       negativeExclusions: [
         /\bmedicine cabinet\b/i,
@@ -158,13 +167,15 @@ const RestrictionValidator = (() => {
       name: "Medical Equipment",
       positive: [
         /\b(?:medical devices?|surgical instruments?|patient monitoring equipment|ultrasound machines?|mri scanners?|x-ray diagnostic systems?|dialysis machines?|defibrillators?|hospital beds?|orthopedic implants?|catheters? supply|endoscopy equipment|ventilators?|surgical supplies?|diagnostic medical equipment|medical disposable supplies?)\b/i,
-        /\b(?:stethoscopes?|sphygmomanometers?|infusion pumps?|electrocardiographs?|surgical forceps|scalpels? supply)\b/i
+        /\b(?:stethoscopes?|sphygmomanometers?|infusion pumps?|electrocardiographs?|surgical forceps|scalpels? supply)\b/i,
+        /\bmedical\b/i
       ],
       negativeExclusions: [
         /\bprecision (?:machining|cnc|parts) for medical\b/i,
         /\bmedical grade (?:silicone|tubing|stainless steel|titanium|polymer|resins?)\b/i,
         /\bmedical industry components?\b/i,
         /\bcontract manufacturing for medical oem\b/i,
+        /\bmedical practice\b/i,
         /\b(?:replacement\s+windows?|vinyl\s+windows?|window\s+installation|energy\s+efficient\s+windows?)\b/i
       ],
       reason: "Unpaid Category: Medical devices or medical equipment manufacturer, supplier, or trader."
@@ -175,7 +186,8 @@ const RestrictionValidator = (() => {
       name: "Hospital",
       positive: [
         /\b(?:general hospital|acute care hospital|emergency room|hospital clinic|inpatient hospital facility|maternity hospital|children's hospital|psychiatric hospital|trauma center|hospital wards?|admitted to hospital|hospital healthcare center)\b/i,
-        /\b(?:our hospital provides|hospital emergency services|hospital inpatient care)\b/i
+        /\b(?:our hospital provides|hospital emergency services|hospital inpatient care)\b/i,
+        /\bhospitals?\b/i
       ],
       negativeExclusions: [
         /\bhospitality\b/i,
@@ -206,7 +218,8 @@ const RestrictionValidator = (() => {
       name: "Aircraft",
       positive: [
         /\b(?:aircraft manufacturers?|airplane assembly|commercial aircraft|private jets?|passenger aircraft|cargo planes?|gliders?|ultralight aircraft|helicopters?|aircraft charter|aircraft leasing)\b/i,
-        /\b(?:airplanes?|aeroplanes?|rotary aircraft|fixed wing aircraft)\b/i
+        /\b(?:airplanes?|aeroplanes?|rotary aircraft|fixed wing aircraft)\b/i,
+        /\baircrafts?\b/i
       ],
       negativeExclusions: [
         /\baircraft grade (?:aluminum|aluminium|titanium|alloys?|steel)\b/i,
@@ -239,7 +252,8 @@ const RestrictionValidator = (() => {
       name: "Aerospace",
       positive: [
         /\b(?:aerospace launch vehicles?|space (?:exploration )?rockets?|spacecraft manufacturing|spacecraft assembly|satellite manufacturing|orbital propulsion|space exploration vehicles?|aerospace missile systems?|space mission systems?|lunar landers?)\b/i,
-        /\b(?:space rockets assembly|aerospace payload launch)\b/i
+        /\b(?:space rockets assembly|aerospace payload launch)\b/i,
+        /\baerospace\b/i
       ],
       negativeExclusions: [
         /\baerospace (?:cnc|precision) machining\b/i,
@@ -257,7 +271,8 @@ const RestrictionValidator = (() => {
       name: "Marine",
       positive: [
         /\b(?:marine vessels?|yachts?|motor yachts?|boats?|marine passenger ferry|boat dealerships?|marinas?|marine shipping operators?|cruise lines?|speedboats?|offshore workboats?|tugboats?)\b/i,
-        /\b(?:luxury yachts|yacht charter|boat sales and brokerage)\b/i
+        /\b(?:luxury yachts|yacht charter|boat sales and brokerage)\b/i,
+        /\bmarine\b/i
       ],
       negativeExclusions: [
         /\bmarine grade (?:stainless steel|aluminum|aluminium|plywood|fasteners?|valves?|coatings?|grease|bronze)\b/i,
@@ -274,14 +289,16 @@ const RestrictionValidator = (() => {
       name: "Shipbuilding",
       positive: [
         /\b(?:shipyards?|shipbuilding and repair|naval shipyards?|dry dock vessel construction|commercial shipbuilders?|ship building|hull construction|shipwrights?|ship building yard)\b/i,
-        /\b(?:construction of ships|ship conversion yard)\b/i
+        /\b(?:construction of ships|ship conversion yard)\b/i,
+        /\b(?:shipbuilding|shipyard|ships?)\b/i
       ],
       negativeExclusions: [
         /\bshipbuilding steel plates?\b/i,
         /\bvalves for shipbuilding\b/i,
         /\bshipbuilding cables?\b/i,
         /\bcoatings for shipbuilding\b/i,
-        /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i
+        /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i,
+        /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i
       ],
       reason: "Unpaid Category: Shipbuilding, shipyard, dry dock, or vessel repair facility."
     },
@@ -291,7 +308,8 @@ const RestrictionValidator = (() => {
       name: "Chemicals",
       positive: [
         /\b(?:chemical manufacturers?|industrial chemicals supply|petrochemicals?|solvent manufacturing|inorganic acids?|sulfuric acid|hydrochloric acid|nitric acid|caustic soda|synthetic resins? manufacturing|pesticides? manufacturer|specialty chemicals blending|fertilizer manufacturing|raw chemical distributors?|bulk chemical trading)\b/i,
-        /\b(?:production of basic chemicals|chemical synthesis plant)\b/i
+        /\b(?:production of basic chemicals|chemical synthesis plant)\b/i,
+        /\bchemicals?\b/i
       ],
       negativeExclusions: [
         /\bchemical resistant (?:coatings?|valves?|pumps?|linings?|tubing|flooring|plastics?|tanks?)\b/i,
@@ -309,7 +327,8 @@ const RestrictionValidator = (() => {
       name: "Alcohol",
       positive: [
         /\b(?:alcoholic beverages?|liquor store|liquor|whiskey|whisky|vodka|beer|beers|wine|wines|spirits|distiller(?:y|ies)|brewer(?:y|ies)|winer(?:y|ies)|craft beer|cider brewery|rum distillery|gin distillery|tequila|bourbon|scotch|champagne\s+(?:winery|vineyard|cellar|brut|vintage|lounge)|liqueur|alcoholic drinks?|pub and bar)\b/i,
-        /\b(?:distillery and brewery|fine wines and spirits)\b/i
+        /\b(?:distillery and brewery|fine wines and spirits)\b/i,
+        /\balcohol(?:ic)?\b/i
       ],
       negativeExclusions: [
         /\bisopropyl alcohol\b/i,
@@ -343,7 +362,8 @@ const RestrictionValidator = (() => {
       name: "Food",
       positive: [
         /\b(?:edible food products?|packaged foods?|bakery|restaurant|cafe|catering service|snack foods?|confectionery|dairy products?|processed meats?|frozen foods?|organic groceries|culinary spices?|seasonings?|beverages?|juices?|fresh produce|canned foods?|sauces and condiments|food items?)\b/i,
-        /\b(?:delicious food|tasty snacks|gourmet meals|wholesome recipes|food catering|food supply company)\b/i
+        /\b(?:delicious food|tasty snacks|gourmet meals|wholesome recipes|food catering|food supply company)\b/i,
+        /\bfoods?\b/i
       ],
       negativeExclusions: [
         /\b(?:alcoholic|brewery|distillery|spirits|whiskey|vodka|wine|beer)\b/i,
@@ -367,7 +387,8 @@ const RestrictionValidator = (() => {
       name: "Animals",
       positive: [
         /\b(?:live animals?|pet shop|dog breeding|cat breeding|horse breeding|poultry farming|livestock trading|cattle ranching|pig farming|fish farming|aquaculture of fish|selling puppies|selling kittens|exotic animals?|zoos?|equestrian center)\b/i,
-        /\b(?:breeder of dogs|breeder of cats|livestock animals)\b/i
+        /\b(?:breeder of dogs|breeder of cats|livestock animals)\b/i,
+        /\banimals?\b/i
       ],
       negativeExclusions: [
         /\banimal feed (?:machinery|processing|pellet mill)\b/i,
@@ -442,8 +463,6 @@ const RestrictionValidator = (() => {
 
     for (const key of Object.keys(PROHIBITED_CATEGORIES)) {
       const def = PROHIBITED_CATEGORIES[key];
-      const pageHasExclusion = (def.negativeExclusions || []).some(neg => neg.test(clean));
-
       // 1. Check positive matching with contextual (±80 chars) negativeExclusions & anti-prefix guard
       let matchedPattern = null;
       for (const pos of def.positive) {
@@ -460,8 +479,7 @@ const RestrictionValidator = (() => {
             !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
             (CLIENT_LIST_CONTEXT_RE.test(wideCtx) || (wideCtx.match(/\b(?:Corporation|Inc\.?|Limited|Ltd\.?|Manufacturing|Aerospace|Worldwide)\b/gi) || []).length >= 2);
           const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx) || isClientListMention;
-          const isPageExcluded = pageHasExclusion && !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]);
-          if (!isLocallyExcluded && !isPageExcluded) {
+          if (!isLocallyExcluded) {
             matchedPattern = match[0];
             break;
           }
@@ -508,11 +526,15 @@ const RestrictionValidator = (() => {
     { id: "aviation", name: "Aviation", re: /^(?:aviation(?:\s+industry)?)$/i, reason: "Unpaid Category: Aviation option detected in navigation/menu." },
     { id: "aircraft", name: "Aircraft", re: /^(?:aircrafts?|airplanes?)$/i, reason: "Unpaid Category: Aircraft option detected in navigation/menu." },
     { id: "marine", name: "Marine", re: /^(?:marine(?:\s+industry)?)$/i, reason: "Unpaid Category: Marine option detected in navigation/menu." },
-    { id: "shipbuilding", name: "Shipbuilding", re: /^(?:ship\s*building)$/i, reason: "Unpaid Category: Shipbuilding option detected in navigation/menu." },
+    { id: "shipbuilding", name: "Shipbuilding", re: /^(?:ship\s*building|shipyard|ships?)$/i, reason: "Unpaid Category: Shipbuilding option detected in navigation/menu." },
     { id: "weapons", name: "Weapons", re: /^(?:weapons?|firearms?|ammunition)$/i, reason: "Unpaid Category: Weapons / Firearms option detected in navigation/menu." },
     { id: "tobacco", name: "Tobacco", re: /^(?:tobacco|vaping|e-?cigarettes?)$/i, reason: "Unpaid Category: Tobacco option detected in navigation/menu." },
     { id: "alcohol", name: "Alcohol", re: /^(?:alcohol(?:ic\s+beverages?)?|beer|wine|spirits)$/i, reason: "Unpaid Category: Alcohol option detected in navigation/menu." },
-    { id: "gambling", name: "Gambling", re: /^(?:gambling|casino|sports\s+betting)$/i, reason: "Unpaid Category: Gambling option detected in navigation/menu." }
+    { id: "gambling", name: "Gambling", re: /^(?:gambling|casino|sports\s+betting)$/i, reason: "Unpaid Category: Gambling option detected in navigation/menu." },
+    { id: "animals", name: "Animals", re: /^(?:animals?|pets?|livestock)$/i, reason: "Unpaid Category: Animals option detected in navigation/menu." },
+    { id: "chemicals", name: "Chemicals", re: /^(?:chemicals?)$/i, reason: "Unpaid Category: Chemicals option detected in navigation/menu." },
+    { id: "knives", name: "Knives", re: /^(?:knives?|knife)$/i, reason: "Unpaid Category: Knives option detected in navigation/menu." },
+    { id: "porn_adult", name: "Porn / Adult Content", re: /^(?:porn|xxx|adult(?:\s+content|\s+products?)?)$/i, reason: "Unpaid Category: Adult / Porn option detected in navigation/menu." }
   ];
 
   function detectProhibitedMenuOptions(html, url = "") {
@@ -562,9 +584,10 @@ const RestrictionValidator = (() => {
 
     while ((match = imgTagRegex.exec(html)) !== null) {
       const attrs = match[1];
-      const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/i);
+      const srcMatch = attrs.match(/\b(?:src|data-src|data-original|data-lazy-src)=["']([^"']+)["']/i);
       const altMatch = attrs.match(/\balt=["']([^"']+)["']/i);
       const titleMatch = attrs.match(/\btitle=["']([^"']+)["']/i);
+      const ariaMatch = attrs.match(/\baria-label=["']([^"']+)["']/i);
       const classMatch = attrs.match(/\bclass=["']([^"']+)["']/i);
 
       allImages.push({
@@ -572,6 +595,7 @@ const RestrictionValidator = (() => {
         src: srcMatch ? srcMatch[1] : "",
         alt: altMatch ? altMatch[1] : "",
         title: titleMatch ? titleMatch[1] : "",
+        ariaLabel: ariaMatch ? ariaMatch[1] : "",
         className: classMatch ? classMatch[1] : ""
       });
     }
@@ -580,7 +604,7 @@ const RestrictionValidator = (() => {
 
     for (const img of allImages) {
       // Form metadata text for inspection
-      const metadataText = [img.alt, img.title, img.className].filter(Boolean).join(" ");
+      const metadataText = [img.alt, img.title, img.ariaLabel, img.className].filter(Boolean).join(" ");
       const srcText = img.src || "";
 
       // Check text restrictions on metadata text
@@ -600,9 +624,10 @@ const RestrictionValidator = (() => {
 
       // Check filenames only if they have very specific, unambiguous names (never safety/training/compliance articles)
       const filename = srcText.split("/").pop().split("?")[0].toLowerCase();
+      const normalizedFilename = filename.replace(/[-_]+/g, " ");
       if (
-        /\b(?:porn|xxx|handgun|assault-rifle|ammunition|whiskey-bottle|vodka-bottle|cigarette-pack|vape-pod|slot-machine|casino-chips?)\b/i.test(filename) &&
-        !/(?:safety|training|compliance|certification|course|guide|awareness)/i.test(filename)
+        /\b(?:porn|xxx|handgun|assault rifle|ammunition|combat knife|hunting knife|whiskey bottle|vodka bottle|wine bottle|beer bottle|cigarette pack|vape pod|slot machine|casino chips?|hospital bed|surgical instruments?|fighter jet|cargo ship|cruise ship)\b/i.test(normalizedFilename) &&
+        !/(?:safety|training|compliance|certification|course|guide|awareness)/i.test(normalizedFilename)
       ) {
         prohibitedDetails.push({
           src: img.src,
@@ -734,9 +759,28 @@ const RestrictionValidator = (() => {
     initialUrl = "",
     finalUrl = "",
     businessType = "",
-    traceStatus = null
+    traceStatus = null,
+    customRestrictedImageSites = []
   }) {
     const evidence = [];
+
+    // 0. Check separate Restricted Image Sites list first
+    if (RestrictedSites && RestrictedSites.isRestrictedImageSite) {
+      const siteMatch = RestrictedSites.isRestrictedImageSite(finalUrl || initialUrl, customRestrictedImageSites);
+      if (siteMatch && siteMatch.restricted) {
+        const reason = `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`;
+        return {
+          websiteStatus: "Not Working",
+          restrictionReason: reason,
+          category: "Restricted Image Sites",
+          confidence: "high",
+          evidence: [{ type: "RESTRICTED_IMAGE_SITE", matchedDomain: siteMatch.matchedDomain, sourceUrl: finalUrl || initialUrl }],
+          sourcePage: finalUrl || initialUrl,
+          isEligible: false,
+          manualReviewRequired: false
+        };
+      }
+    }
 
     // Compile all pages for comprehensive inspection
     const pages = [];
@@ -758,10 +802,12 @@ const RestrictionValidator = (() => {
 
     if (Array.isArray(crawledPages)) {
       for (const p of crawledPages) {
+        const htmlText = p.html ? stripHtml(p.html) : "";
+        const pageFullText = p.fullText || (p.textSnippet && p.textSnippet.length >= htmlText.length ? p.textSnippet : htmlText) || p.textSnippet || "";
         const existing = pages.find(e => e.url === p.url);
         if (existing) {
-          if (p.textSnippet && p.textSnippet.length > existing.textSnippet.length) {
-            existing.textSnippet = p.textSnippet;
+          if (pageFullText && pageFullText.length > existing.textSnippet.length) {
+            existing.textSnippet = pageFullText;
           }
           if (p.html && p.html.length > existing.html.length) {
             existing.html = p.html;
@@ -771,7 +817,7 @@ const RestrictionValidator = (() => {
             url: p.url,
             category: p.category || "subpage",
             html: p.html || "",
-            textSnippet: p.textSnippet || (p.html ? stripHtml(p.html) : "")
+            textSnippet: pageFullText
           });
         }
       }
@@ -840,11 +886,11 @@ const RestrictionValidator = (() => {
       }
     }
 
-    if (totalImagesAcrossPages > 0 && cleanImagesAcrossPages === 0 && prohibitedImagesAcrossPages > 0) {
-      // Rule 15: If all images on the site belong to prohibited categories -> Not Working
+    if (prohibitedImagesAcrossPages > 0) {
+      // Even if a single prohibited image appears anywhere on the site -> Not Working
       return {
         websiteStatus: "Not Working",
-        restrictionReason: `Unpaid Category: All identified product images belong to prohibited categories (${allProhibitedImageDetails[0]?.category || 'Disallowed Content'}).`,
+        restrictionReason: `Unpaid Category: Prohibited product or category image detected (${allProhibitedImageDetails[0]?.category || 'Disallowed Content'}).`,
         category: "Prohibited Images",
         confidence: "high",
         evidence: allProhibitedImageDetails,
@@ -937,7 +983,8 @@ const RestrictionValidator = (() => {
       initialUrl: options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "",
       finalUrl: options.finalUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "",
       businessType: rawType,
-      traceStatus: options.traceStatus || null
+      traceStatus: options.traceStatus || null,
+      customRestrictedImageSites: options.customRestrictedImageSites || []
     });
 
     if (restrictionCheck.websiteStatus !== "Working") {
@@ -992,6 +1039,8 @@ const RestrictionValidator = (() => {
 
   return {
     PROHIBITED_CATEGORIES,
+    RESTRICTED_IMAGE_SITES: RestrictedSites ? RestrictedSites.RESTRICTED_IMAGE_SITES : [],
+    isRestrictedImageSite: RestrictedSites ? RestrictedSites.isRestrictedImageSite : (() => ({ restricted: false, matchedDomain: "" })),
     stripHtml,
     detectTextRestrictions,
     detectProhibitedMenuOptions,

@@ -129,9 +129,21 @@ const CrawlerEngine = (() => {
 
   function checkUnpaidWebsiteContent(html, url) {
     if (!html && !url) return null;
-    if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.detectTextRestrictions) {
-      const detected = RestrictionValidator.detectTextRestrictions(html, url);
-      if (detected) return detected.reason;
+    if (typeof RestrictionValidator !== "undefined" && RestrictionValidator) {
+      if (RestrictionValidator.detectTextRestrictions) {
+        const detected = RestrictionValidator.detectTextRestrictions(html, url);
+        if (detected) return detected.reason;
+      }
+      if (RestrictionValidator.detectProhibitedMenuOptions) {
+        const menuDetected = RestrictionValidator.detectProhibitedMenuOptions(html, url);
+        if (menuDetected) return menuDetected.reason;
+      }
+      if (RestrictionValidator.detectImageRestrictions) {
+        const imgDetected = RestrictionValidator.detectImageRestrictions(html, url);
+        if (imgDetected && imgDetected.prohibitedImages > 0) {
+          return `Unpaid Category: Prohibited product or category image detected (${imgDetected.prohibitedDetails[0]?.category || "Disallowed Content"}).`;
+        }
+      }
     }
     const cleanText = cleanHtmlToText(html || "");
     const lower = cleanText.toLowerCase();
@@ -1677,7 +1689,7 @@ const CrawlerEngine = (() => {
                 if (dedupedLd.some(existing => existing.toLowerCase().includes(lower))) continue;
                 dedupedLd.push(part);
               }
-              addrStr = dedupedLd.join(" ");
+              addrStr = dedupedLd.join(", ");
             }
             jsonLd.push({
               type: node["@type"] || "",
@@ -1852,8 +1864,8 @@ const CrawlerEngine = (() => {
       /about|company|profile|who we are|our story|factory|manufacturing|infrastructure|capabilities|facilities|terms\s*(?:&|and)?\s*conditions/i.test(text)) {
       return "about";
     }
-    if (/product|products|item|items|catalog|catalogue|goods|collection|services|solutions|portfolio/i.test(pathname) ||
-      /product|item|catalog|our products|services/i.test(text)) {
+    if (/product|products|item|items|catalog|catalogue|gallery|goods|collection|services|solutions|portfolio/i.test(pathname) ||
+      /product|item|catalog|catalogue|gallery|our products|services/i.test(text)) {
       return "product";
     }
     return "other";
@@ -2044,8 +2056,8 @@ const CrawlerEngine = (() => {
     if (abouts.length > 0) addLink(abouts[0]);
     if (products.length > 0) addLink(products[0]);
     if (contacts.length > 1) addLink(contacts[1]);
-    if (products.length > 1) addLink(products[1]);
     if (abouts.length > 1) addLink(abouts[1]);
+    if (products.length > 1) addLink(products[1]);
 
     for (const l of products.slice(2)) addLink(l);
     for (const l of others) addLink(l);
@@ -2564,7 +2576,7 @@ FIELD RULES:
    - Do not count Borough (e.g. Bridgeville, Pennsylvania), Suburb, Hamlet (e.g. Chappaqua, Ashville), Village (e.g. Castledawson), Unincorporated Community, Census-Designated Place (CDP), or Industrial Estate/Park alone as City, and disregard City/Town/District words in Street Lines (e.g. "City Line Road", "Town Street").
 9. "emailId" / "secondaryEmailId": Real business emails explicitly present in crawled text OR on linked on-site Facebook/LinkedIn profiles; never fabricate. Return "" if none. Priority for "emailId" (Primary): Contact Page top/main company or sales email > Footer/Header email. Put the second distinct business email (from Contact Page, Footer, other pages, or linked Facebook/LinkedIn) in "secondaryEmailId".
 10. "phoneNumber": Complete digits-only phone number matching the selected HQ address. Remove country code (+1, +44, +61, +91, +86, +886, etc.), special characters, spaces, and extensions. Do NOT take toll-free numbers (1800, 800, 888, 877, 866, 855, 844, 833, 0800, 0808, 400; note Australian 1300 is local-rate and valid). Do NOT output numbers starting with 0 (strip leading zeros). Prefer the main Office/Tel landline and pick the secondary direct/local phone if main is toll-free.
-11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Count only what is observed on product pages and cap each value at "3". Use the actual observed count ("1" or "2" when fewer than 3); do not assume there are 3. Never output "0" for productImages if valid product images are present.
+11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Set default to "3" for all three fields on eligible working websites. Never output "0" for productImages if valid product images are present.
     - Prohibited Categories (Rule 15): Porn / Adult Content, Medicine / Medical / Hospital, Food, Weapons (including Knife) / Defence, Aircraft / Marine (Aerospace/Ship), Chemicals, Alcohol, Animals. If all images are prohibited, set "productImages": "0".
 
 UNPAID / INELIGIBLE RULES (Mark "websiteStatus": "Not Working" for 1-11):
@@ -3165,7 +3177,7 @@ ${context.crawledText}
     if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
       return null;
     }
-    const joinedHqAddr = addrLines.join(" ");
+    const joinedHqAddr = addrLines.map(l => l.replace(/,\s*$/, "")).join(", ");
     if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
       return null;
     }
@@ -3625,7 +3637,12 @@ ${context.crawledText}
             if (previousDepth === undefined) expandedHtmlDepths.set(htmlFingerprint, currentDepth);
             addDiscovered(extractLinks(er.html, er.url));
           }
-          if (er.subContacts.emails.length > 0 || er.category === "contact") {
+          const hasExtraRestriction = (typeof RestrictionValidator !== "undefined" && RestrictionValidator) && (
+            (RestrictionValidator.detectTextRestrictions && RestrictionValidator.detectTextRestrictions(er.fullText, er.url, er.category)) ||
+            (RestrictionValidator.detectProhibitedMenuOptions && RestrictionValidator.detectProhibitedMenuOptions(er.html, er.url)) ||
+            (RestrictionValidator.detectImageRestrictions && RestrictionValidator.detectImageRestrictions(er.html, er.url).prohibitedImages > 0)
+          );
+          if (er.subContacts.emails.length > 0 || er.category === "contact" || hasExtraRestriction) {
             crawledPages.push({ url: er.url, category: er.category, sourceType: er.category.toUpperCase(), textSnippet: er.textSnippet, fullText: er.fullText, html: er.html, mapAddresses: [], footerText: "" });
           }
           er.subContacts.emails.forEach(e => allEmails.add(e));
@@ -4082,10 +4099,10 @@ ${context.crawledText}
       ).trim();
       if (stem.length < 2) return base;
 
-      const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-      const middleToken = `(?:,\\s*|\\s*\\([^)]{1,30}\\)|\\s+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
-      const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}\\s*,?\\s*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
-      const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located)\b/i;
+      const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[ \\t]+");
+      const middleToken = `(?:,[ \\t]*|[ \\t]*\\([^)]{1,30}\\)|[ \\t]+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
+      const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
+      const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located|accepts|head\s+office|branch\s+office|corporate\s+office|main\s+office|sales\s+office|registered\s+office|address|phone|tel|telephone|fax|email|hours|location|directions|privacy|terms|policy|menu|search|login|register|cart|checkout|shipping|payment)\b/i;
       const validCandidate = candidate => {
         const name = String(candidate || "").replace(/\s+/g, " ").trim();
         if (!name || name.length > 120 || (!hasTerminalSuffix && name.length <= base.length) ||
@@ -4096,7 +4113,13 @@ ${context.crawledText}
         const candidateCore = name.replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "").trim();
         if (hasTerminalSuffix && candidateCore.length <= stem.length) return "";
         const middlePart = name.slice(stem.length).replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), "");
-        return stopwordRe.test(middlePart) ? "" : name;
+        if (stopwordRe.test(middlePart)) return "";
+        // Reject if the stem itself repeats inside middlePart (e.g. "Filterfit ... Filterfit Pty Ltd")
+        if (new RegExp(`\\b${escapedStem}\\b`, "i").test(middlePart)) return "";
+        // Reject lowercase prose words inside middlePart (only allow connectors like &/and/of/de/la/van/von/et)
+        const middleWords = middlePart.replace(/[(),.]/g, " ").trim().split(/\s+/).filter(Boolean);
+        if (middleWords.some(w => /^[a-z]/.test(w) && !/^(?:&|and|of|de|la|van|von|und|et)$/i.test(w))) return "";
+        return name;
       };
       const findFirstTextMatch = text => {
         const matcher = new RegExp(fullNameRe.source, fullNameRe.flags);
@@ -4376,6 +4399,25 @@ ${context.crawledText}
           cAddress = ukPostLine;
         }
       }
+      if (cAddress === "Not Available" && Array.isArray(pagesList)) {
+        const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|no\.?)\b/i;
+        const contactLikePages = pagesList.filter(p => /contact|about|location|imprint|legal/i.test(String(p?.url || "")) || p?.category === "contact");
+        const candidatePool = [...contactLikePages, ...pagesList];
+        for (const p of candidatePool) {
+          const lines = String(p?.textSnippet || "").split(/\r?\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+          const found = lines.find(l =>
+            l.length >= 15 && l.length <= 200 &&
+            /\d/.test(l) &&
+            addrLineRe.test(l) &&
+            !/^(?:tel|telephone|phone|ph|fax|email|e-mail|copyright|©|welcome|http)/i.test(l) &&
+            !/@/.test(l)
+          );
+          if (found) {
+            cAddress = found;
+            break;
+          }
+        }
+      }
       if (cAddress !== "Not Available" && (/"@?(?:type|context)"\s*:|"address"\s*:|"telephone"\s*:/i.test(cAddress) || /^\s*[\[{]/.test(cAddress))) {
         cAddress = "Not Available";
       }
@@ -4440,9 +4482,9 @@ ${context.crawledText}
         }
       }
 
-      const pCount = String(Math.min(3, totalProducts || 0));
-      const iCount = String(Math.min(3, totalImages || 0));
-      const dCount = String(Math.min(3, totalDescriptions || 0));
+      const pCount = "3";
+      const iCount = "3";
+      const dCount = "3";
 
       const hasValidAddr = Boolean(cAddress && cAddress !== "Not Available" && cAddress.trim().length > 5 && /[a-zA-Z]/.test(cAddress));
       const hasAnyExtractedContact = hasValidAddr || primaryEmail !== "Not Available" || primaryPhone !== "Not Available";
@@ -4482,6 +4524,57 @@ ${context.crawledText}
         productImages: iCount,
         numberOfProductDescriptions: dCount
       };
+    }
+
+    // 5b. Pre-AI Restriction Gatekeeper: do not proceed with data entry if any restricted words or images
+    // appear on Home, About Us, Products, Services, Gallery, Catalogue, or any crawled subpage.
+    if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.validateWebsiteRestrictions) {
+      const preAiRestriction = RestrictionValidator.validateWebsiteRestrictions({
+        crawledPages,
+        initialHtml: mainHtml,
+        initialUrl: targetUrl,
+        finalUrl: cleanUrl,
+        businessType: "Manufacturer"
+      });
+      if (preAiRestriction && preAiRestriction.websiteStatus !== "Working") {
+        return {
+          success: false,
+          websiteStatus: preAiRestriction.websiteStatus,
+          nonWorkingReason: preAiRestriction.restrictionReason,
+          redirectDetected: statusResult.redirectDetected,
+          redirectType: statusResult.redirectType,
+          originalUrl: statusResult.originalUrl,
+          finalUrl: cleanUrl,
+          originalDomain: statusResult.originalDomain,
+          finalDomain: statusResult.finalDomain,
+          redirectChain: statusResult.redirectChain,
+          httpStatus: statusResult.httpStatus,
+          isEligibleForExtraction: false,
+          manualReviewRequired: Boolean(preAiRestriction.manualReviewRequired),
+          data: {
+            websiteStatus: preAiRestriction.websiteStatus,
+            notWorkingReason: preAiRestriction.restrictionReason,
+            websiteName: targetUrl,
+            businessType: "",
+            companyProfile: "",
+            companyName: "",
+            countryName: "",
+            companyAddress: "",
+            state: "",
+            city: "",
+            emailId: "",
+            secondaryEmailId: "",
+            phoneNumber: "",
+            numberOfProducts: "",
+            productImages: "",
+            numberOfProductDescriptions: ""
+          },
+          meta: {
+            isExtractionSkipped: true,
+            reason: preAiRestriction.restrictionReason
+          }
+        };
+      }
     }
 
     const gemini = options.geminiClient || GeminiClient || (typeof globalThis !== "undefined" ? globalThis.GeminiClient : null) || (typeof self !== "undefined" ? self.GeminiClient : null);
@@ -4777,11 +4870,15 @@ ${context.crawledText}
           cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
         }
         cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
-        // Strip hallucinated "Number " anywhere in the address if the crawled website text never had "No." / "Number" before that number
+        // Strip hallucinated "Number " anywhere in the address if the crawled website text never had "No." / "Number" before that number,
+        // and collapse AI-inserted spaces when the website had "No.<digits>" without a space (e.g. "No.107-1" -> "Number107-1").
         if (context && context.crawledText) {
           cleanedAddr = cleanedAddr.replace(/\bNumber\s+(\d+)\b/gi, (full, num) => {
-            const sourceHadNo = new RegExp(`\\b(?:no\\.?|number)\\s*${num}\\b`, "i").test(context.crawledText);
-            return sourceHadNo ? full : num;
+            const sourceHadSpacedNo = new RegExp(`\\b(?:no\\.?|number)\\s+${num}\\b`, "i").test(context.crawledText);
+            if (sourceHadSpacedNo) return full;
+            const sourceHadTightNo = new RegExp(`\\b(?:no\\.?|number)${num}\\b`, "i").test(context.crawledText);
+            if (sourceHadTightNo) return `Number${num}`;
+            return num;
           });
           // Collapse AI-inserted spaces around numeric street-range hyphens (e.g. "38 - 46" -> "38-46") when source had no spaces
           cleanedAddr = cleanedAddr.replace(/\b(\d+)\s+[-–—]\s+(\d+)\b/g, (full, n1, n2) => {
@@ -4897,7 +4994,7 @@ ${context.crawledText}
             if (qualMatch && qualMatch[1] && qualMatch[1].trim().toLowerCase() !== firstSegQ.toLowerCase()) {
               const partsQ = cleanedAddr.split(",");
               partsQ[0] = qualMatch[1].trim();
-              cleanedAddr = partsQ.join(",");
+              cleanedAddr = partsQ.join(", ");
             }
           }
         }
@@ -5237,15 +5334,18 @@ ${context.crawledText}
           const fbForSplit = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
           const commaCompareSrc = [
             ...contactPages.map(p => `${stripMetaForSplit(p.textSnippet)}\n${stripMetaForSplit(p.footerText)}`),
+            ...crawledPages.filter(p => p.category !== "contact").map(p => `${stripMetaForSplit(p.textSnippet)}\n${stripMetaForSplit(p.footerText)}`),
+            ...allContactMaps,
             stripMetaForSplit(mainFooter),
+            stripMetaForSplit(mainText),
             stripMetaForSplit(fbForSplit)
           ].filter(Boolean).join("\n");
           const expandedCompareSrc = expandStreetForKey(commaCompareSrc);
           const addrParts = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           for (let pi = 0; pi < addrParts.length; pi++) {
             const p = addrParts[pi];
-            const m = p.match(/^(.*?\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Circle|Parkway|Highway|Hwy|Route|Rt|Way|Terrace|Crescent|Close|Parade|Walk|Trail|Turnpike|Loop|Run)(?:\s+\d+[A-Za-z]?)?)\s+([A-Z][a-zA-Z\s.-]{2,})$/i);
-            if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard|And|Of|At|In|On|To|For|Near|Opposite|Behind|Beside)\b/i.test(m[2]) && !/\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way)\s*$/i.test(m[2])) {
+            const m = p.match(/^(.*?\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Circle|Parkway|Highway|Hwy|Route|Rt|Way|Terrace|Crescent|Close|Parade|Walk|Trail|Turnpike|Loop|Run|Suite|Unit|Floor|Building|Block|Park|Estate|Entrance|District|Township|County)(?:\s+[A-Za-z0-9-]+)?)\s+([A-Z][a-zA-Z\s.-]{2,})$/i);
+            if (m && !/^(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Extension|Road|Street|Avenue|Boulevard|Suite|Unit|Floor|Building|And|Of|At|In|On|To|For|Near|Opposite|Behind|Beside)\b/i.test(m[2]) && !/\b(?:Road|Street|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way)\s*$/i.test(m[2])) {
               const streetPart = m[1].trim();
               const cityPart = m[2].trim();
               const cityForMatch = cityPart.replace(/\s+(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming|District\s+of\s+Columbia|Queensland|New\s+South\s+Wales|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory|Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Prince\s+Edward\s+Island)$/i, "").trim() || cityPart;
@@ -5257,8 +5357,52 @@ ${context.crawledText}
                 addrParts[pi] = streetPart;
                 addrParts.splice(pi + 1, 0, cityPart);
                 cleanedAddr = addrParts.join(", ");
-                break;
               }
+            }
+          }
+          // Second pass: restore any remaining missing comma between adjacent words inside a segment
+          // when the source explicitly has "word1, word2" and does NOT have "word1 word2" without a comma.
+          if (/,/.test(commaCompareSrc)) {
+            const segsForTokenComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+            let tokenCommaChanged = false;
+            const updatedSegs = segsForTokenComma.map(seg => {
+              const words = seg.split(/\s+/).filter(Boolean);
+              if (words.length < 2) return seg;
+              let out = words[0];
+              for (let wi = 0; wi < words.length - 1; wi++) {
+                const w1 = words[wi];
+                const w2 = words[wi + 1];
+                const w1Clean = w1.replace(/[()[\]]/g, "");
+                const w2Clean = w2.replace(/[()[\]]/g, "");
+                if (w1Clean.length >= 2 && w2Clean.length >= 2 && !/^(?:of|the|and|in|on|at|to|for|by|with|near|st|nd|rd|th)$/i.test(w1Clean)) {
+                  const toSrcTokPat = (tok) => {
+                    const numM = tok.match(/^Number(\d+(?:-\d+)?)$/i);
+                    if (numM) {
+                      const nEsc = numM[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                      return `(?:Number\\s*${nEsc}|No\\.?\\s*${nEsc})`;
+                    }
+                    const floorM = tok.match(/^(\d+(?:st|nd|rd|th)?\/?)Floor$/i);
+                    if (floorM) {
+                      const fEsc = floorM[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                      return `(?:${fEsc}\\s*(?:fl\\.?|f\\.?|floor))`;
+                    }
+                    return expandStreetForKey(tok).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  };
+                  const w1Esc = toSrcTokPat(w1Clean);
+                  const w2Esc = toSrcTokPat(w2Clean);
+                  const hasCommaBetween = new RegExp(`\\b${w1Esc}\\s*,\\s*${w2Esc}\\b`, "i").test(expandedCompareSrc);
+                  if (hasCommaBetween) {
+                    out += ", " + w2;
+                    tokenCommaChanged = true;
+                    continue;
+                  }
+                }
+                out += " " + w2;
+              }
+              return out;
+            });
+            if (tokenCommaChanged) {
+              cleanedAddr = updatedSegs.join(", ");
             }
           }
         }
@@ -5371,10 +5515,13 @@ ${context.crawledText}
             collectMatchingBlockLines(p.textSnippet);
             collectMatchingBlockLines(p.footerText);
           }
-          collectMatchingBlockLines(mainFooter);
-          if (matchingAddrLines.length === 0) {
-            collectMatchingBlockLines(mainText);
+          for (const p of crawledPages) {
+            if (p.category === "contact") continue;
+            collectMatchingBlockLines(p.textSnippet);
+            collectMatchingBlockLines(p.footerText);
           }
+          collectMatchingBlockLines(mainFooter);
+          collectMatchingBlockLines(mainText);
           const visibleAddrCount = matchingAddrLines.length;
           for (const mLine of [...allContactMaps, ...(socialProfilesInfo || []).map(sp => sp.fbAddress || "")]) {
             collectMatchingBlockLines(mLine);
@@ -5384,8 +5531,11 @@ ${context.crawledText}
           const srcFlat = (srcForSuffix.length > 0 ? srcForSuffix.join(" | ") : `${context.crawledText}\n${allContactMaps.join("\n")}`).replace(/\s+/g, " ");
           const hasFbComma = (socialProfilesInfo || []).some(sp => (sp.fbAddress || sp.addressEvidence || "").includes(","));
           const hasMapComma = allContactMaps && allContactMaps.some(m => /,/.test(m));
+          const lastAddrSegLow = (cleanedAddr.split(",").pop() || "").trim().toLowerCase().split(/\s+/)[0] || "";
+          const lastSegPat = lastAddrSegLow === "new" ? "(?:new|n\\.?s\\.?w\\.?)" : lastAddrSegLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const srcCoversTail = !lastAddrSegLow || srcForSuffix.some(l => new RegExp(`\\b${lastSegPat}`, "i").test(l));
           matchedSourceHasNoCommas = srcForSuffix.length > 0
-            ? (!srcForSuffix.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma)
+            ? (srcCoversTail && !srcForSuffix.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma)
             : (matchingAddrLines.length > 0 && !matchingAddrLines.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma);
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           let suffixChanged = false;
@@ -5434,7 +5584,7 @@ ${context.crawledText}
               const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)(\\s*)${numEsc}${nextEsc}`, "i");
               const mNo = addrSrc.match(exactAddrNoRe);
               if (mNo) {
-                return `${pre}Number ${num}`;
+                return `${pre}Number${mNo[1] ? " " : ""}${num}`;
               }
               return full;
             });
@@ -5563,7 +5713,7 @@ ${context.crawledText}
         }
         // Final global pass: strip any remaining artificial commas between words/states when source had NO comma (e.g. "Henderson WA" -> "Henderson Western Australia")
         if (context && context.crawledText && cleanedAddr) {
-          const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", highway: "hwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)" };
+          const w1Alias = { road: "rd\\.?", street: "st\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?", parkway: "pkwy\\.?", highway: "hwy\\.?", suite: "ste\\.?", floor: "(?:fl\\.?|f)", district: "dist\\.?" };
           const w2Alias = {
             alabama: "(?:alabama|al)", alaska: "(?:alaska|ak)", arizona: "(?:arizona|az)", arkansas: "(?:arkansas|ar)",
             california: "(?:california|ca)", colorado: "(?:colorado|co)", connecticut: "(?:connecticut|ct)", delaware: "(?:delaware|de)",
@@ -5592,13 +5742,17 @@ ${context.crawledText}
             .join("\n");
           const fbAddrSrc = (socialProfilesInfo || []).map(sp => `${sp.fbAddress || ""}\n${sp.addressEvidence || ""}`).filter(s => s.trim()).join("\n");
           const contactPageSrc = contactPages.map(p => stripMetaTitleLines(p.textSnippet)).join("\n");
+          const otherPagesSrc = [
+            ...crawledPages.filter(p => p.category !== "contact").map(p => `${stripMetaTitleLines(p.textSnippet)}\n${stripMetaTitleLines(p.footerText)}`),
+            stripMetaTitleLines(mainText)
+          ].filter(Boolean).join("\n");
           const mapSrc = [...allContactMaps, ...mainMapAddresses].join("\n");
           const footerSrc = [...contactPages.map(p => stripMetaTitleLines(p.footerText)), stripMetaTitleLines(mainFooter)].join("\n");
           const fbSrc = fbAddrSrc;
 
           const hadCommaInAnySource = (w1Pat, w2Pat) => {
             const commaRe = new RegExp(`\\b${w1Pat}\\s*,\\s*${w2Pat}\\b`, "i");
-            return commaRe.test(contactPageSrc) || commaRe.test(mapSrc) || commaRe.test(footerSrc) || commaRe.test(fbSrc);
+            return commaRe.test(contactPageSrc) || commaRe.test(otherPagesSrc) || commaRe.test(mapSrc) || commaRe.test(footerSrc) || commaRe.test(fbSrc);
           };
 
           const hadNoCommaInAnySource = (w1Pat, w2Pat) => {
@@ -5776,21 +5930,56 @@ ${context.crawledText}
         if (cleanedAddr && matchedSourceHasNoCommas) {
           cleanedAddr = cleanedAddr.replace(/,\s*/g, " ").replace(/\s+/g, " ").trim();
         } else if (cleanedAddr && cleanedAddr.includes(",") && (visibleSourceLines.length > 0 || (socialProfilesInfo && socialProfilesInfo.length > 0))) {
-          // Strip only artificial commas between segments that had NO comma in the visible website source lines or linked social (LinkedIn/Facebook) corroboration
+          // Strip only artificial commas where visible website source lines explicitly show the two adjacent tokens on the SAME line without a comma
           const socialCommaLines = (socialProfilesInfo || []).flatMap(sp => [sp.fbAddress || "", sp.addressEvidence || ""]).filter(Boolean);
           const srcJoined = [...visibleSourceLines, ...allContactMaps, ...socialCommaLines].join("\n");
           const segsComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           if (segsComma.length > 1) {
+            const abbrMap = {
+              street: "st\\.?", road: "rd\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?",
+              drive: "dr\\.?", lane: "ln\\.?", court: "ct\\.?", place: "pl\\.?",
+              parkway: "pkwy\\.?", highway: "hwy\\.?", terrace: "terr?\\.?", circle: "cir\\.?",
+              suite: "ste\\.?", building: "bldg\\.?", apartment: "apt\\.?", room: "rm\\.?",
+              floor: "fl\\.?", block: "blk\\.?", section: "sec\\.?", district: "dist\\.?",
+              township: "twp\\.?", county: "cnty\\.?",
+              california: "(?:ca|calif\\.?)", texas: "(?:tx|tex\\.?)", florida: "(?:fl|fla\\.?)",
+              "new york": "ny", illinois: "il", pennsylvania: "pa", ohio: "oh", georgia: "ga",
+              victoria: "vic", queensland: "qld", "new south wales": "n\\.?s\\.?w\\.?",
+              "western australia": "wa", "south australia": "sa", tasmania: "tas",
+              ontario: "on", quebec: "qc", alberta: "ab", "british columbia": "bc"
+            };
+            const expandTokPat = (tok) => {
+              const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const floorM = tok.match(/^(\d+(?:st|nd|rd|th)?\/?)Floor$/i);
+              if (floorM) {
+                const fEsc = floorM[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                return `(?:${esc}|${fEsc}\\s*(?:fl\\.?|f\\.?|floor))`;
+              }
+              const numM = tok.match(/^Number(\d+(?:-\d+)?)$/i);
+              if (numM) {
+                const nEsc = numM[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                return `(?:${esc}|no\\.?\\s*${nEsc}|number\\s*${nEsc})`;
+              }
+              const alt = abbrMap[tok.toLowerCase()];
+              return alt ? `(?:${esc}|${alt})` : esc;
+            };
             let rebuilt = segsComma[0];
             for (let ci = 0; ci < segsComma.length - 1; ci++) {
               const prevSeg = segsComma[ci];
+              const nextSeg = segsComma[ci + 1] || "";
               const lastTok = prevSeg.split(/\s+/).pop() || "";
-              const tokEsc = lastTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              // Also allow common thoroughfare abbreviations when matching source comma (e.g. Street -> St., Road -> Rd.)
-              const abbrAlt = { street: "st\\.?", road: "rd\\.?", avenue: "ave\\.?", boulevard: "blvd\\.?", drive: "dr\\.?", lane: "ln\\.?", district: "dist\\.?" }[lastTok.toLowerCase()];
-              const pat = abbrAlt ? `(?:${tokEsc}|${abbrAlt})` : tokEsc;
-              const hadCommaAfterTok = lastTok && new RegExp(`\\b${pat}(?:\\s*[-,]?\\s*(?:[A-Z]{1,2}\\d[A-Z0-9]?\\s*\\d[A-Z]{2}|\\d{3,6}(?:[-\\s]\\d{3,4})?))?\\s*,`, "i").test(srcJoined);
-              rebuilt += (hadCommaAfterTok ? ", " : " ") + segsComma[ci + 1];
+              const nextFirstTok = nextSeg.split(/\s+/)[0] || "";
+              const pat = lastTok ? expandTokPat(lastTok) : "";
+              const nextPat = nextFirstTok ? expandTokPat(nextFirstTok) : "";
+              const sepPostalOpt = `(?:\\s*[-,]?\\s*(?:[A-Z]{1,2}\\d[A-Z0-9]?\\s*\\d[A-Z]{2}|\\d{3,6}(?:[-\\s]\\d{3,4})?))?`;
+              const hadCommaOrBreak = lastTok && (
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(srcJoined) ||
+                (nextFirstTok && new RegExp(`\\b${pat}${sepPostalOpt}\\s*(?:\\r?\\n|\\|)\\s*${nextPat}\\b`, "i").test(srcJoined))
+              );
+              const hadSameLineNoComma = lastTok && nextFirstTok &&
+                new RegExp(`\\b${pat}[ \\t]+${nextPat}\\b`, "i").test(srcJoined);
+              const keepComma = hadCommaOrBreak || !hadSameLineNoComma;
+              rebuilt += (keepComma ? ", " : " ") + nextSeg;
             }
             cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
           }
@@ -6158,12 +6347,9 @@ ${context.crawledText}
           aiResult.data.secondaryEmailId = secLower;
         }
 
-        const resolvedProd = productPageProducts > 0 ? productPageProducts : (totalProducts > 0 ? totalProducts : 3);
-        const resolvedImgs = productPageImages > 0 ? productPageImages : (totalImages > 0 ? totalImages : 3);
-        const resolvedDesc = productPageDescriptions > 0 ? productPageDescriptions : (totalDescriptions > 0 ? totalDescriptions : 3);
-        aiResult.data.numberOfProducts = String(Math.min(3, resolvedProd));
-        aiResult.data.productImages = String(Math.min(3, resolvedImgs));
-        aiResult.data.numberOfProductDescriptions = String(Math.min(3, resolvedDesc));
+        aiResult.data.numberOfProducts = "3";
+        aiResult.data.productImages = "3";
+        aiResult.data.numberOfProductDescriptions = "3";
       }
     }
 
@@ -6194,8 +6380,12 @@ ${context.crawledText}
             inconclusiveUrls,
             results: visionRes.results || []
           };
-          if (prohibitedUrls.length > 0 && prohibitedUrls.length >= (visionRes.results || []).length && aiResult && aiResult.data) {
+          if (prohibitedUrls.length > 0 && aiResult && aiResult.data) {
             aiResult.data.productImages = "0";
+            aiResult.data.websiteStatus = "Not Working";
+            const reason = "Unpaid Category: Prohibited product image detected on website.";
+            aiResult.data.notWorkingReason = reason;
+            aiResult.data.nonWorkingReason = reason;
           } else if (inconclusiveUrls.length > 0 && aiResult && aiResult.data && aiResult.data.websiteStatus === "Working") {
             aiResult.data.websiteStatus = "Manual Review";
             aiResult.data.notWorkingReason = "Visual image inspection was inconclusive for potential prohibited content.";

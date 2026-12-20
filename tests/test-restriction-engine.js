@@ -441,6 +441,68 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(qcUrlRes.websiteStatus, "Not Working", "validateFinalQC should read websiteUrl for hostname token detection");
   });
 
+  await test("Shipbuilding / Food sites with distant harmless footer phrases are still flagged", () => {
+    const filler = "Our engineering team delivers reliable quality across every project with full certification and dedicated support for international clients. ";
+    const shipText = "We build commercial cargo ships and naval shipyards. " + filler + "Footer: We ship worldwide to all ports.";
+    const shipMatch = RestrictionValidator.detectTextRestrictions(shipText, "https://shipyard-example.com");
+    assert(shipMatch && shipMatch.categoryId === "shipbuilding", "Shipbuilding site with 'we ship worldwide' in footer must still be flagged");
+
+    const foodText = "Artisan bakery and gourmet restaurant serving fresh pastries. " + filler + "Equipment note: stainless steel food storage bins used in kitchen.";
+    const foodMatch = RestrictionValidator.detectTextRestrictions(foodText, "https://bakery-example.com");
+    assert(foodMatch && foodMatch.categoryId === "food", "Bakery/restaurant with 'food storage bins' elsewhere must still be flagged");
+  });
+
+  await test("Image metadata detects lazy data-src and underscore filenames across restricted categories", () => {
+    const imgRes = RestrictionValidator.detectImageRestrictions('<img data-src="/gallery/combat_knife_01.jpg" alt="Product photo" />', "https://site.com/gallery");
+    assert.strictEqual(imgRes.prohibitedImages, 1, "Lazy data-src underscore filename combat_knife_01.jpg should be flagged");
+  });
+
+  await test("CrawlerEngine.crawlAndExtractUrl skips Gemini data entry when Gallery/Catalogue has restricted content", async () => {
+    let geminiCalled = false;
+    const mockFetch = async (url) => {
+      const u = String(url);
+      if (u === "https://industrial-example.com" || u === "https://industrial-example.com/") {
+        return {
+          ok: true,
+          status: 200,
+          url: "https://industrial-example.com/",
+          headers: { get: () => "text/html" },
+          text: async () => `<html><body><h1>Precision Engineering Co.</h1><nav><a href="/about">About Us</a><a href="/products">Products</a><a href="/services">Services</a><a href="/gallery">Gallery</a><a href="/catalogue">Catalogue</a><a href="/contact">Contact</a></nav><p>Industrial metal fabrication.</p></body></html>`
+        };
+      }
+      if (u.endsWith("/gallery")) {
+        return {
+          ok: true,
+          status: 200,
+          url: u,
+          headers: { get: () => "text/html" },
+          text: async () => `<html><body><h2>Gallery</h2><img src="/img/hunting_knife_display.jpg" alt="Hunting Knife" /></body></html>`
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        url: u,
+        headers: { get: () => "text/html" },
+        text: async () => `<html><body><p>Industrial metal fabrication.</p></body></html>`
+      };
+    };
+
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://industrial-example.com", {
+      fetchFn: mockFetch,
+      apiKey: "dummy-key",
+      geminiClient: {
+        callGeminiWithRetryAndFallback: async () => {
+          geminiCalled = true;
+          return { success: true, data: { websiteStatus: "Working" } };
+        }
+      }
+    });
+    assert.strictEqual(geminiCalled, false, "Gemini data entry must NOT run when Gallery has restricted image");
+    assert.strictEqual(res.websiteStatus, "Not Working");
+    assert.strictEqual(res.meta.isExtractionSkipped, true);
+  });
+
   console.log("==========================================================================");
   console.log(`  RESTRICTION ENGINE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================================");

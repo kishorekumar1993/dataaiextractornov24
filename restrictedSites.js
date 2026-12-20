@@ -1,0 +1,74 @@
+/**
+ * RestrictedSites Module
+ *
+ * Separate maintainable list of websites known to contain restricted images/content.
+ * Any site matching an entry here is automatically marked "Not Working" before
+ * crawling or data entry.
+ *
+ * Add new restricted image sites to RESTRICTED_IMAGE_SITES below (full URL or domain).
+ */
+
+const RestrictedSites = (() => {
+  const RESTRICTED_IMAGE_SITES = [
+    "http://www.shanggu.com.tw",
+    // Add more restricted image sites below, e.g.:
+    // "https://example.com",
+  ];
+
+  function normalizeRestrictedDomain(entry) {
+    const raw = String(entry || "").trim().toLowerCase();
+    if (!raw) return "";
+    let host = raw;
+    try {
+      const withProto = /^[a-z]+:\/\//i.test(raw) ? raw : `http://${raw}`;
+      host = new URL(withProto).hostname.toLowerCase();
+    } catch (_) {
+      host = raw.replace(/^[a-z]+:\/\//i, "").split(/[/?#]/)[0].split(":")[0].toLowerCase();
+    }
+    return host.replace(/^www\./i, "").replace(/\.+$/, "");
+  }
+
+  function parseRestrictedSitesList(extraSites) {
+    const combined = [...RESTRICTED_IMAGE_SITES];
+    if (Array.isArray(extraSites)) {
+      combined.push(...extraSites);
+    } else if (typeof extraSites === "string" && extraSites.trim()) {
+      combined.push(...extraSites.split(/[\r\n,;]+/));
+    }
+    const set = new Set();
+    for (const item of combined) {
+      const norm = normalizeRestrictedDomain(item);
+      if (norm) set.add(norm);
+    }
+    return Array.from(set);
+  }
+
+  function isRestrictedImageSite(urlOrDomain, extraSites = []) {
+    const host = normalizeRestrictedDomain(urlOrDomain);
+    if (!host) return { restricted: false, matchedDomain: "" };
+    const domains = parseRestrictedSitesList(extraSites);
+    for (const dom of domains) {
+      if (host === dom || host.endsWith(`.${dom}`)) {
+        return { restricted: true, matchedDomain: dom };
+      }
+    }
+    return { restricted: false, matchedDomain: "" };
+  }
+
+  return {
+    RESTRICTED_IMAGE_SITES,
+    normalizeRestrictedDomain,
+    parseRestrictedSitesList,
+    isRestrictedImageSite
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = RestrictedSites;
+}
+if (typeof self !== "undefined") {
+  self.RestrictedSites = RestrictedSites;
+}
+if (typeof globalThis !== "undefined") {
+  globalThis.RestrictedSites = RestrictedSites;
+}
