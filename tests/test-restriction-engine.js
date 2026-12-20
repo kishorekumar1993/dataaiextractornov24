@@ -503,10 +503,12 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(res.meta.isExtractionSkipped, true);
   });
 
-  await test("Separate Restricted Image Sites list blocks http://www.shanggu.com.tw and custom added sites", async () => {
+  await test("Separate Restricted Image Sites list blocks shanggu.com.tw, brandonindustries.com, lcnail.com.tw and custom added sites", async () => {
     const RestrictedSites = require("../restrictedSites.js");
     assert.strictEqual(RestrictedSites.isRestrictedImageSite("http://www.shanggu.com.tw").restricted, true);
     assert.strictEqual(RestrictedSites.isRestrictedImageSite("https://shanggu.com.tw/products").restricted, true);
+    assert.strictEqual(RestrictedSites.isRestrictedImageSite("http://www.brandonindustries.com").restricted, true);
+    assert.strictEqual(RestrictedSites.isRestrictedImageSite("http://www.lcnail.com.tw").restricted, true);
     assert.strictEqual(RestrictedSites.isRestrictedImageSite("https://custom-bad-site.com/gallery", "https://custom-bad-site.com").restricted, true);
 
     let fetchCalled = false;

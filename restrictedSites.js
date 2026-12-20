@@ -11,6 +11,8 @@
 const RestrictedSites = (() => {
   const RESTRICTED_IMAGE_SITES = [
     "http://www.shanggu.com.tw",
+    "http://www.brandonindustries.com",
+    "http://www.lcnail.com.tw",
     // Add more restricted image sites below, e.g.:
     // "https://example.com",
   ];

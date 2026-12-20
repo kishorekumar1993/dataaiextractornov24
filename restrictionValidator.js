@@ -38,11 +38,10 @@
  * Compatibility: Manifest V3 Service Worker, Popup, Content Scripts, and Node.js.
  */
 
-const RestrictedSites = (typeof require !== "undefined")
-  ? (function () { try { return require("./restrictedSites.js"); } catch (_) { return null; } })()
-  : (typeof globalThis !== "undefined" && globalThis.RestrictedSites ? globalThis.RestrictedSites : (typeof self !== "undefined" ? self.RestrictedSites : null));
-
 const RestrictionValidator = (() => {
+  const _RestrictedSites = (typeof require !== "undefined")
+    ? (function () { try { return require("./restrictedSites.js"); } catch (_) { return null; } })()
+    : (typeof globalThis !== "undefined" && globalThis.RestrictedSites ? globalThis.RestrictedSites : (typeof self !== "undefined" ? self.RestrictedSites : null));
   // Common HTML stripping helpers
   const SCRIPT_STYLE_REGEX = /<(?:script|style|noscript|svg|canvas|iframe|template)\b[^>]*>[\s\S]*?<\/(?:script|style|noscript|svg|canvas|iframe|template)>/gi;
   const HTML_TAG_REGEX = /<[^>]+>/g;
@@ -765,8 +764,8 @@ const RestrictionValidator = (() => {
     const evidence = [];
 
     // 0. Check separate Restricted Image Sites list first
-    if (RestrictedSites && RestrictedSites.isRestrictedImageSite) {
-      const siteMatch = RestrictedSites.isRestrictedImageSite(finalUrl || initialUrl, customRestrictedImageSites);
+    if (_RestrictedSites && _RestrictedSites.isRestrictedImageSite) {
+      const siteMatch = _RestrictedSites.isRestrictedImageSite(finalUrl || initialUrl, customRestrictedImageSites);
       if (siteMatch && siteMatch.restricted) {
         const reason = `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`;
         return {
@@ -1039,8 +1038,8 @@ const RestrictionValidator = (() => {
 
   return {
     PROHIBITED_CATEGORIES,
-    RESTRICTED_IMAGE_SITES: RestrictedSites ? RestrictedSites.RESTRICTED_IMAGE_SITES : [],
-    isRestrictedImageSite: RestrictedSites ? RestrictedSites.isRestrictedImageSite : (() => ({ restricted: false, matchedDomain: "" })),
+    RESTRICTED_IMAGE_SITES: _RestrictedSites ? _RestrictedSites.RESTRICTED_IMAGE_SITES : [],
+    isRestrictedImageSite: _RestrictedSites ? _RestrictedSites.isRestrictedImageSite : (() => ({ restricted: false, matchedDomain: "" })),
     stripHtml,
     detectTextRestrictions,
     detectProhibitedMenuOptions,
