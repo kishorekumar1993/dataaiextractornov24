@@ -537,7 +537,7 @@ async function runRestrictionTestSuite() {
   });
 
   await test("Shipping logistics terms (ship date, will ship FOB, ships via) are NOT false-flagged as Shipbuilding", () => {
-    const termsText = "Return within 30 days from the ship date. Allow 48 hours for sample orders to ship. Samples ship via standard ground service. We will ship FOB from Pennsylvania. Orders ship within 24 hours.";
+    const termsText = "Return within 30 days from the ship date. Allow 48 hours for sample orders to ship. Samples ship via standard ground service. We will ship FOB from Pennsylvania. Orders ship within 24 hours. Cancel or change an order before it ships.";
     assert.strictEqual(RestrictionValidator.detectTextRestrictions(termsText, "https://aceray.com/terms/"), null);
     const careText = "Do not use chemical solvents to clean the frame. Chemical solvents should not be used for product cleaning.";
     assert.strictEqual(RestrictionValidator.detectTextRestrictions(careText, "https://aceray.com/terms/"), null);
@@ -572,6 +572,11 @@ async function runRestrictionTestSuite() {
   await test("Hidden single-word image alt like 'Medical Special' on industrial cylinders does NOT false-flag", () => {
     const imgRes = RestrictionValidator.detectImageRestrictions('<img src="/gallery/6748cec.jpg" alt="Medical Special" />', "http://www.rockfordlinear.com/products/systems-cylinders");
     assert.strictEqual(imgRes.prohibitedImages, 0);
+  });
+
+  await test("Industrial machine knife parts (top and bottom knife replacement, saw arbor) are NOT false-flagged as Knives", () => {
+    const cptText = "Smoother feeding. Patented top and bottom knife replacement. Patented saw arbor design eliminates vibration.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(cptText, "http://www.c-p-t.com/cr-650.html"), null);
   });
 
   console.log("==========================================================================");

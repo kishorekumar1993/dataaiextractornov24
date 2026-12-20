@@ -132,7 +132,10 @@ const RestrictionValidator = (() => {
         /\bair kni(?:fe|ves)\b/i,
         /\bkni(?:fe|ves) gate valves?\b/i,
         /\bkni(?:fe|ves) switch(?:es)?\b/i,
-        /\bknife sharpener for industrial\b/i
+        /\bknife sharpener for industrial\b/i,
+        /\b(?:top\s+and\s+bottom|cutoff|cut-off|shear|score|crush|trim|perforating|cross-cut|fly|bed|anvil|doctor|chipper|planer|shredder|crusher)\s+kni(?:fe|ves)\b/i,
+        /\bkni(?:fe|ves)\s+(?:replacement|holder|holders|shaft|shafts|arbor|arbors|cylinder|cylinders|assembly|assemblies|unit|units|station|stations)\b/i,
+        /\b(?:saw\s+arbor|slitter|rewinder|sheeter|cutterhead)\b/i
       ],
       reason: "Unpaid Category: Knives, blades, tactical cutlery, or consumer weapon cutlery company."
     },
@@ -299,7 +302,9 @@ const RestrictionValidator = (() => {
         /\bcoatings for shipbuilding\b/i,
         /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i,
         /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i,
-        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob))\b/i
+        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob))\b/i,
+        /\b(?:it|that|this|which|order|orders|item|items|package|packages|product|products|shipment|parcel|everything)\s+(?:usually\s+|typically\s+|normally\s+|generally\s+)?ships\b/i,
+        /\b(?:before|until|once|when|after|as\s+soon\s+as)\b[^.]{0,30}\bships\b/i
       ],
       reason: "Unpaid Category: Shipbuilding, shipyard, dry dock, or vessel repair facility."
     },
@@ -462,7 +467,7 @@ const RestrictionValidator = (() => {
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use))\b/i;
     const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
-    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity))\b/i;
+    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
