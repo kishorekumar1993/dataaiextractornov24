@@ -501,6 +501,8 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(geminiCalled, false, "Gemini data entry must NOT run when Gallery has restricted image");
     assert.strictEqual(res.websiteStatus, "Not Working");
     assert.strictEqual(res.meta.isExtractionSkipped, true);
+    assert(res.nonWorkingReason.includes("Description:"), "Not Working reason should include Description");
+    assert(res.nonWorkingReason.includes("https://industrial-example.com/gallery"), "Not Working reason should include exact subpage URL path");
   });
 
   await test("Separate Restricted Image Sites list blocks shanggu.com.tw, brandonindustries.com, lcnail.com.tw and custom added sites", async () => {
@@ -532,6 +534,44 @@ async function runRestrictionTestSuite() {
     });
     assert.strictEqual(customRes.websiteStatus, "Not Working");
     assert(customRes.nonWorkingReason.includes("another-restricted.org"));
+  });
+
+  await test("Shipping logistics terms (ship date, will ship FOB, ships via) are NOT false-flagged as Shipbuilding", () => {
+    const termsText = "Return within 30 days from the ship date. Allow 48 hours for sample orders to ship. Samples ship via standard ground service. We will ship FOB from Pennsylvania. Orders ship within 24 hours.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(termsText, "https://aceray.com/terms/"), null);
+    const careText = "Do not use chemical solvents to clean the frame. Chemical solvents should not be used for product cleaning.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(careText, "https://aceray.com/terms/"), null);
+  });
+
+  await test("Unsupported country variants (DE/Deutschland/IT/TR/ID) mark Not Working and populate notWorkingUrl", () => {
+    for (const country of ["Germany", "Deutschland", "DE", "Italy", "Italia", "IT", "Turkey", "Türkiye", "TR", "Indonesia", "ID"]) {
+      const res = RestrictionValidator.validateFinalQC({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        countryName: country,
+        websiteUrl: "https://sample-factory.de"
+      });
+      assert.strictEqual(res.websiteStatus, "Not Working", `Expected ${country} to be marked Not Working`);
+      assert(res.notWorkingReason.includes("Unsupported Country"), `Expected Unsupported Country reason for ${country}`);
+      assert.strictEqual(res.notWorkingUrl, "https://sample-factory.de", `Expected notWorkingUrl for ${country}`);
+    }
+  });
+
+  await test("General engineering/manufacturing sites listing 'industries including aerospace, defence' or 'used in' are NOT false-flagged", () => {
+    const parishText = "We supply precision machined components to a wide range of industries, including aerospace, defence, automotive, plumbing, and general engineering.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(parishText, "https://www.parishengineering.com.au/"), null);
+    const usedInText = "Our stainless steel fasteners are used in marine, medical, and chemical applications.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(usedInText, "https://www.fasteners.com/"), null);
+  });
+
+  await test("Legal boilerplate 'claim or defense' / 'immunity or defense' in Terms & Conditions is NOT false-flagged as Defence", () => {
+    const legalText = "Buyer hereby expressly waives its right to assert a claim or defense for recoupment. Buyer hereby waives any immunity or defense under applicable workers' compensation laws.";
+    assert.strictEqual(RestrictionValidator.detectTextRestrictions(legalText, "https://www.metrocrane.com/terms-and-conditions/"), null);
+  });
+
+  await test("Hidden single-word image alt like 'Medical Special' on industrial cylinders does NOT false-flag", () => {
+    const imgRes = RestrictionValidator.detectImageRestrictions('<img src="/gallery/6748cec.jpg" alt="Medical Special" />', "http://www.rockfordlinear.com/products/systems-cylinders");
+    assert.strictEqual(imgRes.prohibitedImages, 0);
   });
 
   console.log("==========================================================================");

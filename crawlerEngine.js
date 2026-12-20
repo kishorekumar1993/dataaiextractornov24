@@ -130,18 +130,21 @@ const CrawlerEngine = (() => {
   function checkUnpaidWebsiteContent(html, url) {
     if (!html && !url) return null;
     if (typeof RestrictionValidator !== "undefined" && RestrictionValidator) {
+      const fmt = RestrictionValidator.formatReasonWithDetails || ((r, d, u) => [r, d ? `Description: "${d}"` : "", u ? `URL: ${u}` : ""].filter(Boolean).join(" | "));
       if (RestrictionValidator.detectTextRestrictions) {
         const detected = RestrictionValidator.detectTextRestrictions(html, url);
-        if (detected) return detected.reason;
+        if (detected) return fmt(detected.reason, detected.matchedContext || detected.matchedSnippet, url);
       }
       if (RestrictionValidator.detectProhibitedMenuOptions) {
         const menuDetected = RestrictionValidator.detectProhibitedMenuOptions(html, url);
-        if (menuDetected) return menuDetected.reason;
+        if (menuDetected) return fmt(menuDetected.reason, `Menu option "${menuDetected.matchedSnippet}"`, url);
       }
       if (RestrictionValidator.detectImageRestrictions) {
         const imgDetected = RestrictionValidator.detectImageRestrictions(html, url);
         if (imgDetected && imgDetected.prohibitedImages > 0) {
-          return `Unpaid Category: Prohibited product or category image detected (${imgDetected.prohibitedDetails[0]?.category || "Disallowed Content"}).`;
+          const firstImg = imgDetected.prohibitedDetails[0] || {};
+          const imgDesc = [firstImg.evidence, firstImg.src ? `src: ${firstImg.src}` : ""].filter(Boolean).join(" | ");
+          return fmt(`Unpaid Category: Prohibited product or category image detected (${firstImg.category || "Disallowed Content"}).`, imgDesc, url);
         }
       }
     }
@@ -896,7 +899,9 @@ const CrawlerEngine = (() => {
           redirectChain: [],
           httpStatus: null,
           websiteStatus: "Not Working",
-          nonWorkingReason: `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`,
+          nonWorkingReason: (RestrictionValidator.formatReasonWithDetails
+            ? RestrictionValidator.formatReasonWithDetails(`Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`, `Domain matched restricted image sites list (${siteMatch.matchedDomain})`, url)
+            : `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}). | Description: "Domain matched restricted image sites list (${siteMatch.matchedDomain})" | URL: ${url}`),
           isEligibleForExtraction: false,
           manualReviewRequired: false
         };
@@ -1220,7 +1225,7 @@ const CrawlerEngine = (() => {
     return TLD_TO_COUNTRY[tld] || null;
   }
 
-  const DISALLOWED_COUNTRIES_RE = /^(?:turkey|türkiye|turkiye|republic\s+of\s+t(?:u|ü)rkiye?|germany|deutschland|federal\s+republic\s+of\s+germany|italy|italia|italian\s+republic|indonesia|republic\s+of\s+indonesia)$/i;
+  const DISALLOWED_COUNTRIES_RE = /^(?:turkey|türkiye|turkiye|t(?:u|ü)rkiye\s+cumhuriyeti|republic\s+of\s+t(?:u|ü)rkiye?|tr|germany|deutschland|bundesrepublik\s+deutschland|federal\s+republic\s+of\s+germany|de|italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i;
 
   function isAllowedCountry(countryName) {
     const c = String(countryName || "").trim();
@@ -1228,7 +1233,7 @@ const CrawlerEngine = (() => {
     return !DISALLOWED_COUNTRIES_RE.test(c);
   }
 
-  function applyUnsupportedCountryRule(data) {
+  function applyUnsupportedCountryRule(data, sourceUrl = "") {
     if (!data) return data;
     if (data.countryName && !isAllowedCountry(data.countryName)) {
       if (String(data.websiteStatus || "Working").trim().toLowerCase() === "working") {
@@ -1236,6 +1241,9 @@ const CrawlerEngine = (() => {
         data.websiteStatus = "Not Working";
         data.notWorkingReason = reason;
         data.nonWorkingReason = reason;
+        if (!data.notWorkingUrl) {
+          data.notWorkingUrl = sourceUrl || data.websiteUrl || data.url || data.websiteName || "";
+        }
       }
     }
     return data;
@@ -3234,6 +3242,7 @@ ${context.crawledText}
         data: {
           websiteStatus: statusResult.websiteStatus,
           notWorkingReason: statusResult.nonWorkingReason,
+          notWorkingUrl: statusResult.finalUrl || statusResult.originalUrl || targetUrl,
           websiteName: targetUrl,
           businessType: "",
           companyProfile: "",
@@ -4578,6 +4587,7 @@ ${context.crawledText}
           data: {
             websiteStatus: preAiRestriction.websiteStatus,
             notWorkingReason: preAiRestriction.restrictionReason,
+            notWorkingUrl: preAiRestriction.sourcePage || cleanUrl || targetUrl,
             websiteName: targetUrl,
             businessType: "",
             companyProfile: "",
@@ -4712,6 +4722,17 @@ ${context.crawledText}
             aiResult.data.countryName = "Taiwan";
           } else if (isMissingCountry && /\bDublin\b/i.test(addrForCountry) && !/\b(?:Canada|Ontario|Quebec|British\s+Columbia|Alberta|Nova\s+Scotia|New\s+Brunswick)\b/i.test(String(context && context.crawledText || ""))) {
             aiResult.data.countryName = "Ireland";
+          } else if (isMissingCountry && /\b(?:Germany|Deutschland)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Germany";
+          } else if (isMissingCountry && /\b(?:Italy|Italia)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Italy";
+          } else if (isMissingCountry && /\b(?:Turkey|Türkiye|Turkiye)\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Turkey";
+          } else if (isMissingCountry && /\bIndonesia\b/i.test(addrForCountry)) {
+            aiResult.data.countryName = "Indonesia";
+          } else if (isMissingCountry) {
+            const ccCountry = detectCountryFromHostname(cleanUrl, true);
+            if (ccCountry) aiResult.data.countryName = ccCountry;
           }
         }
       }
@@ -4729,7 +4750,7 @@ ${context.crawledText}
           aiResult.data.countryName = ukNation(rawAddrForUk, context.crawledText);
         }
       }
-      applyUnsupportedCountryRule(aiResult.data);
+      applyUnsupportedCountryRule(aiResult.data, cleanUrl);
       if (aiResult.data.companyName && aiResult.data.companyName !== "Not Available") {
         let compNameClean = aiResult.data.companyName.trim();
         // Reject tiny 1-2 char lowercase/fragment AI hallucinations (e.g. "ro") and recover from JSON-LD / title / domain

@@ -74,7 +74,8 @@ const RestrictionValidator = (() => {
         /\badult swimming\b/i,
         /\badult size(?:s)?\b/i,
         /\badult supervision\b/i,
-        /\badult dose\b/i
+        /\badult dose\b/i,
+        /\b(?:child\s+or\s+(?:an\s+)?adult|an\s+adult|young\s+adult|adult\s+(?:care|changing|disabled|patient|bathing|clothing|diaper|incontinence)|adults?\s+and\s+children)\b/i
       ],
       reason: "Unpaid Category: Pornographic or adult content website."
     },
@@ -289,7 +290,7 @@ const RestrictionValidator = (() => {
       positive: [
         /\b(?:shipyards?|shipbuilding and repair|naval shipyards?|dry dock vessel construction|commercial shipbuilders?|ship building|hull construction|shipwrights?|ship building yard)\b/i,
         /\b(?:construction of ships|ship conversion yard)\b/i,
-        /\b(?:shipbuilding|shipyard|ships?)\b/i
+        /\b(?:shipbuilding|shipyards?|ships|(?:cargo|cruise|naval|container|tanker|passenger|merchant|war|fishing|research|patrol|supply)\s+ship)\b/i
       ],
       negativeExclusions: [
         /\bshipbuilding steel plates?\b/i,
@@ -297,7 +298,8 @@ const RestrictionValidator = (() => {
         /\bshipbuilding cables?\b/i,
         /\bcoatings for shipbuilding\b/i,
         /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i,
-        /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i
+        /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i,
+        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob))\b/i
       ],
       reason: "Unpaid Category: Shipbuilding, shipyard, dry dock, or vessel repair facility."
     },
@@ -394,7 +396,9 @@ const RestrictionValidator = (() => {
         /\blivestock (?:fencing|housing equipment|feeders?)\b/i,
         /\bveterinary (?:equipment|instruments?|autoclaves?)\b/i,
         /\bpet food packaging (?:machinery|machines?)\b/i,
-        /\banimal healthcare software\b/i
+        /\banimal healthcare software\b/i,
+        /\banimal (?:hairs?|fibers?|fibres?|hides?|leather|testing)\b/i,
+        /\btested on animals\b/i
       ],
       reason: "Unpaid Category: Live animal breeding, livestock farming, pets, or live animal sales."
     },
@@ -455,8 +459,11 @@ const RestrictionValidator = (() => {
       }
     }
 
-    const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
+    const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use))\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity))\b/i;
+    const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
 
@@ -464,7 +471,15 @@ const RestrictionValidator = (() => {
       const def = PROHIBITED_CATEGORIES[key];
       // 1. Check positive matching with contextual (±80 chars) negativeExclusions & anti-prefix guard
       let matchedPattern = null;
-      for (const pos of def.positive) {
+      let matchedContext = "";
+      for (let posIdx = 0; posIdx < def.positive.length; posIdx++) {
+        const pos = def.positive[posIdx];
+        // For hidden image metadata (alt/title), skip broad single-word fallback patterns (e.g. /\bmedical\b/i, /\badult\b/i)
+        // so custom industrial part labels like alt="Medical Special" don't false-flag non-medical machinery.
+        const isBroadSingleWordFallback = def.positive.length > 1 && posIdx === def.positive.length - 1 && !/\s/.test(pos.source);
+        if (pageCategory === "image_metadata" && isBroadSingleWordFallback) {
+          continue;
+        }
         const flags = pos.flags.includes("g") ? pos.flags : pos.flags + "g";
         const regex = new RegExp(pos.source, flags);
         let match;
@@ -477,9 +492,19 @@ const RestrictionValidator = (() => {
             (pageCategory === "other" || /\b(?:faq|clients?|customers?|testimonials?|references?)\b/i.test(urlLower)) &&
             !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
             (CLIENT_LIST_CONTEXT_RE.test(wideCtx) || (wideCtx.match(/\b(?:Corporation|Inc\.?|Limited|Ltd\.?|Manufacturing|Aerospace|Worldwide)\b/gi) || []).length >= 2);
-          const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx) || isClientListMention;
+          const isIndustryServedMention =
+            !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
+            INDUSTRY_SERVED_CONTEXT_RE.test(ctx);
+          const isLegalBoilerplateMention =
+            !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
+            LEGAL_BOILERPLATE_CONTEXT_RE.test(wideCtx) &&
+            (LEGAL_PAGE_URL_RE.test(urlLower) || /\b(?:buyer|seller|agreement|hereby|thereof|hereunder)\b/i.test(wideCtx));
+          const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx) || isClientListMention || isIndustryServedMention || isLegalBoilerplateMention;
           if (!isLocallyExcluded) {
             matchedPattern = match[0];
+            const descStart = Math.max(0, match.index - 45);
+            const descEnd = Math.min(clean.length, match.index + match[0].length + 45);
+            matchedContext = clean.slice(descStart, descEnd).trim();
             break;
           }
           if (match[0].length === 0) break;
@@ -505,6 +530,7 @@ const RestrictionValidator = (() => {
           reason: def.reason,
           confidence: "high",
           matchedSnippet: matchedPattern,
+          matchedContext: matchedContext || matchedPattern,
           pageCategory: pageCategory,
           sourceUrl: url
         };
@@ -602,8 +628,8 @@ const RestrictionValidator = (() => {
     const prohibitedDetails = [];
 
     for (const img of allImages) {
-      // Form metadata text for inspection
-      const metadataText = [img.alt, img.title, img.ariaLabel, img.className].filter(Boolean).join(" ");
+      // Form metadata text for inspection (exclude CSS className to avoid developer class-name false positives)
+      const metadataText = [img.alt, img.title, img.ariaLabel].filter(Boolean).join(" ");
       const srcText = img.src || "";
 
       // Check text restrictions on metadata text
@@ -748,6 +774,15 @@ const RestrictionValidator = (() => {
     };
   }
 
+  function formatReasonWithDetails(baseReason, description = "", url = "") {
+    const parts = [String(baseReason || "").trim()];
+    const cleanDesc = String(description || "").replace(/\s+/g, " ").trim();
+    const cleanUrl = String(url || "").trim();
+    if (cleanDesc) parts.push(`Description: "${cleanDesc}"`);
+    if (cleanUrl) parts.push(`URL: ${cleanUrl}`);
+    return parts.filter(Boolean).join(" | ");
+  }
+
   /**
    * Centralized Restriction Validator
    * Validates crawled pages, image metadata, and business types against all unpaid rules.
@@ -765,16 +800,21 @@ const RestrictionValidator = (() => {
 
     // 0. Check separate Restricted Image Sites list first
     if (_RestrictedSites && _RestrictedSites.isRestrictedImageSite) {
-      const siteMatch = _RestrictedSites.isRestrictedImageSite(finalUrl || initialUrl, customRestrictedImageSites);
+      const targetCheckUrl = finalUrl || initialUrl;
+      const siteMatch = _RestrictedSites.isRestrictedImageSite(targetCheckUrl, customRestrictedImageSites);
       if (siteMatch && siteMatch.restricted) {
-        const reason = `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`;
+        const reason = formatReasonWithDetails(
+          `Unpaid Category: Restricted image site (${siteMatch.matchedDomain}).`,
+          `Domain matched restricted image sites list (${siteMatch.matchedDomain})`,
+          targetCheckUrl
+        );
         return {
           websiteStatus: "Not Working",
           restrictionReason: reason,
           category: "Restricted Image Sites",
           confidence: "high",
-          evidence: [{ type: "RESTRICTED_IMAGE_SITE", matchedDomain: siteMatch.matchedDomain, sourceUrl: finalUrl || initialUrl }],
-          sourcePage: finalUrl || initialUrl,
+          evidence: [{ type: "RESTRICTED_IMAGE_SITE", matchedDomain: siteMatch.matchedDomain, sourceUrl: targetCheckUrl }],
+          sourcePage: targetCheckUrl,
           isEligible: false,
           manualReviewRequired: false
         };
@@ -836,7 +876,7 @@ const RestrictionValidator = (() => {
 
         return {
           websiteStatus: "Not Working",
-          restrictionReason: textMatch.reason,
+          restrictionReason: formatReasonWithDetails(textMatch.reason, textMatch.matchedContext || textMatch.matchedSnippet, page.url),
           category: textMatch.categoryName,
           confidence: "high",
           evidence: evidence,
@@ -856,7 +896,7 @@ const RestrictionValidator = (() => {
         });
         return {
           websiteStatus: "Not Working",
-          restrictionReason: menuMatch.reason,
+          restrictionReason: formatReasonWithDetails(menuMatch.reason, `Menu option "${menuMatch.matchedSnippet}"`, page.url),
           category: menuMatch.categoryName,
           confidence: "high",
           evidence: evidence,
@@ -887,13 +927,20 @@ const RestrictionValidator = (() => {
 
     if (prohibitedImagesAcrossPages > 0) {
       // Even if a single prohibited image appears anywhere on the site -> Not Working
+      const firstImg = allProhibitedImageDetails[0] || {};
+      const imgPageUrl = firstImg.sourceUrl || finalUrl;
+      const imgDesc = [firstImg.evidence, firstImg.src ? `src: ${firstImg.src}` : ""].filter(Boolean).join(" | ");
       return {
         websiteStatus: "Not Working",
-        restrictionReason: `Unpaid Category: Prohibited product or category image detected (${allProhibitedImageDetails[0]?.category || 'Disallowed Content'}).`,
+        restrictionReason: formatReasonWithDetails(
+          `Unpaid Category: Prohibited product or category image detected (${firstImg.category || 'Disallowed Content'}).`,
+          imgDesc,
+          imgPageUrl
+        ),
         category: "Prohibited Images",
         confidence: "high",
         evidence: allProhibitedImageDetails,
-        sourcePage: allProhibitedImageDetails[0]?.sourceUrl || finalUrl,
+        sourcePage: imgPageUrl,
         isEligible: false,
         manualReviewRequired: false
       };
@@ -917,7 +964,12 @@ const RestrictionValidator = (() => {
     if (uniqueShoppingSignals.length > 0) {
       if (!isManufacturer) {
         // Non-manufacturer with online selling -> Not Working
-        const reason = `Unpaid Category: Non-manufacturer website with online product selling options (${uniqueShoppingSignals.join(", ")}). Only manufacturers with online selling are eligible.`;
+        const shopUrl = shoppingSourceUrl || finalUrl;
+        const reason = formatReasonWithDetails(
+          `Unpaid Category: Non-manufacturer website with online product selling options (${uniqueShoppingSignals.join(", ")}). Only manufacturers with online selling are eligible.`,
+          `Online shopping signals: ${uniqueShoppingSignals.join(", ")}`,
+          shopUrl
+        );
         return {
           websiteStatus: "Not Working",
           restrictionReason: reason,
@@ -990,6 +1042,7 @@ const RestrictionValidator = (() => {
       extractedData.websiteStatus = restrictionCheck.websiteStatus;
       extractedData.notWorkingReason = restrictionCheck.restrictionReason;
       extractedData.nonWorkingReason = restrictionCheck.restrictionReason;
+      extractedData.notWorkingUrl = restrictionCheck.sourcePage || options.finalUrl || options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "";
       return extractedData;
     }
 
@@ -1014,15 +1067,17 @@ const RestrictionValidator = (() => {
       const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
       extractedData.notWorkingReason = reason;
       extractedData.nonWorkingReason = reason;
+      extractedData.notWorkingUrl = options.finalUrl || options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "";
       return extractedData;
     }
 
     const rawCountry = String(extractedData.countryName || "").trim();
-    if (currentStatus === "Working" && /^(?:turkey|türkiye|turkiye|republic\s+of\s+t(?:u|ü)rkiye?|germany|deutschland|federal\s+republic\s+of\s+germany|italy|italia|italian\s+republic|indonesia|republic\s+of\s+indonesia)$/i.test(rawCountry)) {
+    if (currentStatus === "Working" && /^(?:turkey|türkiye|turkiye|t(?:u|ü)rkiye\s+cumhuriyeti|republic\s+of\s+t(?:u|ü)rkiye?|tr|germany|deutschland|bundesrepublik\s+deutschland|federal\s+republic\s+of\s+germany|de|italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i.test(rawCountry)) {
       extractedData.websiteStatus = "Not Working";
       const reason = `Unsupported Country: "${rawCountry}". Websites from Turkey, Germany, Italy, and Indonesia are marked Not Working.`;
       extractedData.notWorkingReason = reason;
       extractedData.nonWorkingReason = reason;
+      extractedData.notWorkingUrl = options.finalUrl || options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "";
       return extractedData;
     }
 
@@ -1045,6 +1100,7 @@ const RestrictionValidator = (() => {
     detectProhibitedMenuOptions,
     detectImageRestrictions,
     detectOnlineShopping,
+    formatReasonWithDetails,
     validateWebsiteRestrictions,
     validateFinalQC
   };

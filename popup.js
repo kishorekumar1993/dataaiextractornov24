@@ -895,6 +895,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const keyLabels = [
       { key: "websiteStatus", label: "Website Status" },
       { key: "notWorkingReason", label: "Not Working Reason" },
+      { key: "notWorkingUrl", label: "Not Working URL" },
       { key: "businessType", label: "Business Type" },
       { key: "companyProfile", label: "Company Profile" },
       { key: "companyName", label: "Company Name" },
@@ -929,8 +930,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     keyLabels.forEach(item => {
       const metaAddl = item.isMetaContact && meta && meta.additionalContact ? meta.additionalContact : null;
-      const val = item.isMetaContact ? (metaAddl ? metaAddl.value : "") : data[item.key];
-      if ((item.key === "notWorkingReason" || item.key === "additionalContact") && (val === undefined || val === null || val === "")) {
+      let val = item.isMetaContact ? (metaAddl ? metaAddl.value : "") : data[item.key];
+      if (item.key === "notWorkingUrl" && (!val || String(val).trim() === "")) {
+        const reasonStr = String(data.notWorkingReason || "");
+        const urlMatch = reasonStr.match(/URL:\s*([^\s|"'<>]+)/i);
+        if (urlMatch && urlMatch[1]) {
+          val = urlMatch[1].trim();
+        }
+      }
+      if ((item.key === "notWorkingReason" || item.key === "notWorkingUrl" || item.key === "additionalContact") && (val === undefined || val === null || val === "")) {
         return;
       }
       const srcUrl = item.isMetaContact ? (metaAddl ? metaAddl.sourceUrl : "") : (fieldSources[item.key] || "");
@@ -946,6 +954,58 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (val === undefined || val === null || val === "") {
         tdVal.textContent = "";
         tdVal.classList.add("empty");
+      } else if (item.key === "notWorkingUrl") {
+        const rawUrl = String(val).trim();
+        const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `http://${rawUrl}`;
+        const a = document.createElement("a");
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = rawUrl;
+        a.style.color = "#60a5fa";
+        a.style.textDecoration = "underline";
+        a.style.cursor = "pointer";
+        a.style.wordBreak = "break-all";
+        a.addEventListener("click", (e) => {
+          if (typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.create === "function") {
+            e.preventDefault();
+            chrome.tabs.create({ url: href });
+          }
+        });
+        tdVal.appendChild(a);
+      } else if (item.key === "notWorkingReason" && (/(?:https?:\/\/|URL:\s*\S+)/i.test(String(val)))) {
+        const textStr = String(val);
+        const urlSplitRe = /(https?:\/\/[^\s|"'<>]+|URL:\s*[^\s|"'<>]+)/gi;
+        const parts = textStr.split(urlSplitRe);
+        for (const part of parts) {
+          if (!part) continue;
+          const isLabeledUrl = /^URL:\s*/i.test(part);
+          if (/^https?:\/\//i.test(part) || isLabeledUrl) {
+            const rawUrl = isLabeledUrl ? part.replace(/^URL:\s*/i, "").trim() : part;
+            const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `http://${rawUrl}`;
+            if (isLabeledUrl) {
+              tdVal.appendChild(document.createTextNode("URL: "));
+            }
+            const a = document.createElement("a");
+            a.href = href;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = rawUrl;
+            a.style.color = "#60a5fa";
+            a.style.textDecoration = "underline";
+            a.style.cursor = "pointer";
+            a.style.wordBreak = "break-all";
+            a.addEventListener("click", (e) => {
+              if (typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.create === "function") {
+                e.preventDefault();
+                chrome.tabs.create({ url: href });
+              }
+            });
+            tdVal.appendChild(a);
+          } else {
+            tdVal.appendChild(document.createTextNode(part));
+          }
+        }
       } else {
         tdVal.textContent = String(val);
       }
