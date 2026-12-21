@@ -64,7 +64,16 @@ const RestrictedSites = (() => {
     "https://www.latchandbatchelor.co.uk",
     "http://www.perla.com.lb",
     "http://www.clevelandtechnologiesgroup.co.uk",
-    "http://www.doorsandtheworks.com"
+    "http://www.doorsandtheworks.com",
+    "http://www.4kqatar.com/",
+    "http://www.acer.com",
+    "http://www.pounders-trailer-sales.com",
+    "http://www.billericayglass.co.uk",
+    "https://bedfactorycontracts.co.uk/",
+    "http://bedfactorycontracts.co.uk/",
+    "http://www.idols.gr",
+    "http://www.dortak.com"
+
 
 
     // Add more restricted image sites below, e.g.:
