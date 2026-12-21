@@ -14,7 +14,17 @@ const RestrictedSites = (() => {
     "http://www.brandonindustries.com",
     "http://www.lcnail.com.tw",
     "http://www.marbel.ca",
-    "http://www.perlight.com"
+    "http://www.perlight.com",
+    "http://www.thewalsallwheelbarrow.co.uk",
+    "https://www.1985truss.com/",
+    "https://www.sheenkind.com/",
+    "http://www.lucky-yeh.com",
+    "http://www.jiffysteamer.com",
+    "http://www.damarcquality.com",
+    "http://www.protection.co.uk",
+    "http://www.wholesalenoticeboards.co.uk",
+    "https://almatin.com/",
+    "http://www.stebul.co.uk"
     // Add more restricted image sites below, e.g.:
     // "https://example.com",
   ];
