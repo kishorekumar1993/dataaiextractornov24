@@ -3460,12 +3460,16 @@ ${context.crawledText}
           }
           if (!subHtml) return null;
           let subText = cleanHtmlToText(subHtml);
-          // SPA / JS-rendered contact page fallback: if static HTML has sparse text, no contact digits/emails,
+          // SPA / JS-rendered subpage fallback: if static HTML has sparse text, no contact digits/emails,
           // or JS-obfuscated email markers without a visible '@'
-          if (link.category === "contact" && typeof options.renderTabFallback === "function" &&
-            (subText.length < 250 ||
+          const needsSpaSubpageRender =
+            (link.category === "contact" && (
+              subText.length < 250 ||
               (!/@/.test(subText) && !/\b\d{4,}\b/.test(subText)) ||
-              (!/@/.test(subText) && /(?:enkoder|hiveware|String\.fromCharCode|atob\s*\(|mailto:|e-?mail\s*[:\-]\s*(?:<script|<noscript|$))/i.test(subHtml)))) {
+              (!/@/.test(subText) && /(?:enkoder|hiveware|String\.fromCharCode|atob\s*\(|mailto:|e-?mail\s*[:\-]\s*(?:<script|<noscript|$))/i.test(subHtml))
+            )) ||
+            ((link.category === "about" || link.category === "product") && subText.length < 120);
+          if (needsSpaSubpageRender && typeof options.renderTabFallback === "function") {
             try {
               const renderedSub = await options.renderTabFallback(link.url);
               if (renderedSub && cleanHtmlToText(renderedSub).length > subText.length) {

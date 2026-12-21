@@ -345,6 +345,33 @@
     return result;
   }
 
+  function detectPortalRecordId() {
+    try {
+      // 1. Check inputs/selects with record/task/entry ID attributes or labels
+      const inputs = Array.from(document.querySelectorAll("input, select, textarea"));
+      for (const inp of inputs) {
+        const attrText = `${inp.id || ""} ${inp.name || ""} ${inp.placeholder || ""} ${inp.getAttribute("aria-label") || ""}`.toLowerCase();
+        if (/(?:record|task|entry|user_?record)[_-]?id\b/i.test(attrText)) {
+          const val = String(inp.value || "").trim();
+          if (val && /^[A-Za-z0-9_-]{2,30}$/.test(val)) return val;
+        }
+      }
+      // 2. Check visible labels/badges/spans/headings for "Record ID: 12345" or "Task ID: 12345"
+      const bodyText = document.body ? (document.body.innerText || "") : "";
+      const textMatch = bodyText.match(/\b(?:User\s*Record\s*ID|Record\s*ID|Task\s*ID|Entry\s*ID|Record\s*No\.?)\s*[:#-]?\s*([A-Za-z0-9_-]{2,24})\b/i);
+      if (textMatch && textMatch[1]) {
+        return textMatch[1].trim();
+      }
+      // 3. Check URL query parameters
+      const sp = new URLSearchParams(window.location.search || "");
+      for (const key of ["recordId", "record_id", "userRecordId", "taskId", "task_id", "entryId", "id"]) {
+        const v = (sp.get(key) || "").trim();
+        if (v && /^[A-Za-z0-9_-]{2,30}$/.test(v)) return v;
+      }
+    } catch (_) { }
+    return "";
+  }
+
   function detectPortalForm() {
     const fieldMap = {};
     let matchedCount = 0;
@@ -412,7 +439,8 @@
     return {
       isPortal,
       matchedCount,
-      targetUrl
+      targetUrl,
+      recordId: detectPortalRecordId()
     };
   }
 
@@ -2041,6 +2069,7 @@
             const payload = {
               action: "crawlAndExtractForPortal",
               targetUrl: url,
+              recordId: detectPortalRecordId(),
               forceRefresh: Boolean(e && e.type === "click")
             };
             if (typeof chrome.runtime.connect === "function") {

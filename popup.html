@@ -113,6 +113,20 @@
       <div id="progressLog" class="progress-log">Initializing...</div>
     </div>
 
+    <!-- Saved Local Entries & Bulk Download -->
+    <div id="savedEntriesCard" class="results-card" style="padding:10px 12px; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:12px; font-weight:700; color:#e2e8f0;">
+          💾 Saved Entries: <span id="savedEntriesCount" style="color:#38bdf8;">0</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="downloadAllCsvBtn" class="icon-action-btn" title="Download all saved entries as CSV">📥 All CSV</button>
+          <button id="downloadAllJsonBtn" class="icon-action-btn" title="Download all saved entries as JSON">💾 All JSON</button>
+          <button id="clearSavedEntriesBtn" class="icon-action-btn" title="Clear all saved entries" style="color:#f87171;">🗑️</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Results Section -->
     <div id="resultsSection" class="results-card hidden">
       <div class="results-header">

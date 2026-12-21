@@ -13,6 +13,8 @@ const RestrictedSites = (() => {
     "http://www.shanggu.com.tw",
     "http://www.brandonindustries.com",
     "http://www.lcnail.com.tw",
+    "http://www.marbel.ca",
+    "http://www.perlight.com"
     // Add more restricted image sites below, e.g.:
     // "https://example.com",
   ];

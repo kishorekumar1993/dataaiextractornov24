@@ -235,6 +235,71 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
+const SAVED_ENTRIES_STORAGE_KEY = "savedCrawlEntries";
+const MAX_SAVED_ENTRIES = 2000;
+
+function normalizeEntryUrlKey(url) {
+  return String(url || "").trim().toLowerCase().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
+}
+
+function formatLocalDateTime(dateObj = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const d = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+  const t = `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+  return { reportDate: d, reportTime: t, reportDateTime: `${d} ${t}` };
+}
+
+function buildSavedEntryRecord(data = {}, meta = {}, targetUrl = "", recordId = "") {
+  const urlVal = String(targetUrl || data.websiteName || data.websiteUrl || data.url || "").trim();
+  const addl = meta && meta.additionalContact && meta.additionalContact.value ? String(meta.additionalContact.value) : "";
+  const now = new Date();
+  const dt = formatLocalDateTime(now);
+  return {
+    savedAt: now.toISOString(),
+    reportDate: dt.reportDate,
+    reportTime: dt.reportTime,
+    reportDateTime: dt.reportDateTime,
+    recordId: String(recordId || data.recordId || (meta && meta.recordId) || "").trim(),
+    websiteUrl: urlVal,
+    websiteStatus: String(data.websiteStatus || ""),
+    notWorkingReason: String(data.notWorkingReason || data.nonWorkingReason || ""),
+    notWorkingUrl: String(data.notWorkingUrl || ""),
+    businessType: String(data.businessType || ""),
+    companyProfile: String(data.companyProfile || ""),
+    companyName: String(data.companyName || ""),
+    countryName: String(data.countryName || ""),
+    companyAddress: String(data.companyAddress || ""),
+    state: String(data.state || ""),
+    city: String(data.city || ""),
+    emailId: String(data.emailId || ""),
+    secondaryEmailId: String(data.secondaryEmailId || ""),
+    phoneNumber: String(data.phoneNumber || ""),
+    additionalContact: addl,
+    numberOfProducts: String(data.numberOfProducts ?? ""),
+    productImages: String(data.productImages ?? ""),
+    numberOfProductDescriptions: String(data.numberOfProductDescriptions ?? ""),
+    modelUsed: String((meta && meta.modelUsed) || "")
+  };
+}
+
+async function saveCrawlEntryToLocal(data, meta = {}, targetUrl = "", recordId = "") {
+  try {
+    if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) return;
+    const record = buildSavedEntryRecord(data, meta, targetUrl, recordId);
+    if (!record.websiteUrl && !record.companyName) return;
+    const key = normalizeEntryUrlKey(record.websiteUrl);
+    const stored = await chrome.storage.local.get([SAVED_ENTRIES_STORAGE_KEY]);
+    const existing = Array.isArray(stored[SAVED_ENTRIES_STORAGE_KEY]) ? stored[SAVED_ENTRIES_STORAGE_KEY] : [];
+    const filtered = key
+      ? existing.filter(item => normalizeEntryUrlKey(item && item.websiteUrl) !== key)
+      : existing;
+    const updated = [record, ...filtered].slice(0, MAX_SAVED_ENTRIES);
+    await chrome.storage.local.set({ [SAVED_ENTRIES_STORAGE_KEY]: updated });
+  } catch (err) {
+    console.warn("Failed to save crawl entry locally:", err && err.message ? err.message : err);
+  }
+}
+
 async function handlePortalCrawl(request) {
   let keepAliveTimer = null;
   if (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getPlatformInfo === "function") {
@@ -313,7 +378,7 @@ async function handlePortalCrawl(request) {
                   if (delayMs > 0) setTimeout(resolve, delayMs);
                   else resolve();
                 };
-                const timer = setTimeout(() => finish(0), 4500);
+                const timer = setTimeout(() => finish(0), 6500);
                 const onUpdated = (id, info) => {
                   if (id === tabId && info.status === "complete") {
                     finish(hydrationDelayMs);
@@ -350,10 +415,10 @@ async function handlePortalCrawl(request) {
                   }
                 } else if (!isMapsUrl) {
                   // Wait briefly for SPA hydration if body text is still empty
-                  for (let i = 0; i < 5; i++) {
+                  for (let i = 0; i < 10; i++) {
                     const len = (document.body && document.body.innerText ? document.body.innerText.trim().length : 0);
                     if (len >= 200) break;
-                    await new Promise(r => setTimeout(r, 150));
+                    await new Promise(r => setTimeout(r, 200));
                   }
                 }
                 return document.documentElement ? document.documentElement.outerHTML : "";
@@ -431,6 +496,7 @@ async function handlePortalCrawl(request) {
           completedAt: new Date().toISOString()
         });
         await queueManager.saveState();
+        await saveCrawlEntryToLocal(result.data, result.meta, request.targetUrl, request.recordId || "");
 
         return {
           success: result.success !== false,
@@ -442,9 +508,7 @@ async function handlePortalCrawl(request) {
         const isNetErr = /failed to fetch|networkerror|timed out|aborted|econnrefused|enotfound/i.test(msg);
         if (isNetErr) {
           console.warn("Portal crawl network failure:", msg);
-          return {
-            success: true,
-            data: {
+          const errData = {
               websiteStatus: "Not Working",
               notWorkingReason: `Connection failure: ${msg}`,
               notWorkingUrl: request.targetUrl || "",
@@ -462,8 +526,13 @@ async function handlePortalCrawl(request) {
               numberOfProducts: "",
               productImages: "",
               numberOfProductDescriptions: ""
-            },
-            meta: { isExtractionSkipped: true, reason: `Connection failure: ${msg}` }
+          };
+          const errMeta = { isExtractionSkipped: true, reason: `Connection failure: ${msg}` };
+          await saveCrawlEntryToLocal(errData, errMeta, request.targetUrl, request.recordId || "");
+          return {
+            success: true,
+            data: errData,
+            meta: errMeta
           };
         }
         console.warn("Portal crawl error in service worker:", err);

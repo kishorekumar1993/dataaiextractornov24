@@ -43,6 +43,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const copyJsonBtn = document.getElementById("copyJsonBtn");
   const downloadCsvBtn = document.getElementById("downloadCsvBtn");
   const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  const savedEntriesCountEl = document.getElementById("savedEntriesCount");
+  const downloadAllCsvBtn = document.getElementById("downloadAllCsvBtn");
+  const downloadAllJsonBtn = document.getElementById("downloadAllJsonBtn");
+  const clearSavedEntriesBtn = document.getElementById("clearSavedEntriesBtn");
   const autofillPortalBtn = document.getElementById("autofillPortalBtn");
 
   // Portal Form Banner & Manual URL Elements
@@ -141,6 +145,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   copyJsonBtn.addEventListener("click", copyJsonToClipboard);
   downloadJsonBtn.addEventListener("click", downloadJsonFile);
   downloadCsvBtn.addEventListener("click", downloadCsvFile);
+  if (downloadAllCsvBtn) downloadAllCsvBtn.addEventListener("click", downloadAllCsvFile);
+  if (downloadAllJsonBtn) downloadAllJsonBtn.addEventListener("click", downloadAllJsonFile);
+  if (clearSavedEntriesBtn) clearSavedEntriesBtn.addEventListener("click", clearSavedEntries);
+  refreshSavedEntriesCount();
+  if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === "local" && changes.savedCrawlEntries) {
+        refreshSavedEntriesCount();
+      }
+    });
+  }
   if (autofillPortalBtn) {
     autofillPortalBtn.addEventListener("click", autofillActivePortalTab);
   }
@@ -750,11 +765,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error("Please enter a valid website URL in the Website Name field.");
       }
 
+      let portalRecordId = "";
+      if (isPortalDetected && currentTab) {
+        try {
+          const detRes = await new Promise(resolve => {
+            chrome.tabs.sendMessage(currentTab.id, { action: "detectPortalForm" }, resolve);
+          });
+          if (detRes && detRes.recordId) portalRecordId = detRes.recordId;
+        } catch (_) { }
+      }
       updateProgress(20, "Crawling & Analyzing in Background...", activeCrawlUrl);
       const bgResult = await new Promise((resolve, reject) => {
         chrome.runtime.sendMessage({
           action: "crawlAndExtractForPortal",
           targetUrl: activeCrawlUrl,
+          recordId: portalRecordId,
           forceRefresh: true
         }, (res) => {
           if (chrome.runtime && chrome.runtime.lastError) {
@@ -821,6 +846,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       lastExtractedResult = extractedJson;
       renderResults(extractedJson, extractionResult.meta);
+      await refreshSavedEntriesCount();
 
     } catch (err) {
       console.error("Crawl error:", err);
@@ -1215,7 +1241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return `"${val}"`;
     });
 
-    const csvContent = `${keys.join(",")}\n${values.join(",")}\n`;
+    const csvContent = `\uFEFF${keys.join(",")}\n${values.join(",")}\n`;
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1224,5 +1250,90 @@ document.addEventListener("DOMContentLoaded", async () => {
     a.download = `${domain}_intelligence.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function getSavedEntries() {
+    if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) return [];
+    const res = await chrome.storage.local.get(["savedCrawlEntries"]);
+    return Array.isArray(res.savedCrawlEntries) ? res.savedCrawlEntries : [];
+  }
+
+  async function refreshSavedEntriesCount() {
+    if (!savedEntriesCountEl) return;
+    const entries = await getSavedEntries();
+    savedEntriesCountEl.textContent = String(entries.length);
+  }
+
+  async function downloadAllCsvFile() {
+    const entries = await getSavedEntries();
+    if (!entries.length) {
+      alert("No saved entries yet. Crawl at least one website first.");
+      return;
+    }
+    const columns = [
+      "reportDate",
+      "reportTime",
+      "reportDateTime",
+      "recordId",
+      "websiteUrl",
+      "websiteStatus",
+      "notWorkingReason",
+      "notWorkingUrl",
+      "businessType",
+      "companyProfile",
+      "companyName",
+      "countryName",
+      "companyAddress",
+      "state",
+      "city",
+      "emailId",
+      "secondaryEmailId",
+      "phoneNumber",
+      "additionalContact",
+      "numberOfProducts",
+      "productImages",
+      "numberOfProductDescriptions",
+      "modelUsed",
+      "savedAt"
+    ];
+    const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      columns.join(","),
+      ...entries.map(entry => columns.map(col => escapeCsv(entry[col])).join(","))
+    ];
+    const csvContent = `\uFEFF${rows.join("\n")}\n`;
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `all_crawled_entries_${stamp}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function downloadAllJsonFile() {
+    const entries = await getSavedEntries();
+    if (!entries.length) {
+      alert("No saved entries yet. Crawl at least one website first.");
+      return;
+    }
+    const jsonStr = JSON.stringify(entries, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `all_crawled_entries_${stamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function clearSavedEntries() {
+    const entries = await getSavedEntries();
+    if (!entries.length) return;
+    if (!confirm(`Clear all ${entries.length} locally saved crawl entries?`)) return;
+    await chrome.storage.local.set({ savedCrawlEntries: [] });
+    await refreshSavedEntriesCount();
   }
 });
