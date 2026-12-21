@@ -72,7 +72,10 @@ const RestrictedSites = (() => {
     "https://bedfactorycontracts.co.uk/",
     "http://bedfactorycontracts.co.uk/",
     "http://www.idols.gr",
-    "http://www.dortak.com"
+    "http://www.dortak.com",
+    "http://www.ezset.com.tw",
+    "https://www.cptools.com.tw/",
+    "http://www.victoriacarpets.com"
 
 
 
