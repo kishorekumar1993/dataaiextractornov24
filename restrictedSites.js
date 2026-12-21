@@ -96,28 +96,74 @@ const RestrictedSites = (() => {
     return host.replace(/^www\./i, "").replace(/\.+$/, "");
   }
 
-  function parseRestrictedSitesList(extraSites) {
-    const combined = [...RESTRICTED_IMAGE_SITES];
+  let cachedBaseSet = null;
+  let cachedExtraKey = "";
+  let cachedExtraSet = null;
+
+  function getBaseDomainSet() {
+    if (!cachedBaseSet) {
+      cachedBaseSet = new Set();
+      for (const item of RESTRICTED_IMAGE_SITES) {
+        const norm = normalizeRestrictedDomain(item);
+        if (norm) cachedBaseSet.add(norm);
+      }
+    }
+    return cachedBaseSet;
+  }
+
+  function getExtraDomainSet(extraSites) {
+    if (!extraSites || (Array.isArray(extraSites) && extraSites.length === 0)) {
+      return null;
+    }
+    if (typeof extraSites === "string") {
+      const trimmed = extraSites.trim();
+      if (!trimmed) return null;
+      if (trimmed === cachedExtraKey && cachedExtraSet) {
+        return cachedExtraSet;
+      }
+      const set = new Set();
+      for (const item of trimmed.split(/[\r\n,;]+/)) {
+        const norm = normalizeRestrictedDomain(item);
+        if (norm) set.add(norm);
+      }
+      cachedExtraKey = trimmed;
+      cachedExtraSet = set;
+      return set;
+    }
     if (Array.isArray(extraSites)) {
-      combined.push(...extraSites);
-    } else if (typeof extraSites === "string" && extraSites.trim()) {
-      combined.push(...extraSites.split(/[\r\n,;]+/));
+      const set = new Set();
+      for (const item of extraSites) {
+        const norm = normalizeRestrictedDomain(item);
+        if (norm) set.add(norm);
+      }
+      return set;
     }
-    const set = new Set();
-    for (const item of combined) {
-      const norm = normalizeRestrictedDomain(item);
-      if (norm) set.add(norm);
+    return null;
+  }
+
+  function parseRestrictedSitesList(extraSites) {
+    const baseSet = getBaseDomainSet();
+    const extraSet = getExtraDomainSet(extraSites);
+    if (!extraSet || extraSet.size === 0) {
+      return Array.from(baseSet);
     }
-    return Array.from(set);
+    const merged = new Set(baseSet);
+    for (const dom of extraSet) {
+      merged.add(dom);
+    }
+    return Array.from(merged);
   }
 
   function isRestrictedImageSite(urlOrDomain, extraSites = []) {
     const host = normalizeRestrictedDomain(urlOrDomain);
     if (!host) return { restricted: false, matchedDomain: "" };
-    const domains = parseRestrictedSitesList(extraSites);
-    for (const dom of domains) {
-      if (host === dom || host.endsWith(`.${dom}`)) {
-        return { restricted: true, matchedDomain: dom };
+    const baseSet = getBaseDomainSet();
+    const extraSet = getExtraDomainSet(extraSites);
+    const parts = host.split(".");
+    for (let i = 0; i < parts.length; i++) {
+      const candidate = parts.slice(i).join(".");
+      if (baseSet.has(candidate) || (extraSet && extraSet.has(candidate))) {
+        return { restricted: true, matchedDomain: candidate };
       }
     }
     return { restricted: false, matchedDomain: "" };
