@@ -24,7 +24,8 @@ const RestrictedSites = (() => {
     "http://www.protection.co.uk",
     "http://www.wholesalenoticeboards.co.uk",
     "https://almatin.com/",
-    "http://www.stebul.co.uk"
+    "http://www.stebul.co.uk",
+    "https://kumpulanjebco.com/"
     // Add more restricted image sites below, e.g.:
     // "https://example.com",
   ];

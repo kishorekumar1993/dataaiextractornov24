@@ -134,3 +134,56 @@ test("Multi-page comma merge preserves commas from About/Subpage when Contact Pa
 
   assert.equal(result.data.companyAddress, "Number11-51, Hsin Chuang Road, Kangshan District, Kaohsiung City");
 });
+
+test("verticut.com/contact-us: extracts two-line address, Canada country, and recovers full company name despite logoAlt typo", async () => {
+  const contactHtml = `<html><head>
+    <title>Contact Baxter Verticut - Metalworking Machinery</title>
+    <meta property="og:site_name" content="Baxter Verticut Inc.">
+    <script type="application/ld+json">{"@type":"Organization","name":"Baxter Verticut Inc."}</script>
+  </head><body>
+    <img alt="A logo of baxter vertex inc." src="/logo.png">
+    <p>27 Kenhar Drive<br>North York, Ontario M9L 1M9</p>
+    <p>(416) 741-7100</p>
+    <p>jbaxter@verticut.com</p>
+    <footer>© 2026, Baxter Verticut Inc. All Rights Reserved.</footer>
+  </body></html>`;
+
+  const heuristicRes = await CrawlerEngine.crawlAndExtractUrl("https://verticut.com/contact-us/", {
+    apiKey: "",
+    fetchFn: async url => makeHtmlResponse(contactHtml, url)
+  });
+  assert.equal(heuristicRes.data.companyName, "Baxter Verticut Incorporated");
+  assert.equal(heuristicRes.data.countryName, "Canada");
+  assert.equal(heuristicRes.data.companyAddress, "27 Kenhar Drive, North York, Ontario");
+  assert.equal(heuristicRes.data.state, "Available");
+  assert.equal(heuristicRes.data.city, "Available");
+
+  const aiTypoRes = await CrawlerEngine.crawlAndExtractUrl("https://verticut.com/contact-us/", {
+    apiKey: "test",
+    fetchFn: async url => makeHtmlResponse(contactHtml, url),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        success: true,
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Baxter Vertex Inc.",
+          countryName: "Canada",
+          companyAddress: "27 Kenhar Drive, North York, Ontario M9L 1M9",
+          state: "Available",
+          city: "Available",
+          emailId: "jbaxter@verticut.com",
+          secondaryEmailId: "",
+          phoneNumber: "4167417100",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.equal(aiTypoRes.data.companyName, "Baxter Verticut Incorporated");
+  assert.equal(aiTypoRes.data.companyAddress, "27 Kenhar Drive, North York, Ontario");
+});

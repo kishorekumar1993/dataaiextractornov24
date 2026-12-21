@@ -4173,6 +4173,16 @@ ${context.crawledText}
         return "";
       };
 
+      const isFullLegalMatchContainingStem = candidate => {
+        const name = String(candidate || "").replace(/\s+/g, " ").trim();
+        if (!name || name.length > 120 || !TERMINAL_LEGAL_SUFFIX_RE.test(name) || /[@]|https?:\/\//i.test(name)) {
+          return "";
+        }
+        if (!new RegExp(`\\b${escapedStem}\\b`, "i").test(name)) return "";
+        if (stopwordRe.test(name.replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), ""))) return "";
+        return name;
+      };
+
       const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,120})/gi;
       let copyrightMatch;
       while ((copyrightMatch = copyrightRe.exec(String(sources.footerText || ""))) !== null) {
@@ -4180,13 +4190,14 @@ ${context.crawledText}
           .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
           .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
           .trim();
-        const valid = validCandidate(line) || findFirstTextMatch(line);
+        const valid = validCandidate(line) || isFullLegalMatchContainingStem(line) || findFirstTextMatch(line);
         if (valid) return valid;
       }
 
       const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
       for (const node of jsonLdList) {
-        const candidate = validCandidate(node?.legalName || node?.name);
+        const rawLd = node?.legalName || node?.name;
+        const candidate = validCandidate(rawLd) || isFullLegalMatchContainingStem(rawLd);
         if (candidate) return candidate;
       }
 
@@ -4443,19 +4454,34 @@ ${context.crawledText}
       }
       if (cAddress === "Not Available" && Array.isArray(pagesList)) {
         const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|no\.?)\b/i;
+        const mainPageEntry = htmlSource ? { url: targetCleanUrl || "", category: /contact/i.test(String(targetCleanUrl || "")) ? "contact" : "home", textSnippet: cleanHtmlToText(htmlSource || "") } : null;
         const contactLikePages = pagesList.filter(p => /contact|about|location|imprint|legal/i.test(String(p?.url || "")) || p?.category === "contact");
-        const candidatePool = [...contactLikePages, ...pagesList];
+        const candidatePool = [
+          ...(mainPageEntry && /contact|about|location|imprint|legal/i.test(mainPageEntry.url) ? [mainPageEntry] : []),
+          ...contactLikePages,
+          ...(mainPageEntry && !/contact|about|location|imprint|legal/i.test(mainPageEntry.url) ? [mainPageEntry] : []),
+          ...pagesList
+        ];
+        const continuationRe = /(?:,|\b(?:[A-Z]\d[A-Z]\s*\d[A-Z]\d|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}|\d{5}(?:-\d{4})?)\b|\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island|Canada|United\s+States|USA|Taiwan|Australia|Singapore|India|England|Scotland|Wales|Ireland)\b)/i;
+        const noiseLineRe = /^(?:tel|telephone|phone|ph|fax|email|e-mail|copyright|©|welcome|http|send\s+us|name\b|address\b|street\s+address|city\b|state\b|zip\b|country\b|message\b)/i;
         for (const p of candidatePool) {
           const lines = String(p?.textSnippet || "").split(/\r?\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
-          const found = lines.find(l =>
-            l.length >= 15 && l.length <= 200 &&
+          const foundIdx = lines.findIndex(l =>
+            l.length >= 12 && l.length <= 200 &&
             /\d/.test(l) &&
             addrLineRe.test(l) &&
-            !/^(?:tel|telephone|phone|ph|fax|email|e-mail|copyright|©|welcome|http)/i.test(l) &&
+            !noiseLineRe.test(l) &&
             !/@/.test(l)
           );
-          if (found) {
-            cAddress = found;
+          if (foundIdx >= 0) {
+            let combined = lines[foundIdx];
+            if (!/,/.test(combined) && foundIdx + 1 < lines.length) {
+              const nextLine = lines[foundIdx + 1];
+              if (nextLine.length >= 5 && nextLine.length <= 120 && !noiseLineRe.test(nextLine) && !/@|\(\d{3}\)/.test(nextLine) && continuationRe.test(nextLine)) {
+                combined = `${combined}, ${nextLine}`;
+              }
+            }
+            cAddress = combined;
             break;
           }
         }
@@ -4477,6 +4503,17 @@ ${context.crawledText}
           const lastTok = addrTokens[addrTokens.length - 1];
           if (ALLOWED_COUNTRIES.has(lastTok)) {
             addrCountry = lastTok.replace(/\b\w/g, ch => ch.toUpperCase());
+          }
+        }
+        if (!addrCountry) {
+          if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(cAddress) ||
+            (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/i.test(cAddress) && /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(cAddress))) {
+            addrCountry = "Canada";
+          } else if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(cAddress) ||
+            /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(cAddress)) {
+            addrCountry = "United States Of America";
+          } else if (/\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cAddress)) {
+            addrCountry = "Australia";
           }
         }
         if (addrCountry) {
@@ -4770,6 +4807,20 @@ ${context.crawledText}
           const ogName = mainMeta?.ogSiteName ? String(mainMeta.ogSiteName).trim() : "";
           const titleStem = mainMeta?.title ? String(mainMeta.title).split(/\s*[-|:•–—]\s*/)[0].trim() : "";
           compNameClean = ldOrgName || (ogName.length >= 3 ? ogName : "") || (titleStem.length >= 3 ? titleStem : compNameClean);
+        }
+        // Guard against logoAlt typos (e.g. "baxter vertex inc." when JSON-LD / og:site_name / footer say "Baxter Verticut Inc.")
+        if (mainMeta?.logoAlt) {
+          const ldName = mainMeta?.jsonLd?.map(n => n && n.name ? String(n.name).trim() : "").find(Boolean) || "";
+          const ogName = mainMeta?.ogSiteName ? String(mainMeta.ogSiteName).trim() : "";
+          const authName = ldName || ogName;
+          if (authName && authName.toLowerCase() !== compNameClean.toLowerCase()) {
+            const logoLow = String(mainMeta.logoAlt).toLowerCase();
+            const compStem = compNameClean.replace(/[\s,]+(?:inc\.?|incorporated|ltd\.?|limited|corp\.?|corporation|llc|llp|plc)\s*$/i, "").trim().toLowerCase();
+            const authInFooter = mainFooter && mainFooter.toLowerCase().includes(authName.toLowerCase().replace(/\.$/, ""));
+            if (compStem.length >= 4 && logoLow.includes(compStem) && authInFooter) {
+              compNameClean = authName;
+            }
+          }
         }
         // Global legal suffix & full-name recovery: if AI returned a short/brand name or partial Co./Company
         // without a terminal legal suffix, recover the complete legal name from JSON-LD, copyright/footer, or crawledText.
