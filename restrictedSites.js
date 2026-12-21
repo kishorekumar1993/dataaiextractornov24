@@ -25,7 +25,19 @@ const RestrictedSites = (() => {
     "http://www.wholesalenoticeboards.co.uk",
     "https://almatin.com/",
     "http://www.stebul.co.uk",
-    "https://kumpulanjebco.com/"
+    "https://kumpulanjebco.com/",
+    "http://www.sashwindows.ie",
+    "https://falconlumber.com/",
+    "http://www.acousticwoods.ca",
+    "http://www.taychian.com",
+    "http://www.bedroomsplus.co.uk",
+    "https://www.centralfloridamowers.com",
+    "http://www.hstcns.com",
+    "http://www.qualitau.com",
+    "http://www.ibsmagnet.com",
+    "http://www.gbssolutions.com",
+    "http://www.densatellite.com"
+
     // Add more restricted image sites below, e.g.:
     // "https://example.com",
   ];

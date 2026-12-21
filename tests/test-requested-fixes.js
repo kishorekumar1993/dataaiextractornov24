@@ -187,3 +187,79 @@ test("verticut.com/contact-us: extracts two-line address, Canada country, and re
   assert.equal(aiTypoRes.data.companyName, "Baxter Verticut Incorporated");
   assert.equal(aiTypoRes.data.companyAddress, "27 Kenhar Drive, North York, Ontario");
 });
+
+test("unionchen.com.tw redirect & external OAuth/login redirect does not escape domain or loop infinitely", async () => {
+  const fetchedUrls = [];
+  const homeHtml = `<html><body>
+    <h1>Union Chen Industrial Co., Ltd.</h1>
+    <p>No. 100, Example Road, Fengyuan District, Taichung City, Taiwan</p>
+    <p>Email: info@unionchen.com.tw</p>
+    <a href="/google_login.php">Google Login</a>
+    <a href="/contact.php">Contact</a>
+  </body></html>`;
+  const googleHtml = `<html><body>
+    <a href="https://accounts.google.com/signin/v2/usernamerecovery">Forgot email?</a>
+    <a href="https://support.google.com/accounts">Help</a>
+  </body></html>`;
+  const contactHtml = `<html><body><p>Contact: info@unionchen.com.tw</p></body></html>`;
+
+  const result = await CrawlerEngine.crawlAndExtractUrl("http://www.unionchen.com.tw", {
+    apiKey: "",
+    fetchFn: async (url) => {
+      fetchedUrls.push(url);
+      if (url.includes("google_login.php")) {
+        return makeHtmlResponse(googleHtml, "https://accounts.google.com/o/oauth2/auth");
+      }
+      if (url.includes("accounts.google.com") || url.includes("support.google.com")) {
+        return makeHtmlResponse(googleHtml, url);
+      }
+      if (url.includes("contact.php")) {
+        return makeHtmlResponse(contactHtml, url);
+      }
+      return makeHtmlResponse(homeHtml, "https://shop.unionchen.com.tw/");
+    }
+  });
+
+  assert.ok(result.data.websiteStatus);
+  assert.ok(
+    !fetchedUrls.some(u => u.includes("accounts.google.com") || u.includes("support.google.com")),
+    `Crawler must not follow external OAuth links, fetched: ${fetchedUrls.join(", ")}`
+  );
+});
+
+test("dudek-bock.com: strips AI-inserted unwanted comma between street and city when website has no comma", async () => {
+  const html = `<html><body>
+    <p>5100 W. Roosevelt Rd. Chicago, IL 60644</p>
+    <p>773-379-4100 | sales@dudek-bock.com</p>
+    <footer>Copyright © 2026 Dudek &amp; Bock Spring Manufacturing Company , LLC All rights reserved.</footer>
+  </body></html>`;
+
+  const result = await CrawlerEngine.crawlAndExtractUrl("http://www.dudek-bock.com", {
+    apiKey: "test",
+    fetchFn: async url => makeHtmlResponse(html, url),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        success: true,
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Dudek & Bock Spring Manufacturing Company, LLC",
+          countryName: "United States Of America",
+          companyAddress: "5100 West Roosevelt Road, Chicago, Illinois",
+          state: "Available",
+          city: "Available",
+          emailId: "sales@dudek-bock.com",
+          secondaryEmailId: "",
+          phoneNumber: "7733794100",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+
+  assert.equal(result.data.companyAddress, "5100 West Roosevelt Road Chicago, Illinois");
+});

@@ -3594,9 +3594,12 @@ ${context.crawledText}
         ...crawledPages.map(p => stripProtoSlash(p.url))
       ]);
       const discoveredLinksMap = new Map();
+      const isAuthOrCartUrl = (u) => /(?:login|signin|sign-in|logout|register|forgot|oauth|facebook_login|google_login|linelogin|cart|checkout|wishlist|favorite)(?:\.|\/|\?|$)/i.test(String(u || ""));
       const addDiscovered = (linksArr) => {
         for (const l of (linksArr || [])) {
           if (!l || !l.url) continue;
+          if (!areSameRegisteredDomain(l.url, cleanUrl)) continue;
+          if (isAuthOrCartUrl(l.url)) continue;
           const normU = stripProtoSlash(l.url);
           if (!alreadyCrawled.has(normU) && !discoveredLinksMap.has(normU) && !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url)) {
             discoveredLinksMap.set(normU, l);
@@ -3641,8 +3644,8 @@ ${context.crawledText}
       }
       const isHighPriEmailUrl = (u) => /sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(String(u || ""));
       const EXTRA_CONCURRENCY = 12;
-      const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : Infinity;
-      const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : Infinity;
+      const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : 24;
+      const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : 12000;
       const extraStartMs = Date.now();
       let extraPagesCrawled = 0;
       while (discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs) {
@@ -3671,11 +3674,12 @@ ${context.crawledText}
         }));
         for (const er of extraResults) {
           if (!er) continue;
+          if (!areSameRegisteredDomain(er.url, cleanUrl)) continue;
           collectPdfs(er.html, er.url);
           const htmlFingerprint = fingerprintHtml(er.html);
           const currentDepth = pathDepth(er.url);
           const previousDepth = expandedHtmlDepths.get(htmlFingerprint);
-          if (previousDepth === undefined || currentDepth <= previousDepth) {
+          if (discoveredLinksMap.size < 150 && (previousDepth === undefined || currentDepth <= previousDepth)) {
             if (previousDepth === undefined) expandedHtmlDepths.set(htmlFingerprint, currentDepth);
             addDiscovered(extractLinks(er.html, er.url));
           }
@@ -5509,6 +5513,49 @@ ${context.crawledText}
             });
             if (tokenCommaChanged) {
               cleanedAddr = updatedSegs.join(", ");
+            }
+          }
+          // Third pass: remove AI-inserted unwanted commas when the website source explicitly writes the
+          // adjacent segments on a single line separated only by whitespace (and never with a comma).
+          if (cleanedAddr && cleanedAddr.includes(",")) {
+            const siteOnlySrc = [
+              ...contactPages.map(p => `${stripMetaForSplit(p.textSnippet)}\n${stripMetaForSplit(p.footerText)}`),
+              ...crawledPages.filter(p => p.category !== "contact").map(p => `${stripMetaForSplit(p.textSnippet)}\n${stripMetaForSplit(p.footerText)}`),
+              ...allContactMaps,
+              stripMetaForSplit(mainFooter),
+              stripMetaForSplit(mainText)
+            ].filter(Boolean).join("\n");
+            const expandedSiteLines = expandStreetForKey(siteOnlySrc).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const segsToVerify = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
+            if (segsToVerify.length >= 2 && expandedSiteLines.length > 0) {
+              let mergedAddr = segsToVerify[0];
+              for (let si = 0; si < segsToVerify.length - 1; si++) {
+                const leftSeg = segsToVerify[si];
+                const rightSeg = segsToVerify[si + 1];
+                const leftWords = leftSeg.split(/\s+/).filter(Boolean);
+                const rightWords = rightSeg.split(/\s+/).filter(Boolean);
+                const lastLeft = leftWords[leftWords.length - 1] || "";
+                const firstRight = rightWords[0] || "";
+                const anchorWord = leftWords.find(w => /\d/.test(w)) || (leftWords.length >= 2 ? leftWords[0] : "");
+                let shouldDropComma = false;
+                if (lastLeft.length >= 2 && firstRight.length >= 2 && !/^Number\d/i.test(lastLeft)) {
+                  const escTok = (t) => expandStreetForKey(t.replace(/[()[\]]/g, "")).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const lastLeftEsc = escTok(lastLeft);
+                  const firstRightEsc = escTok(firstRight);
+                  const anchorEsc = anchorWord ? escTok(anchorWord) : "";
+                  const noCommaLineRe = anchorEsc
+                    ? new RegExp(`\\b${anchorEsc}[^\\r\\n,]{0,80}\\b${lastLeftEsc}\\.?[ \\t]+${firstRightEsc}\\b`, "i")
+                    : new RegExp(`\\b${lastLeftEsc}\\.?[ \\t]+${firstRightEsc}\\b`, "i");
+                  const withCommaRe = new RegExp(`\\b${lastLeftEsc}\\.?\\s*,\\s*${firstRightEsc}\\b`, "i");
+                  const hasNoCommaLine = expandedSiteLines.some(l => noCommaLineRe.test(l));
+                  const hasWithCommaLine = expandedSiteLines.some(l => withCommaRe.test(l));
+                  if (hasNoCommaLine && !hasWithCommaLine) {
+                    shouldDropComma = true;
+                  }
+                }
+                mergedAddr += (shouldDropComma ? " " : ", ") + rightSeg;
+              }
+              cleanedAddr = mergedAddr;
             }
           }
         }
