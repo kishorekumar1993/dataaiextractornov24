@@ -2968,13 +2968,14 @@ ${context.crawledText}
     if (!rawAddr || rawAddr === "Not Available") return rawAddr || "";
     let addr = String(rawAddr).trim();
 
-    // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:"), copyright year+company prefixes, and trailing phone/fax/email/company registration clutter
+    // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:", "Head Office:", "Visit Us:"), copyright year+company prefixes, and trailing phone/fax/email/hours/map clutter
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "");
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+(?:(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?\s*)?[^,]{2,60}?\.\s+(?=\d+\s+[A-Z])/i, "");
-    addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
+    addr = addr.replace(/^(?:(?:our\s+)?(?:factory|plant|works|office|head\s+office|branch\s+office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|head\s+office|corporate\s+office|registered\s+office|visit\s+us|find\s+us)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
-    addr = addr.replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
+    addr = addr.replace(/(?:[,|•]?\s*\b(?:tel|telephone|phone|ph|fax|mob(?:ile)?|whatsapp|email|e-mail|web|website|url|opening\s+hours|business\s+hours|hours|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
+    addr = addr.replace(/(?:\s*[|•]\s*(?:get\s+directions|directions|view\s+map|google\s+map|map)\b.*$)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
     addr = addr.replace(/(?:,\s*|\s*[-–—]\s*|\s+)\[\s*([A-Za-z\s]+)\s*\]\s*$/i, ", $1");
@@ -3278,6 +3279,14 @@ ${context.crawledText}
       };
     }
 
+    const totalCrawlBudgetMs = typeof options.totalCrawlBudgetMs === "number" && options.totalCrawlBudgetMs > 0 ? options.totalCrawlBudgetMs : 45000;
+    const crawlDeadlineMs = Date.now() + totalCrawlBudgetMs;
+    const remainingCrawlMs = () => Math.max(0, crawlDeadlineMs - Date.now());
+    const readWithTimeout = (p, ms = 5000) => Promise.race([
+      p,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Response body read timed out")), Math.max(500, ms)))
+    ]);
+
     // 2. Verified Working website: proceed with extraction using final verified URL
     let cleanUrl = statusResult.finalUrl.split("#")[0].split("?")[0].replace(/\/$/, "");
     const urlObj = new URL(cleanUrl);
@@ -3457,16 +3466,19 @@ ${context.crawledText}
     const SUBPAGE_CONCURRENCY = 8;
 
     for (let i = 0; i < priorityLinks.length; i += SUBPAGE_CONCURRENCY) {
+      if (remainingCrawlMs() < 1200) break;
       const batch = priorityLinks.slice(i, i + SUBPAGE_CONCURRENCY);
       const batchResults = await Promise.all(batch.map(async (link) => {
         try {
-          const resp = await fetchWithTimeout(fetchFn, link.url, subpageTimeoutMs);
+          const effTimeout = Math.min(subpageTimeoutMs, Math.max(1000, remainingCrawlMs()));
+          const resp = await fetchWithTimeout(fetchFn, link.url, effTimeout);
           let subHtml = "";
           if (resp && resp.ok) {
-            subHtml = await resp.text();
+            subHtml = await readWithTimeout(resp.text(), Math.min(5000, Math.max(1000, remainingCrawlMs())));
           } else if ((link.category === "contact" || link.category === "about") &&
             (!resp || (resp.status !== 404 && resp.status !== 410)) &&
-            typeof options.renderTabFallback === "function") {
+            typeof options.renderTabFallback === "function" &&
+            remainingCrawlMs() >= 3000) {
             try {
               subHtml = (await options.renderTabFallback(link.url)) || "";
             } catch (_) { }
@@ -3545,15 +3557,15 @@ ${context.crawledText}
     }
 
     // 4a. If fallback contact probes were used and none succeeded yet, test remaining contact probes in parallel
-    if (contactProbes.length > 0 && !crawledPages.some(p => p.category === "contact")) {
+    if (contactProbes.length > 0 && !crawledPages.some(p => p.category === "contact") && remainingCrawlMs() >= 1500) {
       const triedSet = new Set(priorityLinks.map(l => l.url));
       const remainingProbes = contactProbes.filter(p => !triedSet.has(p.url));
       if (remainingProbes.length > 0) {
         const probeResults = await Promise.all(remainingProbes.map(async (link) => {
           try {
-            const resp = await fetchWithTimeout(fetchFn, link.url, 4500);
+            const resp = await fetchWithTimeout(fetchFn, link.url, Math.min(4500, Math.max(1000, remainingCrawlMs())));
             if (!resp || !resp.ok) return null;
-            const subHtml = await resp.text();
+            const subHtml = await readWithTimeout(resp.text(), Math.min(4500, Math.max(1000, remainingCrawlMs())));
             if (!subHtml) return null;
             const subText = cleanHtmlToText(subHtml);
             if (!subText || subText.length < 40) return null;
@@ -3661,7 +3673,7 @@ ${context.crawledText}
       const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : 12000;
       const extraStartMs = Date.now();
       let extraPagesCrawled = 0;
-      while (discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs) {
+      while (discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs && remainingCrawlMs() >= 1500) {
         const remainingSlots = Number.isFinite(maxExtraPages) ? Math.max(1, maxExtraPages - extraPagesCrawled) : EXTRA_CONCURRENCY;
         const extraCandidates = Array.from(discoveredLinksMap.values())
           .sort((a, b) => (isHighPriEmailUrl(a.url) ? 0 : 1) - (isHighPriEmailUrl(b.url) ? 0 : 1))
@@ -3674,11 +3686,11 @@ ${context.crawledText}
         }
         const extraResults = await Promise.all(extraCandidates.map(async (link) => {
           try {
-            const resp = await fetchWithTimeout(fetchFn, link.url, 2500);
+            const resp = await fetchWithTimeout(fetchFn, link.url, Math.min(2500, Math.max(1000, remainingCrawlMs())));
             if (!resp || !resp.ok) return null;
             const cType = resp.headers && typeof resp.headers.get === "function" ? (resp.headers.get("content-type") || "") : "";
             if (/application\/pdf/i.test(cType)) return null;
-            const subHtml = await resp.text();
+            const subHtml = await readWithTimeout(resp.text(), Math.min(4000, Math.max(1000, remainingCrawlMs())));
             const subText = cleanHtmlToText(subHtml);
             const subContacts = extractContactsAndProducts(subText, subHtml);
             const pageUrl = resp.url || link.url;
@@ -3719,7 +3731,7 @@ ${context.crawledText}
         extractFooterText(mainHtml),
         ...extractMapAddresses(mainHtml, { googleIframeOnly: true })
       ];
-      if (needsLeadingUnitOrNumberCheck(addrCheckSources)) {
+      if (needsLeadingUnitOrNumberCheck(addrCheckSources) && remainingCrawlMs() >= 1500) {
         const crawledUrlSet = new Set([cleanUrl, cleanUrl + "/", ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))]);
         const legalCandidates = mainLinks
           .filter(l => {
@@ -3736,9 +3748,9 @@ ${context.crawledText}
         if (legalCandidates.length > 0) {
           const legalResults = await Promise.all(legalCandidates.map(async (link) => {
             try {
-              const resp = await fetchWithTimeout(fetchFn, link.url, 4500);
+              const resp = await fetchWithTimeout(fetchFn, link.url, Math.min(4500, Math.max(1000, remainingCrawlMs())));
               if (!resp || !resp.ok) return null;
-              const subHtml = await resp.text();
+              const subHtml = await readWithTimeout(resp.text(), Math.min(4500, Math.max(1000, remainingCrawlMs())));
               const subText = cleanHtmlToText(subHtml);
               const addrLines = extractLegalAddressLines(subText);
               if (addrLines.length === 0) return null;
@@ -3795,9 +3807,10 @@ ${context.crawledText}
     let mainMapAddresses = extractMapAddresses(mainHtml, { googleIframeOnly: true });
 
     // Run main-page map embed resolution and linked social profile fetches in parallel with short timeouts
-    const [mainEmbedResult, socialProfilesInfo] = await Promise.all([
-      resolveMapEmbedAddress(mainHtml, fetchFn).catch(() => []),
-      Promise.all(socialUrls.map(async (sUrl) => {
+    const [mainEmbedResult, socialProfilesInfo] = remainingCrawlMs() >= 1500
+      ? await Promise.all([
+        resolveMapEmbedAddress(mainHtml, fetchFn).catch(() => []),
+        Promise.all(socialUrls.map(async (sUrl) => {
         let sTitle = "";
         let sAddressEvidence = "";
         let sFbAddress = "";
@@ -3963,7 +3976,8 @@ ${context.crawledText}
         } catch (_) { }
         return { url: sUrl, title: sTitle, emails: sEmails, addressEvidence: sAddressEvidence, fbAddress: sFbAddress, fbPhone: sFbPhone };
       }))
-    ]);
+    ])
+      : [[], []];
     if (Array.isArray(mainEmbedResult) && mainEmbedResult.length > 0) {
       mainMapAddresses = Array.from(new Set([...mainMapAddresses, ...mainEmbedResult]));
     }
@@ -3979,23 +3993,23 @@ ${context.crawledText}
           return score(a) - score(b);
         })
         .slice(0, Number.isFinite(maxPdfFiles) ? maxPdfFiles : undefined);
-      if (pdfCandidates.length > 0) {
+      if (pdfCandidates.length > 0 && remainingCrawlMs() >= 1500) {
         const MAX_PDF_BYTES = 10 * 1024 * 1024;
         const PDF_CONCURRENCY = 4;
         for (let pi = 0; pi < pdfCandidates.length; pi += PDF_CONCURRENCY) {
-          if ((Date.now() - pdfStartMs) >= pdfCrawlBudgetMs) break;
+          if ((Date.now() - pdfStartMs) >= pdfCrawlBudgetMs || remainingCrawlMs() < 1200) break;
           const pdfBatch = pdfCandidates.slice(pi, pi + PDF_CONCURRENCY);
           const pdfResults = await Promise.all(pdfBatch.map(async (pdfLink) => {
             try {
-              const resp = await fetchWithTimeout(fetchFn, pdfLink.url, Math.min(4500, pdfCrawlBudgetMs));
+              const resp = await fetchWithTimeout(fetchFn, pdfLink.url, Math.min(4500, pdfCrawlBudgetMs, Math.max(1000, remainingCrawlMs())));
               if (!resp || !resp.ok) return null;
               const cLenHeader = resp.headers && typeof resp.headers.get === "function" ? resp.headers.get("content-length") : null;
               if (cLenHeader && parseInt(cLenHeader, 10) > MAX_PDF_BYTES) return null;
               let buf = null;
               if (typeof resp.arrayBuffer === "function") {
-                buf = await resp.arrayBuffer();
+                buf = await readWithTimeout(resp.arrayBuffer(), Math.min(5000, Math.max(1000, remainingCrawlMs())));
               } else if (typeof resp.text === "function") {
-                const txt = await resp.text();
+                const txt = await readWithTimeout(resp.text(), Math.min(5000, Math.max(1000, remainingCrawlMs())));
                 buf = typeof Buffer !== "undefined" ? Buffer.from(txt, "latin1") : new TextEncoder().encode(txt);
               }
               if (!buf || (buf.byteLength && buf.byteLength > MAX_PDF_BYTES)) return null;

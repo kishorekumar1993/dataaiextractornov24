@@ -177,7 +177,8 @@ const RestrictedSites = (() => {
     "http://www.embersballscrewrepair.com",
     "http://www.passaic.com",
     "http://www.streamlinertools.com",
-    "http://www.chaseoffice.ca"
+    "http://www.chaseoffice.ca",
+    "http://www.permanent-magnet.com"
 
 
 

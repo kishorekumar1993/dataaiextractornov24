@@ -246,17 +246,21 @@ const AddressNormalizer = (() => {
     }
 
     // Decode HTML entities
-    addr = addr.replace(/&nbsp;/g, " ")
-               .replace(/&amp;/g, "&")
-               .replace(/&lt;/g, "<")
-               .replace(/&gt;/g, ">")
-               .replace(/&quot;/g, '"')
-               .replace(/&#39;/g, "'")
-               .replace(/&#8217;/g, "'")
-               .replace(/&#8216;/g, "'")
-               .replace(/&#8220;/g, '"')
-               .replace(/&#8221;/g, '"')
-               .replace(/&#8211;/g, "-")
+    addr = addr.replace(/&nbsp;/gi, " ")
+               .replace(/&amp;/gi, "&")
+               .replace(/&lt;/gi, "<")
+               .replace(/&gt;/gi, ">")
+               .replace(/&quot;/gi, '"')
+               .replace(/&apos;|&#39;|&#8217;|&#8216;|&rsquo;|&lsquo;/gi, "'")
+               .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+               .replace(/&#8211;|&ndash;/gi, "-")
+               .replace(/&#8212;|&mdash;/gi, "—")
+               .replace(/&copy;/gi, "©")
+               .replace(/&reg;/gi, "®")
+               .replace(/&trade;/gi, "™")
+               .replace(/&bull;/gi, "•")
+               .replace(/&middot;/gi, "·")
+               .replace(/&hellip;/gi, "...")
                .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
                .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
 

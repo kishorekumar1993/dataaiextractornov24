@@ -361,8 +361,8 @@ test("trmi.com: preserves Highway 209 in US address and rejects phone-concatenat
   assert.strictEqual(res.data.secondaryEmailId, "");
 });
 
-test("globaltransformers.com: rejects 7oroof theme demo address/email and recovers UAE PO Box/Plot address", async () => {
-  const html = `<html><body><p>Global Transformers &amp; Switchgear FZE (GTS) is a UAE based transformer manufacturer.</p><p>PO Box 17963, Plot No. MO-07106, Jebel Ali, Free Zone, Dubai, U.A.E</p><p>Email: info@globaltransformers.com | promina@7oroof.com</p><p>2307 Beverley Road Brooklyn, NY</p></body></html>`;
+test("globaltransformers: rejects 7oroof theme demo address/email and recovers UAE PO Box/Plot address", async () => {
+  const html = `<html><body><p>Global Transformers &amp; Switchgear FZE (GTS) is a UAE based transformer manufacturer.</p><p>PO Box 17963, Plot No. MO-07106, Jebel Ali, Free Zone, Dubai, U.A.E</p><p>Email: info@gts-uae.com | promina@7oroof.com</p><p>2307 Beverley Road Brooklyn, NY</p></body></html>`;
   const mockGemini = makeMockGemini({
     websiteStatus: "Working",
     notWorkingReason: "",
@@ -373,14 +373,14 @@ test("globaltransformers.com: rejects 7oroof theme demo address/email and recove
     companyAddress: "2307 Beverley Road Brooklyn, NY",
     state: "Not Available",
     city: "Available",
-    emailId: "info@globaltransformers.com",
+    emailId: "info@gts-uae.com",
     secondaryEmailId: "promina@7oroof.com",
     phoneNumber: "48833951",
     numberOfProducts: "3",
     productImages: "3",
     numberOfProductDescriptions: "3"
   });
-  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.globaltransformers.com/", {
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.gts-uae.com/", {
     apiKey: "test",
     geminiClient: mockGemini,
     fetchFn: async (u) => makeHtmlResponse(html, u)

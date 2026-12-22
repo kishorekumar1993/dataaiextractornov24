@@ -232,7 +232,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     };
     msgTimeout = setTimeout(() => {
       safeRespond({ success: false, error: "Crawl timed out in background worker. Please try again." });
-    }, 55000);
+    }, 26000);
     handlePortalCrawl(request).then(safeRespond).catch((err) => {
       safeRespond({ success: false, error: err && err.message ? err.message : "Crawl failed" });
     });
@@ -472,6 +472,7 @@ async function handlePortalCrawl(request) {
           extraCrawlBudgetMs: 8000,
           maxPdfFiles: 6,
           pdfCrawlBudgetMs: 8000,
+          totalCrawlBudgetMs: 20000,
           renderTabFallback,
           fetchFn: browserFetch
         });
