@@ -130,8 +130,13 @@ const AddressNormalizer = (() => {
       return token.toUpperCase();
     }
 
-    // If token is an uncertain/reserved acronym, preserve standard casing
-    if (UNCERTAIN_PRESERVE.has(token.toLowerCase())) {
+    // If token is an uncertain/reserved acronym (including dotted forms like M.I.D.C.), preserve standard casing
+    const tokenNoDots = token.replace(/\./g, "");
+    if (UNCERTAIN_PRESERVE.has(token.toLowerCase()) || UNCERTAIN_PRESERVE.has(tokenNoDots.toLowerCase())) {
+      return token.toUpperCase();
+    }
+    // Preserve uppercase dotted acronyms (e.g. "S.E.Z.", "A.P.M.C.")
+    if (/^[A-Z](?:\.[A-Z])+\.?$/.test(token)) {
       return token.toUpperCase();
     }
 
@@ -274,7 +279,8 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/(\d+)號/g, "$1");
 
     // 2. Expand No. / No preserving exact spacing before digits (e.g. "No.1" -> "Number1", "No. 1" -> "Number 1", "No.472" -> "Number472")
-    addr = addr.replace(/\b(?:no\.|no)(\s*)(\d+)/gi, (_, sp, d) => `Number${sp}${d}`);
+    addr = addr.replace(/\b(?:no\.|no)\s*(\d+)/gi, "Number $1");
+    addr = addr.replace(/\bNumber(\d+)\b/gi, "Number $1");
     addr = addr.replace(/\bno\.(?=\s|$)/gi, "Number");
 
     // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3...")
@@ -283,6 +289,11 @@ const AddressNormalizer = (() => {
     // 4. Remove trailing company registration names and CJK characters
     // (CJK characters are removed by design; the portal accepts English-only addresses)
     addr = addr.replace(/\/[a-zA-Z0-9\s.,&\-]+(?:Co\.|Ltd\.|Inc\.|Corp\.|Limited|Company)[^,]*$/i, "").trim();
+
+    // Expand G.I.D.C. / GIDC in Indian addresses (after leading company-name stripping so "Corporation," is not stripped)
+    if (/^india$/i.test(String(options.countryName || "").trim()) || /\b(?:india|republic of india|bharat|gujarat|ahmedabad|surat|vadodara|rajkot|ankleshwar|vapi|bharuch|bhavnagar|jamnagar|gandhinagar)\b/i.test(addr)) {
+      addr = addr.replace(/\bG\.?\s*I\.?\s*D\.?\s*C\.?(?=\s*(?:,|$|\b(?:Phase|Estate|Industrial|Area|Zone|Sector|Plot|Road|Rd)\b))/gi, "Gujarat Industrial Development Corporation");
+    }
     addr = addr.replace(/[\u4e00-\u9fa5]+/g, " ").replace(/\s+/g, " ").trim();
 
     // 5. Remove UK postcodes (e.g. NR6 6NN, SW1A 1AA, MK45 4RP)
@@ -299,8 +310,16 @@ const AddressNormalizer = (() => {
     // Expand dotted Australian N.S.W. -> New South Wales and strip 4-digit postcode immediately following Australian state
     addr = addr.replace(/\bn\.\s*s\.\s*w\.?/gi, "New South Wales");
     addr = addr.replace(/\b(New South Wales|Victoria|Queensland|Western Australia|South Australia|Tasmania|Australian Capital Territory|Northern Territory|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\s+\d{4}\b/gi, "$1");
+    // Strip bracketed trailing country (e.g. "– [India]" -> ", India") before country/postal removal
+    addr = addr.replace(/(?:,\s*|\s*[-–—]\s*|\s+)\[\s*([A-Za-z\s]+)\s*\]\s*$/i, ", $1");
     // Postal code at end of string or preceding a country name (protecting units/boxes/suites/numbers/roads/blocks)
-    const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|highway|hwy|route|rte|km|kilometer|mile)$/i;
+    const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|pt|ptd|hsd|hsm|highway|hwy|route|rte|km|kilometer|mile)$/i;
+    if (/^india$/i.test(String(options.countryName || "").trim()) || /\b(?:india|republic of india|bharat)\b/i.test(addr)) {
+      addr = addr.replace(/([A-Za-z.]+)(?:\s*[-–—]\s*|\s+)\b(\d{3}\s\d{3}|\d{6})\b(?=\s*(?:,|$|[A-Za-z]))/g, (full, word) => {
+        if (word && protectedNumPrefix.test(word)) return full;
+        return word;
+      });
+    }
     addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{5,6})(?:-\d{4})?\b(?=\s*(?:,|$|\b(?:india|usa|united states|taiwan|malaysia|singapore|china|australia|canada)\b))/gi, (full, word) => {
       if (word && protectedNumPrefix.test(word)) return full;
       return word || "";
@@ -318,7 +337,7 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/(?:,\s*|\s+)\bTaiwan\s*,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i, "");
     addr = addr.replace(/(?:,\s*|\s+)\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i, "");
     addr = addr.replace(/\b(Western|South)\s+Australia\b/gi, "$1 \u0000Australia\u0000");
-    addr = addr.replace(/(?:,\s*|\s+)\b(?:Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macedonia|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent|Samoa|San Marino|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|UAE|United Kingdom|UK|U\.K\.|United States|United States of America|USA|U\.S\.A\.|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe)\s*$/i, "");
+    addr = addr.replace(/(?:,\s*|\s+)\b(?:Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cambodia|Cameroon|Canada|Cape Verde|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czech Republic|Denmark|Djibouti|Dominica|Dominican Republic|East Timor|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macedonia|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|Norway|Oman|Pakistan|Palau|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent|Samoa|San Marino|Saudi Arabia|K\.?S\.?A|Senegal|Serbia|Seychelles|Sierra Leone|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Swaziland|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|U\.?\s*A\.?\s*E|United Kingdom|U\.?\s*K|United States|United States of America|U\.?\s*S\.?\s*A|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe)\b[.\s]*$/i, "");
     addr = addr.replace(/\u0000Australia\u0000/g, "Australia");
     if (hadTaiwanCountry) {
       addr = addr.replace(/([A-Za-z.]+)?(?:,\s*|\s+)\b(\d{3,5})\s*$/, (full, word) => {
@@ -431,6 +450,7 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/\b(?:h\.?no\.?|h\s+no\.?)\s*([a-zA-Z0-9\/-]+)\b/gi, "House Number $1");
 
     // 5. Contextual floor expansion on raw string before tokenization (e.g. "7/F." -> "7/Floor", "10F.-4" -> "10Floor - 4", "3F" -> "3Floor", "2nd Fl.", "1st F")
+    addr = addr.replace(/\b(\d+(?:st|nd|rd|th)?\s*(?:fl\.?|f|floor))\s*\/\s*(?:fl\.?|f|floor)\b\.?/gi, "$1");
     addr = addr.replace(/\b(\d+)\/(?:fl\.?|f)\b\.?/gi, "$1/Floor");
     addr = addr.replace(/\b(\d+)(?:st|nd|rd|th)?\s*(?:fl\.?|f)\.?\s*[-–—]\s*(\d+[A-Za-z]?)\b/gi, "$1Floor - $2");
     addr = addr.replace(/\b(\d+)(?:st|nd|rd|th)?\s*(?:fl\.|fl|f)\b\.?/gi, (match, num) => {
@@ -592,10 +612,11 @@ const AddressNormalizer = (() => {
       result = result.replace(/^Number\s+(\d+\s*[-–—]\s*\d+(?:st|nd|rd|th)?)/i, (m, g1) => g1);
     }
 
-    // Expand common Canadian province & Malaysian road abbreviations (without inserting any commas)
+    // Expand common Canadian province & Malaysian road/plot abbreviations (without inserting any commas)
     result = result.replace(/\bBC\b/gi, "British Columbia")
                    .replace(/\bPJU\b/gi, "Petaling Jaya Utara")
                    .replace(/\bPJS\b/gi, "Petaling Jaya Selatan")
+                   .replace(/\bPT\.?(?=\s+\d)/gi, "Plot")
                    .replace(/\bDistrict Of Columbia\b/g, "District of Columbia");
 
     return result;

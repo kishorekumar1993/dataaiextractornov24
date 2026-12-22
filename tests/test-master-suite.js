@@ -26,7 +26,7 @@ test("Normalizers: AddressNormalizer handles international addresses, state code
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("No.16, LN15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
-    "Number16, Lane15, Heli Street Taiping District, Taichung City"
+    "Number 16, Lane15, Heli Street Taiping District, Taichung City"
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("No. 16, LN 15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
@@ -34,7 +34,7 @@ test("Normalizers: AddressNormalizer handles international addresses, state code
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("No.107-1, Sec. 1, ChangXing Rd., LuZhu Township, Taoyuan County 33860, Taiwan, R.O.C", { countryName: "Taiwan" }),
-    "Number107-1, Section 1, Changxing Road, Luzhu Township, Taoyuan County"
+    "Number 107-1, Section 1, Changxing Road, Luzhu Township, Taoyuan County"
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("19654 Eighth St E, P.O. Box 1608, Sonoma, CA 95476", { countryName: "United States Of America" }),

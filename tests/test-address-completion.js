@@ -303,3 +303,125 @@ test("crawlAndExtractUrl recovers Indian state (Uttar Pradesh) after pincode for
   assert.strictEqual(res.data.companyAddress, "K-451/4, Site-5, Kasna Industrial Area, Greater Noida, Gautam Budh Nagar, Uttar Pradesh");
   assert.strictEqual(res.data.state, "Available");
 });
+
+test("g-chen-tw.com: normalizes Number12 -> Number 12 and marks Hukou Township, Hsinchu County as State Available and City Available", async () => {
+  const html = `<html><body><p>We manufacture industrial parts.</p><p>No.12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County, Taiwan</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "G-Chen Enterprise Co., Ltd.",
+    countryName: "Taiwan",
+    companyAddress: "Number12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County",
+    state: "Available",
+    city: "Not Available",
+    emailId: "kittylai0708@hotmail.com",
+    secondaryEmailId: "",
+    phoneNumber: "35908178",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.g-chen-tw.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County");
+  assert.strictEqual(res.data.state, "Available");
+  assert.strictEqual(res.data.city, "Available");
+});
+
+test("trmi.com: preserves Highway 209 in US address and rejects phone-concatenated secondary email", async () => {
+  const html = `<html><body><p>We manufacture equipment.</p><p>5120 US Highway 209, Accord, NY 12404</p><p>845.626.8655 inquiry@trmi.com</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "The Revenue Markets, Inc.",
+    countryName: "United States Of America",
+    companyAddress: "5120 US Highway 209, Accord, NY 12404",
+    state: "Available",
+    city: "Not Available",
+    emailId: "inquiry@trmi.com",
+    secondaryEmailId: "12404845.626.8655inquiry@trmi.com",
+    phoneNumber: "8456268655",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.trmi.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "5120 US Highway 209, Accord, New York");
+  assert.strictEqual(res.data.secondaryEmailId, "");
+});
+
+test("globaltransformers.com: rejects 7oroof theme demo address/email and recovers UAE PO Box/Plot address", async () => {
+  const html = `<html><body><p>Global Transformers &amp; Switchgear FZE (GTS) is a UAE based transformer manufacturer.</p><p>PO Box 17963, Plot No. MO-07106, Jebel Ali, Free Zone, Dubai, U.A.E</p><p>Email: info@globaltransformers.com | promina@7oroof.com</p><p>2307 Beverley Road Brooklyn, NY</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Global Transformers & Switchgear FZE",
+    countryName: "United Arab Emirates",
+    companyAddress: "2307 Beverley Road Brooklyn, NY",
+    state: "Not Available",
+    city: "Available",
+    emailId: "info@globaltransformers.com",
+    secondaryEmailId: "promina@7oroof.com",
+    phoneNumber: "48833951",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.globaltransformers.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Post Office Box 17963, Plot Number MO-07106, Jebel Ali, Free Zone, Dubai");
+  assert.strictEqual(res.data.secondaryEmailId, "");
+});
+
+test("yli-ind.com.my: preserves PT lot number ranges (PT 14503 to 14505 & PT 14486 to PT 14488) while stripping 31550 postal code", async () => {
+  const html = `<html><body><p>We manufacture ductile iron pipes and fittings.</p><p>PT 14503 to 14505 &amp; PT 14486 to PT 14488, Persiaran Batu Gajah Perdana 6, Taman Batu Gajah Perdana, 31550 Pusing, Perak, Malaysia</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "YLI Industry Sdn. Bhd.",
+    countryName: "Malaysia",
+    companyAddress: "PT 14503 to 14505 & PT 14486 to PT 14488, Persiaran Batu Gajah Perdana 6, Taman Batu Gajah Perdana, 31550 Pusing, Perak, Malaysia",
+    state: "Available",
+    city: "Not Available",
+    emailId: "info@yli-ind.com.my",
+    secondaryEmailId: "",
+    phoneNumber: "53665227",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.yli-ind.com.my/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Plot 14503 To 14505 & Plot 14486 To Plot 14488, Persiaran Batu Gajah Perdana 6, Taman Batu Gajah Perdana, Pusing, Perak");
+});
+
+test("chin-hung.com.tw: recovers full company name from body and keeps Number 383-1 spaced", async () => {
+  const html = `<html><head><title></title></head><body><p>CHIN HUNG FOUNDRY EQUIPMENT &amp; MACHINERY FACTORY</p><p>We manufacture melting furnaces.</p><p>Address: No.383-1 Tong-Ying Road, District East, Taichung 40153, Taiwan R.O.C. Tel: 886-4-22115276</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.chin-hung.com.tw/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyName, "Chin Hung Foundry Equipment & Machinery Factory");
+  assert.strictEqual(res.data.companyAddress, "Number 383-1 Tong-Ying Road, District East, Taichung");
+});

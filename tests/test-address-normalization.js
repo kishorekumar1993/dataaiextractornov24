@@ -369,6 +369,51 @@ test("Collapse repeated whitespace and clean malformed comma spacing", () => {
   assert.strictEqual(normalized, "100 Main Street, Suite 200, Austin");
 });
 
+test("Strip trailing country abbreviations including UAE, UAE., U.A.E., and K.S.A.", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("P.O. Box 35278, Dubai, UAE", { countryName: "United Arab Emirates" }),
+    "Post Office Box 35278, Dubai"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("P.O. Box 35278, Dubai, UAE.", { countryName: "United Arab Emirates" }),
+    "Post Office Box 35278, Dubai"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("P.O. Box 35278, Dubai, U.A.E.", { countryName: "United Arab Emirates" }),
+    "Post Office Box 35278, Dubai"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("P.O. Box 1234, Riyadh, K.S.A.", { countryName: "Saudi Arabia" }),
+    "Post Office Box 1234, Riyadh"
+  );
+});
+
+test("Collapse duplicate Floor/F markers and insert space in Number<digits>", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("7Floor/Floor - 1, Number351, Yanping Road, Jiali District, Tainan City", { countryName: "Taiwan" }),
+    "7Floor - 1, Number 351, Yanping Road, Jiali District, Tainan City"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("7F/F - 1, No.351, Yanping Rd., Jiali Dist., Tainan City 722, Taiwan (R.O.C.)", { countryName: "Taiwan" }),
+    "7Floor - 1, Number 351, Yanping Road, Jiali District, Tainan City"
+  );
+});
+
+test("Expand G.I.D.C. / GIDC in Indian addresses and preserve dotted acronyms", () => {
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Plot No. 1716, G.I.D.C., Phase III, Vatva, Ahmedabad, Gujarat", { countryName: "India" }),
+    "Plot Number 1716, Gujarat Industrial Development Corporation, Phase III, Vatva, Ahmedabad, Gujarat"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Plot 45, M.I.D.C. Rd, Pune, MH 411019, India", { countryName: "India" }),
+    "Plot 45, M.I.D.C. Road, Pune, Maharashtra"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Plot No. 1716, G.I.D.C., Phase III, Vatva, Ahmedabad – 382 445 Gujarat – [India]", { countryName: "India" }),
+    "Plot Number 1716, Gujarat Industrial Development Corporation, Phase III, Vatva, Ahmedabad Gujarat"
+  );
+});
+
 console.log("==========================================================");
 console.log(`  ADDRESS NORMALIZATION RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
 console.log("==========================================================");

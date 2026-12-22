@@ -132,7 +132,7 @@ test("Multi-page comma merge preserves commas from About/Subpage when Contact Pa
     }
   });
 
-  assert.equal(result.data.companyAddress, "Number11-51, Hsin Chuang Road, Kangshan District, Kaohsiung City");
+  assert.equal(result.data.companyAddress, "Number 11-51, Hsin Chuang Road, Kangshan District, Kaohsiung City");
 });
 
 test("verticut.com/contact-us: extracts two-line address, Canada country, and recovers full company name despite logoAlt typo", async () => {

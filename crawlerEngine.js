@@ -2228,10 +2228,13 @@ const CrawlerEngine = (() => {
     if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(lower)) return false;
     if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?|non|nospam|invalid|remove|spam|fake|null|undefined|html?|php|aspx?|cfm|jsp|xml|json)$/i.test(lower)) return false;
     const [localPart = "", domain = ""] = lower.split("@");
+    if (/^\d{5,}\.\d{3,}\.\d{3,}/i.test(localPart) || /^\d{3}[.-]\d{3}[.-]\d{4}[a-z]/i.test(localPart)) {
+      return false;
+    }
     if (/^(?:primary_email|secondary_email|contact_privacy|your|you|name|yourname|your_name|user|username|youremail|your\.email|myemail|someone|sample|demo|placeholder|fake|dummy|test|testing|abc|xyz|john\.?doe|jane\.?doe|noreply|no-reply|donotreply|do-not-reply|mailer-daemon)$/i.test(localPart)) {
       return false;
     }
-    if (["example.com", "example.org", "example.net", "domain.com", "domain.org", "yourdomain.com", "yourdomain.org", "yoursite.com", "mysite.com", "website.com", "company.com", "yourcompany.com", "your-company.com", "yourbusiness.com", "mybusiness.com", "examplecompany.com", "companyname.com", "email.com", "mail.com", "test.com", "test.org", "sample.com", "doe.com", "sentry.io", "wixpress.com", "wix.com", "w3.org", "schema.org", "facebook.com", "fbcdn.net", "godaddy.com", "squarespace.com", "shopify.com"].some(d => domain === d || domain.endsWith("." + d))) {
+    if (["example.com", "example.org", "example.net", "domain.com", "domain.org", "yourdomain.com", "yourdomain.org", "yoursite.com", "mysite.com", "website.com", "company.com", "yourcompany.com", "your-company.com", "yourbusiness.com", "mybusiness.com", "examplecompany.com", "companyname.com", "email.com", "mail.com", "test.com", "test.org", "sample.com", "doe.com", "sentry.io", "wixpress.com", "wix.com", "w3.org", "schema.org", "facebook.com", "fbcdn.net", "godaddy.com", "squarespace.com", "shopify.com", "7oroof.com", "themeforest.net", "envato.com", "colorlib.com", "elementor.com"].some(d => domain === d || domain.endsWith("." + d))) {
       return false;
     }
     return true;
@@ -2966,7 +2969,7 @@ ${context.crawledText}
     let addr = String(rawAddr).trim();
 
     // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:"), copyright year+company prefixes, and trailing phone/fax/email/company registration clutter
-    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "");
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "");
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+(?:(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?\s*)?[^,]{2,60}?\.\s+(?=\d+\s+[A-Z])/i, "");
     addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
@@ -2974,12 +2977,15 @@ ${context.crawledText}
     addr = addr.replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
+    addr = addr.replace(/(?:,\s*|\s*[-–—]\s*|\s+)\[\s*([A-Za-z\s]+)\s*\]\s*$/i, ", $1");
     addr = addr.replace(/[\s,.]+$/, "");
     const countryPatterns = [
       /,?\s*\bTaiwan\s*,\s*(?:KHQ|TXQ|KHH|TPE|TAO|TNN|CYQ|CYI|HSQ|HSZ|HUA|ILA|KEE|MIA|NAN|NWT|PEN|PIF|TTT|YUN)\b\s*$/i,
       /,?\s*\bTaiwan\s*,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
       /,?\s*\(?\s*R\.?O\.?C\.?\s*\)?\s*$/i,
       /,?\s*\bP\.?R\.?C\.?\s*$/i,
+      /,?\s*\bU\.?\s*A\.?\s*E\.?\s*$/i,
+      /,?\s*\bK\.?\s*S\.?\s*A\.?\s*$/i,
       /,?\s*\bU\.?S\.?A\.?\s*$/i,
       /,?\s*\bUnited\s+States(?:\s+Of\s+America)?\s*$/i,
       /,?\s*\b(?:United\s+Kingdom|Great\s+Britain|U\.?K\.?|England|Scotland|(?<!\bNew\s+)(?:(?:South|North|Mid|West)\s+)?(?<!\bNew\s+South\s+)Wales|Northern\s+Ireland)\s*$/i
@@ -3095,12 +3101,12 @@ ${context.crawledText}
       );
     }
 
-    // 3. Strip postal/ZIP/Indian pincodes while protecting P.O. Box, Lane, Alley, Section, Suite, Unit, Floor, Number
-    const protectedPrefixRe = /\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box|post\s+bag|box|number|no\.?|lane|alley|sec(?:tion)?|sector|phase|suite|ste\.?|unit|apt\.?|room|rm\.?|block|blk\.?|floor|fl\.?|plot|lot|h\.?\s*no\.?)\s*$/i;
+    // 3. Strip postal/ZIP/Indian pincodes while protecting P.O. Box, Lane, Alley, Section, Suite, Unit, Floor, Number, Highway, Route, PT/Lot, etc.
+    const protectedPrefixRe = /\b(?:post\s+office\s+box|p\.?\s*o\.?\s*box|post\s+bag|box|number|no\.?|lane|alley|sec(?:tion)?|sector|phase|stage|suite|ste\.?|unit|apt\.?|room|rm\.?|block|blk\.?|building|bldg\.?|floor|fl\.?|plot|lot|pt\.?|p\.?\s*t\.?|ptd|hsd|hsm|h\.?\s*no\.?|highway|hwy\.?|route|rte\.?|road|rd\.?|street|st\.?|avenue|ave\.?|parkway|pkwy\.?|state|county|us|sr|cr|fm|rm)\s*$/i;
     // Strip explicit Pin / Pincode / ZIP labels + digits (e.g. "Pin: 400001", "Pincode - 411 019")
     addr = addr.replace(/,?\s*\b(?:pin\s*code|pincode|pin|zip\s*code|postal\s*code)\b\s*[:\-]?\s*\d{3}\s?\d{3}(?=\s*(?:,|$))/gi, "");
-    // Strip Indian 6-digit pincode (400001 or 400 001) with optional hyphen before it, at end or before comma
-    addr = addr.replace(/([A-Za-z]{2,})\s*[-–]?\s*(\d{3}\s\d{3}|\d{6})(?=\s*(?:,|$))/g, (full, word) => {
+    // Strip Indian 6-digit pincode (400001 or 400 001) with optional hyphen/en-dash before it, at end, before comma, or before state/country
+    addr = addr.replace(/([A-Za-z]{2,})(?:\s*[-–—]\s*|\s+)(\d{3}\s\d{3}|\d{6})(?=\s*(?:,|$|[A-Za-z]))/g, (full, word) => {
       if (protectedPrefixRe.test(word)) return full;
       return word;
     });
@@ -3114,7 +3120,8 @@ ${context.crawledText}
       return word;
     });
     // Strip 5-6 digit postal code appearing after a comma or space before a city/locality (e.g. ", 47810 Kota Damansara" or "Nei Hu 11491 Taipei")
-    addr = addr.replace(/(,\s*|\s+)(\d{5,6})(?=\s+[A-Za-z])/g, (full, sep, digits, offset) => {
+    // Never strip numbers in ranges like "14503 to 14505"
+    addr = addr.replace(/(,\s*|\s+)(\d{5,6})(?=\s+(?!to\b|and\b|or\b|of\b)[A-Za-z])/gi, (full, sep, digits, offset) => {
       if (offset === 0) return full; // never strip a 5-digit street number at the very start
       const before = addr.slice(0, offset);
       if (protectedPrefixRe.test(before)) return full;
@@ -4385,6 +4392,19 @@ ${context.crawledText}
           }
         }
       }
+      if (!compName && htmlSource) {
+        const domainStem = hostname.replace(/^www\./i, "").split(".")[0] || "";
+        const stemTokens = domainStem.split(/[-_]+/).filter(t => t.length >= 2);
+        if (stemTokens.length > 0) {
+          const stemPattern = stemTokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s-]+");
+          const headText = cleanHtmlToText(htmlSource, false).slice(0, 1500);
+          const bodyCorpRe = new RegExp(`\\b(${stemPattern}(?:[\\s,]+(?:&|and|of|[A-Za-z][A-Za-z0-9&'.-]{1,24})){0,6}[\\s,]+(?:Co\\.?\\s*,?\\s*Ltd\\.?|Ltd\\.?|Limited|Inc\\.?|Incorporated|Corp\\.?|Corporation|LLC|LLP|PLC|GmbH|Sdn\\.?\\s*Bhd\\.?|Factory|Works|Enterprise|Enterprises|Industries|Industry|Manufacturing|Group|Company))\\b`, "i");
+          const bodyCorpMatch = headText.match(bodyCorpRe);
+          if (bodyCorpMatch && bodyCorpMatch[1] && bodyCorpMatch[1].length <= 90 && !isHeadingNoise(bodyCorpMatch[1])) {
+            compName = bodyCorpMatch[1].replace(/\s+/g, " ").trim();
+          }
+        }
+      }
       if (!compName) {
         const domainParts = hostname.replace(/^www\./i, "").split(".");
         const mainPart = domainParts[0] || "Company";
@@ -4408,11 +4428,12 @@ ${context.crawledText}
       // Country from TLD or detected phone
       let cName = detectCountryFromHostname(hostname) || "Not Available";
 
+      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(String(s || ""));
       // Address
       let cAddress = "Not Available";
       if (ctx && ctx.crawledText) {
         const hqExtracted = extractExplicitHqAddress(ctx.crawledText);
-        if (hqExtracted && hqExtracted.address) {
+        if (hqExtracted && hqExtracted.address && !isAddressProseNoise(hqExtracted.address)) {
           cAddress = hqExtracted.address;
           if (hqExtracted.phone && (!cPhone || cPhone === "Not Available")) {
             cPhone = hqExtracted.phone;
@@ -4424,35 +4445,47 @@ ${context.crawledText}
         if (explicitAddrMatch && explicitAddrMatch[1]) {
           const cand = explicitAddrMatch[1].trim();
           const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
-          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isContactCtaNoise) {
+          const isProseNoise = !/\d/.test(cand) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in)\b/i.test(cand);
+          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isContactCtaNoise && !isProseNoise) {
             cAddress = cand;
           }
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
         const mapMatch = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/i);
-        if (mapMatch && mapMatch[1] && mapMatch[1].trim().length > 5) {
+        if (mapMatch && mapMatch[1] && mapMatch[1].trim().length > 5 && !isAddressProseNoise(mapMatch[1])) {
           cAddress = mapMatch[1].trim();
         }
       }
       if (cAddress === "Not Available" && Array.isArray(pagesList)) {
         for (const p of pagesList) {
           if (p.mapAddresses && p.mapAddresses.length > 0) {
-            cAddress = p.mapAddresses[0];
-            break;
+            const validMapAddr = p.mapAddresses.find(a => a && a.trim().length > 5 && !isAddressProseNoise(a));
+            if (validMapAddr) {
+              cAddress = validMapAddr.trim();
+              break;
+            }
           }
         }
       }
       if (cAddress === "Not Available" && mainMeta && Array.isArray(mainMeta.jsonLd)) {
-        const ldWithAddr = mainMeta.jsonLd.find(n => n && n.address && n.address.trim().length > 5);
+        const ldWithAddr = mainMeta.jsonLd.find(n => n && n.address && n.address.trim().length > 5 && !isAddressProseNoise(n.address));
         if (ldWithAddr) cAddress = ldWithAddr.address.trim();
       }
       if (cAddress === "Not Available") {
         const addrTagMatch = (htmlSource || "").match(/<address\b[^>]*>([\s\S]*?)<\/address>/i);
         if (addrTagMatch && addrTagMatch[1]) {
-          const cleaned = cleanHtmlToText(addrTagMatch[1], false);
+          let cleaned = cleanHtmlToText(addrTagMatch[1], false)
+            .replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "")
+            .replace(/[\r\n]+/g, ", ")
+            .replace(/\s*\|\s*/g, ", ")
+            .replace(/,\s*,+/g, ", ")
+            .replace(/(?:,\s*)?(?:tel|telephone|phone|ph|fax|email|e-mail|login|register)\b.*$/i, "")
+            .replace(/(?:,\s*)?(?:\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b).*$/i, "")
+            .replace(/[,\s]+$/, "")
+            .trim();
           const isContactCtaNoise = /@/.test(cleaned) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cleaned);
-          if (cleaned && cleaned.length > 5 && !isContactCtaNoise) cAddress = cleaned;
+          if (cleaned && cleaned.length > 5 && !isContactCtaNoise && !isAddressProseNoise(cleaned)) cAddress = cleaned;
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
@@ -4465,7 +4498,7 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && Array.isArray(pagesList)) {
-        const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|no\.?)\b/i;
+        const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|plot|no\.?)\b/i;
         const mainPageEntry = htmlSource ? { url: targetCleanUrl || "", category: /contact/i.test(String(targetCleanUrl || "")) ? "contact" : "home", textSnippet: cleanHtmlToText(htmlSource || "") } : null;
         const contactLikePages = pagesList.filter(p => /contact|about|location|imprint|legal/i.test(String(p?.url || "")) || p?.category === "contact");
         const candidatePool = [
@@ -4541,7 +4574,9 @@ ${context.crawledText}
           }
         }
         if (!addrCountry) {
-          if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(cAddress) ||
+          if (/\b(?:U\.?\s*A\.?\s*E\.?|Dubai|Abu\s+Dhabi|Sharjah|Ajman|Jebel\s+Ali|Ras\s+Al\s+Khaimah|Fujairah)\b/i.test(cAddress)) {
+            addrCountry = "United Arab Emirates";
+          } else if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(cAddress) ||
             (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/i.test(cAddress) && /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(cAddress))) {
             addrCountry = "Canada";
           } else if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(cAddress) ||
@@ -4776,6 +4811,28 @@ ${context.crawledText}
       // Guard: if countryName is missing OR was misclassified as United Kingdom on a non-UK domain
       // while the physical HQ address clearly contains a US State (full name or 2-letter code + 5-digit ZIP),
       // Canada province, Australia state, Singapore, Taiwan, or Ireland, correct countryName deterministically.
+      // Guard against known WordPress/theme demo placeholder addresses (e.g. Promina/7oroof "2307 Beverley Road Brooklyn, NY")
+      const isThemeDemoAddr = (s) => /\b2307\s+Beverley\s+R(?:oa)?d\b.*\bBrooklyn\b/i.test(String(s || ""));
+      if (aiResult.data.companyAddress && isThemeDemoAddr(aiResult.data.companyAddress)) {
+        const cleanSiteText = String(pagesText || context?.crawledText || "")
+          .split(/\r?\n/)
+          .filter(l => !isThemeDemoAddr(l) && !/7oroof\.com/i.test(l))
+          .join("\n");
+        const poOrPlotLine = cleanSiteText
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .find(l => l.length >= 15 && l.length <= 220 && /\d/.test(l) &&
+            /\b(?:p\.?\s*o\.?\s*box|post\s+office\s+box|plot|street|road|avenue|free\s+zone|industrial)\b/i.test(l) &&
+            !/^(?:tel|telephone|phone|fax|email|copyright|©)/i.test(l));
+        if (poOrPlotLine) {
+          aiResult.data.companyAddress = poOrPlotLine
+            .replace(/^(?:Our\s+Location|Location|Address)\s*[:：\-]?\s*/i, "")
+            .replace(/\s*(?:Email|E-mail|Phone|Tel|Fax)\s*[:：\-].*$/i, "")
+            .trim();
+        } else {
+          aiResult.data.companyAddress = "Not Available";
+        }
+      }
       if (aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
         const addrForCountry = String(aiResult.data.companyAddress || "");
         let curHostForCountry = "";
@@ -5020,7 +5077,7 @@ ${context.crawledText}
             const sourceHadSpacedNo = new RegExp(`\\b(?:no\\.?|number)\\s+${num}\\b`, "i").test(context.crawledText);
             if (sourceHadSpacedNo) return full;
             const sourceHadTightNo = new RegExp(`\\b(?:no\\.?|number)${num}\\b`, "i").test(context.crawledText);
-            if (sourceHadTightNo) return `Number${num}`;
+            if (sourceHadTightNo) return full;
             return num;
           });
           // Collapse AI-inserted spaces around numeric street-range hyphens (e.g. "38 - 46" -> "38-46") when source had no spaces
@@ -5770,7 +5827,7 @@ ${context.crawledText}
               const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)(\\s*)${numEsc}${nextEsc}`, "i");
               const mNo = addrSrc.match(exactAddrNoRe);
               if (mNo) {
-                return `${pre}Number${mNo[1] ? " " : ""}${num}`;
+                return `${pre}Number ${num}`;
               }
               return full;
             });
@@ -6308,6 +6365,10 @@ ${context.crawledText}
         if (aiResult.data.state === "Not Available" && aiGeoCheck.state === "Available") {
           aiResult.data.state = "Available";
           aiStateReason = "State / County / Province / Prefecture in address";
+        }
+        if (aiResult.data.city === "Not Available" && aiGeoCheck.city === "Available") {
+          aiResult.data.city = "Available";
+          aiCityReason = "City / Town / District / Municipality in address";
         }
         if (aiResult.data.state === "Available") {
           const aiCountryLow = String(aiResult.data.countryName || "").trim().toLowerCase();

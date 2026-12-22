@@ -546,7 +546,10 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onConnect)
   chrome.runtime.onConnect.addListener((port) => {
     if (!port || port.name !== "portal-crawl") return;
     let disconnected = false;
-    port.onDisconnect.addListener(() => { disconnected = true; });
+    port.onDisconnect.addListener(() => {
+      void chrome.runtime?.lastError;
+      disconnected = true;
+    });
     port.onMessage.addListener((msg) => {
       if (!msg || msg.action !== "crawlAndExtractForPortal") return;
       handlePortalCrawl(msg).then((payload) => {

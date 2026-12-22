@@ -2072,31 +2072,55 @@
               recordId: detectPortalRecordId(),
               forceRefresh: Boolean(e && e.type === "click")
             };
+            const sendViaRuntimeMessage = () => new Promise((resMsg, rejMsg) => {
+              chrome.runtime.sendMessage(payload, (res) => {
+                if (chrome.runtime && chrome.runtime.lastError) {
+                  const errMsg = chrome.runtime.lastError.message || "Communication failed";
+                  return rejMsg(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
+                }
+                resMsg(res);
+              });
+            });
+
             if (typeof chrome.runtime.connect === "function") {
               let settled = false;
+              let isUnloading = false;
+              const onPageHide = () => { isUnloading = true; };
+              window.addEventListener("pagehide", onPageHide, { once: true });
+              const cleanupPort = () => {
+                window.removeEventListener("pagehide", onPageHide);
+              };
+
               const port = chrome.runtime.connect({ name: "portal-crawl" });
               port.onMessage.addListener((res) => {
                 if (settled) return;
                 settled = true;
+                cleanupPort();
                 try { port.disconnect(); } catch (_) { }
                 resolve(res);
               });
               port.onDisconnect.addListener(() => {
+                const lastErr = (chrome.runtime && chrome.runtime.lastError && chrome.runtime.lastError.message) || "";
+                cleanupPort();
                 if (settled) return;
                 settled = true;
-                const errMsg = (chrome.runtime && chrome.runtime.lastError && chrome.runtime.lastError.message) || "Extension connection closed";
-                reject(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
+                const isBfCacheOrUnload = isUnloading || /back\/forward\s+cache|bfcache|page\s+is\s+unloading/i.test(lastErr);
+                if (isBfCacheOrUnload) {
+                  return reject(new Error("__CRAWL_ABORTED_BFCACHE__"));
+                }
+                if (/context invalidated/i.test(lastErr)) {
+                  return reject(new Error("Extension context invalidated. Please refresh this page (F5) to reconnect."));
+                }
+                // Port dropped unexpectedly while page is still active (e.g. MV3 worker idle/restart) — fallback to sendMessage once
+                sendViaRuntimeMessage().then(resolve).catch((fallbackErr) => {
+                  const msg = fallbackErr?.message || lastErr || "Extension connection closed";
+                  reject(new Error(msg));
+                });
               });
               port.postMessage(payload);
               return;
             }
-            chrome.runtime.sendMessage(payload, (res) => {
-              if (chrome.runtime && chrome.runtime.lastError) {
-                const errMsg = chrome.runtime.lastError.message || "Communication failed";
-                return reject(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
-              }
-              resolve(res);
-            });
+            sendViaRuntimeMessage().then(resolve).catch(reject);
           } catch (e) {
             reject(e);
           }
@@ -2141,6 +2165,9 @@
         }, 3500);
 
       } catch (err) {
+        if (err?.message === "__CRAWL_ABORTED_BFCACHE__") {
+          return;
+        }
         const isContextInvalidated = /context invalidated/i.test(err?.message || "");
         if (isContextInvalidated) {
           console.warn("Site Intelligence: Extension context invalidated due to extension reload. Please refresh the page.");
