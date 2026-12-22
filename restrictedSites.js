@@ -171,7 +171,13 @@ const RestrictedSites = (() => {
     "http://www.safariofficesystem.com",
     "http://www.hk-founders.com",
     "http://www.mcareaveyjoinery.co.uk",
-    "http://www.thaiyazaki.com"
+    "http://www.thaiyazaki.com",
+    "http://www.westernladders.com.au",
+    "http://www.gwaenergy.com",
+    "http://www.embersballscrewrepair.com",
+    "http://www.passaic.com",
+    "http://www.streamlinertools.com",
+    "http://www.chaseoffice.ca"
 
 
 

@@ -2072,10 +2072,29 @@
               recordId: detectPortalRecordId(),
               forceRefresh: Boolean(e && e.type === "click")
             };
-            const sendViaRuntimeMessage = () => new Promise((resMsg, rejMsg) => {
+            let isUnloading = false;
+            const onUnloadSignal = () => { isUnloading = true; };
+            window.addEventListener("pagehide", onUnloadSignal, { once: true });
+            window.addEventListener("beforeunload", onUnloadSignal, { once: true });
+            const cleanupUnloadListeners = () => {
+              window.removeEventListener("pagehide", onUnloadSignal);
+              window.removeEventListener("beforeunload", onUnloadSignal);
+            };
+
+            const sendViaRuntimeMessage = (attempt = 0) => new Promise((resMsg, rejMsg) => {
+              if (isUnloading) return rejMsg(new Error("__CRAWL_ABORTED_BFCACHE__"));
               chrome.runtime.sendMessage(payload, (res) => {
                 if (chrome.runtime && chrome.runtime.lastError) {
                   const errMsg = chrome.runtime.lastError.message || "Communication failed";
+                  if (isUnloading || /back\/forward\s+cache|bfcache|page\s+is\s+unloading/i.test(errMsg)) {
+                    return rejMsg(new Error("__CRAWL_ABORTED_BFCACHE__"));
+                  }
+                  if (attempt === 0 && /message\s+channel\s+closed\s+before\s+a\s+response\s+was\s+received/i.test(errMsg)) {
+                    setTimeout(() => {
+                      sendViaRuntimeMessage(1).then(resMsg).catch(rejMsg);
+                    }, 400);
+                    return;
+                  }
                   return rejMsg(new Error(errMsg.includes("context invalidated") ? "Extension context invalidated. Please refresh this page (F5) to reconnect." : errMsg));
                 }
                 resMsg(res);
@@ -2084,44 +2103,46 @@
 
             if (typeof chrome.runtime.connect === "function") {
               let settled = false;
-              let isUnloading = false;
-              const onPageHide = () => { isUnloading = true; };
-              window.addEventListener("pagehide", onPageHide, { once: true });
-              const cleanupPort = () => {
-                window.removeEventListener("pagehide", onPageHide);
-              };
-
               const port = chrome.runtime.connect({ name: "portal-crawl" });
               port.onMessage.addListener((res) => {
                 if (res && res.type === "keepalive") return;
                 if (settled) return;
                 settled = true;
-                cleanupPort();
+                cleanupUnloadListeners();
                 try { port.disconnect(); } catch (_) { }
                 resolve(res);
               });
               port.onDisconnect.addListener(() => {
                 const lastErr = (chrome.runtime && chrome.runtime.lastError && chrome.runtime.lastError.message) || "";
-                cleanupPort();
-                if (settled) return;
+                if (settled) {
+                  cleanupUnloadListeners();
+                  return;
+                }
                 settled = true;
                 const isBfCacheOrUnload = isUnloading || /back\/forward\s+cache|bfcache|page\s+is\s+unloading/i.test(lastErr);
                 if (isBfCacheOrUnload) {
+                  cleanupUnloadListeners();
                   return reject(new Error("__CRAWL_ABORTED_BFCACHE__"));
                 }
                 if (/context invalidated/i.test(lastErr)) {
+                  cleanupUnloadListeners();
                   return reject(new Error("Extension context invalidated. Please refresh this page (F5) to reconnect."));
                 }
-                // Port dropped unexpectedly while page is still active (e.g. MV3 worker idle/restart) — fallback to sendMessage once
-                sendViaRuntimeMessage().then(resolve).catch((fallbackErr) => {
-                  const msg = fallbackErr?.message || lastErr || "Extension connection closed";
-                  reject(new Error(msg));
-                });
+                // Port dropped unexpectedly while page is still active (e.g. MV3 worker idle/restart) — fallback to sendMessage
+                sendViaRuntimeMessage(0)
+                  .then((r) => { cleanupUnloadListeners(); resolve(r); })
+                  .catch((fallbackErr) => {
+                    cleanupUnloadListeners();
+                    const msg = fallbackErr?.message || lastErr || "Extension connection closed";
+                    reject(new Error(msg));
+                  });
               });
               port.postMessage(payload);
               return;
             }
-            sendViaRuntimeMessage().then(resolve).catch(reject);
+            sendViaRuntimeMessage(0)
+              .then((r) => { cleanupUnloadListeners(); resolve(r); })
+              .catch((e) => { cleanupUnloadListeners(); reject(e); });
           } catch (e) {
             reject(e);
           }
