@@ -2093,6 +2093,7 @@
 
               const port = chrome.runtime.connect({ name: "portal-crawl" });
               port.onMessage.addListener((res) => {
+                if (res && res.type === "keepalive") return;
                 if (settled) return;
                 settled = true;
                 cleanupPort();

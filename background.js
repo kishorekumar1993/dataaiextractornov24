@@ -223,11 +223,16 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // 6. Crawl & Extract for Portal Autofill (orchestrated in background)
   if (request.action === "crawlAndExtractForPortal") {
     let responded = false;
+    let msgTimeout = null;
     const safeRespond = (payload) => {
       if (responded) return;
       responded = true;
+      if (msgTimeout) { clearTimeout(msgTimeout); msgTimeout = null; }
       try { sendResponse(payload); } catch (_) { }
     };
+    msgTimeout = setTimeout(() => {
+      safeRespond({ success: false, error: "Crawl timed out in background worker. Please try again." });
+    }, 55000);
     handlePortalCrawl(request).then(safeRespond).catch((err) => {
       safeRespond({ success: false, error: err && err.message ? err.message : "Crawl failed" });
     });
@@ -546,17 +551,29 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onConnect)
   chrome.runtime.onConnect.addListener((port) => {
     if (!port || port.name !== "portal-crawl") return;
     let disconnected = false;
+    let portKeepAlive = null;
+    const clearPortKeepAlive = () => {
+      if (portKeepAlive) { clearInterval(portKeepAlive); portKeepAlive = null; }
+    };
     port.onDisconnect.addListener(() => {
       void chrome.runtime?.lastError;
       disconnected = true;
+      clearPortKeepAlive();
     });
     port.onMessage.addListener((msg) => {
       if (!msg || msg.action !== "crawlAndExtractForPortal") return;
+      clearPortKeepAlive();
+      portKeepAlive = setInterval(() => {
+        if (disconnected) { clearPortKeepAlive(); return; }
+        try { port.postMessage({ type: "keepalive" }); } catch (_) { clearPortKeepAlive(); }
+      }, 10000);
       handlePortalCrawl(msg).then((payload) => {
+        clearPortKeepAlive();
         if (!disconnected) {
           try { port.postMessage(payload); } catch (_) { }
         }
       }).catch((err) => {
+        clearPortKeepAlive();
         if (!disconnected) {
           try { port.postMessage({ success: false, error: err && err.message ? err.message : "Crawl failed" }); } catch (_) { }
         }
