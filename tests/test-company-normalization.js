@@ -187,7 +187,54 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
   );
 });
 
-// 10. End-to-end full company name recovery in CrawlerEngine
+// 10. Strip unwanted HTML, copyright years, trademarks, logos, contact/URLs, nav noise, and standalone placeholders
+test("Strip unwanted items: copyright ranges, trademarks, logos, HTML tags, URLs/emails/phones, nav noise", () => {
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("&copy; 2020-2026 by Acme Precision Ltd."),
+    "Acme Precision Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Copyright © 2024 Acme Mfg. Inc. All Rights Reserved. Powered by WordPress"),
+    "Acme Manufacturing Incorporated"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Home | © 2026 Acme Precision Ltd. - Official Website"),
+    "Acme Precision Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme Precision® (TM) Inc. Logo"),
+    "Acme Precision Incorporated"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme Precision Ltd. | sales@acme.com | Tel: +1 555-123-4567 | https://acme.com"),
+    "Acme Precision Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Company Name: <b>Acme Tech. Co., Ltd.</b>"),
+    "Acme Technology Company, Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("New Wealth Industry Company, Limited. HST Hand Tool 鑫復工業股份有限公司"),
+    "New Wealth Industry Company, Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("New Wealth Industry Co., Ltd. HST Hand Tool 鑫復工業"),
+    "New Wealth Industry Company, Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("HST Hand Tool 鑫復工業股份有限公司"),
+    "HST Hand Tool"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Met-Tech Inc - Research Triangle, NC"),
+    "Met-Tech Incorporated"
+  );
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("Logo"), "");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("Privacy Policy"), "");
+  assert.strictEqual(CompanyNormalizer.normalizeCompanyName("404 Not Found"), "");
+});
+
+// 11. End-to-end full company name recovery in CrawlerEngine
 (async () => {
   const CrawlerEngine = require("../crawlerEngine.js");
   const makeHtml = (body, url) => ({
@@ -316,6 +363,41 @@ test("Preserve hyphenated descriptors/regions and expand no-space Co.Ltd.", () =
     }
   });
   assert.strictEqual(res5.data.companyName, "Changshu Sitong Electric Heating Equipment Company Limited");
+
+  // 10f. Heuristic fallback skips leading "Home" title segment and strips copyright/powered-by clutter
+  const res6 = await CrawlerEngine.crawlAndExtractUrl("https://www.nova-valves.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtml(`<html><head><title>Home | Nova Valves Inc.</title></head><body><h1>Nova Valves</h1><p>We manufacture industrial valves in our factory. Address: 200 Oak Street, Chicago, IL 60601.</p><footer>Copyright © 2020-2026 by Nova Valves Inc. Powered by WebStudio</footer></body></html>`, u)
+  });
+  assert.strictEqual(res6.data.companyName, "Nova Valves Incorporated");
+
+  // 10g. Preserves hyphenated brand (Met-Tech) and strips hallucinated comma when source has "Met-Tech Inc"
+  const res7 = await CrawlerEngine.crawlAndExtractUrl("http://www.met-techbilliards.com/", {
+    apiKey: "test",
+    fetchFn: async (u) => makeHtml(`<html><head><title>Met-Tech Inc - Research Triangle, NC - Billiard Equipment/Supplies</title></head><body><h1>Met-Tech</h1><p>105 S. Wilmington Street, Raleigh, NC 27601</p></body></html>`, u),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Met-Tech, Incorporated",
+          countryName: "United States Of America",
+          companyAddress: "105 South Wilmington Street, Raleigh, North Carolina",
+          state: "Available",
+          city: "Available",
+          emailId: "mettech919@yahoo.com",
+          secondaryEmailId: "",
+          phoneNumber: "9198339460",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res7.data.companyName, "Met-Tech Incorporated");
 
   console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
   console.log("==========================================================");

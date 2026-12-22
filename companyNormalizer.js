@@ -55,66 +55,66 @@ const CompanyNormalizer = (() => {
     { regex: /(?<!\.)\b(?:y\.k\.)(?=\s|,|$)/gi, replacement: "Yūgen Kaisha" }
   ];
 
-  // Industry / descriptive abbreviation expansions
+  // Industry / descriptive abbreviation expansions (never expand inside hyphenated brand names like Met-Tech)
   const INDUSTRY_EXPANSIONS = [
-    { regex: /\b(?:mfg\.|mfg)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturing" },
-    { regex: /\b(?:mfr\.|mfr)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturer" },
-    { regex: /\b(?:mfrs\.|mfrs)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturers" },
-    { regex: /\b(?:ind\.)(?=\s|,|&|\/|$)/gi, replacement: "Industrial" },
-    { regex: /\b(?:inds\.|inds)(?=\s|,|&|\/|$)/gi, replacement: "Industries" },
-    { regex: /\b(?:tech\.?|technol\.?)(?=\s|,|&|\/|$)/gi, replacement: "Technology" },
-    { regex: /\b(?:intl\.|intl|int'l)(?=\s|,|&|\/|$)/gi, replacement: "International" },
-    { regex: /\b(?:grp\.|grp)(?=\s|,|&|\/|$)/gi, replacement: "Group" },
-    { regex: /\b(?:eng\.|eng|engg\.|engg)(?=\s|,|&|\/|$)/gi, replacement: "Engineering" },
-    { regex: /\b(?:ent\.|ents\.|ents)(?=\s|,|&|\/|$)/gi, replacement: "Enterprises" },
-    { regex: /\b(?:sol\.|sols\.|sols)(?=\s|,|&|\/|$)/gi, replacement: "Solutions" },
-    { regex: /\b(?:sys\.|sys)(?=\s|,|&|\/|$)/gi, replacement: "Systems" },
-    { regex: /\b(?:serv\.|svc\.|svcs\.|svcs)(?=\s|,|&|\/|$)/gi, replacement: "Services" },
-    { regex: /\b(?:prod\.|prods\.|prods)(?=\s|,|&|\/|$)/gi, replacement: "Products" },
-    { regex: /\b(?:dev\.?)(?=\s|,|&|\/|$)/gi, replacement: "Development" },
-    { regex: /\b(?:chem\.)(?=\s|,|&|\/|$)/gi, replacement: "Chemical" },
-    { regex: /\b(?:equip\.|equip|eqpt\.|eqpt)(?=\s|,|&|\/|$)/gi, replacement: "Equipment" },
-    { regex: /\b(?:assoc\.|assoc)(?=\s|,|&|\/|$)/gi, replacement: "Associates" },
-    { regex: /\b(?:bros\.|bros)(?=\s|,|&|\/|$)/gi, replacement: "Brothers" },
-    { regex: /\b(?:const\.?|constr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Construction" },
-    { regex: /\b(?:comm\.|comms\.)(?=\s|,|&|\/|$)/gi, replacement: "Communications" },
-    { regex: /\b(?:coml\.|comml\.)(?=\s|,|&|\/|$)/gi, replacement: "Commercial" },
-    { regex: /\b(?:dist\.|distr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Distribution" },
-    { regex: /\b(?:elec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electrical" },
-    { regex: /\b(?:electr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electronics" },
-    { regex: /\b(?:fab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Fabrication" },
-    { regex: /\b(?:instr\.?|instrs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Instruments" },
-    { regex: /\b(?:lab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratory" },
-    { regex: /\b(?:labs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratories" },
-    { regex: /\b(?:mach\.?)(?=\s|,|&|\/|$)/gi, replacement: "Machinery" },
-    { regex: /\b(?:mat\.|matl\.?)(?=\s|,|&|\/|$)/gi, replacement: "Material" },
-    { regex: /\b(?:matls\.?)(?=\s|,|&|\/|$)/gi, replacement: "Materials" },
-    { regex: /\b(?:mech\.?)(?=\s|,|&|\/|$)/gi, replacement: "Mechanical" },
-    { regex: /\b(?:mgmt\.|mgmt)(?=\s|,|&|\/|$)/gi, replacement: "Management" },
-    { regex: /\b(?:natl\.?|nat'l)(?=\s|,|&|\/|$)/gi, replacement: "National" },
-    { regex: /\b(?:pkg\.?)(?=\s|,|&|\/|$)/gi, replacement: "Packaging" },
-    { regex: /\b(?:prec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Precision" },
-    { regex: /\b(?:sci\.?)(?=\s|,|&|\/|$)/gi, replacement: "Scientific" },
-    { regex: /\b(?:std\.?)(?=\s|,|&|\/|$)/gi, replacement: "Standard" },
-    { regex: /\b(?:struct\.?)(?=\s|,|&|\/|$)/gi, replacement: "Structural" },
-    { regex: /\b(?:telecom\.?|telecomm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Telecommunications" },
-    { regex: /\b(?:transp\.?)(?=\s|,|&|\/|$)/gi, replacement: "Transportation" },
-    { regex: /\b(?:whsle\.?)(?=\s|,|&|\/|$)/gi, replacement: "Wholesale" },
-    { regex: /\b(?:hdwe\.?|hdw\.?)(?=\s|,|&|\/|$)/gi, replacement: "Hardware" },
-    { regex: /\b(?:auto\.?)(?=\s|,|&|\/|$)/gi, replacement: "Automotive" },
-    { regex: /\b(?:aero\.?)(?=\s|,|&|\/|$)/gi, replacement: "Aerospace" },
-    { regex: /\b(?:agri\.?)(?=\s|,|&|\/|$)/gi, replacement: "Agricultural" },
-    { regex: /\b(?:env\.?)(?=\s|,|&|\/|$)/gi, replacement: "Environmental" },
-    { regex: /\b(?:fin\.?)(?=\s|,|&|\/|$)/gi, replacement: "Financial" },
-    { regex: /\b(?:gen\.?)(?=\s|,|&|\/|$)/gi, replacement: "General" },
-    { regex: /\b(?:log\.?)(?=\s|,|&|\/|$)/gi, replacement: "Logistics" },
-    { regex: /\b(?:med\.?)(?=\s|,|&|\/|$)/gi, replacement: "Medical" },
-    { regex: /\b(?:pharm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Pharmaceutical" },
-    { regex: /\b(?:mktg\.|mktg)(?=\s|,|&|\/|$)/gi, replacement: "Marketing" },
-    { regex: /\b(?:ops\.?)(?=\s|,|&|\/|$)/gi, replacement: "Operations" },
-    { regex: /\b(?:dept\.?)(?=\s|,|&|\/|$)/gi, replacement: "Department" },
-    { regex: /\b(?:div\.?)(?=\s|,|&|\/|$)/gi, replacement: "Division" },
-    { regex: /\b(?:coop\.?)(?=\s|,|&|\/|$)/gi, replacement: "Cooperative" }
+    { regex: /(?<=^|[\s,(&/])(?:mfg\.|mfg)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturing" },
+    { regex: /(?<=^|[\s,(&/])(?:mfr\.|mfr)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturer" },
+    { regex: /(?<=^|[\s,(&/])(?:mfrs\.|mfrs)(?=\s|,|&|\/|$)/gi, replacement: "Manufacturers" },
+    { regex: /(?<=^|[\s,(&/])(?:ind\.)(?=\s|,|&|\/|$)/gi, replacement: "Industrial" },
+    { regex: /(?<=^|[\s,(&/])(?:inds\.|inds)(?=\s|,|&|\/|$)/gi, replacement: "Industries" },
+    { regex: /(?<=^|[\s,(&/])(?:tech\.?|technol\.?)(?=\s|,|&|\/|$)/gi, replacement: "Technology" },
+    { regex: /(?<=^|[\s,(&/])(?:intl\.|intl|int'l)(?=\s|,|&|\/|$)/gi, replacement: "International" },
+    { regex: /(?<=^|[\s,(&/])(?:grp\.|grp)(?=\s|,|&|\/|$)/gi, replacement: "Group" },
+    { regex: /(?<=^|[\s,(&/])(?:eng\.|eng|engg\.|engg)(?=\s|,|&|\/|$)/gi, replacement: "Engineering" },
+    { regex: /(?<=^|[\s,(&/])(?:ent\.|ents\.|ents)(?=\s|,|&|\/|$)/gi, replacement: "Enterprises" },
+    { regex: /(?<=^|[\s,(&/])(?:sol\.|sols\.|sols)(?=\s|,|&|\/|$)/gi, replacement: "Solutions" },
+    { regex: /(?<=^|[\s,(&/])(?:sys\.|sys)(?=\s|,|&|\/|$)/gi, replacement: "Systems" },
+    { regex: /(?<=^|[\s,(&/])(?:serv\.|svc\.|svcs\.|svcs)(?=\s|,|&|\/|$)/gi, replacement: "Services" },
+    { regex: /(?<=^|[\s,(&/])(?:prod\.|prods\.|prods)(?=\s|,|&|\/|$)/gi, replacement: "Products" },
+    { regex: /(?<=^|[\s,(&/])(?:dev\.?)(?=\s|,|&|\/|$)/gi, replacement: "Development" },
+    { regex: /(?<=^|[\s,(&/])(?:chem\.)(?=\s|,|&|\/|$)/gi, replacement: "Chemical" },
+    { regex: /(?<=^|[\s,(&/])(?:equip\.|equip|eqpt\.|eqpt)(?=\s|,|&|\/|$)/gi, replacement: "Equipment" },
+    { regex: /(?<=^|[\s,(&/])(?:assoc\.|assoc)(?=\s|,|&|\/|$)/gi, replacement: "Associates" },
+    { regex: /(?<=^|[\s,(&/])(?:bros\.|bros)(?=\s|,|&|\/|$)/gi, replacement: "Brothers" },
+    { regex: /(?<=^|[\s,(&/])(?:const\.?|constr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Construction" },
+    { regex: /(?<=^|[\s,(&/])(?:comm\.|comms\.)(?=\s|,|&|\/|$)/gi, replacement: "Communications" },
+    { regex: /(?<=^|[\s,(&/])(?:coml\.|comml\.)(?=\s|,|&|\/|$)/gi, replacement: "Commercial" },
+    { regex: /(?<=^|[\s,(&/])(?:dist\.|distr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Distribution" },
+    { regex: /(?<=^|[\s,(&/])(?:elec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electrical" },
+    { regex: /(?<=^|[\s,(&/])(?:electr\.?)(?=\s|,|&|\/|$)/gi, replacement: "Electronics" },
+    { regex: /(?<=^|[\s,(&/])(?:fab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Fabrication" },
+    { regex: /(?<=^|[\s,(&/])(?:instr\.?|instrs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Instruments" },
+    { regex: /(?<=^|[\s,(&/])(?:lab\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratory" },
+    { regex: /(?<=^|[\s,(&/])(?:labs\.?)(?=\s|,|&|\/|$)/gi, replacement: "Laboratories" },
+    { regex: /(?<=^|[\s,(&/])(?:mach\.?)(?=\s|,|&|\/|$)/gi, replacement: "Machinery" },
+    { regex: /(?<=^|[\s,(&/])(?:mat\.|matl\.?)(?=\s|,|&|\/|$)/gi, replacement: "Material" },
+    { regex: /(?<=^|[\s,(&/])(?:matls\.?)(?=\s|,|&|\/|$)/gi, replacement: "Materials" },
+    { regex: /(?<=^|[\s,(&/])(?:mech\.?)(?=\s|,|&|\/|$)/gi, replacement: "Mechanical" },
+    { regex: /(?<=^|[\s,(&/])(?:mgmt\.|mgmt)(?=\s|,|&|\/|$)/gi, replacement: "Management" },
+    { regex: /(?<=^|[\s,(&/])(?:natl\.?|nat'l)(?=\s|,|&|\/|$)/gi, replacement: "National" },
+    { regex: /(?<=^|[\s,(&/])(?:pkg\.?)(?=\s|,|&|\/|$)/gi, replacement: "Packaging" },
+    { regex: /(?<=^|[\s,(&/])(?:prec\.?)(?=\s|,|&|\/|$)/gi, replacement: "Precision" },
+    { regex: /(?<=^|[\s,(&/])(?:sci\.?)(?=\s|,|&|\/|$)/gi, replacement: "Scientific" },
+    { regex: /(?<=^|[\s,(&/])(?:std\.?)(?=\s|,|&|\/|$)/gi, replacement: "Standard" },
+    { regex: /(?<=^|[\s,(&/])(?:struct\.?)(?=\s|,|&|\/|$)/gi, replacement: "Structural" },
+    { regex: /(?<=^|[\s,(&/])(?:telecom\.?|telecomm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Telecommunications" },
+    { regex: /(?<=^|[\s,(&/])(?:transp\.?)(?=\s|,|&|\/|$)/gi, replacement: "Transportation" },
+    { regex: /(?<=^|[\s,(&/])(?:whsle\.?)(?=\s|,|&|\/|$)/gi, replacement: "Wholesale" },
+    { regex: /(?<=^|[\s,(&/])(?:hdwe\.?|hdw\.?)(?=\s|,|&|\/|$)/gi, replacement: "Hardware" },
+    { regex: /(?<=^|[\s,(&/])(?:auto\.?)(?=\s|,|&|\/|$)/gi, replacement: "Automotive" },
+    { regex: /(?<=^|[\s,(&/])(?:aero\.?)(?=\s|,|&|\/|$)/gi, replacement: "Aerospace" },
+    { regex: /(?<=^|[\s,(&/])(?:agri\.?)(?=\s|,|&|\/|$)/gi, replacement: "Agricultural" },
+    { regex: /(?<=^|[\s,(&/])(?:env\.?)(?=\s|,|&|\/|$)/gi, replacement: "Environmental" },
+    { regex: /(?<=^|[\s,(&/])(?:fin\.?)(?=\s|,|&|\/|$)/gi, replacement: "Financial" },
+    { regex: /(?<=^|[\s,(&/])(?:gen\.?)(?=\s|,|&|\/|$)/gi, replacement: "General" },
+    { regex: /(?<=^|[\s,(&/])(?:log\.?)(?=\s|,|&|\/|$)/gi, replacement: "Logistics" },
+    { regex: /(?<=^|[\s,(&/])(?:med\.?)(?=\s|,|&|\/|$)/gi, replacement: "Medical" },
+    { regex: /(?<=^|[\s,(&/])(?:pharm\.?)(?=\s|,|&|\/|$)/gi, replacement: "Pharmaceutical" },
+    { regex: /(?<=^|[\s,(&/])(?:mktg\.|mktg)(?=\s|,|&|\/|$)/gi, replacement: "Marketing" },
+    { regex: /(?<=^|[\s,(&/])(?:ops\.?)(?=\s|,|&|\/|$)/gi, replacement: "Operations" },
+    { regex: /(?<=^|[\s,(&/])(?:dept\.?)(?=\s|,|&|\/|$)/gi, replacement: "Department" },
+    { regex: /(?<=^|[\s,(&/])(?:div\.?)(?=\s|,|&|\/|$)/gi, replacement: "Division" },
+    { regex: /(?<=^|[\s,(&/])(?:coop\.?)(?=\s|,|&|\/|$)/gi, replacement: "Cooperative" }
   ];
 
   const KNOWN_ACRONYMS = new Set([
@@ -181,42 +181,73 @@ const CompanyNormalizer = (() => {
     if (!raw) return "";
     if (raw.toLowerCase() === "not available") return "Not Available";
 
-    // 1. Decode HTML entities and re-trim non-ASCII whitespace before computing isAllCapsSource
-    raw = raw.replace(/&nbsp;/g, " ")
-             .replace(/&amp;/g, "&")
-             .replace(/&lt;/g, "<")
-             .replace(/&gt;/g, ">")
-             .replace(/&quot;/g, '"')
-             .replace(/&#39;/g, "'")
-             .replace(/&#8217;/g, "'")
-             .replace(/&#8216;/g, "'")
-             .replace(/&#8220;/g, '"')
-             .replace(/&#8221;/g, '"')
-             .replace(/&#8211;/g, "-")
+    // 1. Decode HTML entities, strip HTML tags/invisible chars, and re-trim before computing isAllCapsSource
+    raw = raw.replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+             .replace(/&nbsp;/gi, " ")
+             .replace(/&amp;/gi, "&")
+             .replace(/&lt;/gi, "<")
+             .replace(/&gt;/gi, ">")
+             .replace(/&quot;/gi, '"')
+             .replace(/&apos;|&#39;|&#8217;|&#8216;|&rsquo;|&lsquo;/gi, "'")
+             .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+             .replace(/&#8211;|&ndash;/gi, "-")
+             .replace(/&#8212;|&mdash;/gi, "—")
+             .replace(/&copy;/gi, "©")
+             .replace(/&reg;/gi, "®")
+             .replace(/&trade;/gi, "™")
+             .replace(/&bull;/gi, "•")
+             .replace(/&middot;/gi, "·")
+             .replace(/&hellip;/gi, "...")
+             .replace(/&laquo;/gi, "«")
+             .replace(/&raquo;/gi, "»")
+             .replace(/&lsaquo;/gi, "‹")
+             .replace(/&rsaquo;/gi, "›")
              .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
              .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)))
-             .replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, "");
+             .replace(/<\/?[a-z][a-z0-9]*(?:\s[^>]*)?>/gi, " ")
+             .replace(/[\s\u00A0\u2000-\u200A\u202F\u205F\u3000]+/g, " ")
+             .trim();
     if (!raw) return "";
     if (raw.toLowerCase() === "not available") return "Not Available";
     const isAllCapsSource = raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.split(/\s+/).length >= 2;
 
-    // 2. Strip copyright headers and common trailing clutter
-    // e.g. "© 2024 Lamb's Signs Ltd. All rights reserved." -> "Lamb's Signs Ltd"
-    raw = raw.replace(/^(?:copyright|\(c\)|©)\s*(?:\d{4})?\s*,?\s*/i, "");
-    raw = raw.replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "");
-    // Strip trailing slogan or description following a delimiter after a terminal corporate entity
-    raw = raw.replace(/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pvt\.?\s+ltd\.?|pte\.?\s+ltd\.?|pty\.?\s+ltd\.?|proprietary\s+limited|sdn\.?\s+bhd\.?|bhd\.?)\s*[-|•–—]\s*.*$/i, (match) => {
-      return match.replace(/\s*[-|•–—]\s*.*$/, "");
-    });
-    raw = raw.replace(/\s*[-|•–—]\s*(?:home|official\s+website|welcome|about\s+us|contact\s+us)\b.*$/i, "");
-    if (!/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh)\b\s*$/i.test(raw)) {
-      raw = raw.replace(/\s*[-|•–—]\s*(?:manufacturer|supplier)\b.*$/i, "");
+    // 2. Strip copyright headers, trademarks, contact/URL clutter, and trailing website/slogan noise
+    // Run 2 passes to handle nested prefixes/suffixes like "Home | © 2024 Acme Ltd. - Official Website"
+    for (let pass = 0; pass < 2; pass++) {
+      // Remove leading labels & accessibility/nav/page-title noise first so leading copyright headers become exposed
+      raw = raw.replace(/^(?:company\s+name|business\s+name|legal\s+name|organization\s+name|organisation\s+name|registered\s+name|trade\s+name|entity\s+name|welcome\s+to|official\s+(?:website|site)\s+of|logo\s+(?:of|for))\s*[:\-–—]?\s*/i, "");
+      raw = raw.replace(/^(?:name|website|official\s+website|official\s+site|brand|manufacturer|supplier|logo)\s*[:\-–—]\s*/i, "");
+      raw = raw.replace(/^(?:home|home\s+page|homepage|about\s+us|about|our\s+company|company\s+profile|profile|contact\s+us|contact\s+information|contact|products?|our\s+products|services|our\s+services|shop|store|catalog|catalogue|menu|search|login|sign\s+in|register|cart|checkout|faq|support|blog|news|logo|company\s+logo|site\s+logo|header\s+logo)\s*(?:[-|•–—:·»›]\s*)+(?=[A-Za-z0-9©(])/i, "");
+      raw = raw.replace(/\b(?:skip\s+to\s+(?:main\s+)?content|skip\s+(?:to\s+)?navigation|skip\s+navigation|toggle\s+navigation|toggle\s+menu|open\s+menu|close\s+menu|main\s+menu)\b/gi, " ");
+
+      raw = raw.replace(/^(?:(?:copyright|copy\.?|\(c\)|©)\s*)+(?:(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?\s*)?(?:[,.:-]\s*)?(?:by\s+)?/i, "");
+      raw = raw.replace(/\s*(?:[.,;|•·–—-]\s*)?(?:copyright|©|\(c\))(?:\s*(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?)?(?:\s*[.,;|•·–—-]?\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved|rights?\s+reserved))?\s*$/i, "");
+      raw = raw.replace(/\s*[.,;|•·–—-]?\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved|rights?\s+reserved)\b.*$/i, "");
+      raw = raw.replace(/\s*(?:[-|•–—·.,;]\s*)?\b(?:powered\s+by|website\s+by|site\s+by|designed\s+by|developed\s+by|created\s+by|built\s+by|hosted\s+by|maintained\s+by)\b.*$/i, "");
+
+      // Strip embedded emails, URLs, and phone/fax segments
+      raw = raw.replace(/\s*(?:[-|•–—·,;]\s*)?\b(?:e-?mail|mail)\s*[:.]?\s*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gi, " ");
+      raw = raw.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, " ");
+      raw = raw.replace(/\s*(?:[-|•–—·,;]\s*)?\b(?:website|web|url)\s*[:.]\s*(?:https?:\/\/|www\.)\S+/gi, " ");
+      raw = raw.replace(/\b(?:https?:\/\/|www\.)\S+/gi, " ");
+      raw = raw.replace(/\s*(?:[-|•–—·,;]\s*)?\b(?:tel(?:ephone)?|phone|ph|fax|mob(?:ile)?|whatsapp|call\s+us)\s*[:.]\s*[+\d(][\d\s().+\/-]{5,}.*$/i, "");
+
+      // Strip trailing slogan, brand duplicate, or non-Latin duplicate following a delimiter or period+space after a terminal corporate entity
+      raw = raw.replace(/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh(?!\s*&\s*co\b)|ag|s\.a\.|s\.r\.l\.|s\.p\.a\.|b\.v\.|n\.v\.|k\.k\.|pvt\.?\s+ltd\.?|pte\.?\s+ltd\.?|pty\.?\s+ltd\.?|proprietary\s+limited|sdn\.?\s+bhd\.?|bhd\.?)(?:\s*[-|•–—·:»›]\s*.*|\.\s+\S.*|\s+[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff].*)$/i, (match) => {
+        return match.replace(/(?:\s*[-|•–—·:»›]\s*.*|\.\s+\S.*|\s+[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff].*)$/, "");
+      });
+      // Strip trailing CJK/Hangul/Kana duplicate when an English/Latin multi-word company name is already present
+      raw = raw.replace(/^([A-Za-z0-9&'.,-]+\s+[A-Za-z0-9&'.,\s-]+?)\s+[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]+.*$/, "$1");
+      raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:home(?:\s+page)?|homepage|official\s+(?:website|site|page)|welcome(?:\s+to\b.*)?|about(?:\s+us)?|contact(?:\s+us|\s+info(?:rmation)?)?|privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map|faq|support|careers|news|blog|shop|store|online\s+store|login|sign\s+in|register|cart|checkout|menu|logo)\b.*$/i, "");
+      if (!/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh)\b\s*$/i.test(raw)) {
+        raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:manufacturer|supplier|exporter|distributor|wholesaler|trader)\b.*$/i, "");
+      }
+      raw = raw.replace(/\s+(?:company\s+logo|brand\s+logo|header\s+logo|footer\s+logo|site\s+logo|official\s+logo|logo)\s*$/i, "");
+      raw = raw.trim();
     }
 
-    // 3. Remove leading labels & accessibility/nav/page-title noise: "Company Name:", "Welcome to ", "Home - ", "Contact Us | "
-    raw = raw.replace(/^(?:company\s+name|business\s+name|legal\s+name|name|welcome\s+to)\s*[:\-]?\s*/i, "");
-    raw = raw.replace(/^(?:home|home\s+page|about\s+us|contact\s+us|contact|products?)\s*(?:[-|•–—:]\s*)+(?=[A-Za-z0-9])/i, "");
-    raw = raw.replace(/\b(?:skip\s+to\s+(?:main\s+)?content|skip\s+(?:to\s+)?navigation|toggle\s+navigation)\b/gi, " ");
+    // Strip trademark / registration symbols anywhere (®, ™, ℠, ©, (TM), (R), (C))
+    raw = raw.replace(/[®™℠©]/g, " ").replace(/\(\s*(?:tm|r|reg|c)\s*\)/gi, " ");
 
     // 4. Remove brackets around secondary corporate terms, e.g. "Four C Plus (Internet) Company Limited" -> "Four C Plus Internet Company Limited"
     raw = raw.replace(/\(([^)]+)\)/g, " $1 ");
@@ -323,6 +354,10 @@ const CompanyNormalizer = (() => {
       .replace(/^[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+/, "")
       .replace(/[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+$/, "")
       .trim();
+
+    if (!result || /^(?:home|home\s+page|homepage|about\s+us|about|contact\s+us|contact|contact\s+information|products?|services|privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map|login|sign\s+in|register|cart|checkout|menu|search|logo|untitled|index|default|loading|just\s+a\s+moment|access\s+denied|404\s+not\s+found|page\s+not\s+found|n\/a|none|null|undefined|unknown)$/i.test(result)) {
+      return "";
+    }
 
     return result;
   }

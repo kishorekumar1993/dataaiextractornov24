@@ -1384,12 +1384,16 @@ const CrawlerEngine = (() => {
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
       .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&#8217;/g, "'")
-      .replace(/&#8216;/g, "'")
-      .replace(/&#8220;/g, '"')
-      .replace(/&#8221;/g, '"')
-      .replace(/&#8211;/g, "-")
+      .replace(/&apos;|&#39;|&#8217;|&#8216;|&rsquo;|&lsquo;/gi, "'")
+      .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+      .replace(/&#8211;|&ndash;/gi, "-")
+      .replace(/&#8212;|&mdash;/gi, "—")
+      .replace(/&copy;/gi, "©")
+      .replace(/&reg;/gi, "®")
+      .replace(/&trade;/gi, "™")
+      .replace(/&bull;/gi, "•")
+      .replace(/&middot;/gi, "·")
+      .replace(/&hellip;/gi, "...")
       .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
       .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
     let result = text.replace(/[\r\n]+/g, "\n")
@@ -2962,7 +2966,9 @@ ${context.crawledText}
     let addr = String(rawAddr).trim();
 
     // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:"), copyright year+company prefixes, and trailing phone/fax/email/company registration clutter
-    addr = addr.replace(/^(?:(?:©|\(c\)|copyright)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "");
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+(?:(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?\s*)?[^,]{2,60}?\.\s+(?=\d+\s+[A-Z])/i, "");
     addr = addr.replace(/^(?:(?:factory|office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|corporate\s+office|registered\s+office)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|email|e-mail|web|website|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
@@ -4148,7 +4154,7 @@ ${context.crawledText}
       const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[ \\t]+");
       const middleToken = `(?:,[ \\t]*|[ \\t]*\\([^)]{1,30}\\)|[ \\t]+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
       const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
-      const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|leading|premier|best|founded|established|located|accepts|head\s+office|branch\s+office|corporate\s+office|main\s+office|sales\s+office|registered\s+office|address|phone|tel|telephone|fax|email|hours|location|directions|privacy|terms|policy|menu|search|login|register|cart|checkout|shipping|payment)\b/i;
+      const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|website|leading|premier|best|founded|established|located|accepts|head\s+office|branch\s+office|corporate\s+office|main\s+office|sales\s+office|registered\s+office|address|phone|tel|telephone|fax|email|e-mail|hours|location|directions|privacy|terms|conditions|policy|menu|search|login|register|cart|checkout|shipping|payment|powered|designed|developed|created|hosted|logo|cookie|cookies|sitemap|faq|careers|blog|news|newsletter|subscribe|follow|facebook|linkedin|twitter|instagram|youtube|whatsapp)\b/i;
       const validCandidate = candidate => {
         const name = String(candidate || "").replace(/\s+/g, " ").trim();
         if (!name || name.length > 120 || (!hasTerminalSuffix && name.length <= base.length) ||
@@ -4187,11 +4193,12 @@ ${context.crawledText}
         return name;
       };
 
-      const copyrightRe = /(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,120})/gi;
+      const copyrightRe = /(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,120})/gi;
       let copyrightMatch;
       while ((copyrightMatch = copyrightRe.exec(String(sources.footerText || ""))) !== null) {
         const line = copyrightMatch[1]
           .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+          .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
           .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
           .trim();
         const valid = validCandidate(line) || isFullLegalMatchContainingStem(line) || findFirstTextMatch(line);
@@ -4312,24 +4319,31 @@ ${context.crawledText}
     // Heuristic corporate intelligence fallback if Gemini AI is unavailable or fails
     function extractHeuristicCorporateData(targetCleanUrl, htmlSource, pagesList, ctx) {
       let compName = "";
-      const isHeadingNoise = (s) => /\b(?:contact\s+information|contact\s+us|about\s+us|home\s+page|welcome\s+to)\b/i.test(String(s || ""));
+      const isHeadingNoise = (s) => /^(?:home|home\s+page|homepage|welcome|index|default|about|about\s+us|our\s+company|company\s+profile|contact|contact\s+us|contact\s+information|products?|our\s+products|services|our\s+services|shop|store|privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map|logo|menu|login|register|cart|checkout|404\s+not\s+found|access\s+denied|just\s+a\s+moment)$/i.test(String(s || "").trim())
+        || /\b(?:contact\s+information|contact\s+us|about\s+us|home\s+page|welcome\s+to|privacy\s+policy|terms\s+of\s+(?:use|service)|skip\s+to\s+(?:main\s+)?content)\b/i.test(String(s || ""));
       if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
         const ldWithLegal = mainMeta.jsonLd.find(n => n && n.name && TERMINAL_LEGAL_SUFFIX_RE.test(String(n.name).trim()) && !isHeadingNoise(n.name));
         if (ldWithLegal && ldWithLegal.name) {
           compName = String(ldWithLegal.name).trim();
         }
       }
-      if (!compName && mainFooter) {
-        const cpMatch = mainFooter.match(/(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/i);
+      let footerCopyrightCand = "";
+      if (mainFooter) {
+        const cpMatch = mainFooter.match(/(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,100})/i);
         if (cpMatch && cpMatch[1]) {
           const cpCand = cpMatch[1]
             .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
             .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
+            .replace(/[\s.,]+$/, "")
             .trim();
-          if (cpCand && cpCand.length > 2 && cpCand.length < 90 && TERMINAL_LEGAL_SUFFIX_RE.test(cpCand)) {
-            compName = cpCand;
+          if (cpCand && cpCand.length > 2 && cpCand.length < 90 && !/^(?:home|welcome|privacy|terms|website\s+by|powered\s+by|designed\s+by)\b/i.test(cpCand) && !isHeadingNoise(cpCand)) {
+            footerCopyrightCand = cpCand;
           }
         }
+      }
+      if (!compName && footerCopyrightCand && TERMINAL_LEGAL_SUFFIX_RE.test(footerCopyrightCand)) {
+        compName = footerCopyrightCand;
       }
       if (!compName && htmlSource) {
         const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
@@ -4348,32 +4362,26 @@ ${context.crawledText}
           compName = String(ldAny.name).trim();
         }
       }
+      if (!compName && footerCopyrightCand) {
+        compName = footerCopyrightCand;
+      }
       if (!compName && htmlSource) {
         const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
         if (titleMatch && titleMatch[1]) {
           let t = cleanHtmlToText(titleMatch[1]).trim();
           const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
-          const chosen = segments[0] || "";
-          if (chosen && chosen.length > 2 && chosen.length < 80 && !/^(?:home|welcome|index|default)$/i.test(chosen) && !isHeadingNoise(chosen)) {
+          const chosen = segments.find(s => s && s.length > 2 && s.length < 80 && !isHeadingNoise(s)) || "";
+          if (chosen) {
             compName = chosen;
           }
         }
         if (!compName) {
           const ogMatch = htmlSource.match(/<meta\s+property=["']og:site_name["']\s+content=["']([^"']+)["']/i);
           if (ogMatch && ogMatch[1]) {
-            compName = cleanHtmlToText(ogMatch[1]).trim();
-          }
-        }
-      }
-      if (!compName && mainFooter) {
-        const cpMatch = mainFooter.match(/(?:©|\(c\)|copyright)\s*(?:\d{4}(?:\s*[-–—]\s*\d{4})?)?\s*,?\s*([^\r\n|•]{4,100})/i);
-        if (cpMatch && cpMatch[1]) {
-          const cpCand = cpMatch[1]
-            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
-            .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
-            .trim();
-          if (cpCand && cpCand.length > 2 && cpCand.length < 90 && !/^(?:home|welcome|privacy|terms|website\s+by)\b/i.test(cpCand)) {
-            compName = cpCand;
+            const ogCand = cleanHtmlToText(ogMatch[1]).trim();
+            if (ogCand && !isHeadingNoise(ogCand)) {
+              compName = ogCand;
+            }
           }
         }
       }
@@ -4478,11 +4486,34 @@ ${context.crawledText}
             !/@/.test(l)
           );
           if (foundIdx >= 0) {
-            let combined = lines[foundIdx];
-            if (!/,/.test(combined) && foundIdx + 1 < lines.length) {
-              const nextLine = lines[foundIdx + 1];
-              if (nextLine.length >= 5 && nextLine.length <= 120 && !noiseLineRe.test(nextLine) && !/@|\(\d{3}\)/.test(nextLine) && continuationRe.test(nextLine)) {
-                combined = `${combined}, ${nextLine}`;
+            let combined = lines[foundIdx]
+              .replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "")
+              .replace(/[\s|•]+$/, "")
+              .trim();
+            if (!/,/.test(combined) || /\|\s*$/.test(lines[foundIdx])) {
+              for (let offset = 1; offset <= 2 && foundIdx + offset < lines.length; offset++) {
+                const nextLine = lines[foundIdx + offset].replace(/[\s|•]+$/, "").trim();
+                if (!nextLine || nextLine.length > 120 || noiseLineRe.test(nextLine) || /@|\(\d{3}\)/.test(nextLine)) break;
+                if (continuationRe.test(nextLine) || /^\d{5}(?:-\d{4})?\b/.test(nextLine)) {
+                  combined = `${combined}, ${nextLine}`;
+                } else {
+                  break;
+                }
+              }
+            }
+            // Clean pipe-delimited address segments (e.g. "7801 North 73rd Street | Milwaukee, WI | 53223 | 414-354-4530 Login")
+            if (/\|/.test(combined)) {
+              const pipeParts = combined.split(/\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+              const keptPipeParts = [];
+              for (const part of pipeParts) {
+                if (/^(?:tel|telephone|phone|ph|fax|email|e-mail|login|register|cart|home)\b/i.test(part) ||
+                    /(?:\(\d{3}\)\s*\d{3}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b)/.test(part)) {
+                  break;
+                }
+                keptPipeParts.push(part);
+              }
+              if (keptPipeParts.length > 0) {
+                combined = keptPipeParts.join(", ");
               }
             }
             cAddress = combined;
@@ -4514,7 +4545,7 @@ ${context.crawledText}
             (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/i.test(cAddress) && /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(cAddress))) {
             addrCountry = "Canada";
           } else if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(cAddress) ||
-            /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(cAddress)) {
+            /[,\s]+(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\s*,\s*|\s+)\d{5}(?:-\d{4})?\b/.test(cAddress)) {
             addrCountry = "United States Of America";
           } else if (/\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cAddress)) {
             addrCountry = "Australia";
@@ -4807,10 +4838,12 @@ ${context.crawledText}
         // Reject tiny 1-2 char lowercase/fragment AI hallucinations (e.g. "ro") and recover from JSON-LD / title / domain
         const isTinyNonAcronym = compNameClean.length < 3 && !(/^[A-Z0-9]{2}$/.test(compNameClean) && context?.crawledText && new RegExp(`\\b${compNameClean}\\b`).test(context.crawledText));
         if (isTinyNonAcronym) {
-          const ldOrgName = mainMeta?.jsonLd?.map(n => n && n.name ? String(n.name).trim() : "").find(n => n && n.length >= 3);
+          const isNoise = (s) => /^(?:home|home\s+page|homepage|welcome|index|default|about|about\s+us|contact|contact\s+us|products?|services|logo|menu|privacy\s+policy|terms\s+of\s+use)$/i.test(String(s || "").trim());
+          const ldOrgName = mainMeta?.jsonLd?.map(n => n && n.name ? String(n.name).trim() : "").find(n => n && n.length >= 3 && !isNoise(n));
           const ogName = mainMeta?.ogSiteName ? String(mainMeta.ogSiteName).trim() : "";
-          const titleStem = mainMeta?.title ? String(mainMeta.title).split(/\s*[-|:•–—]\s*/)[0].trim() : "";
-          compNameClean = ldOrgName || (ogName.length >= 3 ? ogName : "") || (titleStem.length >= 3 ? titleStem : compNameClean);
+          const titleSegments = mainMeta?.title ? String(mainMeta.title).split(/\s*[-|:•–—·»›]\s*/).map(s => s.trim()).filter(Boolean) : [];
+          const titleStem = titleSegments.find(s => s.length >= 3 && !isNoise(s)) || "";
+          compNameClean = ldOrgName || (ogName.length >= 3 && !isNoise(ogName) ? ogName : "") || titleStem || compNameClean;
         }
         // Guard against logoAlt typos (e.g. "baxter vertex inc." when JSON-LD / og:site_name / footer say "Baxter Verticut Inc.")
         if (mainMeta?.logoAlt) {
