@@ -188,7 +188,16 @@ const RestrictedSites = (() => {
     "http://www.sntfastening.com.tw",
     "http://www.kristrack.com",
     "http://www.stjosephplastics.com",
-    "http://www.conklin-sherman.com"
+    "http://www.conklin-sherman.com",
+    "http://www.zhengshing.com",
+    "http://www.canplex.com",
+    "http://www.hytuna.nl",
+    "https://www.globalcoal.com/",
+    "https://sigmacable.com/",
+    "http://www.alamostonecompany.com",
+    "http://www.synaflex.com",
+    "http://www.baselier.com",
+    "http://www.bestbuybattery.net"
 
 
 

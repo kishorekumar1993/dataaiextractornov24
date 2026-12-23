@@ -242,6 +242,8 @@ const CompanyNormalizer = (() => {
       if (!/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh)\b\s*$/i.test(raw)) {
         raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:manufacturer|supplier|exporter|distributor|wholesaler|trader)\b.*$/i, "");
       }
+      // Strip leading product/role SEO tagline before delimiter (e.g. "Voltage Transformer, Variac Transformer Manufacturer--Smile Electric Co., Ltd.")
+      raw = raw.replace(/^.*?\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?|factories|factory)\s*(?:--|::|\||•|–|—|»|›|\s+-\s+)\s*([A-Za-z0-9].{2,})$/i, "$1");
       raw = raw.replace(/\s+(?:company\s+logo|brand\s+logo|header\s+logo|footer\s+logo|site\s+logo|official\s+logo|logo)\s*$/i, "");
       raw = raw.trim();
     }

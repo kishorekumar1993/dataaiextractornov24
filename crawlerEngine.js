@@ -39,7 +39,7 @@ const CrawlerEngine = (() => {
   const HTML_TAG_REGEX = /<[^>]+>/g;
   const A_HREF_REGEX = /<a\s+(?:[^>]*?\s+)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))[^>]*>([\s\S]*?)<\/a>/gi;
   const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{3,5}/g;
+  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s])?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{2,5}(?:[-.]\d{2,5}|\s\d{2,3}(?![-.\d]))?/g;
 
   // Multi-part TLD patterns for Public Suffix List aware domain comparisons
   const MULTI_PART_TLDS = new Set([
@@ -2228,6 +2228,9 @@ const CrawlerEngine = (() => {
     if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(lower)) return false;
     if (/\.(png|jpg|jpeg|gif|svg|webp|ico|css|js|pdf|woff2?|non|nospam|invalid|remove|spam|fake|null|undefined|html?|php|aspx?|cfm|jsp|xml|json)$/i.test(lower)) return false;
     const [localPart = "", domain = ""] = lower.split("@");
+    if (!localPart || !domain) return false;
+    if (localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) return false;
+    if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..") || /^www\./i.test(domain)) return false;
     if (/^\d{5,}\.\d{3,}\.\d{3,}/i.test(localPart) || /^\d{3}[.-]\d{3}[.-]\d{4}[a-z]/i.test(localPart)) {
       return false;
     }
@@ -2335,7 +2338,7 @@ const CrawlerEngine = (() => {
       .replace(/(\(\d{2,4}\)\s*\d{3,4})\s*\n+\s*(\d{3,4})\b/g, "$1 $2")
       .replace(/\b(?:fax|facsimile|reg(?:istered|istration)?(?:\s+in\s+[a-z\s]+)?|company\s+no\.?|vat\s*(?:no\.?)?|gst\s*(?:no\.?)?|abn|acn|crn|cin)\s*(?:no\.?|number)?\s*[:\-]?\s*[+\d()\-\t .]{6,22}/gi, " ")
       .replace(/\b\d+\s*%/g, " ")
-      .replace(/\b[A-Z]{2}\s+\d{5}-\d{4}\b/g, " ");
+      .replace(/\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b/g, " ");
     const isYearRange = (p) => {
       const digits = p.replace(/\D/g, "");
       return /^(?:19|20)\d{2}\s*[-–—\/]\s*(?:19|20)\d{2}$/.test(p.trim()) || /^(?:19|20)\d{2}(?:19|20)\d{2}$/.test(digits);
@@ -2679,11 +2682,12 @@ ${context.crawledText}
     const myStatesRe = /\b(?:Johor|Kedah|Kelantan|Melaka|Malacca|Negeri\s+Sembilan|Pahang|Penang|Pulau\s+Pinang|Perak|Perlis|Sabah|Sarawak|Selangor|Terengganu|Kuala\s+Lumpur|Putrajaya|Labuan)\b/i;
     const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland|Isle\s+of\s+Wight|Fife|Gwent|Powys|Gwynedd|Dyfed|Clwyd|Mid\s+Glamorgan|South\s+Glamorgan|West\s+Glamorgan|Lothian|Strathclyde|Tayside|Grampian|Highland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
+    const cnProvincesRe = /\b(?:Zhejiang|Jiangsu|Guangdong|Shandong|Fujian|Hebei|Henan|Hunan|Hubei|Sichuan|Anhui|Jiangxi|Liaoning|Jilin|Heilongjiang|Shaanxi|Shanxi|Yunnan|Guizhou|Gansu|Hainan|Qinghai|Guangxi|Ningxia|Xinjiang)\b/i;
     const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
     let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
       auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || zaProvincesRe.test(addrNonStreet) ||
-      myStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
+      myStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) || cnProvincesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
 
     if (/^taiwan$/i.test(String(countryName || "").trim())) {
       const twActiveCountiesRe = /\b(?:Changhua|Chiayi|Hsinchu|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)\s+County\b/i;
@@ -2691,7 +2695,7 @@ ${context.crawledText}
       hasState = isTaipeiCap || twActiveCountiesRe.test(addrNonStreet);
     }
 
-    const majorCitiesRe = /\b(?:Toronto|Vancouver|Montreal|Calgary|Edmonton|Mississauga|Brampton|Hamilton|Chicago|New\s+York\s+City|New\s+York\s*,\s*(?:New\s+York|NY)|Los\s+Angeles|Houston|Phoenix|Philadelphia|San\s+Antonio|San\s+Diego|Dallas|San\s+Jose|Austin|Jacksonville|San\s+Francisco|Columbus|Indianapolis|Charlotte|Seattle|Denver|Boston|Detroit|Nashville|Memphis|Portland|Oklahoma\s+City|Las\s+Vegas|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Sacramento|Kansas\s+City|Mesa|Atlanta|Omaha|Raleigh|Miami|Cleveland|Tulsa|Oakland|Minneapolis|Wichita|Arlington|Plano|Irvine|Scottsdale|Boulder|Tampa|Orlando|St\.?\s+Louis|Saint\s+Louis|Pittsburgh|Cincinnati|Salt\s+Lake\s+City|Richmond|Boise|Reno|Madison|Ann\s+Arbor|Knoxville|Chattanooga|Savannah|Charleston|Providence|Hartford|Newark|Jersey\s+City|Buffalo|Rochester|Syracuse|Albany|Spokane|Tacoma|Corona|Anaheim|Santa\s+Ana|Riverside|Fremont|Bakersfield|Aurora|Henderson|Chandler|Gilbert|Glendale|Irving|Garland|Lubbock|El\s+Paso|Fort\s+Worth|Corpus\s+Christi|Baton\s+Rouge|New\s+Orleans|Huntsville|Mobile|Montgomery|Little\s+Rock|Des\s+Moines|Sioux\s+Falls|Fargo|Billings|Cheyenne|Anchorage|Honolulu|Santa\s+Fe|Lexington|Pasadena|Torrance|Burbank|Sunnyvale|Santa\s+Clara|Mountain\s+View|Palo\s+Alto|Cupertino|Redmond|Bellevue|Dayton|Toledo|Akron|Grand\s+Rapids|Lansing|Green\s+Bay|Fort\s+Wayne|Evansville|South\s+Bend|Overland\s+Park|St\.?\s+Paul|Saint\s+Paul|Greenville|Greensboro|Winston-Salem|Virginia\s+Beach|Chesapeake|Newport\s+News|Alexandria|Roanoke|Tallahassee|Fort\s+Lauderdale|St\.?\s+Petersburg|Gainesville|Sarasota|Pensacola|Clearwater|West\s+Palm\s+Beach|Boca\s+Raton|Augusta|Macon|Athens|Eugene|Salem|Provo|Ogden|Las\s+Cruces|Trenton|Stamford|Bridgeport|New\s+Haven|Allentown|Erie|Harrisburg|Scranton|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad|Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Manchester|Birmingham|Leeds|Glasgow|Liverpool|Bristol|Sheffield|Edinburgh|Cardiff|Swansea|Newport|Belfast|Barnsley|Rotherham|Doncaster|Wakefield|Bradford|Coventry|Nottingham|Leicester|Sunderland|Wolverhampton|Derby|Southampton|Portsmouth|Plymouth|Reading|Milton\s+Keynes|Norwich|Cambridge|Oxford|(?<!\bNew\s+)York|Bath|Exeter|Brighton|Bournemouth|Hull|Kingston\s+upon\s+Hull|Preston|Blackpool|Bolton|Stockport|Wigan|Warrington|Huddersfield|Halifax|Middlesbrough|Stockton-on-Tees|Darlington|Salford|Aberdeen|Dundee|Inverness|Stirling|Swindon|Gloucester|Cheltenham|Worcester|Hereford|Chester|Lancaster|Carlisle|Durham|Lincoln|Peterborough|Ipswich|Colchester|Chelmsford|Southend-on-Sea|Maidstone|Canterbury|Guildford|Winchester|Salisbury|Taunton|Truro|Stoke-on-Trent|Telford|Shrewsbury|Stafford|Northampton|Bedford|Luton|Watford|St\s+Albans|Slough|Crawley|Hastings|Eastbourne|Worthing|Basingstoke|Woking|High\s+Wycombe|Aylesbury|Harrogate|Scarborough|Grimsby|Scunthorpe|Chesterfield|Mansfield|Loughborough|Kettering|Rugby|Nuneaton|Warwick|Solihull|Dudley|Walsall|Birkenhead|St\s+Helens|Southport|Oldham|Rochdale|Bury|Burnley|Blackburn|Wrexham|Bangor|Llanelli|Neath|Port\s+Talbot|Bridgend|Barry|Caerphilly|Paisley|East\s+Kilbride|Livingston|Dunfermline|Kirkcaldy|Falkirk|Dumfries|Derry|Londonderry|Lisburn|Newry|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taichung|Kaohsiung|Tainan|Taoyuan|Keelung)\b/i;
+    const majorCitiesRe = /\b(?:Toronto|Vancouver|Montreal|Calgary|Edmonton|Mississauga|Brampton|Hamilton|Chicago|New\s+York\s+City|New\s+York\s*,\s*(?:New\s+York|NY)|Los\s+Angeles|Houston|Phoenix|Philadelphia|San\s+Antonio|San\s+Diego|Dallas|San\s+Jose|Austin|Jacksonville|San\s+Francisco|Columbus|Indianapolis|Charlotte|Seattle|Denver|Boston|Detroit|Nashville|Memphis|Portland|Oklahoma\s+City|Las\s+Vegas|Louisville|Baltimore|Milwaukee|Albuquerque|Tucson|Fresno|Sacramento|Kansas\s+City|Mesa|Atlanta|Omaha|Raleigh|Miami|Cleveland|Tulsa|Oakland|Minneapolis|Wichita|Arlington|Plano|Irvine|Scottsdale|Boulder|Tampa|Orlando|St\.?\s+Louis|Saint\s+Louis|Pittsburgh|Cincinnati|Salt\s+Lake\s+City|Richmond|Boise|Reno|Madison|Ann\s+Arbor|Knoxville|Chattanooga|Savannah|Charleston|Providence|Hartford|Newark|Jersey\s+City|Buffalo|Rochester|Syracuse|Albany|Spokane|Tacoma|Corona|Anaheim|Santa\s+Ana|Riverside|Fremont|Bakersfield|Aurora|Henderson|Chandler|Gilbert|Glendale|Irving|Garland|Lubbock|El\s+Paso|Fort\s+Worth|Corpus\s+Christi|Baton\s+Rouge|New\s+Orleans|Huntsville|Mobile|Montgomery|Little\s+Rock|Des\s+Moines|Sioux\s+Falls|Fargo|Billings|Cheyenne|Anchorage|Honolulu|Santa\s+Fe|Lexington|Pasadena|Torrance|Burbank|Sunnyvale|Santa\s+Clara|Mountain\s+View|Palo\s+Alto|Cupertino|Redmond|Bellevue|Dayton|Toledo|Akron|Grand\s+Rapids|Lansing|Green\s+Bay|Fort\s+Wayne|Evansville|South\s+Bend|Overland\s+Park|St\.?\s+Paul|Saint\s+Paul|Greenville|Greensboro|Winston-Salem|Virginia\s+Beach|Chesapeake|Newport\s+News|Alexandria|Roanoke|Tallahassee|Fort\s+Lauderdale|St\.?\s+Petersburg|Gainesville|Sarasota|Pensacola|Clearwater|West\s+Palm\s+Beach|Boca\s+Raton|Augusta|Macon|Athens|Eugene|Salem|Provo|Ogden|Las\s+Cruces|Trenton|Stamford|Bridgeport|New\s+Haven|Allentown|Erie|Harrisburg|Scranton|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad|Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Manchester|Birmingham|Leeds|Glasgow|Liverpool|Bristol|Sheffield|Edinburgh|Cardiff|Swansea|Newport|Belfast|Barnsley|Rotherham|Doncaster|Wakefield|Bradford|Coventry|Nottingham|Leicester|Sunderland|Wolverhampton|Derby|Southampton|Portsmouth|Plymouth|Reading|Milton\s+Keynes|Norwich|Cambridge|Oxford|(?<!\bNew\s+)York|Bath|Exeter|Brighton|Bournemouth|Hull|Kingston\s+upon\s+Hull|Preston|Blackpool|Bolton|Stockport|Wigan|Warrington|Huddersfield|Halifax|Middlesbrough|Stockton-on-Tees|Darlington|Salford|Aberdeen|Dundee|Inverness|Stirling|Swindon|Gloucester|Cheltenham|Worcester|Hereford|Chester|Lancaster|Carlisle|Durham|Lincoln|Peterborough|Ipswich|Colchester|Chelmsford|Southend-on-Sea|Maidstone|Canterbury|Guildford|Winchester|Salisbury|Taunton|Truro|Stoke-on-Trent|Telford|Shrewsbury|Stafford|Northampton|Bedford|Luton|Watford|St\s+Albans|Slough|Crawley|Hastings|Eastbourne|Worthing|Basingstoke|Woking|High\s+Wycombe|Aylesbury|Harrogate|Scarborough|Grimsby|Scunthorpe|Chesterfield|Mansfield|Loughborough|Kettering|Rugby|Nuneaton|Warwick|Solihull|Dudley|Walsall|Birkenhead|St\s+Helens|Southport|Oldham|Rochdale|Bury|Burnley|Blackburn|Wrexham|Bangor|Llanelli|Neath|Port\s+Talbot|Bridgend|Barry|Caerphilly|Paisley|East\s+Kilbride|Livingston|Dunfermline|Kirkcaldy|Falkirk|Dumfries|Derry|Londonderry|Lisburn|Newry|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taizhou|Wenzhou|Changzhou|Nantong|Jiaxing|Shaoxing|Huzhou|Jinhua|Yiwu|Kunshan|Zhangjiagang|Wenling|Yueqing|Ruian|Zhongshan|Zhuhai|Huizhou|Jiangmen|Fuzhou|Quanzhou|Hefei|Changsha|Zhengzhou|Shijiazhuang|Shenyang|Harbin|Changchun|Kunming|Taichung|Kaohsiung|Tainan|Taoyuan|Keelung)\b/i;
     const isUs = /^(?:united\s+states(?:\s+of\s+america)?|usa|us)$/i.test(String(countryName || "").trim()) || usStatesRe.test(addrNonStreet);
     const explicitMuniRe = isUs
       ? /\b(?:City|Town|District|Municipality|Burgh)\b/i
@@ -2889,6 +2893,44 @@ ${context.crawledText}
       }
       const hasComma = /,/.test(sep);
       return `${prefix}${hasComma ? ", " : " "}${addr}`;
+    }
+    return addr;
+  }
+
+  /**
+   * If the extracted address has a street segment and city/region (e.g. "1050 Baxter Road, Ottawa, Ontario")
+   * but omits an inline unit/suite/floor/room (e.g. "Unit 10") present on the site right after the street,
+   * recovers and inserts it deterministically.
+   */
+  function completeInlineUnitOrSuiteFromTexts(address, fullTexts) {
+    const addr = String(address || "").trim();
+    if (!addr || addr === "Not Available") return addr;
+    if (/\b(?:unit|units|suite|ste\.?|apt\.?|apartment|flat|room|rm\.?|floor|fl\.?|bldg\.?|building)\b/i.test(addr)) {
+      return addr;
+    }
+    const segments = addr.split(",").map(s => s.trim()).filter(Boolean);
+    if (segments.length < 2) return addr;
+    const firstSeg = segments[0];
+    const secondSeg = segments[1];
+    if (firstSeg.length < 5 || secondSeg.length < 2) return addr;
+
+    const escapedFirst = firstSeg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const escapedSecond = secondSeg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const inlineUnitPattern = new RegExp(
+      escapedFirst +
+      `(?:\\s*,\\s*|\\s+)` +
+      `((?:unit|units|suite|ste\\.?|apt\\.?|apartment|flat|room|rm\\.?|floor|fl\\.?)\\s*(?:no\\.?\\s*|#\\s*)?[A-Za-z0-9-]+(?:\\s*[-/&]\\s*[A-Za-z0-9-]+)*)` +
+      `[\\s,|/]{1,20}` +
+      escapedSecond,
+      "i"
+    );
+
+    for (const src of (fullTexts || [])) {
+      if (!src || typeof src !== "string") continue;
+      const m = src.match(inlineUnitPattern);
+      if (!m) continue;
+      const unitPhrase = m[1].trim().replace(/\s+/g, " ");
+      return [firstSeg, unitPhrase, ...segments.slice(1)].join(", ");
     }
     return addr;
   }
@@ -3116,8 +3158,8 @@ ${context.crawledText}
       if (protectedPrefixRe.test(before)) return full;
       return before;
     });
-    addr = addr.replace(/([A-Za-z]{2,})\s*[-–]?\s*(\d{3,6})(?=\s*,)/g, (full, word) => {
-      if (protectedPrefixRe.test(word)) return full;
+    addr = addr.replace(/([A-Za-z]{2,})\s*[-–]?\s*(\d{3,6})(?=\s*,)/g, (full, word, digits, offset) => {
+      if (protectedPrefixRe.test(word) || protectedPrefixRe.test(addr.slice(0, offset))) return full;
       return word;
     });
     // Strip 5-6 digit postal code appearing after a comma or space before a city/locality (e.g. ", 47810 Kota Damansara" or "Nei Hu 11491 Taipei")
@@ -4455,13 +4497,17 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const explicitAddrMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location)\s*[:：\-]\s*([^\r\n]{10,220})/i);
-        if (explicitAddrMatch && explicitAddrMatch[1]) {
-          const cand = explicitAddrMatch[1].trim();
+        const explicitAddrRe = /(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location|Add\.?)\s*[:：\-]\s*([^\r\n]{10,220})/gi;
+        let em;
+        while ((em = explicitAddrRe.exec(ctx.crawledText)) !== null) {
+          const cand = em[1].trim();
+          const isBreadcrumbNoise = />|&gt;|\bhome\b.*\bcontact\b/i.test(cand);
           const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
-          const isProseNoise = !/\d/.test(cand) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in)\b/i.test(cand);
-          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isContactCtaNoise && !isProseNoise) {
+          const hasGeoOrDigit = /\d/.test(cand) || /\b(?:china|india|taiwan|malaysia|usa|united\s+states|canada|uk|australia|zhejiang|jiangsu|guangdong|shandong|fujian|road|street|avenue|district|province|city|town)\b/i.test(cand);
+          const isProseNoise = !hasGeoOrDigit || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(cand);
+          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isBreadcrumbNoise && !isContactCtaNoise && !isProseNoise) {
             cAddress = cand;
+            break;
           }
         }
       }
@@ -5118,7 +5164,8 @@ ${context.crawledText}
           mainFooter,
           context && context.crawledText
         ].filter(Boolean);
-        const completedAddr = completeLeadingUnitOrNumberFromTexts(cleanedAddr, allFullTextsForAddr);
+        let completedAddr = completeLeadingUnitOrNumberFromTexts(cleanedAddr, allFullTextsForAddr);
+        completedAddr = completeInlineUnitOrSuiteFromTexts(completedAddr, allFullTextsForAddr);
         if (completedAddr !== cleanedAddr) {
           cleanedAddr = cleanAddressCountryAndPostal(completedAddr, aiResult.data.countryName);
           if (AddressNormalizer && AddressNormalizer.normalizeAddress) {

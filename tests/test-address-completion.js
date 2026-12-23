@@ -425,3 +425,77 @@ test("chin-hung.com.tw: recovers full company name from body and keeps Number 38
   assert.strictEqual(res.data.companyName, "Chin Hung Foundry Equipment & Machinery Factory");
   assert.strictEqual(res.data.companyAddress, "Number 383-1 Tong-Ying Road, District East, Taichung");
 });
+
+test("zhengshing.com: extracts ADD: address without digits, sets Country=China, State=Available, City=Available", async () => {
+  const html = `<html><head><title>TAIZHOU ZHENGSHING VALVE CO.,LTD.- Faucets</title></head><body><p>TAIZHOU ZHENGSHING VALVE CO.,LTD. manufactures faucets and valves.</p><a href="/contact.asp">Contact Us</a></body></html>`;
+  const contactHtml = `<html><head><title>TAIZHOU ZHENGSHING VALVE CO.,LTD.- Contact Us</title></head><body><p>LOCATION: HOME &gt; CONTACT US</p><p>TAIZHOU ZHENGSHING VALVE CO.,LTD<br>ADD: Zhongjia Fengjiang Luqiao Taizhou Zhejiang China<br>TEL: 0086-576-89205126<br>E-mail: linda@tiema85.com / Andy@tiema85.com</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.zhengshing-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(/contact\.asp/i.test(u) ? contactHtml : html, u)
+  });
+  assert.strictEqual(res.data.companyName, "Taizhou Zhengshing Valve Company, Limited");
+  assert.strictEqual(res.data.countryName, "China");
+  assert.strictEqual(res.data.companyAddress, "Zhongjia Fengjiang Luqiao Taizhou Zhejiang");
+  assert.strictEqual(res.data.state, "Available");
+  assert.strictEqual(res.data.city, "Available");
+});
+
+test("pinnacle-mc.com: extracts full 5-group phone number (+886 4 252-529-95 -> 425252995) without truncating -95", async () => {
+  const html = `<html><head><title>Pinnacle Machine Tool Co., Ltd.</title></head><body><p>Pinnacle Machine Tool Co., Ltd. is a CNC machining center manufacturer.</p><p>Add: No. 149, Sec. 1, Guofeng Rd., Shengang Dist., Taichung City 429, Taiwan (R.O.C.)</p><p>Tel: +886 4 252-529-95</p><p>Fax: +886 4 252-529-91</p><p>Email: info@pinnacle-mc.com</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.pinnacle-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.phoneNumber, "425252995");
+  assert.strictEqual(res.data.countryName, "Taiwan");
+  assert.strictEqual(res.data.state, "Not Available");
+  assert.strictEqual(res.data.city, "Available");
+});
+
+test("bowenwindows.com: rejects malformed prose email (cookies.@www.bowenwindows.com) globally", async () => {
+  const html = `<html><head><title>Bowen Windows Incorporated</title></head><body><p>1050 Baxter Road, Unit 10, Ottawa, Ontario, Canada</p><p>Tel: 613-822-6291 Email: office@bowenwindows.com</p><p>We use cookies. @www.bowenwindows.com</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.bowenwindows-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.emailId, "office@bowenwindows.com");
+  assert.strictEqual(res.data.secondaryEmailId, "");
+});
+
+test("bowenwindows.com: recovers missing inline Unit 10 when extracted address omits it", async () => {
+  const html = `<html><head><title>Bowen Windows Incorporated</title></head><body><p>We manufacture windows and doors.</p><p>1050 Baxter Road, Unit 10<br>Ottawa, ON K2C 3P1, Canada</p><p>Tel: 613-822-6291 Email: office@bowenwindows.com</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Bowen Windows Incorporated",
+    countryName: "Canada",
+    companyAddress: "1050 Baxter Road, Ottawa, Ontario",
+    state: "Available",
+    city: "Available",
+    emailId: "office@bowenwindows.com",
+    secondaryEmailId: "",
+    phoneNumber: "6138226291",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.bowenwindows-unit-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "1050 Baxter Road, Unit 10, Ottawa, Ontario");
+});
+
+test("ssilocators.com: does not concatenate US 5-digit ZIP (WI 54115) with toll-free phone and picks local 9203471788", async () => {
+  const html = `<html><head><title>SubSurface Instruments, Inc.</title></head><body><p>1230 Flightway Dr. De Pere, WI 54115</p><p>855-422-6346</p><p>Phones: +1 (920) 347-1788 | 855.422.6346</p><p>Email: info@ssilocators.com | orders@ssilocators.com</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.ssilocators-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.phoneNumber, "9203471788");
+  assert.strictEqual(res.data.countryName, "United States Of America");
+  assert.strictEqual(res.data.state, "Available");
+});
