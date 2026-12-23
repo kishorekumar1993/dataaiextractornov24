@@ -312,7 +312,7 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/(?:,\s*|\s+)\b\d{4}\s*[A-Z]{2}\b/gi, "");
     // Hyphenated postal codes attached to city/locality (e.g. Ghaziabad-201010 or Delhi - 110091)
     // Require a letter before the hyphen so numeric ranges/IDs like 12345-67890 or 1-23456 are preserved
-    addr = addr.replace(/([A-Za-z])\s*-\s*\d{5,6}\b/g, "$1");
+    addr = addr.replace(/([a-z])\s*-\s*\d{5,6}\b/g, "$1");
     // Labeled postal codes (e.g. PIN: 201010, ZIP: 90210)
     addr = addr.replace(/(?:,\s*|\s+)\b(?:postal\s+code|postcode|zip\s*code|zip|pincode|pin)\s*:?\s*\b\d{5,6}\b/gi, "");
     // Expand dotted Australian N.S.W. -> New South Wales and strip 4-digit postcode immediately following Australian state
@@ -615,7 +615,7 @@ const AddressNormalizer = (() => {
 
     // Strip unwanted leading "Number " before hyphenated street-range numbers (e.g. "Number 12900 - 87th Avenue" -> "12900 - 87th Avenue").
     // Pure "Number <digits> <Street>" is verified against crawledText in crawlerEngine.js so valid "NO.345" -> "Number 345" is never lost.
-    const hadExplicitNo = /\b(?:no\.?|number)\s*\d+\b/i.test(rawAddress);
+    const hadExplicitNo = /\bno\.?\s*\d+\b/i.test(rawAddress) || /^Number\s+\d+-\d+(?!\s*(?:st|nd|rd|th))/i.test(rawAddress);
     if (!hadExplicitNo) {
       result = result.replace(/^Number\s+(\d+\s*[-–—]\s*\d+(?:st|nd|rd|th)?)/i, (m, g1) => g1);
     }
