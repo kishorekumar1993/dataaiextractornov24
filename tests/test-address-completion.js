@@ -499,3 +499,67 @@ test("ssilocators.com: does not concatenate US 5-digit ZIP (WI 54115) with toll-
   assert.strictEqual(res.data.countryName, "United States Of America");
   assert.strictEqual(res.data.state, "Available");
 });
+
+test("trendpak.com: extracts address, email, and phone from <img alt> and strips <wbr> from phone", async () => {
+  const html = `<html><head><title>Trendpak- Paper Tubes, Mailing Tubes</title></head><body><p>416-<wbr>510-<wbr>3129</p><p>Manufacturer Of Paper Tubes, Mailing Tubes, and Label Cores.</p><a href="/trendpak_contact_us.html">Contact Us</a></body></html>`;
+  const contactHtml = `<html><head><title>trendpak.com - Contact Us</title></head><body><img alt="Trend-Pak Of Canada 71 Railside Rd. North York, Ontario. M3A 1B2  Phone : 416-510-3129     Fax : 416-510-8371  E-mail : sales@trendpak.com" src="wpimages/contact.png"></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.trendpak-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(/contact_us/i.test(u) ? contactHtml : html, u)
+  });
+  assert.strictEqual(res.data.websiteStatus, "Working");
+  assert.strictEqual(res.data.countryName, "Canada");
+  assert.strictEqual(res.data.companyAddress, "71 Railside Road North York, Ontario");
+  assert.strictEqual(res.data.state, "Available");
+  assert.strictEqual(res.data.city, "Available");
+  assert.strictEqual(res.data.emailId, "sales@trendpak.com");
+  assert.strictEqual(res.data.phoneNumber, "4165103129");
+});
+
+test("yk.com.tw: keeps City=Available for Taiwan Township even when AI cityReason mentions Township, and Village+District/City stays Available", async () => {
+  const html = `<html><head><title>Yuan Kai Machinery Co., Ltd.</title></head><body><p>No. 2, Qing'An Rd., Yuanshan Township, Yilan County, Taiwan</p><p>Tel: +886-3-9228175 Email: ok@yk.com.tw</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Yuan Kai Machinery Co., Ltd.",
+    countryName: "Taiwan",
+    companyAddress: "No. 2, Qing'An Rd., Yuanshan Township, Yilan County",
+    state: "Available",
+    city: "Available",
+    cityReason: "Yuanshan Township",
+    emailId: "ok@yk.com.tw",
+    secondaryEmailId: "",
+    phoneNumber: "39228175",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.yk-test.com.tw/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.state, "Available");
+  assert.strictEqual(res.data.city, "Available");
+  const taichungVillage = CrawlerEngine.classifyStateAndCityFromAddress(
+    "Number 149, Section 1, Guofeng Road, Fengzhou Village, Shengang District, Taichung City",
+    "Taiwan"
+  );
+  assert.strictEqual(taichungVillage.state, "Not Available");
+  assert.strictEqual(taichungVillage.city, "Available");
+});
+
+test("goodscour.co.th: extracts Addresses: footer address (30/1 Moo 3 Nongeirun Banbung, Chonburi) instead of company history prose, sets State=Available", async () => {
+  const html = `<html><head><title>Thailand Goodscour Industrial Co., Ltd.</title></head><body><p>Mr. Hui-Chung Chang renamed the company name to "Goodscour Industrial CO., LTD." and began to broaden the company's reach into scouring pad production.</p><footer>Household Cleaning Products Addresses: 30/1 Moo 3 Nongeirun Banbung, Chonburi 20220 Thailand. Tel: +66 38 192853 Fax: +66 38 192857 Email: goodscour@goodscour.com</footer></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.goodscour-test.co.th/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.countryName, "Thailand");
+  assert.strictEqual(res.data.companyAddress, "30/1 Moo 3 Nongeirun Banbung, Chonburi");
+  assert.strictEqual(res.data.state, "Available");
+  assert.strictEqual(res.data.emailId, "goodscour@goodscour.com");
+  assert.strictEqual(res.data.phoneNumber, "38192853");
+});

@@ -1376,8 +1376,16 @@ const CrawlerEngine = (() => {
       });
     }
     text = text.replace(SCRIPT_STYLE_REGEX, " ");
-    text = text.replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/(p|div|tr|li|h[1-6]|section|article)>/gi, "\n");
+    text = text.replace(/<wbr\s*\/?>/gi, "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|tr|li|h[1-6]|section|article)>/gi, "\n")
+      .replace(/<img\b[^>]*\balt\s*=\s*(?:"([^"]{6,})"|'([^']{6,})')[^>]*>/gi, (_, a1, a2) => {
+        const alt = (a1 || a2 || "").trim();
+        if (/@|\b(?:phone|tel|fax|email|e-mail|address|road|rd\.?|street|st\.?|ave\.?|avenue|blvd\.?|drive|dr\.?|inc\.?|ltd\.?|corp\.?)\b|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/i.test(alt)) {
+          return ` ${alt} `;
+        }
+        return " ";
+      });
     text = text.replace(HTML_TAG_REGEX, " ");
     text = text.replace(/&nbsp;/g, " ")
       .replace(/&amp;/g, "&")
@@ -2683,11 +2691,12 @@ ${context.crawledText}
     const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland|Isle\s+of\s+Wight|Fife|Gwent|Powys|Gwynedd|Dyfed|Clwyd|Mid\s+Glamorgan|South\s+Glamorgan|West\s+Glamorgan|Lothian|Strathclyde|Tayside|Grampian|Highland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
     const cnProvincesRe = /\b(?:Zhejiang|Jiangsu|Guangdong|Shandong|Fujian|Hebei|Henan|Hunan|Hubei|Sichuan|Anhui|Jiangxi|Liaoning|Jilin|Heilongjiang|Shaanxi|Shanxi|Yunnan|Guizhou|Gansu|Hainan|Qinghai|Guangxi|Ningxia|Xinjiang)\b/i;
+    const thProvincesRe = /\b(?:Bangkok|Chonburi|Chon\s+Buri|Samut\s+Prakan|Samut\s+Sakhon|Pathum\s+Thani|Nonthaburi|Rayong|Chiang\s+Mai|Phuket|Ayutthaya|Phra\s+Nakhon\s+Si\s+Ayutthaya|Nakhon\s+Ratchasima|Chachoengsao|Songkhla|Khon\s+Kaen|Saraburi|Prachinburi|Ratchaburi|Nakhon\s+Pathom)\b/i;
     const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
     let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
       auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || zaProvincesRe.test(addrNonStreet) ||
-      myStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) || cnProvincesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
+      myStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) || cnProvincesRe.test(addrNonStreet) || thProvincesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
 
     if (/^taiwan$/i.test(String(countryName || "").trim())) {
       const twActiveCountiesRe = /\b(?:Changhua|Chiayi|Hsinchu|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)\s+County\b/i;
@@ -2709,7 +2718,7 @@ ${context.crawledText}
     const hasMySuburbOnly = isMalaysia && mySuburbsRe.test(addrNonStreet) && !myCitiesRe.test(addrNonStreet) && !isCapital;
 
     const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
-      (!nonCityQualifierRe.test(addrNonStreet) && !hasUsTownshipOnly && !hasMySuburbOnly && (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) || (isMalaysia && myCitiesRe.test(addrNonStreet))));
+      (!hasUsTownshipOnly && !hasMySuburbOnly && (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) || (isMalaysia && myCitiesRe.test(addrNonStreet))));
 
     return {
       state: hasState ? "Available" : "Not Available",
@@ -4497,10 +4506,10 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const explicitAddrRe = /(?:^|[\r\n])\s*(?:Address|Physical\s+Address|Street\s+Address|Location|Add\.?)\s*[:：\-]\s*([^\r\n]{10,220})/gi;
+        const explicitAddrRe = /(?:(?:^|[\r\n])\s*(?:Address(?:es)?|Physical\s+Address|Street\s+Address|Location|Add\.?)\s*[:：\-]|\bAddress(?:es)?\s*[:：])\s*([^\r\n]{10,220})/gi;
         let em;
         while ((em = explicitAddrRe.exec(ctx.crawledText)) !== null) {
-          const cand = em[1].trim();
+          const cand = em[1].replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail|website|web)\s*[:：].*$/i, "").trim();
           const isBreadcrumbNoise = />|&gt;|\bhome\b.*\bcontact\b/i.test(cand);
           const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
           const hasGeoOrDigit = /\d/.test(cand) || /\b(?:china|india|taiwan|malaysia|usa|united\s+states|canada|uk|australia|zhejiang|jiangsu|guangdong|shandong|fujian|road|street|avenue|district|province|city|town)\b/i.test(cand);
@@ -4571,18 +4580,32 @@ ${context.crawledText}
         const noiseLineRe = /^(?:tel|telephone|phone|ph|fax|email|e-mail|copyright|©|welcome|http|send\s+us|name\b|address\b|street\s+address|city\b|state\b|zip\b|country\b|message\b)/i;
         for (const p of candidatePool) {
           const lines = String(p?.textSnippet || "").split(/\r?\n+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
-          const foundIdx = lines.findIndex(l =>
-            l.length >= 12 && l.length <= 200 &&
-            /\d/.test(l) &&
-            addrLineRe.test(l) &&
-            !noiseLineRe.test(l) &&
-            !/@/.test(l)
-          );
+          const foundIdx = lines.findIndex(l => {
+            const preContact = l.replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail)\s*[:\-].*$/i, "").trim();
+            return preContact.length >= 12 && preContact.length <= 200 &&
+              /\d/.test(preContact) &&
+              addrLineRe.test(preContact) &&
+              !noiseLineRe.test(preContact) &&
+              !isAddressProseNoise(preContact) &&
+              !/@/.test(preContact);
+          });
           if (foundIdx >= 0) {
             let combined = lines[foundIdx]
+              .replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail)\s*[:\-].*$/i, "")
               .replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "")
               .replace(/[\s|•]+$/, "")
               .trim();
+            // Strip leading company/country prefix before street number if the line came from a combined banner/alt (e.g. "Trend-Pak Of Canada 71 Railside Rd...")
+            if (/^[A-Za-z][A-Za-z0-9&'.,\-\s]{3,50}\s+\d{1,5}\s+[A-Z]/.test(combined) && !/^(?:no\.?|number|unit|suite|ste\.?|apt\.?|lot|plot|pt|block|blk|floor|fl\.?|room|rm\.?|p\.?o\.?\s*box|post\s+office\s+box|highway|hwy|route|rte)\b/i.test(combined)) {
+              const nameStem = String(cName || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+              const prefixMatch = combined.match(/^([A-Za-z][A-Za-z0-9&'.,\-\s]{3,50}?)\s+(?=\d{1,5}\s+[A-Z])/);
+              if (prefixMatch) {
+                const prefNorm = prefixMatch[1].toLowerCase().replace(/[^a-z0-9]/g, "");
+                if (/\bof\s+(?:canada|america|india|taiwan|china|uk)\b/i.test(prefixMatch[1]) || (nameStem.length >= 4 && (prefNorm.includes(nameStem.slice(0, 5)) || nameStem.includes(prefNorm.slice(0, 5))))) {
+                  combined = combined.slice(prefixMatch[0].length).trim();
+                }
+              }
+            }
             if (!/,/.test(combined) || /\|\s*$/.test(lines[foundIdx])) {
               for (let offset = 1; offset <= 2 && foundIdx + offset < lines.length; offset++) {
                 const nextLine = lines[foundIdx + offset].replace(/[\s|•]+$/, "").trim();
@@ -6454,7 +6477,7 @@ ${context.crawledText}
             const usLoc = addrPartsUs.length >= 2 ? addrPartsUs[addrPartsUs.length - 2] : (addrPartsUs[0] || "");
             aiResult.data.city = "Not Available";
             aiCityReason = usLoc ? `${usLoc} (Non-city place -> Not Available)` : "Non-city place in US (Not official City/Town)";
-          } else if (aiCityReason && /\b(?:hamlet|township|neighborhood|neighbourhood|locality|community|unincorporated|census-designated|cdp|metropolitan\s+area|urban\s+area|rural\s+settlement|village|suburb|exurb|borough)\b/i.test(aiCityReason) && !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)) {
+          } else if (aiGeoCheck.city !== "Available" && aiCityReason && /\b(?:hamlet|neighborhood|neighbourhood|locality|community|unincorporated|census-designated|cdp|metropolitan\s+area|urban\s+area|rural\s+settlement|village|suburb|exurb|borough)\b/i.test(aiCityReason) && !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)) {
             aiResult.data.city = "Not Available";
           }
         }

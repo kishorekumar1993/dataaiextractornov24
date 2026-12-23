@@ -197,7 +197,8 @@ const RestrictedSites = (() => {
     "http://www.alamostonecompany.com",
     "http://www.synaflex.com",
     "http://www.baselier.com",
-    "http://www.bestbuybattery.net"
+    "http://www.bestbuybattery.net",
+    "http://www.woodengates.co.nz"
 
 
 
