@@ -4832,6 +4832,8 @@ ${context.crawledText}
         fallbackModel: options.fallbackModel || "gemini-3.1-flash-lite",
         backendProxyUrl: options.backendProxyUrl || "",
         backendProxyToken: options.backendProxyToken || "",
+        maxRetries: typeof options.geminiMaxRetries === "number" ? options.geminiMaxRetries : 4,
+        timeoutMs: typeof options.geminiTimeoutMs === "number" ? options.geminiTimeoutMs : 45000,
         fetchImpl: fetchFn
       });
     } catch (aiErr) {

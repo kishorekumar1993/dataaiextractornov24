@@ -2104,10 +2104,18 @@
             if (typeof chrome.runtime.connect === "function") {
               let settled = false;
               const port = chrome.runtime.connect({ name: "portal-crawl" });
+              const overallTimeout = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                cleanupUnloadListeners();
+                try { port.disconnect(); } catch (_) { }
+                reject(new Error("Crawl timed out after 75s. Please try again."));
+              }, 75000);
               port.onMessage.addListener((res) => {
                 if (res && res.type === "keepalive") return;
                 if (settled) return;
                 settled = true;
+                clearTimeout(overallTimeout);
                 cleanupUnloadListeners();
                 try { port.disconnect(); } catch (_) { }
                 resolve(res);
@@ -2115,10 +2123,12 @@
               port.onDisconnect.addListener(() => {
                 const lastErr = (chrome.runtime && chrome.runtime.lastError && chrome.runtime.lastError.message) || "";
                 if (settled) {
+                  clearTimeout(overallTimeout);
                   cleanupUnloadListeners();
                   return;
                 }
                 settled = true;
+                clearTimeout(overallTimeout);
                 const isBfCacheOrUnload = isUnloading || /back\/forward\s+cache|bfcache|page\s+is\s+unloading/i.test(lastErr);
                 if (isBfCacheOrUnload) {
                   cleanupUnloadListeners();

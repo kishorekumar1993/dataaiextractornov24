@@ -399,7 +399,7 @@ async function handlePortalCrawl(request) {
               await new Promise((r) => setTimeout(r, hydrationDelayMs));
             }
 
-            const execPromise = chrome.scripting.executeScript({
+            const runExtractScript = () => chrome.scripting.executeScript({
               target: { tabId },
               func: async (isMapsUrl, isFbUrl, isLiUrl) => {
                 if (isFbUrl) {
@@ -419,11 +419,12 @@ async function handlePortalCrawl(request) {
                     await new Promise(r => setTimeout(r, 150));
                   }
                 } else if (!isMapsUrl) {
-                  // Wait briefly for SPA hydration if body text is still empty
-                  for (let i = 0; i < 10; i++) {
-                    const len = (document.body && document.body.innerText ? document.body.innerText.trim().length : 0);
-                    if (len >= 200) break;
-                    await new Promise(r => setTimeout(r, 200));
+                  // Wait briefly for SPA hydration or JS cookie-reload challenge if body text is still empty/Loading...
+                  for (let i = 0; i < 12; i++) {
+                    const titleLow = (document.title || "").trim().toLowerCase();
+                    const text = (document.body && document.body.innerText ? document.body.innerText.trim() : "");
+                    if (text.length >= 200 && titleLow !== "loading...") break;
+                    await new Promise(r => setTimeout(r, 250));
                   }
                 }
                 return document.documentElement ? document.documentElement.outerHTML : "";
@@ -434,10 +435,20 @@ async function handlePortalCrawl(request) {
                 /linkedin\.com\/company/i.test(url)
               ]
             });
-            const [res] = await Promise.race([
-              execPromise,
-              new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 3500))
-            ]);
+            let res;
+            try {
+              [res] = await Promise.race([
+                runExtractScript(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
+              ]);
+            } catch (navErr) {
+              // Retry once if a JS cookie challenge triggered location.reload() mid-execution
+              await new Promise(r => setTimeout(r, 1200));
+              [res] = await Promise.race([
+                runExtractScript(),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
+              ]);
+            }
             return res && res.result ? res.result : "";
           } catch (_) {
             return "";
@@ -473,6 +484,8 @@ async function handlePortalCrawl(request) {
           maxPdfFiles: 6,
           pdfCrawlBudgetMs: 8000,
           totalCrawlBudgetMs: 20000,
+          geminiMaxRetries: 2,
+          geminiTimeoutMs: 25000,
           renderTabFallback,
           fetchFn: browserFetch
         });
