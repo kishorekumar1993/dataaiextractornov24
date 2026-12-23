@@ -412,6 +412,19 @@ test("Expand G.I.D.C. / GIDC in Indian addresses and preserve dotted acronyms", 
     AddressNormalizer.normalizeAddress("Plot No. 1716, G.I.D.C., Phase III, Vatva, Ahmedabad – 382 445 Gujarat – [India]", { countryName: "India" }),
     "Plot Number 1716, Gujarat Industrial Development Corporation, Phase III, Vatva, Ahmedabad Gujarat"
   );
+  // Idempotency for G.I.D.C. expansion, Number <num>-<num>, and US grid numbers (West 21010)
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Plot Number 1716, Gujarat Industrial Development Corporation, Phase III, Vatva, Ahmedabad Gujarat", { countryName: "India" }),
+    "Plot Number 1716, Gujarat Industrial Development Corporation, Phase III, Vatva, Ahmedabad Gujarat"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("North 169 West 21010, Meadow Lane, Post Office Box 146 Jackson, Wisconsin", { countryName: "United States Of America" }),
+    "North 169 West 21010, Meadow Lane, Post Office Box 146 Jackson, Wisconsin"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("Number 383-1 Tong-Ying Road, District East, Taichung City", { countryName: "Taiwan" }),
+    "Number 383-1 Tong-Ying Road, District East, Taichung City"
+  );
 });
 
 console.log("==========================================================");

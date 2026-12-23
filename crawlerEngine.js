@@ -2253,7 +2253,7 @@ const CrawlerEngine = (() => {
   }
 
   function extractContactsAndProducts(text, html) {
-    const cleanEmailToken = (e) => String(e || "").replace(/^(?:%20|%09|%0a|%0d|[\s\u00A0])+|(?:%20|%09|%0a|%0d|[\s\u00A0])+$/gi, "").toLowerCase();
+    const cleanEmailToken = (e) => String(e || "").replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "").replace(/^(?:%20|%09|%0a|%0d|[\s\u00A0])+|(?:%20|%09|%0a|%0d|[\s\u00A0])+$/gi, "").toLowerCase();
     const emailSet = new Set();
     const emailSources = [text];
     if (html) emailSources.push(html.replace(HTML_TAG_REGEX, " "));
@@ -2457,7 +2457,7 @@ const CrawlerEngine = (() => {
     return deduped.map(d => d.email);
   }
 
-  const NON_CONTACT_SECONDARY_PREFIXES = /^(?:privacy|dpo|gdpr|dataprotection|data-protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i;
+  const NON_CONTACT_SECONDARY_PREFIXES = /^(?:privacy(?:officer|policy|notice|team|desk)?|dataprivacy|dpo|gdpr|dataprotection|data[-_.]?protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i;
   const isValidBusinessEmail = (email) => {
     const clean = String(email || "").trim().toLowerCase();
     return isValidCompanyEmail(clean) && !NON_CONTACT_SECONDARY_PREFIXES.test(clean.split("@")[0] || "");

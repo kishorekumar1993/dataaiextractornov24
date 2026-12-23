@@ -287,8 +287,12 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/\bNumber(\d+)\b/gi, "Number $1");
     addr = addr.replace(/\bno\.(?=\s|$)/gi, "Number");
 
-    // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3...")
-    addr = addr.replace(/^[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|incorporated|corp|corporation|llc|llp|gmbh|pvt\s+ltd|pte\s+ltd)\b\s*,\s*/i, "");
+    // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3..."),
+    //    never stripping address prefixes like "Plot Number 1716, Gujarat Industrial Development Corporation, ..."
+    if (!/^(?:plot|unit|suite|ste\.?|building|bldg\.?|block|blk\.?|floor|fl\.?|number|no\.?|lot|phase|sector|sec\.?|room|rm\.?|p\.?\s*o\.?|post\s+office)\b/i.test(addr) &&
+        !/\bindustrial\s+development\s+corporation\b/i.test(addr.split(",")[0] + "," + (addr.split(",")[1] || ""))) {
+      addr = addr.replace(/^[a-zA-Z0-9\s.,'’&-]+?\b(?:ltd|limited|inc|incorporated|corp|corporation|llc|llp|gmbh|pvt\s+ltd|pte\s+ltd)\b\s*,\s*/i, "");
+    }
 
     // 4. Remove trailing company registration names and CJK characters
     // (CJK characters are removed by design; the portal accepts English-only addresses)
@@ -317,7 +321,7 @@ const AddressNormalizer = (() => {
     // Strip bracketed trailing country (e.g. "– [India]" -> ", India") before country/postal removal
     addr = addr.replace(/(?:,\s*|\s*[-–—]\s*|\s+)\[\s*([A-Za-z\s]+)\s*\]\s*$/i, ", $1");
     // Postal code at end of string or preceding a country name (protecting units/boxes/suites/numbers/roads/blocks)
-    const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|pt|ptd|hsd|hsm|highway|hwy|route|rte|km|kilometer|mile)$/i;
+    const protectedNumPrefix = /^(?:box|suite|ste|number|no|kb|room|rm|apt|unit|building|bldg|sector|section|sec|phase|block|blk|house|fl|floor|lot|plot|pt|ptd|hsd|hsm|highway|hwy|route|rte|km|kilometer|mile|north|south|east|west|northeast|northwest|southeast|southwest|n|s|e|w)$/i;
     if (/^india$/i.test(String(options.countryName || "").trim()) || /\b(?:india|republic of india|bharat)\b/i.test(addr)) {
       addr = addr.replace(/([A-Za-z.]+)(?:\s*[-–—]\s*|\s+)\b(\d{3}\s\d{3}|\d{6})\b(?=\s*(?:,|$|[A-Za-z]))/g, (full, word) => {
         if (word && protectedNumPrefix.test(word)) return full;
@@ -611,7 +615,7 @@ const AddressNormalizer = (() => {
 
     // Strip unwanted leading "Number " before hyphenated street-range numbers (e.g. "Number 12900 - 87th Avenue" -> "12900 - 87th Avenue").
     // Pure "Number <digits> <Street>" is verified against crawledText in crawlerEngine.js so valid "NO.345" -> "Number 345" is never lost.
-    const hadExplicitNo = /\bno\.?\s*\d+\b/i.test(rawAddress);
+    const hadExplicitNo = /\b(?:no\.?|number)\s*\d+\b/i.test(rawAddress);
     if (!hadExplicitNo) {
       result = result.replace(/^Number\s+(\d+\s*[-–—]\s*\d+(?:st|nd|rd|th)?)/i, (m, g1) => g1);
     }

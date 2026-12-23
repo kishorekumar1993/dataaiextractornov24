@@ -178,7 +178,16 @@ const RestrictedSites = (() => {
     "http://www.passaic.com",
     "http://www.streamlinertools.com",
     "http://www.chaseoffice.ca",
-    "http://www.permanent-magnet.com"
+    "http://www.permanent-magnet.com",
+    "http://www.graincleaning.co.za",
+    "http://www.cuisineslaurier.com",
+    "http://www.duoglass.com.au",
+    "http://www.poynton-refrigeration.co.uk",
+    "http://www.pransystems.com",
+    "http://www.demarec.com",
+    "http://www.sntfastening.com.tw",
+    "http://www.kristrack.com",
+    "http://www.stjosephplastics.com"
 
 
 
