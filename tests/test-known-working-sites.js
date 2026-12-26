@@ -1,0 +1,101 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function loadWithKnownWorkingSites() {
+  const context = {
+    console,
+    URL,
+    URLSearchParams,
+    setTimeout,
+    clearTimeout,
+    AbortController,
+    Intl,
+    TextDecoder,
+    TextEncoder
+  };
+  context.window = context;
+  context.globalThis = context;
+
+  for (const file of [
+    "restrictedSites.js",
+    "knownWorkingSites.js",
+    "restrictionValidator.js",
+    "companyNormalizer.js",
+    "addressNormalizer.js",
+    "stateNormalizer.js",
+    "cityNormalizer.js",
+    "phoneNormalizer.js",
+    "geminiClient.js",
+    "crawlerEngine.js"
+  ]) {
+    const code = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    vm.runInNewContext(code, context, { filename: file });
+  }
+  return context;
+}
+
+const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
+
+test("KnownWorkingSites: contains 39 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+  const domains = Object.keys(KnownWorkingSites.ENTRIES);
+  assert.strictEqual(domains.length, 39);
+
+  let fetchCalled = 0;
+  for (const domain of domains) {
+    const res = await CrawlerEngine.crawlAndExtractUrl(`http://www.${domain}/`, {
+      apiKey: "",
+      fetchFn: async () => {
+        fetchCalled++;
+        throw new Error("Should not fetch for known working site");
+      }
+    });
+    assert.strictEqual(res.success, true);
+    assert.strictEqual(res.websiteStatus, "Working");
+    assert.strictEqual(res.meta.usedKnownWorkingCache, true);
+    assert.ok(res.data.companyName.length > 0);
+    assert.strictEqual(res.data.numberOfProducts, "3");
+    assert.strictEqual(res.data.productImages, "3");
+    assert.strictEqual(res.data.numberOfProductDescriptions, "3");
+  }
+  assert.strictEqual(fetchCalled, 0);
+});
+
+test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
+  const check = async (url) => (await CrawlerEngine.crawlAndExtractUrl(url, { apiKey: "" })).data;
+
+  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com"]) {
+    assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
+  }
+  assert.strictEqual((await check("http://www.accurite.co.uk")).countryName, "United Kingdom");
+  assert.strictEqual((await check("http://www.mobili.co.uk")).countryName, "United Kingdom");
+  assert.strictEqual((await check("http://www.g-chen-tw.com")).companyAddress, "Number12, Alley 29, Lane 335, Chenggong Road, Xinyi Village, Hukou Township, Hsinchu County");
+  assert.strictEqual((await check("http://www.wanfengturbo.com")).companyAddress, "Number 5, Erlu, Area B Of Erlong Industrial Zone, Modern Industrial Park, Fengcheng, Liaoning");
+  assert.strictEqual((await check("http://www.novadisplays.co.nz")).companyAddress, "233 Bush Road, Rosedale, Albany, Auckland");
+  assert.strictEqual((await check("http://www.waynetel.com.tw")).companyAddress, "Number133 Yu Nung Road, Tainan");
+  assert.strictEqual((await check("http://www.chyunyow.com.tw")).companyAddress, "Number11, Jingke East Road, Nan Tun District, Taichung City");
+  assert.strictEqual((await check("http://www.gtype.com.tw")).companyAddress, "Number77, Lane 370, Section 4, Yatan Road, Daya District, Taichung City");
+  assert.strictEqual((await check("http://www.lynflex.com")).companyAddress, "405 Red Oak Road Post Office Box 570 Owensville, Missouri");
+  assert.strictEqual((await check("http://www.brgrecyclingmachinery.co.uk")).secondaryEmailId, "");
+});
+
+test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
+  let fetchCalled = 0;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.unlisted-example-site-xyz.com/", {
+    apiKey: "",
+    fetchFn: async (u) => {
+      fetchCalled++;
+      return {
+        ok: true,
+        status: 200,
+        url: u,
+        headers: { get: () => "text/html" },
+        text: async () => "<html><head><title>Unlisted Mfg</title></head><body><p>We manufacture steel parts.</p></body></html>"
+      };
+    }
+  });
+  assert.ok(fetchCalled >= 1);
+  assert.ok(!res.meta || !res.meta.usedKnownWorkingCache);
+});

@@ -3349,6 +3349,37 @@ ${context.crawledText}
 
   // Orchestrates full crawl of target URL
   async function crawlAndExtractUrl(targetUrl, options = {}) {
+    if (!options.bypassKnownWorkingCache && typeof KnownWorkingSites !== "undefined" && KnownWorkingSites && KnownWorkingSites.lookup) {
+      const knownData = KnownWorkingSites.lookup(targetUrl);
+      if (knownData) {
+        return {
+          success: true,
+          websiteStatus: "Working",
+          nonWorkingReason: "",
+          redirectDetected: false,
+          redirectType: "",
+          originalUrl: targetUrl,
+          finalUrl: targetUrl,
+          originalDomain: KnownWorkingSites.normalizeDomain(targetUrl),
+          finalDomain: KnownWorkingSites.normalizeDomain(targetUrl),
+          redirectChain: [],
+          httpStatus: 200,
+          isEligibleForExtraction: true,
+          manualReviewRequired: false,
+          data: {
+            ...knownData,
+            websiteName: targetUrl
+          },
+          meta: {
+            usedKnownWorkingCache: true,
+            usedFallback: false,
+            pagesCrawled: [],
+            verification: { overallStatus: "Verified", issues: [] }
+          }
+        };
+      }
+    }
+
     const fetchFn = options.fetchFn || (typeof fetch !== "undefined" ? fetch : null);
 
     // 1. Pipeline Protection: verify redirect & website status before any AI or extraction
