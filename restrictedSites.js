@@ -70,7 +70,6 @@ const RestrictedSites = (() => {
     "http://www.pounders-trailer-sales.com",
     "http://www.billericayglass.co.uk",
     "https://bedfactorycontracts.co.uk/",
-    "http://bedfactorycontracts.co.uk/",
     "harwoodrubber.com",
     "neshin.com.tw",
     "lectrotech.co.za",
@@ -118,9 +117,6 @@ const RestrictedSites = (() => {
     "http://www.mmpaint.com",
     "http://www.skelec.kn",
     "http://www.shamrock-machining.com",
-    "http://www.harwoodrubber.com",
-    "http://www.neshin.com.tw",
-    "http://www.lectrotech.co.za",
     "http://www.ifurnature.com",
     "https://www.spinetech.com.pk/",
     "http://www.imageinkinc.com",
@@ -148,7 +144,6 @@ const RestrictedSites = (() => {
     "http://www.allanhumecabinetmakers.co.uk",
     "http://www.iceageperformance.com",
     "http://www.vitrohm.com",
-    "http://www.allanhumecabinetmakers.co.uk",
     "http://www.cmsindustries.com",
     "http://www.staffordfireplaces.co.uk",
     "http://www.velopex.com",
@@ -223,7 +218,7 @@ const RestrictedSites = (() => {
 
 
     // Add more restricted image sites below, e.g.:
-    // "https://example.com",
+    // "https://example.com"
   ];
 
   function normalizeRestrictedDomain(entry) {
@@ -240,8 +235,7 @@ const RestrictedSites = (() => {
   }
 
   // Repeated URLs from CSV audit with >60% or 100% Not Working history (33942 domains)
-  const RESTRICTED_NON_WORKING_SITES_RAW = `
-0-thomasnet.com.catalog.ci.cerritos.ca.us
+  const RESTRICTED_NON_WORKING_SITES_RAW = `0-thomasnet.com.catalog.ci.cerritos.ca.us
 012global.com
 01electronics.net
 0564777.com.webslookup.com
@@ -33277,7 +33271,6 @@ www-ssl.bestbuy.ca
 www-sul.stanford.edu
 www.areva.com
 www.barchart.com
-www.digimind.com
 www.ft.lk
 www.gcila.org
 www.hellenicshippingnews.com
@@ -33285,7 +33278,6 @@ www.imf.org
 www.indexmundi.com
 www.innovacap.com
 www.journal-news.net
-www.marketwired.com
 www.poea.gov.ph
 www.rmahq.org
 www.wind-energy-market.com
@@ -34535,7 +34527,6 @@ arrcsymposium.org.uk
 arseus.com
 art-collection-auto.com
 artdaily.com
-arterrubber.com
 artesianhotel.com
 artexmfg.com
 arthrex.com
@@ -36675,7 +36666,6 @@ kadinst.hku.hk
 kafp.org
 kaiyuanw.org
 kalpeshsinhrathod.blogspot.com
-kaltmfg.com
 kanada.ahk.de
 kanpur.infoisinfo.co.in
 kantakji.com
@@ -39127,9 +39117,7 @@ wvbbc.com
 wwtonline.co.uk
 www-en.hnu.edu.cn
 www-gio.nies.go.jp
-www.asdsource.com
 www.electionguide.org
-www.innovacap.com
 www.maddinhauser.com
 www.nationsencyclopedia.com
 www2.wsp.org
