@@ -115,7 +115,7 @@ test("crawlAndExtractUrl fetches privacy-policy when contact address lacks Unit/
     numberOfProductDescriptions: "3"
   });
 
-  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.industrialclutch.com/", {
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.industrialclutch-test.com/", {
     apiKey: "test",
     geminiClient: mockGemini,
     fetchFn: async (u) => {
@@ -255,7 +255,7 @@ test("crawlAndExtractUrl uses renderTabFallback on LinkedIn /about/ and recovers
     numberOfProductDescriptions: "3"
   });
 
-  const res = await CrawlerEngine.crawlAndExtractUrl("https://www.bpw.co.uk/", {
+  const res = await CrawlerEngine.crawlAndExtractUrl("https://www.bpw-test.co.uk/", {
     apiKey: "test",
     geminiClient: mockGemini,
     fetchFn: async (u) => {
@@ -408,7 +408,7 @@ test("yli-ind.com.my: preserves PT lot number ranges (PT 14503 to 14505 & PT 144
     productImages: "3",
     numberOfProductDescriptions: "3"
   });
-  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.yli-ind.com.my/", {
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.yli-ind-test.com.my/", {
     apiKey: "test",
     geminiClient: mockGemini,
     fetchFn: async (u) => makeHtmlResponse(html, u)
@@ -562,4 +562,14 @@ test("goodscour.co.th: extracts Addresses: footer address (30/1 Moo 3 Nongeirun 
   assert.strictEqual(res.data.state, "Available");
   assert.strictEqual(res.data.emailId, "goodscour@goodscour.com");
   assert.strictEqual(res.data.phoneNumber, "38192853");
+});
+
+test("accushim.com: rejects non-contact policy@ email from Secondary Email Id", async () => {
+  const html = `<html><head><title>Accushim, Incorporated</title></head><body><p>4601 Lawndale Avenue, Lyons, Illinois</p><p>Tel: 708-442-6448 Email: sales@accushim.com</p><p>Privacy inquiries: policy@accushim.com</p><p>sales@accushim.com.adminedit</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.accushim-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.emailId, "sales@accushim.com");
+  assert.strictEqual(res.data.secondaryEmailId, "");
 });

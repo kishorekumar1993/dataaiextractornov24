@@ -2239,6 +2239,7 @@ const CrawlerEngine = (() => {
     if (!localPart || !domain) return false;
     if (localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) return false;
     if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..") || /^www\./i.test(domain)) return false;
+    if (/\.(?:com|net|org|edu|gov|info|biz|co|io|ai|uk|us|ca|de|fr|it|es|nl|be|ch|at|se|no|dk|fi|pl|cz|ru|jp|kr|cn|tw|hk|sg|my|th|in|au|nz|za|br|mx)\.[a-z]{3,}$/i.test(domain)) return false;
     if (/^\d{5,}\.\d{3,}\.\d{3,}/i.test(localPart) || /^\d{3}[.-]\d{3}[.-]\d{4}[a-z]/i.test(localPart)) {
       return false;
     }
@@ -2468,7 +2469,7 @@ const CrawlerEngine = (() => {
     return deduped.map(d => d.email);
   }
 
-  const NON_CONTACT_SECONDARY_PREFIXES = /^(?:privacy(?:officer|policy|notice|team|desk)?|dataprivacy|dpo|gdpr|dataprotection|data[-_.]?protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i;
+  const NON_CONTACT_SECONDARY_PREFIXES = /^(?:privacy(?:officer|policy|notice|team|desk)?|dataprivacy|policy|policies|terms|cookies?|dmca|copyright|dpo|gdpr|dataprotection|data[-_.]?protection|compliance|legal|unsubscribe|abuse|postmaster|webmaster|hostmaster|root|security|noreply|no-reply|donotreply|do-not-reply|mailer-daemon|bounce|bounces|careers?|jobs?|recruitment|recruiting|hr)\b/i;
   const isValidBusinessEmail = (email) => {
     const clean = String(email || "").trim().toLowerCase();
     return isValidCompanyEmail(clean) && !NON_CONTACT_SECONDARY_PREFIXES.test(clean.split("@")[0] || "");
