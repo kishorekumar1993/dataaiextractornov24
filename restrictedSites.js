@@ -203,7 +203,19 @@ const RestrictedSites = (() => {
     "http://www.peradon.co.uk",
     "https://www.leedarson.com/",
     "http://www.sonamet.com",
-    "http://www.foulkerubber.com"
+    "http://www.foulkerubber.com",
+    "http://www.spplastic.com",
+    "http://www.goldenautumn.cn",
+    "http://www.windsorwindows.com",
+    "http://www.shedguys.ca",
+    "https://vansuloi.com/",
+    "http://www.pcc-systems.co.uk",
+    "http://www.harriscountybodyshop.com",
+    "https://fluxtek.com/",
+    "https://galtdisplayrack.com/",
+    "https://www.hcv.co.nz/",
+    "http://www.arterrubber.com",
+    "http://www.kaltmfg.com"
 
 
 
@@ -36955,7 +36967,6 @@ lxcsy.chemchina.com
 lyanshun.en.alibaba.com
 lycatalk.us
 lyndoninstitute.org
-lynflex.com
 lynxauto.jp
 m.avcj.com
 m.check-rates.com

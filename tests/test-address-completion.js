@@ -573,3 +573,54 @@ test("accushim.com: rejects non-contact policy@ email from Secondary Email Id", 
   assert.strictEqual(res.data.emailId, "sales@accushim.com");
   assert.strictEqual(res.data.secondaryEmailId, "");
 });
+
+test("handtruck.com.tw: deduplicates Taiwan romanization variants (Zihli/Zili, Wuchi/Wuqi) in address", async () => {
+  const html = `<html><head><title>Great Taiwan Material Handling Co.</title></head><body><p>We manufacture hand trucks and carts.</p><p>Add: No.133, Zihli 2nd St., Wuchi Dist., Taichung City 43546, Taiwan (R.O.C.) Tel: +886-4-26397890 E-mail: info@yeweyih.com.tw</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Great Taiwan Material Handling Company, Limited",
+    countryName: "Taiwan",
+    companyAddress: "Number 133, Zihli 2Nd Street, Zili 2Nd Street, Caonan Village, Wuqi District, Wuchi District, Taichung City",
+    state: "Not Available",
+    city: "Available",
+    emailId: "info@yeweyih.com.tw",
+    secondaryEmailId: "gtm@yeweyih.com.tw",
+    phoneNumber: "426397890",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.handtruck-test.com.tw/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 133, Zihli 2Nd Street, Caonan Village, Wuqi District, Taichung City");
+  assert.strictEqual(res.data.state, "Not Available");
+  assert.strictEqual(res.data.city, "Available");
+});
+
+test("eflexsmt.com: rejects glued CSS class email (.com.p-3at4242.pagelayer), skips ESD Rack-9805301A part number phone, and maps Hong Kong to China", async () => {
+  const html = `<html><head><title>E-Flex SMT Microsystems, Co., Ltd.</title></head><body><p>We manufacture SMT equipment and ESD Rack-9805301A.</p><p>33 Lockhart Road, Wan Chai District, Hong Kong Island, Hong Kong</p><p><span class="pagelayer-phone">+852 2117 0297</span></p><p><span>info@eflexsmt.com</span><style>.p-3at4242.pagelayer{color:#000}</style></p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.eflexsmt-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.countryName, "China");
+  assert.strictEqual(res.data.emailId, "info@eflexsmt.com");
+  assert.strictEqual(res.data.secondaryEmailId, "");
+  assert.strictEqual(res.data.phoneNumber, "21170297");
+});
+
+test("rieter.com / global country inference: infers China from Shijiazhuang and other major cities/states globally", async () => {
+  const html = `<html><head><title>Rieter Limited</title></head><body><p>We manufacture spinning machinery.</p><p>East Heping Road 183, Shijiazhuang</p><p>Tel: 522088622 Email: aktienregister@rieter.com</p></body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.rieter-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.countryName, "China");
+  assert.strictEqual(res.data.city, "Available");
+});

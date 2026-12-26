@@ -2239,7 +2239,7 @@ const CrawlerEngine = (() => {
     if (!localPart || !domain) return false;
     if (localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) return false;
     if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..") || /^www\./i.test(domain)) return false;
-    if (/\.(?:com|net|org|edu|gov|info|biz|co|io|ai|uk|us|ca|de|fr|it|es|nl|be|ch|at|se|no|dk|fi|pl|cz|ru|jp|kr|cn|tw|hk|sg|my|th|in|au|nz|za|br|mx)\.[a-z]{3,}$/i.test(domain)) return false;
+    if (/\.(?:com|net|org|edu|gov|info|biz|co|io|ai|uk|us|ca|de|fr|it|es|nl|be|ch|at|se|no|dk|fi|pl|cz|ru|jp|kr|cn|tw|hk|sg|my|th|in|au|nz|za|br|mx)(?:\.[a-z0-9-]+)*\.[a-z]{3,}$/i.test(domain)) return false;
     if (/^\d{5,}\.\d{3,}\.\d{3,}/i.test(localPart) || /^\d{3}[.-]\d{3}[.-]\d{4}[a-z]/i.test(localPart)) {
       return false;
     }
@@ -2268,7 +2268,7 @@ const CrawlerEngine = (() => {
     const cleanEmailToken = (e) => String(e || "").replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "").replace(/^(?:%20|%09|%0a|%0d|[\s\u00A0])+|(?:%20|%09|%0a|%0d|[\s\u00A0])+$/gi, "").toLowerCase();
     const emailSet = new Set();
     const emailSources = [text];
-    if (html) emailSources.push(html.replace(HTML_TAG_REGEX, " "));
+    if (html) emailSources.push(html.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, " ").replace(HTML_TAG_REGEX, " "));
     for (const source of emailSources) {
       const normalizedSource = normalizeObfuscatedEmailText(source);
       (normalizedSource.match(EMAIL_REGEX) || [])
@@ -2358,7 +2358,17 @@ const CrawlerEngine = (() => {
       const d = p.replace(/\D/g, "");
       return /^(\d)\1+$/.test(d) || /^(?:0?1234567890?|123456789|12345678|1234567|9876543210?|98765432|5555555555|5551234567)$/.test(d);
     };
-    const phones = Array.from(new Set(collapsedPhoneText.match(PHONE_REGEX) || []))
+    const rawPhoneMatches = [];
+    for (const pm of collapsedPhoneText.matchAll(PHONE_REGEX)) {
+      const val = pm[0];
+      const idx = pm.index || 0;
+      const before = collapsedPhoneText.slice(Math.max(0, idx - 12), idx);
+      const afterCh = collapsedPhoneText.charAt(idx + val.length);
+      if (/[A-Za-z]$/.test(before) || /[A-Za-z]$/.test(afterCh)) continue;
+      if (/[A-Za-z]-$/.test(before) && !/\b(?:tel|telephone|phone|ph|fax|mob|mobile|cell|call)-$/i.test(before)) continue;
+      rawPhoneMatches.push(val);
+    }
+    const phones = Array.from(new Set(rawPhoneMatches))
       .filter(p => !isYearRange(p) && !isZipPlus4(p) && !isIpOrVersion(p) && !isDummyPhone(p) && p.replace(/\D/g, "").length >= 7 && p.replace(/\D/g, "").length <= 15);
 
     if (html) {
@@ -2669,6 +2679,62 @@ ${context.crawledText}
       if (crCap) return crCap[1].trim();
     }
     return null;
+  }
+
+  function inferCountryFromAddress(rawAddr, contextText = "") {
+    const addr = String(rawAddr || "").trim();
+    if (!addr || addr.toLowerCase() === "not available") return "";
+    const combined = `${addr} ${String(contextText || "")}`;
+
+    for (const kc of ALLOWED_COUNTRIES) {
+      if (new RegExp(`\\b${kc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(addr)) {
+        return kc.replace(/\b\w/g, ch => ch.toUpperCase());
+      }
+    }
+    if (/\b(?:U\.?\s*A\.?\s*E\.?|Dubai|Abu\s+Dhabi|Sharjah|Ajman|Jebel\s+Ali|Ras\s+Al\s+Khaimah|Fujairah)\b/i.test(addr)) {
+      return "United Arab Emirates";
+    }
+    if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(addr) ||
+      /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(addr) ||
+      (/(?:,\s*|\s+)(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s*$/.test(addr) && /\b\d{5}(?:-\d{4})?\b/.test(combined))) {
+      return "United States Of America";
+    }
+    if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addr) ||
+      (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/i.test(addr) && (/\bCanada\b/i.test(combined) || /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(combined)))) {
+      return "Canada";
+    }
+    if (/\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(addr)) {
+      return "Australia";
+    }
+    if (/\bSingapore\b/i.test(addr)) {
+      return "Singapore";
+    }
+    if (/\b(?:Taipei|New\s+Taipei|Taichung|Kaohsiung|Tainan|Taoyuan|Hsinchu|Keelung|Chiayi|Changhua|Miaoli|Yilan|Nantou|Yunlin|Pingtung|Hualien|Taitung|Penghu|Kinmen|Lienchiang)\b/i.test(addr)) {
+      return "Taiwan";
+    }
+    if (/\b(?:Hong\s+Kong|Macau|Macao|Beijing|Shanghai|Tianjin|Chongqing|Zhejiang|Jiangsu|Guangdong|Shandong|Fujian|Hebei|Henan|Hunan|Hubei|Sichuan|Anhui|Jiangxi|Liaoning|Jilin|Heilongjiang|Shaanxi|Shanxi|Yunnan|Guizhou|Gansu|Hainan|Qinghai|Guangxi|Ningxia|Xinjiang|Shenzhen|Guangzhou|Suzhou|Hangzhou|Ningbo|Chengdu|Wuhan|Nanjing|Qingdao|Dalian|Xiamen|Wuxi|Foshan|Dongguan|Jinan|Rizhao|Taizhou|Wenzhou|Changzhou|Nantong|Jiaxing|Shaoxing|Huzhou|Jinhua|Yiwu|Kunshan|Zhangjiagang|Wenling|Yueqing|Ruian|Zhongshan|Zhuhai|Huizhou|Jiangmen|Fuzhou|Quanzhou|Hefei|Changsha|Zhengzhou|Shijiazhuang|Shenyang|Harbin|Changchun|Kunming)\b/i.test(addr)) {
+      return "China";
+    }
+    if (/\b(?:Andhra\s+Pradesh|Arunachal\s+Pradesh|Assam|Bihar|Chhattisgarh|Goa|Gujarat|Haryana|Himachal\s+Pradesh|Jharkhand|Karnataka|Kerala|Madhya\s+Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Punjab|Rajasthan|Sikkim|Tamil\s+Nadu|Telangana|Tripura|Uttar\s+Pradesh|Uttarakhand|West\s+Bengal|Chandigarh|New\s+Delhi|Puducherry|Mumbai|Bengaluru|Bangalore|Chennai|Hyderabad|Kolkata|Pune|Ahmedabad|Jaipur|Surat|Lucknow|Kanpur|Nagpur|Indore|Thane|Bhopal|Vadodara|Noida|Gurugram|Ghaziabad|Faridabad)\b/i.test(addr)) {
+      return "India";
+    }
+    if (/\b(?:Bangkok|Chonburi|Chon\s+Buri|Samut\s+Prakan|Samut\s+Sakhon|Pathum\s+Thani|Nonthaburi|Rayong|Chiang\s+Mai|Phuket|Ayutthaya|Phra\s+Nakhon\s+Si\s+Ayutthaya|Nakhon\s+Ratchasima|Chachoengsao|Songkhla|Khon\s+Kaen|Saraburi|Prachinburi|Ratchaburi|Nakhon\s+Pathom)\b/i.test(addr)) {
+      return "Thailand";
+    }
+    if (/\b(?:Gauteng|Western\s+Cape|Eastern\s+Cape|Kwa-?Zulu[- ]Natal|Free\s+State|Limpopo|Mpumalanga|Northern\s+Cape|Johannesburg|Cape\s+Town|Durban|Pretoria|Gqeberha|Bloemfontein)\b/i.test(addr)) {
+      return "South Africa";
+    }
+    if (/\b(?:Auckland|Wellington|Christchurch|Tauranga|Dunedin)\b/i.test(addr)) {
+      return "New Zealand";
+    }
+    if (/\bDublin\b/i.test(addr) && !/\b(?:Canada|Ontario|Quebec|British\s+Columbia|Alberta|Nova\s+Scotia|New\s+Brunswick)\b/i.test(combined)) {
+      return "Ireland";
+    }
+    if (/\b(?:Germany|Deutschland)\b/i.test(addr)) return "Germany";
+    if (/\b(?:Italy|Italia)\b/i.test(addr)) return "Italy";
+    if (/\b(?:Turkey|Türkiye|Turkiye)\b/i.test(addr)) return "Turkey";
+    if (/\bIndonesia\b/i.test(addr)) return "Indonesia";
+    return "";
   }
 
   function classifyStateAndCityFromAddress(rawAddr, countryName = "") {
@@ -4643,33 +4709,7 @@ ${context.crawledText}
       }
       if (cAddress !== "Not Available") {
         cAddress = cAddress.trim();
-        let addrCountry = "";
-        const addrTokens = cAddress.toLowerCase().split(/[\s,]+/).filter(Boolean);
-        for (const kc of ALLOWED_COUNTRIES) {
-          if (new RegExp(`\\b${kc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cAddress)) {
-            addrCountry = kc.replace(/\b\w/g, ch => ch.toUpperCase());
-            break;
-          }
-        }
-        if (!addrCountry && addrTokens.length > 0) {
-          const lastTok = addrTokens[addrTokens.length - 1];
-          if (ALLOWED_COUNTRIES.has(lastTok)) {
-            addrCountry = lastTok.replace(/\b\w/g, ch => ch.toUpperCase());
-          }
-        }
-        if (!addrCountry) {
-          if (/\b(?:U\.?\s*A\.?\s*E\.?|Dubai|Abu\s+Dhabi|Sharjah|Ajman|Jebel\s+Ali|Ras\s+Al\s+Khaimah|Fujairah)\b/i.test(cAddress)) {
-            addrCountry = "United Arab Emirates";
-          } else if (/\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(cAddress) ||
-            (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\b/i.test(cAddress) && /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(cAddress))) {
-            addrCountry = "Canada";
-          } else if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(cAddress) ||
-            /[,\s]+(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\s*,\s*|\s+)\d{5}(?:-\d{4})?\b/.test(cAddress)) {
-            addrCountry = "United States Of America";
-          } else if (/\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(cAddress)) {
-            addrCountry = "Australia";
-          }
-        }
+        const addrCountry = inferCountryFromAddress(cAddress, ctx && ctx.crawledText);
         if (addrCountry) {
           cName = addrCountry;
         }
@@ -4930,31 +4970,9 @@ ${context.crawledText}
           !/\b(?:United\s+Kingdom|Great\s+Britain|England|Scotland|Northern\s+Ireland)\b/i.test(addrForCountry) &&
           !/\b[A-Z]{1,2}\d[A-Z0-9]?\s+\d[A-Z]{2}\b/.test(addrForCountry);
         if (isMissingCountry || isMisclassifiedUk) {
-          if (/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New\s+Hampshire|New\s+Jersey|New\s+Mexico|New\s+York|North\s+Carolina|North\s+Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode\s+Island|South\s+Carolina|South\s+Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West\s+Virginia|Wisconsin|Wyoming)\b/i.test(addrForCountry) ||
-            /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b/.test(addrForCountry) ||
-            (isMissingCountry && /(?:,\s*|\s+)(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s*$/.test(addrForCountry) && /\b\d{5}(?:-\d{4})?\b/.test(`${addrForCountry} ${context && context.crawledText || ""}`))) {
-            aiResult.data.countryName = "United States Of America";
-          } else if (isMissingCountry && (
-            /\b(?:Ontario|Quebec|British\s+Columbia|Alberta|Manitoba|Saskatchewan|Nova\s+Scotia|New\s+Brunswick|Newfoundland|Prince\s+Edward\s+Island)\b/i.test(addrForCountry) ||
-            (/(?:,\s*|\s+)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE)\s*$/i.test(addrForCountry) && (/\bCanada\b/i.test(`${addrForCountry} ${context && context.crawledText || ""}`) || /\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/i.test(`${addrForCountry} ${context && context.crawledText || ""}`)))
-          )) {
-            aiResult.data.countryName = "Canada";
-          } else if (isMissingCountry && /\b(?:New\s+South\s+Wales|Queensland|Victoria|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Australia";
-          } else if (isMissingCountry && /\bSingapore\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Singapore";
-          } else if (isMissingCountry && /\b(?:Taipei|Taichung|Kaohsiung|Tainan|Taoyuan|Hsinchu|Changhua|Miaoli)\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Taiwan";
-          } else if (isMissingCountry && /\bDublin\b/i.test(addrForCountry) && !/\b(?:Canada|Ontario|Quebec|British\s+Columbia|Alberta|Nova\s+Scotia|New\s+Brunswick)\b/i.test(String(context && context.crawledText || ""))) {
-            aiResult.data.countryName = "Ireland";
-          } else if (isMissingCountry && /\b(?:Germany|Deutschland)\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Germany";
-          } else if (isMissingCountry && /\b(?:Italy|Italia)\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Italy";
-          } else if (isMissingCountry && /\b(?:Turkey|Türkiye|Turkiye)\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Turkey";
-          } else if (isMissingCountry && /\bIndonesia\b/i.test(addrForCountry)) {
-            aiResult.data.countryName = "Indonesia";
+          const inferredCountry = inferCountryFromAddress(addrForCountry, context && context.crawledText);
+          if (inferredCountry && (!isMisclassifiedUk || inferredCountry === "United States Of America")) {
+            aiResult.data.countryName = inferredCountry;
           } else if (isMissingCountry) {
             const ccCountry = detectCountryFromHostname(cleanUrl, true);
             if (ccCountry) aiResult.data.countryName = ccCountry;
@@ -5305,6 +5323,31 @@ ${context.crawledText}
           .replace(/\bBtm\.?\b/gi, "Bottom")
           .replace(/\bInd\.?\b/gi, "Industrial")
           .replace(/\bEst\.?\b/gi, "Estate");
+        const romanizationSegKey = (s) => {
+          const exp = expandStreetForKey(s)
+            .replace(/\bDist\.?\b/gi, "District")
+            .replace(/\bTwp\.?\b/gi, "Township")
+            .trim();
+          const m = exp.match(/^(.*?)\b((?:(?:1st|2nd|3rd|\d+th)\s+)?(?:Street|Road|Avenue|Lane|Alley|Section|District|Township|Village|Borough|Ward|City|County))$/i);
+          if (!m) return "";
+          const stem = m[1].toLowerCase().replace(/[^a-z]/g, "");
+          if (stem.length < 3) return "";
+          const canon = stem
+            .replace(/ih/g, "i")
+            .replace(/eh/g, "e")
+            .replace(/uei/g, "ui")
+            .replace(/uo/g, "o")
+            .replace(/ou/g, "o")
+            .replace(/ung/g, "ong")
+            .replace(/(?:zh|ch|q|j)/g, "j")
+            .replace(/(?:hs|sh|x)/g, "x")
+            .replace(/(?:ts|tz|c|z)/g, "z")
+            .replace(/p/g, "b")
+            .replace(/t/g, "d")
+            .replace(/k/g, "g");
+          const suffix = m[2].toLowerCase().replace(/[^a-z0-9]/g, "");
+          return `${canon}|${suffix}`;
+        };
         const allContactMaps = [
           ...contactPages.flatMap(p => p.mapAddresses || []),
           ...mainMapAddresses
@@ -5369,6 +5412,8 @@ ${context.crawledText}
             if (!segNoSpace || segNoSpace.length < 4) continue;
             const addrNormExpanded = normNoSpace(expandStreetForKey(cleanedAddr));
             if (addrNormExpanded.includes(segNoSpace)) continue;
+            const segRomKey = romanizationSegKey(segCore);
+            if (segRomKey && cleanedAddr.split(",").some(cp => romanizationSegKey(cp) === segRomKey)) continue;
             // If map segment is a prefixed version of an existing segment (e.g. "Unit 2/16 Ern Harley Dr" vs "2/16 Ern Harley Drive"), upgrade in-place instead of inserting a duplicate
             {
               const cPartsCheck = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
@@ -5595,10 +5640,13 @@ ${context.crawledText}
             const segs = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
             const deduped = [];
             const seenKeys = new Set();
+            const seenRomKeys = new Set();
             for (const seg of segs) {
               const k = normNoSpace(expandStreetForKey(seg));
-              if (k && seenKeys.has(k)) continue;
+              const rk = romanizationSegKey(seg);
+              if ((k && seenKeys.has(k)) || (rk && seenRomKeys.has(rk))) continue;
               if (k) seenKeys.add(k);
+              if (rk) seenRomKeys.add(rk);
               deduped.push(seg);
             }
             if (deduped.length > 0 && deduped.length < segs.length) {
@@ -6238,9 +6286,11 @@ ${context.crawledText}
           }
           const finalDeduped = [];
           const finalSeen = new Set();
+          const finalRomSeen = new Set();
           for (let i = 0; i < finalSegs.length; i++) {
             const seg = finalSegs[i];
             const k = segKey(seg);
+            const rk = romanizationSegKey(seg);
             if (!k) continue;
             // If an administrative City/County segment appears both before District/Village and again later, keep the later one
             if (keyCounts.get(k) > 1 && !finalSeen.has(k) && /\b(?:City|County|Province|State|Prefecture)\b/i.test(seg) &&
@@ -6248,8 +6298,9 @@ ${context.crawledText}
               keyCounts.set(k, keyCounts.get(k) - 1);
               continue;
             }
-            if (finalSeen.has(k)) continue;
+            if (finalSeen.has(k) || (rk && finalRomSeen.has(rk))) continue;
             finalSeen.add(k);
+            if (rk) finalRomSeen.add(rk);
             finalDeduped.push(seg);
           }
           if (finalDeduped.length > 0 && finalDeduped.length < finalSegs.length) {
