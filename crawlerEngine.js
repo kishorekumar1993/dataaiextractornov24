@@ -39,7 +39,7 @@ const CrawlerEngine = (() => {
   const HTML_TAG_REGEX = /<[^>]+>/g;
   const A_HREF_REGEX = /<a\s+(?:[^>]*?\s+)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))[^>]*>([\s\S]*?)<\/a>/gi;
   const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s])?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{2,5}(?:[-.]\d{2,5}|\s\d{2,3}(?![-.\d]))?/g;
+  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s])?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{2,5}(?:[-.]\d{2,5}|\s\d{2,4}(?![-.\d]))?/g;
 
   // Multi-part TLD patterns for Public Suffix List aware domain comparisons
   const MULTI_PART_TLDS = new Set([
@@ -2261,7 +2261,7 @@ const CrawlerEngine = (() => {
       .replace(/([a-z0-9._%+-]+)\s+at\s+([a-z0-9.-]+\.[a-z]{2,})/gi, "$1@$2")
       .replace(/([a-z0-9-]+)\s+dot\s+([a-z0-9-]+)/gi, "$1.$2")
       .replace(/\s*@\s*/g, "@")
-      .replace(/\s*\.\s*/g, ".");
+      .replace(/@([a-z0-9.-]+(?:\s*\.\s*[a-z0-9-]+)+)/gi, (_, dom) => "@" + dom.replace(/\s+/g, ""));
   }
 
   function extractContactsAndProducts(text, html) {
@@ -4591,7 +4591,16 @@ ${context.crawledText}
       // Country from TLD or detected phone
       let cName = detectCountryFromHostname(hostname) || "Not Available";
 
-      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(String(s || ""));
+      const isCopyrightOrCompanyOnlyAddress = (s) => {
+        const str = String(s || "").trim();
+        if (!str) return false;
+        if (/^(?:©|\(c\)|copyright\b)/i.test(str) || /\ball\s+rights\s+reserved\b/i.test(str)) return true;
+        if (/^(?:19|20)\d{2}\s+/.test(str) && /\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\b\.?$/i.test(str) && !/\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|jalan|jln\.?|lorong|lot|plot|unit|suite|ste\.?|floor|fl\.?|park|estate|industrial|highway|hwy|drive|dr\.?|lane|ln\.?|way)\b/i.test(str)) {
+          return true;
+        }
+        return false;
+      };
+      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(String(s || ""));
       // Address
       let cAddress = "Not Available";
       if (ctx && ctx.crawledText) {
@@ -4604,10 +4613,41 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
+        const labelBlockMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Physical\s+Address|Street\s+Address|Factory\s+Address|Office\s+Address|Registered\s+Address)\s*[:：\-]?\s*[\r\n]+([^\r\n]{4,100}(?:[\r\n]+[^\r\n]{2,100}){0,4})/i);
+        if (labelBlockMatch && labelBlockMatch[1]) {
+          const blockLines = labelBlockMatch[1]
+            .split(/[\r\n]+/)
+            .map(l => l.trim())
+            .filter(Boolean);
+          const collected = [];
+          for (const bl of blockLines) {
+            if (/^(?:postal\s+address|p\.?\s*o\.?\s*box|post\s+office\s+box|private\s+bag|tel|telephone|phone|ph|fax|email|e-mail|website|web|copyright|©)/i.test(bl)) break;
+            if (/@|\(\d{3}\)/.test(bl) || bl.length > 80) break;
+            collected.push(bl);
+            if (collected.length >= 5) break;
+          }
+          if (collected.length >= 2 && /\d/.test(collected.join(" ")) && !isAddressProseNoise(collected.join(", "))) {
+            const hasAnyComma = collected.some(l => /,/.test(l));
+            cAddress = collected.join(hasAnyComma ? ", " : " ");
+          }
+        }
+      }
+      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
         const explicitAddrRe = /(?:(?:^|[\r\n])\s*(?:Address(?:es)?|Physical\s+Address|Street\s+Address|Location|Add\.?)\s*[:：\-]|\bAddress(?:es)?\s*[:：])\s*([^\r\n]{10,220})/gi;
         let em;
         while ((em = explicitAddrRe.exec(ctx.crawledText)) !== null) {
-          const cand = em[1].replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail|website|web)\s*[:：].*$/i, "").trim();
+          let rawCand = em[1];
+          let tailPos = em.index + em[0].length;
+          for (let cont = 0; cont < 2 && /,\s*$/.test(rawCand.trim()); cont++) {
+            const afterSlice = ctx.crawledText.slice(tailPos);
+            const nextM = afterSlice.match(/^\s*[\r\n]+\s*([^\r\n]{2,120})/);
+            if (!nextM || !nextM[1]) break;
+            const nl = nextM[1].trim();
+            if (/^(?:tel|telephone|phone|ph|fax|email|e-mail|website|web|copyright|©|facebook|twitter|linkedin|instagram)/i.test(nl) || /@/.test(nl)) break;
+            rawCand = `${rawCand.trim()} ${nl}`;
+            tailPos += nextM[0].length;
+          }
+          const cand = rawCand.replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail|website|web)\s*[:：].*$/i, "").replace(/,\s*$/, "").trim();
           const isBreadcrumbNoise = />|&gt;|\bhome\b.*\bcontact\b/i.test(cand);
           const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
           const hasGeoOrDigit = /\d/.test(cand) || /\b(?:china|india|taiwan|malaysia|usa|united\s+states|canada|uk|australia|zhejiang|jiangsu|guangdong|shandong|fujian|road|street|avenue|district|province|city|town)\b/i.test(cand);
@@ -4619,9 +4659,17 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const mapMatch = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/i);
-        if (mapMatch && mapMatch[1] && mapMatch[1].trim().length > 5 && !isAddressProseNoise(mapMatch[1])) {
-          cAddress = mapMatch[1].trim();
+        const mapMatches = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/gi) || [];
+        for (const mmLine of mapMatches) {
+          const val = mmLine.replace(/^Map Location \/ Address:\s*/i, "").trim();
+          const segs = val.split(/\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+          const validSeg = segs.find(s => s.length > 5 && !isAddressProseNoise(s));
+          if (validSeg) {
+            cAddress = validSeg
+              .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
+              .trim();
+            break;
+          }
         }
       }
       if (cAddress === "Not Available" && Array.isArray(pagesList)) {
@@ -4629,7 +4677,9 @@ ${context.crawledText}
           if (p.mapAddresses && p.mapAddresses.length > 0) {
             const validMapAddr = p.mapAddresses.find(a => a && a.trim().length > 5 && !isAddressProseNoise(a));
             if (validMapAddr) {
-              cAddress = validMapAddr.trim();
+              cAddress = validMapAddr.trim()
+                .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
+                .trim();
               break;
             }
           }
@@ -4705,11 +4755,13 @@ ${context.crawledText}
               }
             }
             if (!/,/.test(combined) || /\|\s*$/.test(lines[foundIdx])) {
-              for (let offset = 1; offset <= 2 && foundIdx + offset < lines.length; offset++) {
+              for (let offset = 1; offset <= 4 && foundIdx + offset < lines.length; offset++) {
                 const nextLine = lines[foundIdx + offset].replace(/[\s|•]+$/, "").trim();
-                if (!nextLine || nextLine.length > 120 || noiseLineRe.test(nextLine) || /@|\(\d{3}\)/.test(nextLine)) break;
-                if (continuationRe.test(nextLine) || /^\d{5}(?:-\d{4})?\b/.test(nextLine)) {
-                  combined = `${combined}, ${nextLine}`;
+                if (!nextLine || nextLine.length > 120 || noiseLineRe.test(nextLine) || /^(?:postal\s+address|p\.?\s*o\.?\s*box|post\s+office\s+box|private\s+bag)\b/i.test(nextLine) || /@|\(\d{3}\)/.test(nextLine)) break;
+                const isShortLocality = nextLine.length <= 35 && /^[A-Z][A-Za-z\s.-]+$/.test(nextLine) && !/\b(?:home|about|contact|products|services|copyright|menu|login|search)\b/i.test(nextLine);
+                if (continuationRe.test(nextLine) || addrLineRe.test(nextLine) || /^\d{5}(?:-\d{4})?\b/.test(nextLine) || (offset >= 2 && isShortLocality)) {
+                  const sep = (/,/.test(combined) || /,/.test(nextLine)) ? ", " : " ";
+                  combined = `${combined}${sep}${nextLine}`;
                 } else {
                   break;
                 }
@@ -5168,6 +5220,14 @@ ${context.crawledText}
         }
       }
       // JSON-LD PostalAddress deterministic safety net:
+      // Global copyright/company-only address guard in AI path
+      if (aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
+        const curA = String(aiResult.data.companyAddress).trim();
+        if (/^(?:©|\(c\)|copyright\b)/i.test(curA) || /\ball\s+rights\s+reserved\b/i.test(curA) ||
+          (/^(?:19|20)\d{2}\s+/.test(curA) && /\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\b\.?$/i.test(curA) && !/\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|jalan|jln\.?|lorong|lot|plot|unit|suite|ste\.?|floor|fl\.?|park|estate|industrial|highway|hwy|drive|dr\.?|lane|ln\.?|way)\b/i.test(curA))) {
+          aiResult.data.companyAddress = "Not Available";
+        }
+      }
       // If AI missed the address or truncated it while mainMeta.jsonLd has a verified full PostalAddress, recover it.
       if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
         const ldAddrCandidate = mainMeta.jsonLd.map(n => n && n.address ? String(n.address).trim() : "").find(a => a && a.length >= 10 && /\d/.test(a));
@@ -5182,7 +5242,7 @@ ${context.crawledText}
           const ldParts = ldClean ? ldClean.split(",").map(s => s.trim()).filter(Boolean) : [];
           if (ldParts.length >= 2 && (!curAddr || curAddr === "Not Available")) {
             aiResult.data.companyAddress = ldClean;
-          } else if (curParts.length <= 2 && ldParts.length > curParts.length && normNoSpace(ldClean).startsWith(normNoSpace(curParts[0] || ""))) {
+          } else if (curParts.length <= 2 && ldParts.length > curParts.length && normNoSpace(curAddr) !== normNoSpace(ldClean) && !normNoSpace(curAddr).includes(normNoSpace(ldClean)) && normNoSpace(ldClean).startsWith(normNoSpace(curParts[0] || ""))) {
             aiResult.data.companyAddress = ldClean;
           }
         }
@@ -6344,6 +6404,7 @@ ${context.crawledText}
         } else if (cleanedAddr && cleanedAddr.includes(",") && (visibleSourceLines.length > 0 || (socialProfilesInfo && socialProfilesInfo.length > 0))) {
           // Strip only artificial commas where visible website source lines explicitly show the two adjacent tokens on the SAME line without a comma
           const socialCommaLines = (socialProfilesInfo || []).flatMap(sp => [sp.fbAddress || "", sp.addressEvidence || ""]).filter(Boolean);
+          const visibleJoined = visibleSourceLines.join("\n");
           const srcJoined = [...visibleSourceLines, ...allContactMaps, ...socialCommaLines].join("\n");
           const segsComma = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
           if (segsComma.length > 1) {
@@ -6384,13 +6445,21 @@ ${context.crawledText}
               const pat = lastTok ? expandTokPat(lastTok) : "";
               const nextPat = nextFirstTok ? expandTokPat(nextFirstTok) : "";
               const sepPostalOpt = `(?:\\s*[-,]?\\s*(?:[A-Z]{1,2}\\d[A-Z0-9]?\\s*\\d[A-Z]{2}|\\d{3,6}(?:[-\\s]\\d{3,4})?))?`;
-              const hadCommaOrBreak = lastTok && (
-                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(srcJoined) ||
-                (nextFirstTok && new RegExp(`\\b${pat}${sepPostalOpt}\\s*(?:\\r?\\n|\\|)\\s*${nextPat}\\b`, "i").test(srcJoined))
+              const isUnitLineEnd = /\b(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\s+[a-z0-9-]+$/i.test(prevSeg);
+              const hadVisibleLineBreakNoComma = !isUnitLineEnd && lastTok && nextFirstTok &&
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*\\r?\\n\\s*${nextPat}\\b`, "i").test(visibleJoined);
+              const hadVisibleLiteralComma = lastTok && (
+                hadVisibleLineBreakNoComma
+                  ? new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,\\s*${nextPat}\\b`, "i").test(visibleJoined)
+                  : new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(visibleJoined)
               );
+              const hadLiteralComma = hadVisibleLiteralComma || (!hadVisibleLineBreakNoComma && lastTok &&
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(srcJoined));
+              const hadLineBreakNoComma = hadVisibleLineBreakNoComma || (!isUnitLineEnd && lastTok && nextFirstTok &&
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*\\r?\\n\\s*${nextPat}\\b`, "i").test(srcJoined));
               const hadSameLineNoComma = lastTok && nextFirstTok &&
                 new RegExp(`\\b${pat}[ \\t]+${nextPat}\\b`, "i").test(srcJoined);
-              const keepComma = hadCommaOrBreak || !hadSameLineNoComma;
+              const keepComma = hadLiteralComma || (!hadSameLineNoComma && !hadLineBreakNoComma);
               rebuilt += (keepComma ? ", " : " ") + nextSeg;
             }
             cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
@@ -6502,6 +6571,14 @@ ${context.crawledText}
         }
       }
       // JSON-LD PostalAddress deterministic safety net:
+      // Global copyright/company-only address guard in AI path
+      if (aiResult.data.companyAddress && aiResult.data.companyAddress !== "Not Available") {
+        const curA = String(aiResult.data.companyAddress).trim();
+        if (/^(?:©|\(c\)|copyright\b)/i.test(curA) || /\ball\s+rights\s+reserved\b/i.test(curA) ||
+          (/^(?:19|20)\d{2}\s+/.test(curA) && /\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\b\.?$/i.test(curA) && !/\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|jalan|jln\.?|lorong|lot|plot|unit|suite|ste\.?|floor|fl\.?|park|estate|industrial|highway|hwy|drive|dr\.?|lane|ln\.?|way)\b/i.test(curA))) {
+          aiResult.data.companyAddress = "Not Available";
+        }
+      }
       // If AI missed the address or truncated it while mainMeta.jsonLd has a verified full PostalAddress, recover it.
       if (mainMeta && Array.isArray(mainMeta.jsonLd)) {
         const ldAddrCandidate = mainMeta.jsonLd.map(n => n && n.address ? String(n.address).trim() : "").find(a => a && a.length >= 10 && /\d/.test(a));
@@ -6516,8 +6593,25 @@ ${context.crawledText}
           const ldParts = ldClean ? ldClean.split(",").map(s => s.trim()).filter(Boolean) : [];
           if (ldParts.length >= 2 && (!curAddr || curAddr === "Not Available")) {
             aiResult.data.companyAddress = ldClean;
-          } else if (curParts.length <= 2 && ldParts.length > curParts.length && normNoSpace(ldClean).startsWith(normNoSpace(curParts[0] || ""))) {
+          } else if (curParts.length <= 2 && ldParts.length > curParts.length && normNoSpace(curAddr) !== normNoSpace(ldClean) && !normNoSpace(curAddr).includes(normNoSpace(ldClean)) && normNoSpace(ldClean).startsWith(normNoSpace(curParts[0] || ""))) {
             aiResult.data.companyAddress = ldClean;
+          }
+        }
+      }
+      const mapFallbackCandidates = [...contactPages.flatMap(p => p.mapAddresses || []), ...(mainMapAddresses || [])];
+      if ((!aiResult.data.companyAddress || aiResult.data.companyAddress === "Not Available") && mapFallbackCandidates.length > 0) {
+        const validMapFallback = mapFallbackCandidates.find(m => m && /\d/.test(m) && !/^(?:©|\(c\)|copyright\b)/i.test(m.trim()));
+        if (validMapFallback) {
+          let mapClean = validMapFallback.trim()
+            .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
+            .trim();
+          mapClean = cleanAddressCountryAndPostal(mapClean, aiResult.data.countryName);
+          if (AddressNormalizer && AddressNormalizer.normalizeAddress) {
+            mapClean = AddressNormalizer.normalizeAddress(mapClean, { countryName: aiResult.data.countryName });
+          }
+          mapClean = cleanAddressCountryAndPostal(mapClean, aiResult.data.countryName);
+          if (mapClean && mapClean.length > 5) {
+            aiResult.data.companyAddress = mapClean;
           }
         }
       }

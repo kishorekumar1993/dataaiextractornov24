@@ -624,3 +624,59 @@ test("rieter.com / global country inference: infers China from Shijiazhuang and 
   assert.strictEqual(res.data.countryName, "China");
   assert.strictEqual(res.data.city, "Available");
 });
+
+test("hevilite.com: does not insert artificial comma after thoroughfare on <br> line break when source omits comma", async () => {
+  const html = `<html><head><title>Hevi Lite Inc.</title></head><body><p>We manufacture architectural outdoor lighting.</p><footer><p>9714 Variel Ave. <br>\n &nbsp; &nbsp;Chatsworth, CA 91311</p><p>Tel: 818-341-8091 Email: info@hevilite.com</p></footer></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Hevi Lite, Incorporated",
+    countryName: "United States Of America",
+    companyAddress: "9714 Variel Avenue, Chatsworth, California",
+    state: "Available",
+    city: "Not Available",
+    emailId: "info@hevilite.com",
+    secondaryEmailId: "sales@hevilite.com",
+    phoneNumber: "8183418091",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.hevilite-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "9714 Variel Avenue Chatsworth, California");
+});
+
+test("innovel.com.my: rejects copyright line as address and recovers map-embed address", async () => {
+  const html = `<html><head><title>AR Furniture Manufacturing (M) Sdn Bhd</title></head><body><p>We manufacture sofas and chairs.</p><iframe src="https://maps.google.com/maps?q=AR+Furniture+Marketing+(M)+Sdn.+Bhd.,+Lot+943,+Jalan+Harmoni+3,+Simpang+Tiga+Ijok,+45600,+Batang+Berjuntai,+Selangor&output=embed"></iframe><footer><address>© Copyright 2019 AR Furniture Manufacturing (M) Sdn Bhd.</address><p>Tel: +603-3279 3481 Email: enquiry@innovel.com.my</p></footer></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "AR Furniture Manufacturing M Sendirian Berhad",
+    countryName: "Malaysia",
+    companyAddress: "2019 AR Furniture Manufacturing M Sdn. Bhd",
+    state: "Available",
+    city: "Not Available",
+    emailId: "enquiry@innovel.com.my",
+    secondaryEmailId: "export@innovel.com.my",
+    phoneNumber: "332793481",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.innovel-test.com.my/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.ok(!/2019\s+AR\s+Furniture/i.test(res.data.companyAddress));
+  assert.ok(res.data.companyAddress.includes("Lot 943"));
+  assert.ok(res.data.companyAddress.includes("Selangor"));
+});

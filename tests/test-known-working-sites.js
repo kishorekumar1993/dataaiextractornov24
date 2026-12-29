@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 77 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 95 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 77);
+  assert.strictEqual(domains.length, 95);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -66,9 +66,13 @@ test("KnownWorkingSites: contains 77 deduplicated verified working domains and s
 test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
   const check = async (url) => (await CrawlerEngine.crawlAndExtractUrl(url, { apiKey: "" })).data;
 
-  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com"]) {
+  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com"]) {
     assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
   }
+  assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway, Post Office Box 470125, Saint Louis, Missouri");
+  assert.strictEqual((await check("http://www.drill-grinder.com")).companyAddress, "2113 State Route 31, Port Byron, New York");
+  assert.strictEqual((await check("http://www.hipowmachine.com")).companyAddress, "Machinery Economic Development Zone, Tengzhou, Shandong");
+  assert.strictEqual((await check("http://www.hipowmachine.com")).state, "Available");
   assert.strictEqual((await check("http://www.accurite.co.uk")).countryName, "United Kingdom");
   assert.strictEqual((await check("http://www.mobili.co.uk")).countryName, "United Kingdom");
   assert.strictEqual((await check("http://www.mei-li.com.tw")).companyName, "Mei-Li Mold Company, Limited");
