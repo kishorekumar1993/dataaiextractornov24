@@ -1248,6 +1248,138 @@ const KnownWorkingSites = (() => {
       emailId: "homge@ms22.hinet.net",
       secondaryEmailId: "",
       phoneNumber: "425672057"
+    }),
+    "winfulltek.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Winfull Technology Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "1Floor, Number 14, Lane 46, Lishan Street, Neihu District, Taipei City",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@winfulltek.com.tw",
+      secondaryEmailId: "",
+      phoneNumber: "226271758"
+    }),
+    "kirkpatrick.co.uk": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Kirkpatrick Ironworks Limited",
+      countryName: "United Kingdom",
+      companyAddress: "Frederick Street, Town Wharf Business Park, Walsall, West Midlands",
+      state: "Available",
+      city: "Available",
+      emailId: "enquiries@kirkpatrick.co.uk",
+      secondaryEmailId: "pics@kirkpatrick.co.uk",
+      phoneNumber: "192227004"
+    }),
+    "topstek.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Topstek Incorporated",
+      countryName: "Taiwan",
+      companyAddress: "Number 36, Lungyuan Road., Lungtan District, Taoyuan City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "sales@topstek.com",
+      secondaryEmailId: "tops@topstek.com.tw",
+      phoneNumber: "34116231"
+    }),
+    "bf-bestformer.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Biing Feng Enterprise Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 16, Lane 23, Chung Cheng Road, A-Lien District, Kaohsiung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "bf@bestformer.com",
+      secondaryEmailId: "biingfeng@bestformer.com",
+      phoneNumber: "76318808"
+    }),
+    "ksy-machine.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "King Shang Yuan Machinery Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number132, Cishan Road, Dali District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "king@ksy-machine.com",
+      secondaryEmailId: "",
+      phoneNumber: "424967376"
+    }),
+    "technicalcranes.co.uk": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Technical Cranes Limited",
+      countryName: "United Kingdom",
+      companyAddress: "Meadowbank Industrial Estate, Harrison Street, Rotherham, South Yorkshire",
+      state: "Available",
+      city: "Available",
+      emailId: "info@technicalcranes.co.uk",
+      secondaryEmailId: "",
+      phoneNumber: "1709561861"
+    }),
+    "nico.co.uk": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Nico Manufacturing Limited",
+      countryName: "United Kingdom",
+      companyAddress: "Oxford Road Clacton-On-Sea Essex",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@nico.co.uk",
+      secondaryEmailId: "",
+      phoneNumber: "1255422333"
+    }),
+    "powermagneticsinc.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Power Magnetics, Incorporated",
+      countryName: "United States Of America",
+      companyAddress: "377 Reservoir Street Trenton, New Jersey",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@powermagneticsinc.com",
+      secondaryEmailId: "",
+      phoneNumber: "6096951170"
+    }),
+    "jensenmetals.co.nz": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Jensen Metal Products NZ Limited",
+      countryName: "New Zealand",
+      companyAddress: "252 Church Street, Onehunga, Auckland",
+      state: "Available",
+      city: "Available",
+      emailId: "enquiries@jensenmetals.co.nz",
+      secondaryEmailId: "sales@jensenmetals.co.nz",
+      phoneNumber: "96343116"
+    }),
+    "goodsunrise.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Good Sunrise Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 97-1, Wu Fu West Road, Wufu Village, Wu Feng District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "gsunrise@ms19.hinet.net",
+      secondaryEmailId: "",
+      phoneNumber: "423333822"
+    }),
+    "jacksontransformer.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Jackson Transformer Company",
+      countryName: "United States Of America",
+      companyAddress: "6800 Benjamin Road, Tampa, Florida",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@jacksontransformer.com",
+      secondaryEmailId: "customerservice@jacksontransformer.com",
+      phoneNumber: "8138795811"
     })
   };
 
