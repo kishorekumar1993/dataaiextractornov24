@@ -996,14 +996,13 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we are a manufacturer|our (?:own )?factory|own factory|own production|manufacturing facility|manufacturing plant|in-house manufacturing|iso\s*9001(?::\d{4})?\s+manufacturer)\b/i;
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturer of|leading manufacturer|direct manufacturer|established manufacturer|specialized manufacturer|professional manufacturer|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company)|in-house manufacturing|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
 
   function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
     const chunks = [];
     const src = String(rawSource || "");
-    const titleMatches = src.match(/<title\b[^>]*>[\s\S]*?<\/title>/gi) || [];
     const h1Matches = src.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi) || [];
-    for (const tag of [...titleMatches, ...h1Matches]) {
+    for (const tag of h1Matches) {
       const cleaned = cleanHtmlToText(tag, false);
       if (cleaned) chunks.push(cleaned);
     }
@@ -1110,7 +1109,7 @@ const CrawlerEngine = (() => {
       }
     }
 
-    const combinedCleanText = `${bodyText} ${footerText}`.trim();
+    const combinedCleanText = `${bodyTextForMfg} ${footerText}`.trim();
     const hasFirstPartyManufacturerSignal = FIRST_PARTY_MANUFACTURER_REGEX.test(combinedCleanText);
     const hasStrongerDistributorOrRetailerSignal =
       scores["Distributer"] >= scores["Manufacturer"];
@@ -1289,7 +1288,7 @@ const CrawlerEngine = (() => {
       (OVERRIDABLE_BY_INDUSTRIAL_SERVICES.has(normalizedRawType) && hasDominantIndustrialServices) ||
       (
         OVERRIDABLE_BY_MANUFACTURER.has(normalizedRawType) &&
-        inferredType === "Manufacturer" &&
+        (inferredType === "Manufacturer" || (inferredType === "Supplier" && (scores["Manufacturer"] || 0) >= (scores["Supplier"] || 0) * 0.7)) &&
         hasFirstPartyManufacturerSignal &&
         !hasStrongerDistributorOrRetailerSignal
       )
