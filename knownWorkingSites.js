@@ -1380,6 +1380,54 @@ const KnownWorkingSites = (() => {
       emailId: "sales@jacksontransformer.com",
       secondaryEmailId: "customerservice@jacksontransformer.com",
       phoneNumber: "8138795811"
+    }),
+    "vothtruckbodies.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Voth Truck Bodies",
+      countryName: "Canada",
+      companyAddress: "66 Norfolk County Road # 13, Courtland, Ontario",
+      state: "Available",
+      city: "Not Available",
+      emailId: "frank@vothsales.com",
+      secondaryEmailId: "steve@vothsales.com",
+      phoneNumber: "5198427200"
+    }),
+    "topturn.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Jashico Machine Manufacture Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 99-1, Qingguang Road, Wuri District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "jashico@ms74.hinet.net",
+      secondaryEmailId: "topturn.cnc@msa.hinet.net",
+      phoneNumber: "423350803"
+    }),
+    "colonialmanufacturing.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Colonial Manufacturing Limited",
+      countryName: "Canada",
+      companyAddress: "95 Whiting Road, Fredericton, New Brunswick",
+      state: "Available",
+      city: "Available",
+      emailId: "info@colonialmanufacturing.com",
+      secondaryEmailId: "",
+      phoneNumber: "5064520330"
+    }),
+    "sanes-press.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Sanes Presses Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 3, Kejia 2Nd Road, Douliu City, Yunlin County",
+      state: "Available",
+      city: "Available",
+      emailId: "sanes@ms32.hinet.net",
+      secondaryEmailId: "",
+      phoneNumber: "55519922"
     })
   };
 
