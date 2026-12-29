@@ -40052,7 +40052,14 @@ oavequipment.com
 budind.com
 clyndercables.co.uk
 suscom-ind.co.uk
-mastercuttool.com`;
+mastercuttool.com
+canariatex.com
+stonefirms.com
+yog.com.tw
+coilws.com
+forestsofa.co.uk
+crittall.co.nz
+lattimer.com`;
 
   let cachedBaseSet = null;
   let cachedExtraKey = "";
