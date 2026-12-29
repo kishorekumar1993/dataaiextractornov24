@@ -2577,7 +2577,8 @@ FIELD RULES:
 2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". If a business has multiple business types and includes "Service Provider", classify it as "Service Provider" (which marks it "Not Working"). Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
 4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
-   - NO TRANSLATION (STRICT): NEVER translate any word in "companyName" (e.g., never translate foreign words like "Maschinenfabrik", "Technik", "Kogyo", "Seiki", "Industrie", "Sdn. Bhd." into English). Keep the exact source words as written on the site and only expand abbreviations in their own language.
+    - WEBSITE CONTENT ONLY (NO SEO): Extract "companyName" ONLY from visible website content (header/logo, About Us, Contact Us, Footer copyright) or JSON-LD Organization legalName. NEVER use SEO page titles, meta descriptions, meta keywords, or marketing/product taglines (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer").
+    - NO TRANSLATION (STRICT): NEVER translate any word in "companyName" (e.g., never translate foreign words like "Maschinenfabrik", "Technik", "Kogyo", "Seiki", "Industrie", "Sdn. Bhd." into English). Keep the exact source words as written on the site and only expand abbreviations in their own language.
    - BRACKETS & COUNTRY IN NAME (STRICT): Remove all brackets/parentheses/square brackets from the company name while keeping the words inside (e.g. "Manufacturing Group (China) Limited" -> "Manufacturing Group China Limited"). If a country name or country code (e.g. China, Taiwan, India, USA, U.S.A., UK, U.K., America, Canada, Singapore, Japan, etc.) is mentioned anywhere in the company name, ALWAYS KEEP IT AS IT IS—NEVER remove it from "companyName" (only strip country names from "companyAddress") and NEVER rewrite or expand it (e.g. keep "UK" as "UK" NEVER "United Kingdom", keep "USA" as "USA"/"Usa" NEVER "United States Of America", keep "America" as "America", "U.S.A." as "U.S.A.").
    - CAPITALIZATION & BOUNDARY CLEANUP: Capitalize the first letter of every word (Title Case, including alphanumeric words like "a1" -> "A1", "1a" -> "1A", "3d" -> "3D", "1st" -> "1St", "2nd" -> "2Nd", "4th" -> "4Th"), and remove ANY special characters from the beginning or at the end of the name (including symbols like ®, ™, ©, -, •, |, ,, .).
    - COMMA & DOT PRESERVATION: If a comma or dot is present inside the company name in the source (e.g. "Co., Ltd." -> "Company, Limited", "Guy M. Turner, Inc." -> "Guy M. Turner, Incorporated", "J. S. Hansom"), preserve it; if NOT present in the source (e.g. "Co. Ltd." -> "Company Limited", "Acme Inc." -> "Acme Incorporated"), do NOT insert an artificial comma or dot.
@@ -3664,8 +3665,6 @@ ${context.crawledText}
           const subContacts = extractContactsAndProducts(subText, subHtml);
           const subMeta = (link.category === "about" || link.category === "contact") ? extractStructuredMetadata(subHtml) : null;
           const subLdParts = [];
-          if (subMeta && subMeta.ogSiteName) subLdParts.push(`Site Name: ${subMeta.ogSiteName}`);
-          if (subMeta && subMeta.title) subLdParts.push(`Page Title: ${subMeta.title}`);
           if (subMeta && subMeta.jsonLd && subMeta.jsonLd.length > 0) subLdParts.push(JSON.stringify(subMeta.jsonLd));
           const subLdNote = subLdParts.length > 0
             ? `\n--- STRUCTURED METADATA ---\n${subLdParts.join("\n")}\n`
@@ -4227,10 +4226,8 @@ ${context.crawledText}
     });
 
     pagesText += `MAIN / INITIAL PAGE (${cleanUrl}):\n`;
-    if (mainMeta.title || mainMeta.ogSiteName || mainMeta.logoAlt || mainMeta.jsonLd.length > 0) {
-      pagesText += `--- STRUCTURED METADATA (SCHEMA / META) ---\n`;
-      if (mainMeta.title) pagesText += `Page Title: ${mainMeta.title}\n`;
-      if (mainMeta.ogSiteName) pagesText += `Site Name (og:site_name): ${mainMeta.ogSiteName}\n`;
+    if (mainMeta.logoAlt || mainMeta.jsonLd.length > 0) {
+      pagesText += `--- STRUCTURED METADATA (SCHEMA / LOGO) ---\n`;
       if (mainMeta.logoAlt) pagesText += `Logo Alt: ${mainMeta.logoAlt}\n`;
       if (mainMeta.jsonLd.length > 0) {
         pagesText += `JSON-LD Organization/Business: ${JSON.stringify(mainMeta.jsonLd)}\n`;
@@ -4558,46 +4555,6 @@ ${context.crawledText}
         compName = footerCopyrightCand;
       }
       if (!compName && htmlSource) {
-        const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-        if (titleMatch && titleMatch[1]) {
-          let t = cleanHtmlToText(titleMatch[1]).trim();
-          const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
-          const corpSegment = segments.find(s => /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|gmbh|co\.|company|plc|sdn\s+bhd|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?)\b/i.test(s));
-          if (corpSegment && corpSegment.length > 2 && corpSegment.length < 80) {
-            compName = corpSegment;
-          }
-        }
-      }
-      if (!compName && mainMeta && Array.isArray(mainMeta.jsonLd)) {
-        const ldAny = mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
-        if (ldAny && ldAny.name) {
-          compName = String(ldAny.name).trim();
-        }
-      }
-      if (!compName && footerCopyrightCand) {
-        compName = footerCopyrightCand;
-      }
-      if (!compName && htmlSource) {
-        const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-        if (titleMatch && titleMatch[1]) {
-          let t = cleanHtmlToText(titleMatch[1]).trim();
-          const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
-          const chosen = segments.find(s => s && s.length > 2 && s.length < 80 && !isHeadingNoise(s)) || "";
-          if (chosen) {
-            compName = chosen;
-          }
-        }
-        if (!compName) {
-          const ogMatch = htmlSource.match(/<meta\s+property=["']og:site_name["']\s+content=["']([^"']+)["']/i);
-          if (ogMatch && ogMatch[1]) {
-            const ogCand = cleanHtmlToText(ogMatch[1]).trim();
-            if (ogCand && !isHeadingNoise(ogCand)) {
-              compName = ogCand;
-            }
-          }
-        }
-      }
-      if (!compName && htmlSource) {
         const domainStem = hostname.replace(/^www\./i, "").split(".")[0] || "";
         const stemTokens = domainStem.split(/[-_]+/).filter(t => t.length >= 2);
         if (stemTokens.length > 0) {
@@ -4607,6 +4564,32 @@ ${context.crawledText}
           const bodyCorpMatch = headText.match(bodyCorpRe);
           if (bodyCorpMatch && bodyCorpMatch[1] && bodyCorpMatch[1].length <= 90 && !isHeadingNoise(bodyCorpMatch[1])) {
             compName = bodyCorpMatch[1].replace(/\s+/g, " ").trim();
+          }
+        }
+      }
+      if (!compName && footerCopyrightCand) {
+        compName = footerCopyrightCand;
+      }
+      if (!compName && mainMeta && Array.isArray(mainMeta.jsonLd)) {
+        const ldAny = mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
+        if (ldAny && ldAny.name) {
+          compName = String(ldAny.name).trim();
+        }
+      }
+      if (!compName && htmlSource) {
+        const isSeoTagline = (s) => !TERMINAL_LEGAL_SUFFIX_RE.test(String(s || "").trim()) &&
+          /\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b/i.test(String(s || "")) &&
+          (/,/.test(String(s || "")) || /\b(?:malaysia|china|taiwan|india|singapore|thailand|indonesia|vietnam|usa|uk|canada|australia)\b/i.test(String(s || "")));
+        const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+        if (titleMatch && titleMatch[1]) {
+          let t = cleanHtmlToText(titleMatch[1]).trim();
+          const segments = t.split(/(?:\||–|—|:|•|·|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
+          const corpSegment = segments.find(s => /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|gmbh|co\.|company|plc|sdn\s+bhd|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?)\b/i.test(s) && !isSeoTagline(s));
+          if (corpSegment && corpSegment.length > 2 && corpSegment.length < 80) {
+            compName = corpSegment;
+          } else {
+            const chosen = segments.find(s => s && s.length > 2 && s.length < 80 && !isHeadingNoise(s) && !isSeoTagline(s)) || "";
+            if (chosen) compName = chosen;
           }
         }
       }
