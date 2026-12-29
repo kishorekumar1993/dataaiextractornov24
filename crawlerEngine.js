@@ -3093,7 +3093,7 @@ ${context.crawledText}
     addr = addr.replace(/^(?:(?:our\s+)?(?:factory|plant|works|office|head\s+office|branch\s+office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|head\s+office|corporate\s+office|registered\s+office|visit\s+us|find\s+us)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/(?:[,|•]?\s*\b(?:tel|telephone|phone|ph|fax|mob(?:ile)?|whatsapp|email|e-mail|web|website|url|opening\s+hours|business\s+hours|hours|company\s+no\.?|reg(?:istered)?\s+no\.?)\s*[:\-].*)$/i, "");
-    addr = addr.replace(/(?:\s*[|•]\s*(?:get\s+directions|directions|view\s+map|google\s+map|map)\b.*$)$/i, "");
+    addr = addr.replace(/(?:[,|•\-–—\s]+(?:\b(?:get\s+directions|directions|view\s+(?:on\s+|in\s+|ontario\s+)?google\s+maps?|open\s+in\s+google\s+maps?|see\s+on\s+google\s+maps?|find\s+us\s+on\s+google\s+maps?|view\s+larger\s+map|view\s+map|see\s+map|show\s+map|show\s+on\s+map|map\s*&\s*directions|google\s+maps?)|[|•]\s*map)\b.*$)$/i, "");
 
     // 1. Strip trailing country names & common political/constituent suffixes
     addr = addr.replace(/(?:,\s*|\s*[-–—]\s*|\s+)\[\s*([A-Za-z\s]+)\s*\]\s*$/i, ", $1");
@@ -3146,7 +3146,10 @@ ${context.crawledText}
         BC: "British Columbia", MB: "Manitoba", SK: "Saskatchewan",
         NS: "Nova Scotia", NL: "Newfoundland and Labrador", PE: "Prince Edward Island"
       };
-      addr = addr.replace(/\b(NB|ON|QC|AB|BC|MB|SK|NS|NL|PE)\b/gi, (_, code) => caProvinces[code.toUpperCase()] || code);
+      addr = addr.replace(/(?:,\s*|\s+)\b(NB|ON|QC|AB|BC|MB|SK|NS|NL|PE)\b(?=\s*(?:,|$|[A-Z]\d[A-Z]\s*\d[A-Z]\d\b))/g, (full, code) => {
+        const sep = full.startsWith(",") ? ", " : " ";
+        return sep + (caProvinces[code.toUpperCase()] || code);
+      });
       // AI sometimes returns both the Canadian abbreviation and expanded name
       // (for example, "Mississauga, ON, Ontario"). Keep the expanded province once.
       addr = addr.replace(/\b(New Brunswick|Ontario|Quebec|Alberta|British Columbia|Manitoba|Saskatchewan|Nova Scotia|Newfoundland and Labrador|Prince Edward Island)\s*,\s*\1\b/gi, "$1");
@@ -4382,7 +4385,46 @@ ${context.crawledText}
         if (candidate) return candidate;
       }
 
-      return findFirstTextMatch(sources.contactText) || base;
+      return findFirstTextMatch(sources.contactText) || (() => {
+        // If base has no legal suffix and looks like an SEO product/country/role tagline
+        // (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer"), recover the real legal entity name from footer, JSON-LD, or contactText.
+        const looksLikeSeoRoleTagline = !hasTerminalSuffix &&
+          /\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b/i.test(base) &&
+          (/,/.test(base) || /\b(?:malaysia|china|taiwan|india|singapore|thailand|indonesia|vietnam|usa|uk|canada|australia)\b/i.test(base));
+        if (!looksLikeSeoRoleTagline) return base;
+
+        const cleanLegalCandidate = (cand) => {
+          const name = String(cand || "").replace(/\s+/g, " ").trim();
+          if (!name || name.length < 4 || name.length > 100 || !TERMINAL_LEGAL_SUFFIX_RE.test(name) || /[@]|https?:\/\//i.test(name)) return "";
+          const core = name.replace(new RegExp(`[,\\s]*(?:Company\\s*,?\\s*Limited|Private\\s+Limited|Proprietary\\s+Limited|Sendirian\\s+Berhad|${LEGAL_SUFFIX_CAPTURE_GROUP})\\s*$`, "i"), "").trim();
+          if (core.length < 2 || stopwordRe.test(core)) return "";
+          if (/\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b/i.test(core)) return "";
+          return name;
+        };
+
+        const copyrightScanner = /(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,120})/gi;
+        let cm;
+        while ((cm = copyrightScanner.exec(String(sources.footerText || ""))) !== null) {
+          const line = cm[1]
+            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
+            .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
+            .trim();
+          const hit = cleanLegalCandidate(line);
+          if (hit) return hit;
+        }
+        for (const node of jsonLdList) {
+          const hit = cleanLegalCandidate(node?.legalName || node?.name);
+          if (hit) return hit;
+        }
+        const genericLegalRe = new RegExp(`([A-Z][A-Za-z0-9&'.\\-()]{1,30}(?:[ \\t]+(?:&|and|of|[A-Z][A-Za-z0-9&'.\\-()]{0,24})){0,6}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "g");
+        let lm;
+        while ((lm = genericLegalRe.exec(String(sources.contactText || ""))) !== null) {
+          const hit = cleanLegalCandidate(lm[1]);
+          if (hit) return hit;
+        }
+        return base;
+      })();
     }
 
     function syncCompanySuffixComma(compName, sources = {}) {
@@ -6088,7 +6130,11 @@ ${context.crawledText}
                   candidateTrail &&
                   candidateTrail.length >= 3 &&
                   !/\b(?:china|taiwan|india|usa|united\s+states|united\s+kingdom|uk|england|scotland|wales|canada|australia|singapore|malaysia|thailand|post\s*code|postcode|zip|tel|phone|fax|email)\b/i.test(candidateTrail) &&
-                  !new RegExp(`\\b${candidateTrail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cleanedAddr)
+                  !new RegExp(`\\b${candidateTrail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cleanedAddr) &&
+                  !(/\bpulau\s+pinang\b/i.test(candidateTrail) && /\bpenang\b/i.test(cleanedAddr)) &&
+                  !(/\bpenang\b/i.test(candidateTrail) && /\bpulau\s+pinang\b/i.test(cleanedAddr)) &&
+                  !(/\bmalacca\b/i.test(candidateTrail) && /\bmelaka\b/i.test(cleanedAddr)) &&
+                  !(/\bmelaka\b/i.test(candidateTrail) && /\bmalacca\b/i.test(cleanedAddr))
                 ) {
                   cleanedAddr = `${cleanedAddr}, ${candidateTrail}`;
                 }

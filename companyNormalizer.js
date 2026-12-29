@@ -204,6 +204,10 @@ const CompanyNormalizer = (() => {
              .replace(/&rsaquo;/gi, "›")
              .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
              .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)))
+             .replace(/\\u([0-9a-f]{4})/gi, (m, hex) => {
+               const code = parseInt(hex, 16);
+               return (code >= 0x20 && code <= 0x7e) || code >= 0xa0 ? String.fromCharCode(code) : " ";
+             })
              .replace(/<\/?[a-z][a-z0-9]*(?:\s[^>]*)?>/gi, " ")
              .replace(/[\s\u00A0\u2000-\u200A\u202F\u205F\u3000]+/g, " ")
              .trim();

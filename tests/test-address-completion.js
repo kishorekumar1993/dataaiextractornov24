@@ -680,3 +680,58 @@ test("innovel.com.my: rejects copyright line as address and recovers map-embed a
   assert.ok(res.data.companyAddress.includes("Lot 943"));
   assert.ok(res.data.companyAddress.includes("Selangor"));
 });
+
+test("vothtruckbodies.com: strips trailing View On Google Maps and does not expand On to Ontario", async () => {
+  const html = `<html><head><title>Voth Truck Bodies</title></head><body><p>We manufacture truck bodies.</p><p>66 Norfolk County Road 13 Courtland, ON <a href="https://maps.google.com">View On Google Maps</a></p><p>Tel: 519-842-7200 Email: frank@vothsales.com</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Voth Truck Bodies",
+    countryName: "Canada",
+    companyAddress: "66 Norfolk County Road 13 Courtland, Ontario View Ontario Google Maps",
+    state: "Available",
+    city: "Not Available",
+    emailId: "frank@vothsales.com",
+    secondaryEmailId: "steve@vothsales.com",
+    phoneNumber: "5198427200",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.vothtruckbodies-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "66 Norfolk County Road 13 Courtland, Ontario");
+});
+
+test("eonrack.com.my: decodes \\u0026, deduplicates Penang/Pulau Pinang, and recovers legal company name from SEO tagline", async () => {
+  const html = `<html><head><title>Racking System Malaysia, Warehouse Racks Manufacturer</title></head><body><p>We manufacture warehouse racking systems.</p><p>Lot 1258 \\u0026 1259, MK. 12, Jalan Seruling Kawasan Perusahaan Valdor, Sungai Bakap, Penang, Pulau Pinang</p><p>Tel: 45828323 Email: info@eonmetall.com</p><footer>© 2026 Eonmetall Systems Sdn. Bhd. All Rights Reserved.</footer></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Racking System Malaysia, Warehouse Racks Manufacturer",
+    countryName: "Malaysia",
+    companyAddress: "Lot 1258 \\u0026 1259, MK. 12, Jalan Seruling Kawasan Perusahaan Valdor, Sungai Bakap, Penang, Pulau Pinang",
+    state: "Available",
+    city: "Not Available",
+    emailId: "info@eonmetall.com",
+    secondaryEmailId: "",
+    phoneNumber: "45828323",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.eonrack-test.com.my/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyName, "Eonmetall Systems Sendirian Berhad");
+  assert.strictEqual(res.data.companyAddress, "Lot 1258 & 1259, MK. 12, Jalan Seruling Kawasan Perusahaan Valdor, Sungai Bakap, Penang");
+});

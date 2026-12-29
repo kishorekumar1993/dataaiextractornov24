@@ -262,13 +262,20 @@ const AddressNormalizer = (() => {
                .replace(/&middot;/gi, "·")
                .replace(/&hellip;/gi, "...")
                .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
-               .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
+               .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)))
+               .replace(/\\u([0-9a-f]{4})/gi, (m, hex) => {
+                 const code = parseInt(hex, 16);
+                 return (code >= 0x20 && code <= 0x7e) || code >= 0xa0 ? String.fromCharCode(code) : " ";
+               });
 
     const hasLowerCase = /[a-z]/.test(addr);
     // Clean multiple spaces and preserve newlines as spaces (NEVER insert artificial commas for newlines)
     addr = addr.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     addr = addr.replace(/,\s*\n/g, ", ").replace(/\n+/g, " ");
     addr = addr.replace(/[ \t]+/g, " ").trim();
+
+    // Strip trailing map/directions UI link noise (e.g. "View On Google Maps", "Get Directions", "View Larger Map")
+    addr = addr.replace(/(?:[,|•\-–—\s]+(?:\b(?:get\s+directions|directions|view\s+(?:on\s+|in\s+|ontario\s+)?google\s+maps?|open\s+in\s+google\s+maps?|see\s+on\s+google\s+maps?|find\s+us\s+on\s+google\s+maps?|view\s+larger\s+map|view\s+map|see\s+map|show\s+map|show\s+on\s+map|map\s*&\s*directions|google\s+maps?)|[|•]\s*map)\b.*$)$/i, "").trim();
 
     // Expand Indian state/union-territory codes only in an Indian address context.
     if (/^india$/i.test(String(options.countryName || "").trim()) || /\b(?:india|republic of india|bharat)\b/i.test(addr)) {
@@ -572,6 +579,8 @@ const AddressNormalizer = (() => {
       .replace(/\b(north|n\.?)\b/g, "north")
       .replace(/\b(east|e\.?)\b/g, "east")
       .replace(/\b(west|w\.?)\b/g, "west")
+      .replace(/\bpulau\s+pinang\b/g, "penang")
+      .replace(/\bmalacca\b/g, "melaka")
       .replace(/[^a-z0-9]/g, "");
 
     const dedupedSegments = [];
