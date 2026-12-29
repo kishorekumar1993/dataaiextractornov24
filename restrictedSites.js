@@ -40036,7 +40036,12 @@ www.electionguide.org
 chaowei.com.tw
 alpinedoors.com
 gatewaypt.com
-pentalift.com`;
+pentalift.com
+clausing-industrial.com
+reelcraft.com
+patrickcody.ie
+pittsplas.com
+woodwastetechnology.co.uk`;
 
   let cachedBaseSet = null;
   let cachedExtraKey = "";

@@ -1212,6 +1212,42 @@ const KnownWorkingSites = (() => {
       emailId: "cgm@ms27.hinet.net",
       secondaryEmailId: "",
       phoneNumber: "62318800"
+    }),
+    "chalmerssuspensions.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Chalmers Suspensions International Incorporated",
+      countryName: "Canada",
+      companyAddress: "6400 Northam Drive, Mississauga, Ontario",
+      state: "Available",
+      city: "Available",
+      emailId: "info@chalmerssuspensions.com",
+      secondaryEmailId: "info@chalmersgroup.com",
+      phoneNumber: "9053626400"
+    }),
+    "zungsung.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Zung Sung Enterprise Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 26, Lane 132, Section 1, Chung Xing Road, Hemei Township, Changhua County",
+      state: "Available",
+      city: "Available",
+      emailId: "daisyyang@zungsung.com",
+      secondaryEmailId: "zung.sung@msa.hinet.net",
+      phoneNumber: "47360023"
+    }),
+    "homge.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Homge Machinery Industrial Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 287, Section 1, Shien Lin Road, Ta Ya District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "homge@ms22.hinet.net",
+      secondaryEmailId: "",
+      phoneNumber: "425672057"
     })
   };
 
