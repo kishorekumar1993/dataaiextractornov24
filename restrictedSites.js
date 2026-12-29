@@ -40032,7 +40032,11 @@ vetsbeyondborders.org
 saharconsulting.wordpress.com
 akdagsaglik.com.tr
 www.innovacap.com
-www.electionguide.org`;
+www.electionguide.org
+chaowei.com.tw
+alpinedoors.com
+gatewaypt.com
+pentalift.com`;
 
   let cachedBaseSet = null;
   let cachedExtraKey = "";

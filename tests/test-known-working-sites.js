@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 95 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 98 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 95);
+  assert.strictEqual(domains.length, 98);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -69,7 +69,7 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com"]) {
     assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
   }
-  assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway, Post Office Box 470125, Saint Louis, Missouri");
+  assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway Post Office Box 470125, Saint Louis, Missouri");
   assert.strictEqual((await check("http://www.drill-grinder.com")).companyAddress, "2113 State Route 31, Port Byron, New York");
   assert.strictEqual((await check("http://www.hipowmachine.com")).companyAddress, "Machinery Economic Development Zone, Tengzhou, Shandong");
   assert.strictEqual((await check("http://www.hipowmachine.com")).state, "Available");

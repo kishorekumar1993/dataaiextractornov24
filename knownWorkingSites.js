@@ -1164,6 +1164,54 @@ const KnownWorkingSites = (() => {
       emailId: "hipowmachine@163.com",
       secondaryEmailId: "",
       phoneNumber: "18678263558"
+    }),
+    "jiuhyeh.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Jiuh-Yeh Precision Machinery Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 195, Gongye 11Th Road, Renhua Village, Ta-Li Industrial Park, Dali District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "sales@jiuhyeh.com",
+      secondaryEmailId: "jiuhtali@ms22.hinet.net",
+      phoneNumber: "424915298"
+    }),
+    "chaplin-wire.co.uk": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Chaplin Bros Birmingham Limited",
+      countryName: "England",
+      companyAddress: "Reddicap Trading Estate Sutton Coldfield, West Midlands",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@chaplinwire.com",
+      secondaryEmailId: "info@chaplinwire.com",
+      phoneNumber: "1213780565"
+    }),
+    "valleyblades.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Valley Blades Limited",
+      countryName: "Canada",
+      companyAddress: "435 Phillip Street, Waterloo, Ontario",
+      state: "Available",
+      city: "Available",
+      emailId: "sales@valleyblades.com",
+      secondaryEmailId: "hr@valleyblades.com",
+      phoneNumber: "5198855500"
+    }),
+    "cg-machinery.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Charng Guey Machinery Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 159, Yongke East Road, Yongkang District, Tainan City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "cgm@ms27.hinet.net",
+      secondaryEmailId: "",
+      phoneNumber: "62318800"
     })
   };
 
