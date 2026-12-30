@@ -325,6 +325,8 @@ const RestrictionValidator = (() => {
         /\bchemical resistance\b/i,
         /\bchemical storage tanks?\b/i,
         /\bchemical processing (?:equipment|machinery|pumps?|valves?)\b/i,
+        /\bchemical\s+(?:composition|properties|analysis|elements?|constituents?|makeup|profile)\b/i,
+        /\b(?:metallurgical|alloy|material|steel|metal|gear|casting|forging)\s+chemical\b/i,
         /\bchemical\s+(?:metering|dosing|injection|feed|handling|transfer|measurement|monitoring|sensing|control|compatibility)\b/i,
         /\b(?:measurement|metering|dosing|monitoring|handling|transfer|control|sensing|detection|analysis|filtration|separation)\s+of\s+(?:[a-z]+\s*,\s*){0,3}chemicals?\b/i,
         /\b(?:water,\s*chemicals?|chemicals?\s+and\s+(?:other\s+)?(?:liquids?|fluids?|slurries?|gases?))\b/i,
@@ -390,6 +392,8 @@ const RestrictionValidator = (() => {
         /\bfood service equipment manufacturing\b/i,
         /\b(?:overhead cranes?|gantry cranes?|jibs?|monorails?|materials?\s+handling|height safety)\b/i,
         /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i,
+        /\b(?:restaurant|cafe|hospitality)\s+(?:lighting|furniture|seating|chairs?|tables?|fixtures?|signage|equipment|machinery|hvac|refrigeration|ventilation|hoods?|flooring|doors?|panels?)\b/i,
+        /\b(?:for|serving|in)\s+(?:the\s+)?(?:restaurants?|cafes?|food\s+service)\b/i,
         /\b(?:beverage\s+cans?|recycl(?:ing|ed)\s+(?:aluminum|aluminium|metal|cans?|scrap)|scrap\s+(?:aluminum|aluminium|metal))\b/i
       ],
       reason: "Unpaid Category: Food, beverage, restaurant, or edible consumer products company."
