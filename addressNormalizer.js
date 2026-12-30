@@ -290,8 +290,7 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/(\d+)號/g, "$1");
 
     // 2. Expand No. / No preserving exact spacing before digits (e.g. "No.1" -> "Number1", "No. 1" -> "Number 1", "No.472" -> "Number472")
-    addr = addr.replace(/\b(?:no\.|no)\s*(\d+)/gi, "Number $1");
-    addr = addr.replace(/\bNumber(\d+)\b/gi, "Number $1");
+    addr = addr.replace(/\b(?:no\.|no)(\s*)(\d+)/gi, (_, sp, d) => `Number${sp ? " " : ""}${d}`);
     addr = addr.replace(/\bno\.(?=\s|$)/gi, "Number");
 
     // 3. Strip leading company name prefix if followed by address elements (e.g. "Lamb's Signs Ltd, Unit B3..."),

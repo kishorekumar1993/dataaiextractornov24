@@ -388,13 +388,17 @@ test("Strip trailing country abbreviations including UAE, UAE., U.A.E., and K.S.
   );
 });
 
-test("Collapse duplicate Floor/F markers and insert space in Number<digits>", () => {
+test("Collapse duplicate Floor/F markers and preserve No./Number source spacing", () => {
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("7Floor/Floor - 1, Number351, Yanping Road, Jiali District, Tainan City", { countryName: "Taiwan" }),
-    "7Floor - 1, Number 351, Yanping Road, Jiali District, Tainan City"
+    "7Floor - 1, Number351, Yanping Road, Jiali District, Tainan City"
   );
   assert.strictEqual(
     AddressNormalizer.normalizeAddress("7F/F - 1, No.351, Yanping Rd., Jiali Dist., Tainan City 722, Taiwan (R.O.C.)", { countryName: "Taiwan" }),
+    "7Floor - 1, Number351, Yanping Road, Jiali District, Tainan City"
+  );
+  assert.strictEqual(
+    AddressNormalizer.normalizeAddress("7F/F - 1, No. 351, Yanping Rd., Jiali Dist., Tainan City 722, Taiwan (R.O.C.)", { countryName: "Taiwan" }),
     "7Floor - 1, Number 351, Yanping Road, Jiali District, Tainan City"
   );
 });

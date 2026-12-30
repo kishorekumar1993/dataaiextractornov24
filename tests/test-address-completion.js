@@ -209,11 +209,11 @@ test("crawlAndExtractUrl propagates lang query param from English switcher to co
 test("AddressNormalizer expands Ln.15, LN15, Lane15, Old Ln, and Heli St. Taiping Dist. properly", () => {
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("No.16, Ln.15, Heli St. Taiping Dist., Taichung City", { countryName: "Taiwan" }),
-    "Number 16, Lane15, Heli Street Taiping District, Taichung City"
+    "Number16, Lane15, Heli Street Taiping District, Taichung City"
   );
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("No.16, LN15, Heli St.", { countryName: "Taiwan" }),
-    "Number 16, Lane15, Heli Street"
+    "Number16, Lane15, Heli Street"
   );
   assert.strictEqual(
     CrawlerEngine.normalizeAddress("Holbrook Ind. Est., Old Ln, Halfway, Sheffield", { countryName: "United Kingdom" }),
@@ -304,7 +304,7 @@ test("crawlAndExtractUrl recovers Indian state (Uttar Pradesh) after pincode for
   assert.strictEqual(res.data.state, "Available");
 });
 
-test("g-chen-tw.com: normalizes Number12 -> Number 12 and marks Hukou Township, Hsinchu County as State Available and City Available", async () => {
+test("g-chen-tw.com: preserves Number12 and marks Hukou Township, Hsinchu County as State Available and City Available", async () => {
   const html = `<html><body><p>We manufacture industrial parts.</p><p>No.12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County, Taiwan</p></body></html>`;
   const mockGemini = makeMockGemini({
     websiteStatus: "Working",
@@ -328,7 +328,7 @@ test("g-chen-tw.com: normalizes Number12 -> Number 12 and marks Hukou Township, 
     geminiClient: mockGemini,
     fetchFn: async (u) => makeHtmlResponse(html, u)
   });
-  assert.strictEqual(res.data.companyAddress, "Number 12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County");
+  assert.strictEqual(res.data.companyAddress, "Number12, Alley 29, Lane 335, Chenggong Road, Hukou Township, Hsinchu County");
   assert.strictEqual(res.data.state, "Available");
   assert.strictEqual(res.data.city, "Available");
 });
@@ -416,14 +416,14 @@ test("yli-ind.com.my: preserves PT lot number ranges (PT 14503 to 14505 & PT 144
   assert.strictEqual(res.data.companyAddress, "Plot 14503 To 14505 & Plot 14486 To Plot 14488, Persiaran Batu Gajah Perdana 6, Taman Batu Gajah Perdana, Pusing, Perak");
 });
 
-test("chin-hung.com.tw: recovers full company name from body and keeps Number 383-1 spaced", async () => {
+test("chin-hung.com.tw: recovers full company name from body and preserves Number383-1", async () => {
   const html = `<html><head><title></title></head><body><p>CHIN HUNG FOUNDRY EQUIPMENT &amp; MACHINERY FACTORY</p><p>We manufacture melting furnaces.</p><p>Address: No.383-1 Tong-Ying Road, District East, Taichung 40153, Taiwan R.O.C. Tel: 886-4-22115276</p></body></html>`;
   const res = await CrawlerEngine.crawlAndExtractUrl("http://www.chin-hung.com.tw/", {
     apiKey: "",
     fetchFn: async (u) => makeHtmlResponse(html, u)
   });
   assert.strictEqual(res.data.companyName, "Chin Hung Foundry Equipment & Machinery Factory");
-  assert.strictEqual(res.data.companyAddress, "Number 383-1 Tong-Ying Road, District East, Taichung");
+  assert.strictEqual(res.data.companyAddress, "Number383-1 Tong-Ying Road, District East, Taichung");
 });
 
 test("zhengshing.com: extracts ADD: address without digits, sets Country=China, State=Available, City=Available", async () => {
@@ -957,7 +957,7 @@ test("jute.com.tw: ignores CJK-only Map Location/Address line, extracts full Eng
     fetchFn: async (u) => makeHtmlResponse(u.includes("contactus") ? contactHtml : homeHtml, u)
   });
   assert.strictEqual(res.data.businessType, "Manufacturer");
-  assert.strictEqual(res.data.companyAddress, "Number 621, Shenzhou Road, Shengang District, Taichung City");
+  assert.strictEqual(res.data.companyAddress, "Number621, Shenzhou Road, Shengang District, Taichung City");
   assert.strictEqual(res.data.state, "Not Available");
   assert.strictEqual(res.data.city, "Available");
 });
