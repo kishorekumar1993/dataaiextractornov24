@@ -594,29 +594,35 @@ const CrawlerEngine = (() => {
           continue;
         }
 
-        // Check JavaScript Redirect (window.location, location.href, location.replace)
-        const jsMatch = finalHtml.match(/(?:window\.|document\.|location\.)(?:location(?:\.href)?|replace|assign)\s*[=(]\s*["']([^"']+)["']/i);
+        // Check JavaScript Redirect (window.location, location.href, location.replace) — only on stub/redirect pages without substantial body content
+        const htmlWithoutIeCond = finalHtml.replace(/<!--\[if\b[\s\S]*?<!\[endif\]-->/gi, " ");
+        const jsMatch = cleanHtmlToText(htmlWithoutIeCond, false).trim().length < 500
+          ? htmlWithoutIeCond.match(/(?:window\.|document\.|location\.)(?:location(?:\.href)?|replace|assign)\s*[=(]\s*["']([^"']+)["']/i)
+          : null;
         if (jsMatch && jsMatch[1]) {
           let nextUrl = jsMatch[1].trim();
           try {
             nextUrl = new URL(nextUrl, currentUrl).href;
           } catch (e) { }
 
-          hopCount++;
-          redirectChain.push({
-            from: currentUrl,
-            to: nextUrl,
-            status: 200,
-            type: "JAVASCRIPT"
-          });
+          const isBrowserUpgradeUrl = /(?:google\.com(?:\.[a-z]{2})?\/chrome|browsehappy\.com|outdatedbrowser\.com|mozilla\.org\/.*firefox|microsoft\.com\/.*(?:edge|ie)|apple\.com\/safari)/i.test(nextUrl);
+          if (!isBrowserUpgradeUrl) {
+            hopCount++;
+            redirectChain.push({
+              from: currentUrl,
+              to: nextUrl,
+              status: 200,
+              type: "JAVASCRIPT"
+            });
 
-          if (hopCount > maxRedirects) {
-            isExcessive = true;
-            break;
+            if (hopCount > maxRedirects) {
+              isExcessive = true;
+              break;
+            }
+
+            currentUrl = nextUrl;
+            continue;
           }
-
-          currentUrl = nextUrl;
-          continue;
         }
 
         break;
@@ -939,7 +945,11 @@ const CrawlerEngine = (() => {
 
   function normalizeBusinessType(raw) {
     if (!raw) return "Other";
-    const str = String(raw).trim().toLowerCase();
+    const str = String(raw)
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ");
 
     // 1. Check exact portal match first
     const exact = PORTAL_BUSINESS_TYPES.find(p => p.toLowerCase() === str);
@@ -951,36 +961,47 @@ const CrawlerEngine = (() => {
       return "Service Provider";
     }
 
-    // 2. Manufacturer first (Manufacturers are eligible even with online selling or service phrasing)
-    if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg)$/i.test(str) || str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) {
-      return "Manufacturer";
-    }
-
-    // 3. Ineligible retail/restricted before non-manufacturer commercial types (e.g. "Retailer and Supplier" -> "Online Shopping")
+    // 2. Ineligible retail/restricted before non-manufacturer commercial types (e.g. "Retailer and Supplier" -> "Online Shopping")
     const strWithoutIndustrialShop = str.replace(/\b(?:machine\s+shop|job\s+shop|workshop|tool\s+shop|cold\s+storage|storage)\b/gi, " ");
     if (
-      /\b(?:retail(?:er|ers|ing)?|shopping|ecommerce|e-commerce|marketplace)\b/i.test(str) ||
+      /\b(?:retail(?:er|ers|ing)?|shopping|ecommerce|e commerce|marketplace)\b/i.test(str) ||
       /\b(?:store|stores|shop|shops)\b/i.test(strWithoutIndustrialShop)
     ) {
       return "Online Shopping";
     }
-    if (str.includes("restrict") || str.includes("blocked") || str.includes("prohibit")) {
+    if (/\b(?:restricted site|blocked site|prohibited site|restrict|blocked|prohibit)\b/i.test(str)) {
       return "Restricted Site";
     }
 
-    // 4. Specific commercial B2B types before "machin"/"industrial" catch-alls (so "Machine Distributor" -> "Distributer", "Wholesale Trader" -> "Wholesaler")
-    if (str.includes("wholesale")) return "Wholesaler";
-    if (str.includes("distribut")) return "Distributer";
-    if (str.includes("export") || str.includes("importer")) return "Exporter";
-    if (str.includes("trade") || str.includes("trading") || str.includes("merchant")) return "Trader";
-    if (str.includes("suppl") || str.includes("dealer") || str.includes("stockist") || str.includes("vendor")) return "Supplier";
-    if (str.includes("industrial service") || str.includes("machin") || str.includes("engineering service") || str.includes("repair") || str.includes("maintenance") || str.includes("calibration")) {
+    // 3. Explicit Manufacturer (including Fabrication Workshop), without blindly matching OEM/ODM distributors or fabrication services
+    if (
+      /^(?:manufacturer|manufacturing|industrial manufacturer|mfg|product manufacturer|factory owner|fabrication workshop)$/i.test(str) ||
+      (/\b(?:manufacturer|manufacturing company|product manufacturer|factory owner|fabrication workshop)\b/i.test(str) &&
+        !/\b(?:distributor|distributer|reseller|wholesaler|retailer)\b/i.test(str))
+    ) {
+      return "Manufacturer";
+    }
+
+    // 4. Specific commercial B2B types
+    if (/\b(?:wholesaler|wholesale)\b/i.test(str)) return "Wholesaler";
+    if (/\b(?:distributor|distributer|reseller|stockist)\b/i.test(str)) return "Distributer";
+    if (/\b(?:exporter|exporting|importer)\b/i.test(str)) return "Exporter";
+    if (/\b(?:trader|trading company|trading house|merchant)\b/i.test(str)) return "Trader";
+    if (/\b(?:supplier|dealer|vendor)\b/i.test(str)) return "Supplier";
+
+    // 5. Industrial Services (machining, maintenance, fabrication services, engineering, calibration, machine shop)
+    if (
+      /\b(?:industrial services?|precision machining|machining services?|fabrication services?|industrial maintenance|industrial engineering|repair services?|calibration services?|machine shop|job shop)\b/i.test(str) ||
+      /\bindustrial\b/i.test(str)
+    ) {
       return "Industrial Services";
     }
-    if (str.includes("industrial")) return "Industrial Services";
 
-    // 5. Generic non-industrial Service Provider LAST
-    if (str.includes("service")) {
+    // 6. Fallback Manufacturer if "manufactur" appears without commercial/service qualifiers
+    if (str.includes("manufactur")) return "Manufacturer";
+
+    // 7. Generic non-industrial Service Provider LAST
+    if (/\b(?:service|consulting|agency|software development)\b/i.test(str)) {
       return "Service Provider";
     }
 
@@ -1078,21 +1099,22 @@ const CrawlerEngine = (() => {
     const bodyTextForMfg = stripFalseMfgPhrases(bodyText);
     const priorityTextForMfg = stripFalseMfgPhrases(priorityText);
 
-    const add = (type, pattern, points, cap = 4) => {
+    const add = (type, pattern, points, cap = 2) => {
       const bText = type === "Manufacturer" ? bodyTextForMfg : bodyText;
       const pText = type === "Manufacturer" ? priorityTextForMfg : priorityText;
       const bodyHits = countMatches(bText, pattern, cap);
       const priorityHits = countMatches(pText, pattern, 2);
-      const footerHits = countMatches(footerText, pattern, 2);
+      const footerHits = countMatches(footerText, pattern, 1);
       if (bodyHits > 0) scores[type] += bodyHits * points;
-      if (priorityHits > 0) scores[type] += priorityHits * points;
-      if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
+      if (priorityHits > 0) scores[type] += priorityHits * points * 1.5;
+      // Footer only acts as a minor tiebreaker when body/priority already has a signal
+      if (footerHits > 0 && scores[type] > 0) scores[type] += 1;
     };
 
-    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established)\s+(?:[a-z]+\s+){0,2}manufacturers?|design(?:ing|s)?\s+(?:and|&)\s+manufactur(?:ing|es?)|design,\s*manufactur(?:e|ing)|proudly\s+made\s+in|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established)\s+(?:[a-z]+\s+){0,2}manufacturers?|design(?:ing|s)?\s+(?:and|&)\s+manufactur(?:ing|es?)|design,\s*manufactur(?:e|ing)|proudly\s+made\s+in|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 5);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
-    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
+    add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|(?:cnc|contract|precision)\s+machining(?:\s+services?)?|custom\s+fabrication(?:\s+services?)?|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
     add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor|master distributor|stocking distributor|authorized dealer)\b/i, 6);
