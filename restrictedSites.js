@@ -72,6 +72,7 @@ const RestrictedSites = (() => {
     "http://www.pounders-trailer-sales.com",
     "http://www.billericayglass.co.uk",
     "https://bedfactorycontracts.co.uk/",
+    "http://www.aintec.com.tw",
     "harwoodrubber.com",
     "neshin.com.tw",
     "lectrotech.co.za",

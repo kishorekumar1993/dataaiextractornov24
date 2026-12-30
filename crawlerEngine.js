@@ -3924,8 +3924,9 @@ ${context.crawledText}
     }
 
     // 5. Build text compilation with Metadata, Contact (Primary), Footer (Secondary), Map (Verification), and Linked Social Profiles
-    const socialLinkRegex = /<a\b[^>]*\bhref=["']((?:https?:)?\/\/(?:www\.|m\.|mbasic\.)?(?:facebook\.com|fb\.com|linkedin\.com\/company)\/[^"'#]+)["'][^>]*>/gi;
+    const socialLinkRegex = /<a\b[^>]*\bhref=["']((?:https?:)?\/\/(?:www\.|m\.|mbasic\.|[a-z]{2,6}\.)?(?:facebook\.com|fb\.com|linkedin\.com\/company)\/[^"'#]+)["'][^>]*>/gi;
     const rawFbRegex = /https?:\/\/(?:www\.|m\.|mbasic\.)?(?:facebook\.com|fb\.com)\/([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*)/gi;
+    const rawLiRegex = /https?:\/\/(?:www\.|m\.|[a-z]{2,6}\.)?linkedin\.com\/company\/([A-Za-z0-9_.-]+)/gi;
     const socialUrlsSet = new Set();
     const htmlSourcesForSocial = [mainHtml, ...crawledPages.map(p => p.html).filter(Boolean)];
     for (const hSrc of htmlSourcesForSocial) {
@@ -3947,6 +3948,15 @@ ${context.crawledText}
         if (!/sharer|share|plugins|dialog|tr|events|privacy|help|policies|pages\/create/i.test(slug)) {
           if (!fullFb.endsWith("/")) fullFb += "/";
           socialUrlsSet.add(fullFb);
+        }
+      }
+      rawLiRegex.lastIndex = 0;
+      let lim;
+      while ((lim = rawLiRegex.exec(hSrc)) !== null) {
+        const fullLi = lim[0].trim();
+        const slug = lim[1].toLowerCase();
+        if (!/share|plugins|dialog|login|authwall/i.test(slug)) {
+          socialUrlsSet.add(fullLi);
         }
       }
     }
@@ -4024,12 +4034,26 @@ ${context.crawledText}
                     (/,/.test(line) && /\b(?:business\s+park|industrial\s+estate|trading\s+estate|technology\s+park|way|road|rd\.?|street|st\.?|avenue|ave\.?|drive|dr\.?|lane|ln\.?)\b/i.test(line) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(line) || /\b[A-Za-z]+shire\b/i.test(line)))))
                 .slice(0, 3);
               if (addressLines.length) sAddressEvidence = addressLines.join(" | ");
-              // Try to extract a structured social address (for comma cross-check).
+              // Try to extract a structured social address (for comma cross-check & corroboration).
               // Facebook pages often embed address in Comet ProfileCometTileContextListViewItem JSON, embedded Google Maps URLs, or JSON-LD.
-              // LinkedIn company pages often embed address in JSON-LD PostalAddress ("streetAddress", "addressLocality", "addressRegion") or visible HQ/Locations lines.
+              // LinkedIn company pages often embed address in JSON-LD PostalAddress ("streetAddress", "addressLocality", "addressRegion"), embedded "headquarter" JSON, or visible HQ/Locations lines.
               const fbAddrFromJsonLd = sHtml.match(/"streetAddress"\s*:\s*"([^"]+)"/i);
               const fbCity = sHtml.match(/"addressLocality"\s*:\s*"([^"]+)"/i);
               const fbRegion = sHtml.match(/"addressRegion"\s*:\s*"([^"]+)"/i);
+              let liHeadquarterAddr = "";
+              if (isLinkedin) {
+                const liHqMatch = sHtml.match(/"headquarter"\s*:\s*\{([^}]{10,400})\}/i) ||
+                  sHtml.match(/"confirmedLocations"\s*:\s*\[\s*\{([^}]{10,400})\}/i);
+                if (liHqMatch && liHqMatch[1]) {
+                  const hqObjStr = liHqMatch[1];
+                  const l1 = hqObjStr.match(/"line1"\s*:\s*"([^"]+)"/i)?.[1]?.trim() || "";
+                  const l2 = hqObjStr.match(/"line2"\s*:\s*"([^"]+)"/i)?.[1]?.trim() || "";
+                  const lCity = hqObjStr.match(/"city"\s*:\s*"([^"]+)"/i)?.[1]?.trim() || "";
+                  const lArea = hqObjStr.match(/"geographicArea"\s*:\s*"([^"]+)"/i)?.[1]?.trim() || "";
+                  const liParts = [l1, l2, lCity, lArea].filter(Boolean);
+                  if (liParts.length >= 2) liHeadquarterAddr = liParts.join(", ");
+                }
+              }
               const fbCometCandidates = [];
               const cometTextRe = /(?:"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)"(?=[\s\S]{0,450}ProfileCometTileContextListViewItem)|ProfileCometTileContextListViewItem[\s\S]{0,450}?"text"\s*:\s*"([^"\\]{8,220}(?:\\.[^"\\]*)*)")/gi;
               let ctm;
@@ -4097,6 +4121,9 @@ ${context.crawledText}
                 if (fbRegion && fbRegion[1] && !fbAddr.toLowerCase().includes(fbRegion[1].trim().toLowerCase())) fbAddr += `, ${fbRegion[1].trim()}`;
                 sFbAddress = fbAddr;
                 if (!sAddressEvidence) sAddressEvidence = fbAddr;
+              } else if (liHeadquarterAddr) {
+                sFbAddress = liHeadquarterAddr;
+                if (!sAddressEvidence) sAddressEvidence = liHeadquarterAddr;
               } else if (addressLines.length) {
                 // Fall back: strip the "Address:" / "Headquarters:" label prefix and use the first line
                 sFbAddress = addressLines[0]
@@ -5271,6 +5298,13 @@ ${context.crawledText}
           }
         }
       }
+      // Linked Facebook / LinkedIn address fallback when website & JSON-LD yielded no address
+      if ((!aiResult.data.companyAddress || aiResult.data.companyAddress === "Not Available") && Array.isArray(socialProfilesInfo) && socialProfilesInfo.length > 0) {
+        const fbFallback = socialProfilesInfo.find(sp => sp.fbAddress && sp.fbAddress.length >= 8);
+        if (fbFallback) {
+          aiResult.data.companyAddress = fbFallback.fbAddress;
+        }
+      }
       if (!aiResult.data.companyAddress || aiResult.data.companyAddress === "Not Available") {
         aiResult.data.state = "Not Available";
         aiResult.data.city = "Not Available";
@@ -5900,82 +5934,91 @@ ${context.crawledText}
           }
         }
 
-        // Facebook address component & comma comparison:
-        // When Facebook has comma-separated components (Street, City, State), verify and align comma placement
-        if (cleanedAddr && Array.isArray(socialProfilesInfo) && socialProfilesInfo.length > 0) {
-          for (const sp of socialProfilesInfo) {
-            const rawFb = sp.fbAddress || sp.addressEvidence || "";
-            if (!rawFb || !rawFb.includes(",")) continue;
-            const fbSegs = rawFb.split(",").map(s => s.trim()).filter(Boolean);
-            if (fbSegs.length < 2) continue;
-            const fbStreet = fbSegs[0];
-            const fbCity = fbSegs[1];
-            if (!fbCity || fbCity.length < 3 || /^(?:united\s+states|usa|canada|australia|uk|united\s+kingdom)$/i.test(fbCity)) continue;
+        // Facebook & LinkedIn address component, completion & comma comparison:
+        // When Facebook or LinkedIn has comma-separated components (Street, City, State), verify/align comma placement and fill missing trailing City/State
+        if (Array.isArray(socialProfilesInfo) && socialProfilesInfo.length > 0) {
+          const socialStateMap = {
+            "al": "Alabama", "ak": "Alaska", "az": "Arizona", "ar": "Arkansas", "ca": "California", "co": "Colorado",
+            "ct": "Connecticut", "de": "Delaware", "fl": "Florida", "ga": "Georgia", "hi": "Hawaii", "id": "Idaho",
+            "il": "Illinois", "in": "Indiana", "ia": "Iowa", "ks": "Kansas", "ky": "Kentucky", "la": "Louisiana",
+            "me": "Maine", "md": "Maryland", "ma": "Massachusetts", "mi": "Michigan", "mn": "Minnesota", "ms": "Mississippi",
+            "mo": "Missouri", "mt": "Montana", "ne": "Nebraska", "nv": "Nevada", "nh": "New Hampshire", "nj": "New Jersey",
+            "nm": "New Mexico", "ny": "New York", "nc": "North Carolina", "nd": "North Dakota", "oh": "Ohio", "ok": "Oklahoma",
+            "or": "Oregon", "pa": "Pennsylvania", "ri": "Rhode Island", "sc": "South Carolina", "sd": "South Dakota",
+            "tn": "Tennessee", "tx": "Texas", "ut": "Utah", "vt": "Vermont", "va": "Virginia", "wa": "Washington",
+            "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming", "dc": "District Of Columbia",
+            "on": "Ontario", "qc": "Quebec", "bc": "British Columbia", "ab": "Alberta", "mb": "Manitoba",
+            "sk": "Saskatchewan", "ns": "Nova Scotia", "nb": "New Brunswick", "pe": "Prince Edward Island", "nl": "Newfoundland And Labrador",
+            "qld": "Queensland", "nsw": "New South Wales", "vic": "Victoria", "sa": "South Australia",
+            "tas": "Tasmania", "act": "Australian Capital Territory", "nt": "Northern Territory"
+          };
+          const isCountryOrPostalSeg = (s) => /^(?:united\s+states(?:\s+of\s+america)?|usa|us|canada|australia|uk|united\s+kingdom|england|scotland|wales|northern\s+ireland|taiwan|india|china|\d{4,6}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d)$/i.test(String(s || "").trim());
 
-            const fbNumMatch = fbStreet.match(/^(\d+[A-Za-z]?)\b/);
-            const addrNumMatch = cleanedAddr.match(/^(\d+[A-Za-z]?)\b/);
-            const fbStreetNorm = normNoSpace(expandStreetForKey(fbStreet));
-            const addrFirstSegNorm = normNoSpace(expandStreetForKey(cleanedAddr.split(",")[0] || ""));
-            const addrFullNorm = normNoSpace(expandStreetForKey(cleanedAddr));
-            const fbTokens = fbStreet.toLowerCase().replace(/[^a-z0-9]/g, " ").split(/\s+/).filter(t => t.length >= 2);
-            const addrTokens = cleanedAddr.toLowerCase().replace(/[^a-z0-9]/g, " ").split(/\s+/).filter(t => t.length >= 2);
-            const commonTokens = fbTokens.filter(t => addrTokens.includes(t));
-            const tokenMatch = commonTokens.length >= 2 && (!fbNumMatch || (addrNumMatch && fbNumMatch[1].toLowerCase() === addrNumMatch[1].toLowerCase()));
-            const streetMatches = (fbNumMatch && addrNumMatch && fbNumMatch[1].toLowerCase() === addrNumMatch[1].toLowerCase()) ||
-              fbStreetNorm.includes(addrFirstSegNorm) || addrFirstSegNorm.includes(fbStreetNorm) ||
-              addrFullNorm.includes(fbStreetNorm) || tokenMatch;
+          if (cleanedAddr && cleanedAddr !== "Not Available") {
+            for (const sp of socialProfilesInfo) {
+              const rawFb = sp.fbAddress || sp.addressEvidence || "";
+              if (!rawFb || !rawFb.includes(",")) continue;
+              const fbSegs = rawFb.split(",").map(s => s.trim()).filter(s => s && !isCountryOrPostalSeg(s));
+              if (fbSegs.length < 2) continue;
 
-            if (streetMatches) {
-              const cityEsc = fbCity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              const noCommaCityRe = new RegExp(`(^|[^,])\\s+(${cityEsc})\\b`, "i");
-              if (noCommaCityRe.test(cleanedAddr)) {
-                cleanedAddr = cleanedAddr.replace(noCommaCityRe, (match, prefix, city) => `${prefix}, ${city}`).replace(/\s+/g, " ").trim();
-              }
-              if (fbSegs.length >= 3) {
-                const fbState = fbSegs[2].trim();
-                const stateRestoreMap = {
-                  "al": "Alabama", "ak": "Alaska", "az": "Arizona", "ar": "Arkansas", "ca": "California", "co": "Colorado",
-                  "ct": "Connecticut", "de": "Delaware", "fl": "Florida", "ga": "Georgia", "hi": "Hawaii", "id": "Idaho",
-                  "il": "Illinois", "in": "Indiana", "ia": "Iowa", "ks": "Kansas", "ky": "Kentucky", "la": "Louisiana",
-                  "me": "Maine", "md": "Maryland", "ma": "Massachusetts", "mi": "Michigan", "mn": "Minnesota", "ms": "Mississippi",
-                  "mo": "Missouri", "mt": "Montana", "ne": "Nebraska", "nv": "Nevada", "nh": "New Hampshire", "nj": "New Jersey",
-                  "nm": "New Mexico", "ny": "New York", "nc": "North Carolina", "nd": "North Dakota", "oh": "Ohio", "ok": "Oklahoma",
-                  "or": "Oregon", "pa": "Pennsylvania", "ri": "Rhode Island", "sc": "South Carolina", "sd": "South Dakota",
-                  "tn": "Tennessee", "tx": "Texas", "ut": "Utah", "vt": "Vermont", "va": "Virginia", "wa": "Washington",
-                  "wv": "West Virginia", "wi": "Wisconsin", "wy": "Wyoming"
-                };
-                const fullFbState = stateRestoreMap[fbState.toLowerCase()] || (fbSegs[4] ? fbSegs[4].trim() : "");
-                const extraRegions = [];
-                if (fullFbState) {
-                  extraRegions.push(fullFbState);
-                } else {
-                  for (const seg of fbSegs.slice(2)) {
-                    const sTrim = seg.trim();
-                    if (
-                      sTrim.length >= 3 &&
-                      !/^(?:united\s+states|usa|canada|australia|uk|united\s+kingdom|\d{4,6}|[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2})$/i.test(sTrim)
-                    ) {
-                      extraRegions.push(sTrim);
+              // Find the street segment in fbSegs (skip leading Unit/Suite/Floor if fbSegs[0] is a sub-unit)
+              const fbStreetIdx = (fbSegs.length >= 3 && /^(?:unit|suite|ste\.?|apt\.?|apartment|room|rm\.?|floor|fl\.?|bldg\.?|building|block|blk\.?|no\.?|number)\b/i.test(fbSegs[0])) ? 1 : 0;
+              const fbStreet = fbSegs[fbStreetIdx] || fbSegs[0];
+              const fbNumMatch = fbStreet.match(/\b(\d{1,6}[A-Za-z]?)\b/);
+              const addrHeadSegs = cleanedAddr.split(",").slice(0, 2).join(" ");
+              const addrNumMatch = addrHeadSegs.match(/\b(\d{1,6}[A-Za-z]?)\b/);
+              const fbStreetNorm = normNoSpace(expandStreetForKey(fbStreet));
+              const addrFirstSegNorm = normNoSpace(expandStreetForKey(cleanedAddr.split(",")[0] || ""));
+              const addrFullNorm = normNoSpace(expandStreetForKey(cleanedAddr));
+              const fbTokens = fbStreet.toLowerCase().replace(/[^a-z0-9]/g, " ").split(/\s+/).filter(t => t.length >= 2);
+              const addrTokens = cleanedAddr.toLowerCase().replace(/[^a-z0-9]/g, " ").split(/\s+/).filter(t => t.length >= 2);
+              const commonTokens = fbTokens.filter(t => addrTokens.includes(t));
+              const tokenMatch = commonTokens.length >= 2 && (!fbNumMatch || (addrNumMatch && fbNumMatch[1].toLowerCase() === addrNumMatch[1].toLowerCase()));
+              const streetMatches = (fbNumMatch && addrNumMatch && fbNumMatch[1].toLowerCase() === addrNumMatch[1].toLowerCase() && commonTokens.length >= 1) ||
+                fbStreetNorm.includes(addrFirstSegNorm) || addrFirstSegNorm.includes(fbStreetNorm) ||
+                addrFullNorm.includes(fbStreetNorm) || tokenMatch;
+
+              if (streetMatches) {
+                // Align commas for every subsequent FB/LinkedIn segment (City, State/Province, etc.)
+                for (let fbi = fbStreetIdx + 1; fbi < fbSegs.length; fbi++) {
+                  const rawSeg = fbSegs[fbi]
+                    .replace(/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/gi, "")
+                    .replace(/\b[A-Z]\d[A-Z]\s*\d[A-Z]\d\b/gi, "")
+                    .replace(/\b\d{5}(?:-\d{4})?\b/g, "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+                  if (!rawSeg || rawSeg.length < 2) continue;
+                  const expandedSeg = (rawSeg.toLowerCase() === "wa" && /australia/i.test(String(aiResult.data.countryName || "")))
+                    ? "Western Australia"
+                    : (socialStateMap[rawSeg.toLowerCase()] || rawSeg);
+                  if (expandedSeg.length < 3) continue;
+                  const segEsc = expandedSeg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const noCommaSegRe = new RegExp(`(^|[^,])\\s+(${segEsc})(?=\\s*(?:,|$))`, "i");
+                  if (noCommaSegRe.test(cleanedAddr)) {
+                    cleanedAddr = cleanedAddr.replace(noCommaSegRe, (match, prefix, segVal) => `${prefix}, ${segVal}`).replace(/\s+/g, " ").trim();
+                  } else if (
+                    fbi >= fbSegs.length - 1 &&
+                    !new RegExp(`\\b${segEsc}\\b`, "i").test(cleanedAddr) &&
+                    !/^(?:united\s+states|usa|canada|australia|uk|united\s+kingdom)$/i.test(expandedSeg)
+                  ) {
+                    // Append missing trailing State/Province from matching FB/LinkedIn address when website omitted it
+                    const prevFbSeg = fbSegs[fbi - 1] ? fbSegs[fbi - 1].trim() : "";
+                    const prevExpanded = socialStateMap[prevFbSeg.toLowerCase()] || prevFbSeg;
+                    if (prevExpanded && new RegExp(`\\b${prevExpanded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(cleanedAddr)) {
+                      cleanedAddr = `${cleanedAddr}, ${expandedSeg}`;
                     }
                   }
                 }
-                for (const reg of extraRegions) {
-                  const regEsc = reg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                  const noCommaRegRe = new RegExp(`(^|[^,])\\s+(${regEsc})\\b`, "i");
-                  if (noCommaRegRe.test(cleanedAddr)) {
-                    cleanedAddr = cleanedAddr.replace(noCommaRegRe, (match, prefix, st) => `${prefix}, ${st}`).replace(/\s+/g, " ").trim();
-                  }
-                }
-              }
-              if (sp.fbPhone) {
-                const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
-                const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
-                if (isCurPhMissingOrTollFree) {
-                  const cleanFbPh = (gemini && gemini.sanitizePhoneNumber)
-                    ? gemini.sanitizePhoneNumber(sp.fbPhone, aiResult.data.countryName)
-                    : sp.fbPhone.replace(/[^0-9]/g, "");
-                  if (cleanFbPh) {
-                    aiResult.data.phoneNumber = cleanFbPh;
+                if (sp.fbPhone) {
+                  const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
+                  const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
+                  if (isCurPhMissingOrTollFree) {
+                    const cleanFbPh = (gemini && gemini.sanitizePhoneNumber)
+                      ? gemini.sanitizePhoneNumber(sp.fbPhone, aiResult.data.countryName)
+                      : sp.fbPhone.replace(/[^0-9]/g, "");
+                    if (cleanFbPh) {
+                      aiResult.data.phoneNumber = cleanFbPh;
+                    }
                   }
                 }
               }
@@ -6027,7 +6070,7 @@ ${context.crawledText}
           const lastAddrSegLow = (cleanedAddr.split(",").pop() || "").trim().toLowerCase().split(/\s+/)[0] || "";
           const lastSegPat = lastAddrSegLow === "new" ? "(?:new|n\\.?s\\.?w\\.?)" : lastAddrSegLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           const srcCoversTail = !lastAddrSegLow || srcForSuffix.some(l => new RegExp(`\\b${lastSegPat}`, "i").test(l));
-          matchedSourceHasNoCommas = srcForSuffix.length === 1
+          matchedSourceHasNoCommas = srcForSuffix.length >= 1
             ? (srcCoversTail && !srcForSuffix.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma)
             : (matchingAddrLines.length === 1 && !matchingAddrLines.some(l => /,/.test(l)) && !hasMapComma && !hasFbComma);
           const segsSuffix = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
@@ -6449,7 +6492,11 @@ ${context.crawledText}
               "western australia": "wa", "south australia": "sa", tasmania: "tas",
               ontario: "on", quebec: "qc", alberta: "ab", "british columbia": "bc"
             };
-            const expandTokPat = (tok) => {
+            const expandTokPat = (tok, fullSeg) => {
+              if (fullSeg && abbrMap[fullSeg.toLowerCase()]) {
+                const escSeg = fullSeg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+                return `(?:${escSeg}|${abbrMap[fullSeg.toLowerCase()]})`;
+              }
               const esc = tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const floorM = tok.match(/^(\d+(?:st|nd|rd|th)?\/?)Floor$/i);
               if (floorM) {
@@ -6471,23 +6518,18 @@ ${context.crawledText}
               const lastTok = prevSeg.split(/\s+/).pop() || "";
               const nextFirstTok = nextSeg.split(/\s+/)[0] || "";
               const pat = lastTok ? expandTokPat(lastTok) : "";
-              const nextPat = nextFirstTok ? expandTokPat(nextFirstTok) : "";
+              const nextPat = nextFirstTok ? expandTokPat(nextFirstTok, nextSeg) : "";
               const sepPostalOpt = `(?:\\s*[-,]?\\s*(?:[A-Z]{1,2}\\d[A-Z0-9]?\\s*\\d[A-Z]{2}|\\d{3,6}(?:[-\\s]\\d{3,4})?))?`;
               const isUnitLineEnd = /\b(?:unit|suite|ste|apt|apartment|block|blk|room|rm)\s+[a-z0-9-]+$/i.test(prevSeg);
-              const hadVisibleLineBreakNoComma = !isUnitLineEnd && lastTok && nextFirstTok &&
+              const hadLineBreakNoComma = !isUnitLineEnd && lastTok && nextFirstTok &&
                 new RegExp(`\\b${pat}${sepPostalOpt}\\s*\\r?\\n\\s*${nextPat}\\b`, "i").test(visibleJoined);
-              const hadVisibleLiteralComma = lastTok && (
-                hadVisibleLineBreakNoComma
-                  ? new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,\\s*${nextPat}\\b`, "i").test(visibleJoined)
-                  : new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(visibleJoined)
-              );
-              const hadLiteralComma = hadVisibleLiteralComma || (!hadVisibleLineBreakNoComma && lastTok &&
-                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(srcJoined));
-              const hadLineBreakNoComma = hadVisibleLineBreakNoComma || (!isUnitLineEnd && lastTok && nextFirstTok &&
-                new RegExp(`\\b${pat}${sepPostalOpt}\\s*\\r?\\n\\s*${nextPat}\\b`, "i").test(srcJoined));
               const hadSameLineNoComma = lastTok && nextFirstTok &&
                 new RegExp(`\\b${pat}[ \\t]+${nextPat}\\b`, "i").test(srcJoined);
-              const keepComma = hadLiteralComma || (!hadSameLineNoComma && !hadLineBreakNoComma);
+              const hadExplicitCommaBetween = lastTok && nextFirstTok &&
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,\\s*${nextPat}\\b`, "i").test(srcJoined);
+              const hadLiteralComma = hadExplicitCommaBetween || (!hadSameLineNoComma && !hadLineBreakNoComma && lastTok &&
+                new RegExp(`\\b${pat}${sepPostalOpt}\\s*[)\\]]?\\s*,`, "i").test(srcJoined));
+              const keepComma = hadExplicitCommaBetween || (hadLiteralComma && !hadLineBreakNoComma && !hadSameLineNoComma) || (!hadSameLineNoComma && !hadLineBreakNoComma);
               rebuilt += (keepComma ? ", " : " ") + nextSeg;
             }
             cleanedAddr = rebuilt.replace(/\s+/g, " ").trim();
@@ -6641,6 +6683,13 @@ ${context.crawledText}
           if (mapClean && mapClean.length > 5) {
             aiResult.data.companyAddress = mapClean;
           }
+        }
+      }
+      // Linked Facebook / LinkedIn address fallback when website & JSON-LD yielded no address
+      if ((!aiResult.data.companyAddress || aiResult.data.companyAddress === "Not Available") && Array.isArray(socialProfilesInfo) && socialProfilesInfo.length > 0) {
+        const fbFallback = socialProfilesInfo.find(sp => sp.fbAddress && sp.fbAddress.length >= 8);
+        if (fbFallback) {
+          aiResult.data.companyAddress = fbFallback.fbAddress;
         }
       }
       if (!aiResult.data.companyAddress || aiResult.data.companyAddress === "Not Available") {

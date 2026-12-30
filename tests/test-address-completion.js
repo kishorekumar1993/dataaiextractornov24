@@ -735,3 +735,108 @@ test("eonrack.com.my: decodes \\u0026, deduplicates Penang/Pulau Pinang, and rec
   assert.strictEqual(res.data.companyName, "Eonmetall Systems Sendirian Berhad");
   assert.strictEqual(res.data.companyAddress, "Lot 1258 & 1259, MK. 12, Jalan Seruling Kawasan Perusahaan Valdor, Sungai Bakap, Penang");
 });
+
+test("LinkedIn headquarter JSON & country subdomain: aligns commas and completes missing trailing province/state", async () => {
+  const homeHtml = `<html><body>
+    <h1>Apex Precision Tooling Inc.</h1>
+    <p>Precision CNC tooling manufacturer.</p>
+    <a href="https://ca.linkedin.com/company/apex-precision-tooling">LinkedIn</a>
+    <footer><p>550 Oakdale Road<br>North York</p><p>Tel: 416-555-0199 Email: sales@apextooling.ca</p></footer>
+  </body></html>`;
+  const liHtml = `<html><head><title>Apex Precision Tooling Inc. | LinkedIn</title></head><body>
+    <script type="application/json">{"headquarter":{"country":"CA","geographicArea":"ON","city":"North York","line1":"550 Oakdale Road"}}</script>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Apex Precision Tooling Inc.",
+    countryName: "Canada",
+    companyAddress: "550 Oakdale Road North York",
+    state: "Available",
+    city: "Available",
+    emailId: "sales@apextooling.ca",
+    secondaryEmailId: "",
+    phoneNumber: "4165550199",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("https://www.apextooling.ca/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(u.includes("linkedin.com") ? liHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "550 Oakdale Road, North York, Ontario");
+});
+
+test("Facebook comma comparison: preserves FB comma across website <br> line break", async () => {
+  const homeHtml = `<html><body>
+    <h1>Kruz Inc.</h1>
+    <p>Industrial trailer manufacturer.</p>
+    <a href="https://www.facebook.com/kruztrailers/">Facebook</a>
+    <footer>1201 W Culver Rd<br>Knox IN 46534</footer>
+  </body></html>`;
+  const fbHtml = `<html><head><title>Kruz Inc. | Facebook</title>
+    <script type="application/ld+json">{"@type":"LocalBusiness","address":{"@type":"PostalAddress","streetAddress":"1201 W Culver Rd","addressLocality":"Knox","addressRegion":"IN"}}</script>
+    </head><body><p>Address: 1201 W Culver Rd, Knox, IN</p></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Kruz Incorporated",
+    countryName: "United States Of America",
+    companyAddress: "1201 West Culver Road Knox Indiana",
+    state: "Available",
+    city: "Available",
+    emailId: "sales@kruzinc-fb.com",
+    secondaryEmailId: "",
+    phoneNumber: "5747726673",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.kruzinc-fb-unit.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(u.includes("facebook.com") ? fbHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "1201 West Culver Road, Knox, Indiana");
+});
+
+test("LinkedIn fallback: uses linked LinkedIn HQ address when website has no address", async () => {
+  const homeHtml = `<html><body>
+    <h1>Midwest Valve Manufacturing</h1>
+    <p>We manufacture industrial valves.</p>
+    <a href="https://www.linkedin.com/company/midwest-valve">LinkedIn</a>
+    <footer><p>Email: info@midwestvalve.com | Tel: 312-555-0144</p></footer>
+  </body></html>`;
+  const liHtml = `<html><head><title>Midwest Valve Manufacturing | LinkedIn</title>
+    <script type="application/ld+json">{"@type":"Organization","address":{"@type":"PostalAddress","streetAddress":"400 Industrial Pkwy","addressLocality":"Aurora","addressRegion":"IL"}}</script>
+    </head><body></body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Midwest Valve Manufacturing",
+    countryName: "United States Of America",
+    companyAddress: "Not Available",
+    state: "Not Available",
+    city: "Not Available",
+    emailId: "info@midwestvalve.com",
+    secondaryEmailId: "",
+    phoneNumber: "3125550144",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.midwestvalve-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(u.includes("linkedin.com") ? liHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "400 Industrial Parkway, Aurora, Illinois");
+});
