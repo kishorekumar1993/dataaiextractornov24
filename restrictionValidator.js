@@ -179,6 +179,8 @@ const RestrictionValidator = (() => {
         /\bmedical industry components?\b/i,
         /\bcontract manufacturing for medical oem\b/i,
         /\bmedical practice\b/i,
+        /\bmedical\s+(?:insurance|coverage|benefits?|plans?|dental|vision)\b/i,
+        /\b(?:medical,\s*dental|health\s+insurance|employee\s+benefits?|401\s*\(?k\)?|paid\s+time\s+off|generous\s+pto)\b/i,
         /\b(?:replacement\s+windows?|vinyl\s+windows?|window\s+installation|energy\s+efficient\s+windows?)\b/i
       ],
       reason: "Unpaid Category: Medical devices or medical equipment manufacturer, supplier, or trader."
@@ -273,12 +275,13 @@ const RestrictionValidator = (() => {
       id: "marine",
       name: "Marine",
       positive: [
-        /\b(?:marine vessels?|yachts?|motor yachts?|boats?|marine passenger ferry|boat dealerships?|marinas?|marine shipping operators?|cruise lines?|speedboats?|offshore workboats?|tugboats?)\b/i,
+        /\b(?:marine vessels?|yachts?|motor yachts?|boats?|marine passenger ferry|boat dealerships?|marina\s+(?:operations?|facility|facilities|berths?|slips?|harbor|harbour|club|docking)|(?:boat|yacht|full[- ]service)\s+marinas?|marine shipping operators?|cruise lines?|speedboats?|offshore workboats?|tugboats?)\b/i,
         /\b(?:luxury yachts|yacht charter|boat sales and brokerage)\b/i,
         /\bmarine\b/i
       ],
       negativeExclusions: [
-        /\bmarine grade (?:stainless steel|aluminum|aluminium|plywood|fasteners?|valves?|coatings?|grease|bronze)\b/i,
+        /\bmarine[- ]grade\b/i,
+        /\bmarine[- ](?:vinyl|upholstery|fabric|leather|canvas|textile|foam|cushion|finish|coating|paint|sealant|environment|climate|exposure)\b/i,
         /\bmarine 316\b/i,
         /\bmarine pumps? manufacturer\b/i,
         /\bmarine hardware components?\b/i,
@@ -322,6 +325,9 @@ const RestrictionValidator = (() => {
         /\bchemical resistance\b/i,
         /\bchemical storage tanks?\b/i,
         /\bchemical processing (?:equipment|machinery|pumps?|valves?)\b/i,
+        /\bchemical\s+(?:metering|dosing|injection|feed|handling|transfer|measurement|monitoring|sensing|control|compatibility)\b/i,
+        /\b(?:measurement|metering|dosing|monitoring|handling|transfer|control|sensing|detection|analysis|filtration|separation)\s+of\s+(?:[a-z]+\s*,\s*){0,3}chemicals?\b/i,
+        /\b(?:water,\s*chemicals?|chemicals?\s+and\s+(?:other\s+)?(?:liquids?|fluids?|slurries?|gases?))\b/i,
         /\bchemical fume hoods?\b/i,
         /\b(?:crane\s+parts?|overhead\s+cranes?|hoists?|gantr(?:y|ies))\b/i
       ],

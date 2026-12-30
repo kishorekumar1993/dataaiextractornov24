@@ -996,7 +996,7 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturer of|leading manufacturer|direct manufacturer|established manufacturer|specialized manufacturer|professional manufacturer|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company)|in-house manufacturing|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturer of|leading manufacturer|direct manufacturer|established manufacturer|specialized manufacturer|professional manufacturer|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
 
   function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
     const chunks = [];
@@ -1089,8 +1089,8 @@ const CrawlerEngine = (() => {
       if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
     };
 
-    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base)|production (?:facility|company|plant)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
-    add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 4);
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
+    add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 5);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
@@ -4666,7 +4666,7 @@ ${context.crawledText}
         }
         return false;
       };
-      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company|sq\.?\s*ft|square\s+feet|more\s+than\s+\d+|over\s+\d+|since\s+19\d{2}|iso\s*9001|we\s+offer|we\s+provide|we\s+specialize|our\s+team|our\s+products|contact\s+us\s+today)\b/i.test(String(s || ""));
+      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company|sq\.?\s*ft|square\s+feet|more\s+than\s+\d+|over\s+\d+|since\s+19\d{2}|iso\s*9001|we\s+offer|we\s+provide|we\s+specialize|our\s+team|our\s+products|contact\s+us\s+today)\b/i.test(String(s || "")) || /\b\d+\s*[″"']?\s*[xX×]\s*\d+/.test(String(s || ""));
       // Address
       let cAddress = "Not Available";
       if (ctx && ctx.crawledText) {
@@ -4699,10 +4699,14 @@ ${context.crawledText}
           }
         }
       }
+      const hasLatinAddressChars = (s) => /[A-Za-z]{2,}/.test(String(s || "").replace(/[\u2E80-\u9FFF\uA000-\uA4FF\uAC00-\uD7AF\uF900-\uFAFF\uFE30-\uFE4F]+/g, ""));
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
         const explicitAddrRe = /(?:(?:^|[\r\n])\s*(?:Address(?:es)?|Physical\s+Address|Street\s+Address|Location|Add\.?)\s*[:：\-]|\bAddress(?:es)?\s*[:：])\s*([^\r\n]{10,220})/gi;
         let em;
         while ((em = explicitAddrRe.exec(ctx.crawledText)) !== null) {
+          const lineStart = ctx.crawledText.lastIndexOf("\n", em.index) + 1;
+          const linePrefix = ctx.crawledText.slice(lineStart, em.index);
+          if (/Map\s+Location\s*\/\s*$/i.test(linePrefix)) continue;
           let rawCand = em[1];
           let tailPos = em.index + em[0].length;
           for (let cont = 0; cont < 2; cont++) {
@@ -4722,70 +4726,14 @@ ${context.crawledText}
           const isContactCtaNoise = /@/.test(cand) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cand);
           const hasGeoOrDigit = /\d/.test(cand) || /\b(?:china|india|taiwan|malaysia|usa|united\s+states|canada|uk|australia|zhejiang|jiangsu|guangdong|shandong|fujian|road|street|avenue|district|province|city|town)\b/i.test(cand);
           const isProseNoise = !hasGeoOrDigit || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(cand);
-          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isBreadcrumbNoise && !isContactCtaNoise && !isProseNoise) {
+          if (!/^(?:postnet|private\s+bag|p\.?\s*o\.?\s*box)\b/i.test(cand) && !isBreadcrumbNoise && !isContactCtaNoise && !isProseNoise && hasLatinAddressChars(cand)) {
             cAddress = cand;
             break;
           }
         }
       }
-      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const mapMatches = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/gi) || [];
-        for (const mmLine of mapMatches) {
-          const val = mmLine.replace(/^Map Location \/ Address:\s*/i, "").trim();
-          const segs = val.split(/\s*\|\s*/).map(s => s.trim()).filter(Boolean);
-          const validSeg = segs.find(s => s.length > 5 && !isAddressProseNoise(s));
-          if (validSeg) {
-            cAddress = validSeg
-              .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
-              .trim();
-            break;
-          }
-        }
-      }
       if (cAddress === "Not Available" && Array.isArray(pagesList)) {
-        for (const p of pagesList) {
-          if (p.mapAddresses && p.mapAddresses.length > 0) {
-            const validMapAddr = p.mapAddresses.find(a => a && a.trim().length > 5 && !isAddressProseNoise(a));
-            if (validMapAddr) {
-              cAddress = validMapAddr.trim()
-                .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
-                .trim();
-              break;
-            }
-          }
-        }
-      }
-      if (cAddress === "Not Available" && mainMeta && Array.isArray(mainMeta.jsonLd)) {
-        const ldWithAddr = mainMeta.jsonLd.find(n => n && n.address && n.address.trim().length > 5 && !isAddressProseNoise(n.address));
-        if (ldWithAddr) cAddress = ldWithAddr.address.trim();
-      }
-      if (cAddress === "Not Available") {
-        const addrTagMatch = (htmlSource || "").match(/<address\b[^>]*>([\s\S]*?)<\/address>/i);
-        if (addrTagMatch && addrTagMatch[1]) {
-          let cleaned = cleanHtmlToText(addrTagMatch[1], false)
-            .replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "")
-            .replace(/[\r\n]+/g, ", ")
-            .replace(/\s*\|\s*/g, ", ")
-            .replace(/,\s*,+/g, ", ")
-            .replace(/(?:,\s*)?(?:tel|telephone|phone|ph|fax|email|e-mail|login|register)\b.*$/i, "")
-            .replace(/(?:,\s*)?(?:\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b).*$/i, "")
-            .replace(/[,\s]+$/, "")
-            .trim();
-          const isContactCtaNoise = /@/.test(cleaned) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cleaned);
-          if (cleaned && cleaned.length > 5 && !isContactCtaNoise && !isAddressProseNoise(cleaned)) cAddress = cleaned;
-        }
-      }
-      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const ukPostLine = ctx.crawledText
-          .split(/\r?\n/)
-          .map(l => l.trim())
-          .find(l => l.length >= 12 && l.length <= 200 && /\d/.test(l) && /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(l) && !/^(?:tel|phone|fax|email|copyright|©)/i.test(l));
-        if (ukPostLine) {
-          cAddress = ukPostLine;
-        }
-      }
-      if (cAddress === "Not Available" && Array.isArray(pagesList)) {
-        const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|plot|no\.?)\b/i;
+        const addrLineRe = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|industrial|estate|district|dist\.?|township|county|province|prefecture|suite|ste\.?|unit|floor|fl\.?|plot|no\.?\s*\d)\b/i;
         const mainPageEntry = htmlSource ? { url: targetCleanUrl || "", category: /contact/i.test(String(targetCleanUrl || "")) ? "contact" : "home", textSnippet: cleanHtmlToText(htmlSource || "") } : null;
         const contactLikePages = pagesList.filter(p => /contact|about|location|imprint|legal/i.test(String(p?.url || "")) || p?.category === "contact");
         const candidatePool = [
@@ -4857,7 +4805,66 @@ ${context.crawledText}
           }
         }
       }
+      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
+        const mapMatches = ctx.crawledText.match(/Map Location \/ Address:\s*([^\n\r]+)/gi) || [];
+        for (const mmLine of mapMatches) {
+          const val = mmLine.replace(/^Map Location \/ Address:\s*/i, "").trim();
+          const segs = val.split(/\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+          const validSeg = segs.find(s => s.length > 5 && !isAddressProseNoise(s) && hasLatinAddressChars(s));
+          if (validSeg) {
+            cAddress = validSeg
+              .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
+              .trim();
+            break;
+          }
+        }
+      }
+      if (cAddress === "Not Available" && Array.isArray(pagesList)) {
+        for (const p of pagesList) {
+          if (p.mapAddresses && p.mapAddresses.length > 0) {
+            const validMapAddr = p.mapAddresses.find(a => a && a.trim().length > 5 && !isAddressProseNoise(a) && hasLatinAddressChars(a));
+            if (validMapAddr) {
+              cAddress = validMapAddr.trim()
+                .replace(/^[^,]{3,80}\b(?:sdn\.?\s*bhd\.?|sendirian\s+berhad|ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|pty|pvt)\.?\s*,\s*/i, "")
+                .trim();
+              break;
+            }
+          }
+        }
+      }
+      if (cAddress === "Not Available" && mainMeta && Array.isArray(mainMeta.jsonLd)) {
+        const ldWithAddr = mainMeta.jsonLd.find(n => n && n.address && n.address.trim().length > 5 && !isAddressProseNoise(n.address) && hasLatinAddressChars(n.address));
+        if (ldWithAddr) cAddress = ldWithAddr.address.trim();
+      }
+      if (cAddress === "Not Available") {
+        const addrTagMatch = (htmlSource || "").match(/<address\b[^>]*>([\s\S]*?)<\/address>/i);
+        if (addrTagMatch && addrTagMatch[1]) {
+          let cleaned = cleanHtmlToText(addrTagMatch[1], false)
+            .replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "")
+            .replace(/[\r\n]+/g, ", ")
+            .replace(/\s*\|\s*/g, ", ")
+            .replace(/,\s*,+/g, ", ")
+            .replace(/(?:,\s*)?(?:tel|telephone|phone|ph|fax|email|e-mail|login|register)\b.*$/i, "")
+            .replace(/(?:,\s*)?(?:\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b).*$/i, "")
+            .replace(/[,\s]+$/, "")
+            .trim();
+          const isContactCtaNoise = /@/.test(cleaned) && !/\b(?:street|road|park|centre|center|way|lane|drive|avenue|industrial|estate|unit|suite|floor)\b/i.test(cleaned);
+          if (cleaned && cleaned.length > 5 && !isContactCtaNoise && !isAddressProseNoise(cleaned) && hasLatinAddressChars(cleaned)) cAddress = cleaned;
+        }
+      }
+      if (cAddress === "Not Available" && ctx && ctx.crawledText) {
+        const ukPostLine = ctx.crawledText
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .find(l => l.length >= 12 && l.length <= 200 && /\d/.test(l) && /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(l) && !/^(?:tel|phone|fax|email|copyright|©)/i.test(l));
+        if (ukPostLine) {
+          cAddress = ukPostLine;
+        }
+      }
       if (cAddress !== "Not Available" && (/"@?(?:type|context)"\s*:|"address"\s*:|"telephone"\s*:/i.test(cAddress) || /^\s*[\[{]/.test(cAddress))) {
+        cAddress = "Not Available";
+      }
+      if (cAddress !== "Not Available" && (!/[A-Za-z]{2,}/.test(cAddress) || /^\d{3,6}$/.test(cAddress.trim()))) {
         cAddress = "Not Available";
       }
       if (cAddress !== "Not Available") {
@@ -6096,11 +6103,14 @@ ${context.crawledText}
           let suffixChanged = false;
           for (let si = 0; si < segsSuffix.length; si++) {
             const seg = segsSuffix[si];
-            const cityHallucMatch = seg.match(/^(.{3,}?)\s+City$/i);
-            if (cityHallucMatch) {
-              const baseCityEsc = cityHallucMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-              if (!new RegExp(`\\b${baseCityEsc}\\s+City\\b`, "i").test(srcFlat) && new RegExp(`\\b${baseCityEsc}\\b`, "i").test(srcFlat)) {
-                segsSuffix[si] = cityHallucMatch[1].trim();
+            const suffixHallucMatch = seg.match(/^(.{3,}?)\s+(City|Province|Prefecture)$/i);
+            if (suffixHallucMatch) {
+              const baseName = suffixHallucMatch[1].trim();
+              const sufWord = suffixHallucMatch[2].trim();
+              const baseEsc = baseName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+              const sufEsc = sufWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              if (!new RegExp(`\\b${baseEsc}\\s+${sufEsc}\\b`, "i").test(srcFlat) && new RegExp(`\\b${baseEsc}\\b`, "i").test(srcFlat)) {
+                segsSuffix[si] = baseName;
                 suffixChanged = true;
               }
               continue;

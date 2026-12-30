@@ -452,6 +452,39 @@ test("pinnacle-mc.com: extracts full 5-group phone number (+886 4 252-529-95 -> 
   assert.strictEqual(res.data.city, "Available");
 });
 
+test("Province suffix: strips AI-inserted unwanted 'Province' when source only has state/province name", async () => {
+  const html = `<html><body>
+    <h1>Suzhou Precision Machinery Co., Ltd.</h1>
+    <p>We manufacture CNC machinery.</p>
+    <p>No. 88, Jinshan Road, Suzhou, Jiangsu, China</p>
+    <p>Email: sales@suzhouprec.com | Tel: +86-512-66668888</p>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Suzhou Precision Machinery Company, Limited",
+    countryName: "China",
+    companyAddress: "Number 88, Jinshan Road, Suzhou, Jiangsu Province",
+    state: "Available",
+    city: "Available",
+    emailId: "sales@suzhouprec.com",
+    secondaryEmailId: "",
+    phoneNumber: "51266668888",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.suzhouprec-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 88, Jinshan Road, Suzhou, Jiangsu");
+  assert.strictEqual(res.data.state, "Available");
+});
+
 test("bowenwindows.com: rejects malformed prose email (cookies.@www.bowenwindows.com) globally", async () => {
   const html = `<html><head><title>Bowen Windows Incorporated</title></head><body><p>1050 Baxter Road, Unit 10, Ottawa, Ontario, Canada</p><p>Tel: 613-822-6291 Email: office@bowenwindows.com</p><p>We use cookies. @www.bowenwindows.com</p></body></html>`;
   const res = await CrawlerEngine.crawlAndExtractUrl("http://www.bowenwindows-test.com/", {
@@ -601,6 +634,39 @@ test("handtruck.com.tw: deduplicates Taiwan romanization variants (Zihli/Zili, W
   assert.strictEqual(res.data.companyAddress, "Number 133, Zihli 2Nd Street, Caonan Village, Wuqi District, Taichung City");
   assert.strictEqual(res.data.state, "Not Available");
   assert.strictEqual(res.data.city, "Available");
+});
+
+test("Province suffix: strips AI-inserted unwanted 'Province' when source only has state/province name", async () => {
+  const html = `<html><body>
+    <h1>Suzhou Precision Machinery Co., Ltd.</h1>
+    <p>We manufacture CNC machinery.</p>
+    <p>No. 88, Jinshan Road, Suzhou, Jiangsu, China</p>
+    <p>Email: sales@suzhouprec.com | Tel: +86-512-66668888</p>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Suzhou Precision Machinery Company, Limited",
+    countryName: "China",
+    companyAddress: "Number 88, Jinshan Road, Suzhou, Jiangsu Province",
+    state: "Available",
+    city: "Available",
+    emailId: "sales@suzhouprec.com",
+    secondaryEmailId: "",
+    phoneNumber: "51266668888",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.suzhouprec-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 88, Jinshan Road, Suzhou, Jiangsu");
+  assert.strictEqual(res.data.state, "Available");
 });
 
 test("eflexsmt.com: rejects glued CSS class email (.com.p-3at4242.pagelayer), skips ESD Rack-9805301A part number phone, and maps Hong Kong to China", async () => {
@@ -872,4 +938,59 @@ test("Address fetching: skips nav Headquarters heading, ignores Get Directions, 
     fetchFn: async (u) => makeHtmlResponse(u.includes("contact") ? contactHtml : homeHtml, u)
   });
   assert.strictEqual(res.data.companyAddress, "500 Oak Ridge Drive Madison, Wisconsin");
+});
+
+test("jute.com.tw: ignores CJK-only Map Location/Address line, extracts full English Contact address, and classifies Manufacturer", async () => {
+  const homeHtml = `<html><body>
+    <h1>JUTE INDUSTRIAL CO., LTD.</h1>
+    <p>Founded in 1975, JUTE Industrial Co., Ltd. specializes in vehicle lamp manufacturing and mass production with in-house design and production lines, serving as a qualified lighting supplier.</p>
+    <a href="/contactus?lang=en">Contact</a>
+    <a href="/about?lang=en">About</a>
+  </body></html>`;
+  const contactHtml = `<html><body>
+    <p>No.621, Shenzhou Rd., Shengang Dist., Taichung City 42942, Taiwan</p>
+    <p>886-4-25278105 | oversea@jute.com.tw</p>
+    <iframe src="https://maps.google.com/maps?q=429%E8%87%BA%E4%B8%AD%E5%B8%82%E7%A5%9E%E5%B2%A1%E5%8D%80%E7%A5%9E%E6%B4%B2%E9%87%8C%E7%A5%9E%E6%B4%B2%E8%B7%AF621%E8%99%9F%E4%B9%85%E9%90%B5%E5%B7%A5%E6%A5%AD%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8&output=embed"></iframe>
+  </body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.jute-test.com.tw/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(u.includes("contactus") ? contactHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.businessType, "Manufacturer");
+  assert.strictEqual(res.data.companyAddress, "Number 621, Shenzhou Road, Shengang District, Taichung City");
+  assert.strictEqual(res.data.state, "Not Available");
+  assert.strictEqual(res.data.city, "Available");
+});
+
+test("Province suffix: strips AI-inserted unwanted 'Province' when source only has state/province name", async () => {
+  const html = `<html><body>
+    <h1>Suzhou Precision Machinery Co., Ltd.</h1>
+    <p>We manufacture CNC machinery.</p>
+    <p>No. 88, Jinshan Road, Suzhou, Jiangsu, China</p>
+    <p>Email: sales@suzhouprec.com | Tel: +86-512-66668888</p>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Suzhou Precision Machinery Company, Limited",
+    countryName: "China",
+    companyAddress: "Number 88, Jinshan Road, Suzhou, Jiangsu Province",
+    state: "Available",
+    city: "Available",
+    emailId: "sales@suzhouprec.com",
+    secondaryEmailId: "",
+    phoneNumber: "51266668888",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.suzhouprec-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(html, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 88, Jinshan Road, Suzhou, Jiangsu");
+  assert.strictEqual(res.data.state, "Available");
 });
