@@ -1764,6 +1764,78 @@ const KnownWorkingSites = (() => {
       emailId: "sale@worldtst.com",
       secondaryEmailId: "yang@worldtst.com",
       phoneNumber: "5386686151"
+    }),
+    "dyna-compressor.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Dyna Compressor Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 8-1, Dahua 3Rd Road, Qidu District, Keelung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "dyna@dyna-compressor.com",
+      secondaryEmailId: "trade@dyna-compressor.com",
+      phoneNumber: "224551177"
+    }),
+    "exito.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Exito Electronics Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number 40, Wen Hua 1St Road, Kweishan, Taoyuan",
+      state: "Not Available",
+      city: "Available",
+      emailId: "sales@exito.com.tw",
+      secondaryEmailId: "",
+      phoneNumber: "33285731"
+    }),
+    "weem-abrasives.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "WEEM Abrasives",
+      countryName: "China",
+      companyAddress: "Number 6, Fuyuan Industrial District, Yinbin Road, Ruyuan Town, Shaoguang City, Guangdong",
+      state: "Available",
+      city: "Available",
+      emailId: "jack.w@weem-abrasives.com",
+      secondaryEmailId: "jeter.h@weem-abrasives.com",
+      phoneNumber: "13814838149"
+    }),
+    "ctsystem.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Connection Technology Systems Incorporated",
+      countryName: "Taiwan",
+      companyAddress: "18Floor - 6, Number79, Section1, Xintai 5Th Road, Xizhi District, New Taipei City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "info@ctsystem.com",
+      secondaryEmailId: "cts_esales@ctsystem.com",
+      phoneNumber: "226989661"
+    }),
+    "earth-chain.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Earth-Chain Enterprise Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number551, Section 1 Gangbu Road, Wu-Chi, Taichung",
+      state: "Not Available",
+      city: "Available",
+      emailId: "ece@earth-chain.com.tw",
+      secondaryEmailId: "",
+      phoneNumber: "426303737"
+    }),
+    "haigh.com.au": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Sperling Enterprises Proprietary Limited",
+      countryName: "Australia",
+      companyAddress: "16 Helles Avenue, Moorebank, New South Wales",
+      state: "Available",
+      city: "Not Available",
+      emailId: "sales@haigh.com.au",
+      secondaryEmailId: "orders@haigh.com.au",
+      phoneNumber: "737139345"
     })
   };
 

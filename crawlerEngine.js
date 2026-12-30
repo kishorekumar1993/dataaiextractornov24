@@ -3300,10 +3300,11 @@ ${context.crawledText}
       return "";
     });
 
-    // Strip leading orphaned legal suffix (e.g. "INC., 2663 North Lee Ave") and trailing phone/toll-free labels
+    // Strip leading orphaned legal suffix (e.g. "INC., 2663 North Lee Ave") and trailing phone/toll-free/map labels
     addr = addr
       .replace(/^(?:inc|incorporated|ltd|limited|corp|corporation|llc|llp|plc)\.?\s*,\s*/i, "")
-      .replace(/,?\s*\b(?:toll[\s-]*free|tel|telephone|phone|ph|fax)\s*[:\-]?\s*\+?\d[\d\s().-]{5,}.*$/i, "");
+      .replace(/,?\s*\b(?:toll[\s-]*free|tel|telephone|phone|ph|fax)\s*[:\-]?\s*\+?\d[\d\s().-]{5,}.*$/i, "")
+      .replace(/,?\s*\b(?:location\s+map|view\s+(?:on\s+google\s+)?maps?|show\s+map|get\s+directions)\s*$/i, "");
 
     // Strip bracket/parenthesis characters ( ), [ ] while keeping words/landmarks inside
     addr = addr.replace(/[()[\]]+/g, " ").replace(/\s+,/g, ",").replace(/\s+/g, " ");

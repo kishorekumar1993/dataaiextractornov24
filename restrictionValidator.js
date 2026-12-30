@@ -305,7 +305,9 @@ const RestrictionValidator = (() => {
         /\bmarine pumps? manufacturer\b/i,
         /\bmarine hardware components?\b/i,
         /\bmarine engine parts?\b/i,
-        /\b(?:yacht|boat|marine)\s+(?:drawer\s+locks?|cabinet\s+locks?|cam\s+locks?|latches?|hinges?|fasteners?)\b/i
+        /\b(?:yacht|boat|marine)\s+(?:drawer\s+locks?|cabinet\s+locks?|cam\s+locks?|latches?|hinges?|fasteners?|covers?|elements)\b/i,
+        /\bwaterproof\s+boat\b/i,
+        /\bcovers?\s+for\s+(?:[\w\s,]+\s+)?boats?\b/i
       ],
       reason: "Unpaid Category: Marine vessels, yachts, boat building, passenger shipping, or marina operations."
     },
@@ -388,7 +390,8 @@ const RestrictionValidator = (() => {
       negativeExclusions: [
         /\btobacco curing machinery\b/i,
         /\banti-tobacco\b/i,
-        /\btobacco moisture meters?\b/i
+        /\btobacco moisture meters?\b/i,
+        /\bcigarette\s+lighters?\b/i
       ],
       reason: "Unpaid Category: Tobacco, cigarette, cigar, or vaping product manufacturer, supplier, or trader."
     },
