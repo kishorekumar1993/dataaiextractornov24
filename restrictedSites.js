@@ -215,7 +215,8 @@ const RestrictedSites = (() => {
     "https://galtdisplayrack.com/",
     "https://www.hcv.co.nz/",
     "http://www.arterrubber.com",
-    "http://www.kaltmfg.com"
+    "http://www.kaltmfg.com",
+    "https://www.mclennan.co.uk/"
 
 
 

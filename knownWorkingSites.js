@@ -310,7 +310,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "inquiry@trmi.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "hkroll@trmi.com",
       phoneNumber: "8456268655"
     }),
     "chin-hung.com.tw": makeEntry({
@@ -465,8 +465,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "611 East Carson Street Pittsburgh, Pennsylvania",
       state: "Available",
       city: "Available",
-      emailId: "Sales@ohm-labs.com",
-      secondaryEmailId: "Admin@ohm-labs.com",
+      emailId: "sales@ohm-labs.com",
+      secondaryEmailId: "admin@ohm-labs.com",
       phoneNumber: "4124310640"
     }),
     "purbafurniture.com": makeEntry({
@@ -937,18 +937,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "info@jkexer.com.tw",
       phoneNumber: "225373397"
     }),
-    "mclennan.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Mclennan Servo Supplies Limited",
-      countryName: "United Kingdom",
-      companyAddress: "Unit 1, The Royston Centre, Lynchford Road, Ash Vale, Aldershot, Surrey",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@mclennan.co.uk",
-      secondaryEmailId: "jon.bentley@mclennan.co.uk",
-      phoneNumber: "1252531444"
-    }),
     "yslock.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -1062,7 +1050,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Semiconductor Equipment Manufacturing, Incorporated",
       countryName: "Taiwan",
-      companyAddress: "Number 26, Lane 909, Section Yadong, Wunshan Road, Sinpu Township, Hsinchu Country",
+      companyAddress: "Number26, Lane909, Section Yadong, Wunshan Road, Sinpu Township, Hsinchu Country",
       state: "Available",
       city: "Available",
       emailId: "smith@sem.com.tw",
@@ -1162,7 +1150,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "hipowmachine@163.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "1234567@qq.com",
       phoneNumber: "18678263558"
     }),
     "jiuhyeh.com": makeEntry({
@@ -1592,7 +1580,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2663 North Lee Avenue, South El Monte, California",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@justininc.com",
       secondaryEmailId: "",
       phoneNumber: "6264444516"

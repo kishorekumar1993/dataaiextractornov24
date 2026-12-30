@@ -80,6 +80,8 @@ const RestrictionValidator = (() => {
         /\badult size(?:s)?\b/i,
         /\badult supervision\b/i,
         /\badult dose\b/i,
+        /\b(?:saatimil|grade|size|type|series|model|class|mesh)\s+xxx\b/i,
+        /\b[A-Z][a-z]+[A-Z][a-z]+\s+XXX\b/,
         /\b(?:child\s+or\s+(?:an\s+)?adult|an\s+adult|young\s+adult|adult\s+(?:care|changing|disabled|patient|bathing|clothing|diaper|incontinence)|adults?\s+and\s+children)\b/i
       ],
       reason: "Unpaid Category: Pornographic or adult content website."
@@ -193,7 +195,9 @@ const RestrictionValidator = (() => {
         /\bmedical practice\b/i,
         /\bmedical\s+(?:insurance|coverage|benefits?|plans?|dental|vision)\b/i,
         /\b(?:medical,\s*dental|health\s+insurance|employee\s+benefits?|401\s*\(?k\)?|paid\s+time\s+off|generous\s+pto)\b/i,
-        /\b(?:replacement\s+windows?|vinyl\s+windows?|window\s+installation|energy\s+efficient\s+windows?)\b/i
+        /\b(?:replacement\s+windows?|vinyl\s+windows?|window\s+installation|energy\s+efficient\s+windows?)\b/i,
+        /\b(?:roof|exhaust|industrial|attic|ceiling)\s+ventilators?\b/i,
+        /\bventilation\s+cowls?\b/i
       ],
       reason: "Unpaid Category: Medical devices or medical equipment manufacturer, supplier, or trader."
     },
@@ -300,7 +304,8 @@ const RestrictionValidator = (() => {
         /\bmarine 316\b/i,
         /\bmarine pumps? manufacturer\b/i,
         /\bmarine hardware components?\b/i,
-        /\bmarine engine parts?\b/i
+        /\bmarine engine parts?\b/i,
+        /\b(?:yacht|boat|marine)\s+(?:drawer\s+locks?|cabinet\s+locks?|cam\s+locks?|latches?|hinges?|fasteners?)\b/i
       ],
       reason: "Unpaid Category: Marine vessels, yachts, boat building, passenger shipping, or marina operations."
     },
@@ -498,8 +503,8 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
-    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information)\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
