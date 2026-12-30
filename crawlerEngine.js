@@ -996,7 +996,7 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturer of|leading manufacturer|direct manufacturer|established manufacturer|specialized manufacturer|professional manufacturer|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturers?\s+of|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established|direct|specialized|professional)\s+(?:[a-z]+\s+){0,2}manufacturers?(?:\s+and\s+(?:exporters?|suppliers?))?|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
 
   function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
     const chunks = [];
@@ -1089,7 +1089,7 @@ const CrawlerEngine = (() => {
       if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
     };
 
-    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established)\s+(?:[a-z]+\s+){0,2}manufacturers?|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 5);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
@@ -1114,6 +1114,11 @@ const CrawlerEngine = (() => {
     const hasFirstPartyManufacturerSignal = FIRST_PARTY_MANUFACTURER_REGEX.test(combinedCleanText);
     const hasStrongerDistributorOrRetailerSignal =
       scores["Distributer"] >= scores["Manufacturer"];
+
+    if (hasFirstPartyManufacturerSignal && !hasStrongerDistributorOrRetailerSignal) {
+      inferredType = "Manufacturer";
+      highest = Math.max(highest, scores["Manufacturer"], 1);
+    }
 
     return {
       inferredType: highest > 0 ? inferredType : "Other",
@@ -1263,24 +1268,24 @@ const CrawlerEngine = (() => {
       hasStrongerDistributorOrRetailerSignal
     } = analyzeBusinessTypeSignals(html, crawledText);
     const normalizedRawType = normalizeBusinessType(rawType);
-    const OVERRIDABLE_BY_MANUFACTURER = new Set(["Supplier", "Trader", "Distributer", "Service Provider"]);
+    const OVERRIDABLE_BY_MANUFACTURER = new Set([
+      "Supplier", "Trader", "Distributer", "Service Provider",
+      "Industrial Services", "Exporter", "Wholesaler", "Online Shopping", "Other"
+    ]);
     const OVERRIDABLE_BY_INDUSTRIAL_SERVICES = new Set(["Service Provider", "Supplier", "Trader", "Distributer"]);
     const hasDominantIndustrialServices =
       inferredType === "Industrial Services" &&
       (scores["Industrial Services"] || 0) >= 18 &&
       (scores["Industrial Services"] || 0) >= ((scores[normalizedRawType] || 0) * 2);
-    // Trust Gemini's specific businessType classification; fall back to keyword inference
-    // when Gemini returned "Other" / "Restricted Site", misclassified an explicit Manufacturer as "Online Shopping",
-    // misclassified a dominant Industrial Services company as Service Provider/Supplier/Trader/Distributer,
-    // or misclassified a first-party Manufacturer as Supplier/Trader/Distributer/Service Provider.
+    // If first-party Manufacturer signals exist (without stronger Distributor signals), prefer Manufacturer.
     const hasExplicitMixedServiceProvider =
       /\bservice\s*providers?\b/i.test(rawType) &&
       ELIGIBLE_WORKING_BUSINESS_TYPES.some(t => rawType.toLowerCase().includes(t));
     const shouldOverrideToManufacturer =
       !hasExplicitMixedServiceProvider &&
-      normalizedRawType === "Online Shopping" &&
       hasFirstPartyManufacturerSignal &&
-      !hasStrongerDistributorOrRetailerSignal;
+      !hasStrongerDistributorOrRetailerSignal &&
+      OVERRIDABLE_BY_MANUFACTURER.has(normalizedRawType);
     const hasStrongNonManufacturerOverride =
       normalizedRawType === "Manufacturer" &&
       !hasFirstPartyManufacturerSignal &&
