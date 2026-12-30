@@ -73,6 +73,8 @@ const RestrictedSites = (() => {
     "http://www.billericayglass.co.uk",
     "https://bedfactorycontracts.co.uk/",
     "http://www.aintec.com.tw",
+    "richmondsteelinc.com",
+    "https://www.chemungsoftwater.com/",
     "harwoodrubber.com",
     "neshin.com.tw",
     "lectrotech.co.za",
