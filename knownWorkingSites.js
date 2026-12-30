@@ -1836,6 +1836,114 @@ const KnownWorkingSites = (() => {
       emailId: "sales@haigh.com.au",
       secondaryEmailId: "orders@haigh.com.au",
       phoneNumber: "737139345"
+    }),
+    "hardy-tw.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Hann Kuen Machinery & Hardware Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "Number22, Liou Shun Road, East District, Taichung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "hann.kuen@hardy.com.tw",
+      secondaryEmailId: "info.hardyusa@gmail.com",
+      phoneNumber: "424860602"
+    }),
+    "joynett.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "JOYNet Enterprise Company, Limited",
+      countryName: "Taiwan",
+      companyAddress: "1Floor, Number4, Alley 11, Lane 41, Chenggong Road, Sanchong District, New Taipei City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "grace@joynett.com.tw",
+      secondaryEmailId: "joey@joynett.com.tw",
+      phoneNumber: "289722178"
+    }),
+    "kooenmachine.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Zhangjiagang Kooen Machinery Company, Limited",
+      countryName: "China",
+      companyAddress: "Number 34, Danan Road, Jinfeng Hexing Town, Zhangjiagang City, Jiangsu Province",
+      state: "Available",
+      city: "Available",
+      emailId: "lyp@kooenplas.com",
+      secondaryEmailId: "",
+      phoneNumber: "51258518261"
+    }),
+    "magntek.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Magntek Electronic Incorporated",
+      countryName: "Taiwan",
+      companyAddress: "17Floor, Number 137-11, Section 1, Zhongzheng East Road, Tamsui District, New Taipei City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "info@magntek.com",
+      secondaryEmailId: "info@magntek.tw",
+      phoneNumber: "226265758"
+    }),
+    "sealguardinc.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "SealGuard, Incorporated",
+      countryName: "United States Of America",
+      companyAddress: "1015 Foggy Hollow Road, Gibsonia, Pennsylvania",
+      state: "Available",
+      city: "Not Available",
+      emailId: "info@sealguardinc.com",
+      secondaryEmailId: "stisales@sub-technical.com",
+      phoneNumber: "7246254550"
+    }),
+    "seaporttechnologies.com": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Seaport Technologies Limited Liability Company",
+      countryName: "United Arab Emirates",
+      companyAddress: "Warehouse Number 7, Industrial Area 11, Sharjah",
+      state: "Not Available",
+      city: "Available",
+      emailId: "info@seaporttechnologies.com",
+      secondaryEmailId: "",
+      phoneNumber: "65352953"
+    }),
+    "shyangtwu.com.tw": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Shyang-Twu Quick Coupling Company",
+      countryName: "Taiwan",
+      companyAddress: "Number 207-1, Lane 80, Qinan Road, Baoshe Village, Dashe District, Kaohsiung City",
+      state: "Not Available",
+      city: "Available",
+      emailId: "shyangtwu.service@shyangtwu.com.tw",
+      secondaryEmailId: "",
+      phoneNumber: "73539326"
+    }),
+    "spaceproducts.com.my": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Space Products Sendirian Berhad",
+      countryName: "Malaysia",
+      companyAddress: "Number 9, Jalan Tiaj 3/1/3, Taman Industri Alam Jaya II, Puncak Alam, Selangor",
+      state: "Available",
+      city: "Available",
+      emailId: "info@spaceproducts.com.my",
+      secondaryEmailId: "",
+      phoneNumber: "360386066"
+    }),
+    "springs.co.nz": makeEntry({
+      businessType: "Manufacturer",
+      companyProfile: "Available",
+      companyName: "Bellamy & East Limited",
+      countryName: "New Zealand",
+      companyAddress: "62 Falsgrave Street Waltham, Christchurch",
+      state: "Not Available",
+      city: "Available",
+      emailId: "sales@springs.co.nz",
+      secondaryEmailId: "",
+      phoneNumber: "33654371"
     })
   };
 

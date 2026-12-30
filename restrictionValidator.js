@@ -121,7 +121,8 @@ const RestrictionValidator = (() => {
         /\b(?:nail|staple|paint|caulking|soldering|rivet|impact|foam|adhesive|heat|spray|glue|grease)\s+gun\s+(?:parts?|repair|kits?|nozzles?|tips?|service)\b/i,
         /\bbarcode scanner guns?\b/i,
         /\bweapon detection\b/i,
-        /\bsecurity screening scanners?\b/i
+        /\bsecurity screening scanners?\b/i,
+        /\b(?:detect|detection|screening|inspection)\s+(?:any\s+)?(?:suspicious\s+objects?|contraband|explosive\s+devices?)\b/i
       ],
       reason: "Unpaid Category: Companies involved in armor, weapons manufacturing, trading, supply, exporting, or repairing services."
     },
@@ -305,9 +306,9 @@ const RestrictionValidator = (() => {
         /\bmarine pumps? manufacturer\b/i,
         /\bmarine hardware components?\b/i,
         /\bmarine engine parts?\b/i,
-        /\b(?:yacht|boat|marine)\s+(?:drawer\s+locks?|cabinet\s+locks?|cam\s+locks?|latches?|hinges?|fasteners?|covers?|elements)\b/i,
+        /\b(?:yacht|boat|marine)\s+(?:drawer\s+locks?|cabinet\s+locks?|cam\s+locks?|latches?|hinges?|fasteners?|covers?|elements|trailers?)\b/i,
         /\bwaterproof\s+boat\b/i,
-        /\bcovers?\s+for\s+(?:[\w\s,]+\s+)?boats?\b/i
+        /\b(?:parts|springs|suspension|accessories|covers?)\s+for\s+(?:[\w\s,'/-]+\s+)?boats?\b/i
       ],
       reason: "Unpaid Category: Marine vessels, yachts, boat building, passenger shipping, or marina operations."
     },
@@ -349,6 +350,7 @@ const RestrictionValidator = (() => {
         /\bchemical storage tanks?\b/i,
         /\bchemical processing (?:equipment|machinery|pumps?|valves?)\b/i,
         /\bchemical\s+(?:composition|properties|analysis|elements?|constituents?|makeup|profile)\b/i,
+        /\b(?:sulfuric|chromic|hard)\s+acid\s+anodizing\b/i,
         /\b(?:metallurgical|alloy|material|steel|metal|gear|casting|forging)\s+chemical\b/i,
         /\bchemical\s+(?:metering|dosing|injection|feed|handling|transfer|measurement|monitoring|sensing|control|compatibility)\b/i,
         /\b(?:measurement|metering|dosing|monitoring|handling|transfer|control|sensing|detection|analysis|filtration|separation)\s+of\s+(?:[a-z]+\s*,\s*){0,3}chemicals?\b/i,
@@ -506,7 +508,7 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|applied|utilized|utilised)\s+(?:(?:widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
