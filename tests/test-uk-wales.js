@@ -92,7 +92,7 @@ test("UK country: Address locality and postcode identify England", async () => {
     })
   });
 
-  assert.strictEqual(res.data.countryName, "England", "The physical address locality and postcode identify England");
+  assert.strictEqual(res.data.countryName, "United Kingdom", "When UK is explicitly mentioned in the address, return United Kingdom");
 });
 
 test("UK & Wales: Boilerplate 'Registered in England and Wales' does NOT trigger Wales", async () => {

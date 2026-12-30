@@ -39,7 +39,7 @@ const CrawlerEngine = (() => {
   const HTML_TAG_REGEX = /<[^>]+>/g;
   const A_HREF_REGEX = /<a\s+(?:[^>]*?\s+)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))[^>]*>([\s\S]*?)<\/a>/gi;
   const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s])?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{2,5}(?:[-.]\d{2,5}|\s\d{2,4}(?![-.\d]))?/g;
+  const PHONE_REGEX = /(?:\+?\d{1,4}[-.\s])?\(?\d{1,4}\)?[-.\s]?\d{2,4}[-.\s]?\d{2,7}(?:[-.]\d{2,6}|\s\d{2,4}(?![-.\d]))?/g;
 
   // Multi-part TLD patterns for Public Suffix List aware domain comparisons
   const MULTI_PART_TLDS = new Set([
@@ -2728,6 +2728,9 @@ ${context.crawledText}
         return kc.replace(/\b\w/g, ch => ch.toUpperCase());
       }
     }
+    if (/\b(?:U\.?K\.?|Great\s+Britain)\b/i.test(addr) || /\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/.test(addr)) {
+      return ukNation(addr, contextText);
+    }
     if (/\b(?:U\.?\s*A\.?\s*E\.?|Dubai|Abu\s+Dhabi|Sharjah|Ajman|Jebel\s+Ali|Ras\s+Al\s+Khaimah|Fujairah)\b/i.test(addr)) {
       return "United Arab Emirates";
     }
@@ -2885,6 +2888,9 @@ ${context.crawledText}
     const namedNation = cleanedAddress.match(/\b(?:Northern\s+Ireland|England|Scotland|Wales)\b/i);
     if (namedNation) {
       return namedNation[0].replace(/\b\w/g, char => char.toUpperCase());
+    }
+    if (/\b(?:United\s+Kingdom|U\.?\s*K\.?)\b/i.test(cleanedAddress)) {
+      return "United Kingdom";
     }
 
     const postcode = cleanedAddress.match(/\b(GIR\s?0AA|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2})\b/i);
