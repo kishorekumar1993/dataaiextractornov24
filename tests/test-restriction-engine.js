@@ -584,6 +584,64 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(RestrictionValidator.detectTextRestrictions(roofText, "https://classicmetalroofingsystems.com/about-us/manufacturing-process/"), null);
   });
 
+  await test("Broad single-word mentions without prohibited business activity are NOT auto-prohibited", () => {
+    const benignSamples = [
+      "Welcome to our adult education and community learning center.",
+      "We install weapon detection and security screening scanners for stadiums.",
+      "Manufacturer of industrial machine knife blades for paper slitting.",
+      "Custom bathroom medicine cabinet and vanity mirror supplier.",
+      "Commercial hospital furniture, waiting room chairs, and lockers.",
+      "Waterproof marine-grade fabric and outdoor canvas upholstery.",
+      "Enterprise cyber defense and network defense consulting services."
+    ];
+    for (const sample of benignSamples) {
+      assert.strictEqual(RestrictionValidator.detectTextRestrictions(sample, "https://www.legit-example.com/"), null, `False positive on: ${sample}`);
+    }
+  });
+
+  await test("Ambiguous 'weapons' keyword without exclusion yields manual_review (confidenceScore 70-89)", () => {
+    const ambiguousText = "Learn more about historical weapons and museum armor exhibits.";
+    const match = RestrictionValidator.detectTextRestrictions(ambiguousText, "https://www.history-exhibits.com/");
+    assert(match, "Expected ambiguous weapons match");
+    assert.strictEqual(match.category, "weapons");
+    assert.strictEqual(match.qcStatus, "manual_review");
+    assert(match.confidenceScore >= 70 && match.confidenceScore <= 89, `Expected 70-89 confidenceScore, got ${match.confidenceScore}`);
+
+    const siteRes = RestrictionValidator.validateWebsiteRestrictions({
+      websiteUrl: "https://www.history-exhibits.com/",
+      homeText: ambiguousText,
+      crawledPages: [{ url: "https://www.history-exhibits.com/", category: "home", textSnippet: ambiguousText, html: "" }]
+    });
+    assert.strictEqual(siteRes.websiteStatus, "Manual Review");
+    assert.strictEqual(siteRes.manualReviewRequired, true);
+    assert.strictEqual(siteRes.qcStatus, "manual_review");
+  });
+
+  await test("Structured classification output includes required fields and resolves overlapping categories by categoryPriority", () => {
+    const overlapText = "We manufacture and sell firearms and hunting knives for tactical use.";
+    const match = RestrictionValidator.detectTextRestrictions(overlapText, "https://www.armory-example.com/");
+    assert(match, "Expected match for overlapping prohibited categories");
+    assert.strictEqual(match.isProhibited, true);
+    assert.strictEqual(match.category, "weapons");
+    assert.strictEqual(match.categoryName, "Weapons");
+    assert.strictEqual(match.categoryPriority, 3);
+    assert(match.confidenceScore >= 90, `Expected >= 90 confidenceScore, got ${match.confidenceScore}`);
+    assert.strictEqual(match.qcStatus, "approved");
+    assert.strictEqual(match.classificationSource, "regex");
+    assert(match.matchedKeyword, "Expected matchedKeyword");
+    assert(match.matchedText, "Expected matchedText");
+    assert(match.businessActivity, "Expected businessActivity");
+    assert(Array.isArray(match.allMatches) && match.allMatches.length >= 2, "Expected allMatches to include overlapping categories");
+  });
+
+  await test("HTML entities and Unicode NFKC normalization are decoded before matching", () => {
+    const encodedHtml = "<p>We manufacture and sell &#x66;irearms &amp; ammunition.</p>";
+    const cleaned = RestrictionValidator.stripHtml(encodedHtml);
+    assert.strictEqual(cleaned, "We manufacture and sell firearms & ammunition.");
+    const match = RestrictionValidator.detectTextRestrictions(cleaned, "https://www.encoded-example.com/");
+    assert(match && match.category === "weapons", "Expected weapons match after HTML entity decoding");
+  });
+
   console.log("==========================================================================");
   console.log(`  RESTRICTION ENGINE RESULTS: ${passed} PASSED, ${total - passed} FAILED (TOTAL ${total})`);
   console.log("==========================================================================");
