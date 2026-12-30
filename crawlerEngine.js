@@ -6189,7 +6189,7 @@ ${context.crawledText}
               const exactAddrNoRe = new RegExp(`(?<!\\b(?:tel|telephone|phone|ph|fax|reg|registration|vat|tax|gst|cin|pan|id)\\s+)\\b(?:no\\.?|number)(\\s*)${numEsc}${nextEsc}`, "i");
               const mNo = addrSrc.match(exactAddrNoRe);
               if (mNo) {
-                return `${pre}Number ${num}`;
+                return `${pre}Number${mNo[1] ? " " : ""}${num}`;
               }
               return full;
             });

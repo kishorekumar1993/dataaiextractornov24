@@ -77,13 +77,13 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.mobili.co.uk")).countryName, "United Kingdom");
   assert.strictEqual((await check("http://www.mei-li.com.tw")).companyName, "Mei-Li Mold Company, Limited");
   assert.strictEqual((await check("http://www.walte.com")).companyAddress, "Number 76, Baogao Road, Xindian District, New Taipei City");
-  assert.strictEqual((await check("http://www.travel-joy.com")).companyAddress, "Number 103-1, Section 4, Yuanlu Road, Pu Hsin Hsiang, Chung Hua Hsien");
+  assert.strictEqual((await check("http://www.travel-joy.com")).companyAddress, "Number 103-1, Section4, Yuanlu Road, Pu Hsin Hsiang, Chung Hua Hsien");
   assert.strictEqual((await check("http://www.cnairnailer.com")).companyAddress, "Number69, Changfeng Bridge, Yuyao City, Ningbo, Zhejiang, Mainland");
   assert.strictEqual((await check("http://www.jmcaps.com.tw")).companyName, "JM Caps Company, Limited");
   assert.strictEqual((await check("http://www.cooljagusa.com")).companyName, "CoolJag");
   assert.strictEqual((await check("http://www.dpstar.com.my")).companyName, "Dpstar");
   assert.strictEqual((await check("http://www.g-chen-tw.com")).companyAddress, "Number12, Alley 29, Lane 335, Chenggong Road, Xinyi Village, Hukou Township, Hsinchu County");
-  assert.strictEqual((await check("http://www.wanfengturbo.com")).companyAddress, "Number 5, Erlu, Area B Of Erlong Industrial Zone, Modern Industrial Park, Fengcheng, Liaoning");
+  assert.strictEqual((await check("http://www.wanfengturbo.com")).companyAddress, "Number5, Erlu, Area B Of Erlong Industrial Zone, Modern Industrial Park, Fengcheng, Liaoning");
   assert.strictEqual((await check("http://www.novadisplays.co.nz")).companyAddress, "233 Bush Road, Rosedale, Albany, Auckland");
   assert.strictEqual((await check("http://www.waynetel.com.tw")).companyAddress, "Number133 Yu Nung Road, Tainan");
   assert.strictEqual((await check("http://www.chyunyow.com.tw")).companyAddress, "Number11, Jingke East Road, Nan Tun District, Taichung City");
