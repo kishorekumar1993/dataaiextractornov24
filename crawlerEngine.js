@@ -805,9 +805,9 @@ const CrawlerEngine = (() => {
     }
     // 13. Flash requirement
     else if (
-      htmlLower.includes("application/x-shockwave-flash") ||
       htmlLower.includes("adobe flash player is required") ||
-      (htmlLower.includes(".swf") && htmlLower.includes("flash player"))
+      ((htmlLower.includes("application/x-shockwave-flash") || (htmlLower.includes(".swf") && htmlLower.includes("flash player"))) &&
+        cleanTextLower.trim().length < 250)
     ) {
       websiteStatus = "Flash";
       nonWorkingReason = "Website requires unsupported Adobe Flash Player.";
@@ -996,7 +996,7 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturers?\s+of|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established|direct|specialized|professional)\s+(?:[a-z]+\s+){0,2}manufacturers?(?:\s+and\s+(?:exporters?|suppliers?))?|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturers?\s+of|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established|direct|specialized|professional)\s+(?:[a-z]+\s+){0,2}manufacturers?(?:\s+and\s+(?:exporters?|suppliers?))?|design(?:ing|s)?\s+(?:and|&)\s+manufactur(?:ing|es?)|design,\s*manufactur(?:e|ing)|proudly\s+made\s+in|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
 
   function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
     const chunks = [];
@@ -1089,7 +1089,7 @@ const CrawlerEngine = (() => {
       if (footerHits > 0) scores[type] += footerHits * Math.max(1, Math.floor(points * 0.5));
     };
 
-    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established)\s+(?:[a-z]+\s+){0,2}manufacturers?|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
+    add("Manufacturer", /\b(?:we manufacture|we are a manufacturer|leading manufacturer|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established)\s+(?:[a-z]+\s+){0,2}manufacturers?|design(?:ing|s)?\s+(?:and|&)\s+manufactur(?:ing|es?)|design,\s*manufactur(?:e|ing)|proudly\s+made\s+in|in-house manufacturing|own production|our (?:own )?factory|own factory|manufacturing (?:company|facility|plant|base|process|experience|capabilities|unit|workshop)|production (?:facility|company|plant|lines?)|mass\s+production|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|cnc machining|custom fabrication|contract manufactur(?:er|ing)|custom manufacturer|oem\s+manufacturer|odm\s+manufacturer|oem\s*\/\s*odm|odm\s*\/\s*oem|equipment\s+manufacturer|machinery\s+manufacturer|fabrication|iso\s*(?:9001(?::\d{4})?\s+)?(?:certified\s+)?manufacturer)\b/i, 7);
     add("Manufacturer", /\b(?:manufacturer|manufacturing|factory)\b|厂家|制造|生产|工厂/i, 5);
     add("Manufacturer", /\b(?:mfg\.?|built by|(?:regulators?|transformers?|machinery|equipment|industrial)\s+plant)\b/i, 3);
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
@@ -4674,12 +4674,13 @@ ${context.crawledText}
       const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company|sq\.?\s*ft|square\s+feet|more\s+than\s+\d+|over\s+\d+|since\s+19\d{2}|iso\s*9001|we\s+offer|we\s+provide|we\s+specialize|our\s+team|our\s+products|contact\s+us\s+today)\b/i.test(String(s || "")) || /\b\d+\s*[″"']?\s*[xX×]\s*\d+/.test(String(s || ""));
       // Address
       let cAddress = "Not Available";
+      let hqPhoneOverride = "";
       if (ctx && ctx.crawledText) {
         const hqExtracted = extractExplicitHqAddress(ctx.crawledText);
         if (hqExtracted && hqExtracted.address && !isAddressProseNoise(hqExtracted.address)) {
           cAddress = hqExtracted.address;
-          if (hqExtracted.phone && (!cPhone || cPhone === "Not Available")) {
-            cPhone = hqExtracted.phone;
+          if (hqExtracted.phone) {
+            hqPhoneOverride = hqExtracted.phone;
           }
         }
       }
@@ -4907,7 +4908,8 @@ ${context.crawledText}
       const primaryEmail = detectedE.length > 0 ? detectedE[0] : "Not Available";
       const secondaryEmail = selectBestSecondaryEmail(detectedE, primaryEmail === "Not Available" ? "" : primaryEmail, hostname, ctx?.contactEmails) || "";
       let primaryPhone = "Not Available";
-      for (const rawCandidate of detectedP) {
+      const phonePool = hqPhoneOverride ? [hqPhoneOverride, ...detectedP] : detectedP;
+      for (const rawCandidate of phonePool) {
         if (gemini && gemini.sanitizePhoneNumber) {
           const sanitized = gemini.sanitizePhoneNumber(rawCandidate, cName);
           if (sanitized && sanitized.length >= 7 && sanitized.length <= 15) {
