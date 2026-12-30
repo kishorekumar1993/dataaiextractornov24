@@ -135,6 +135,8 @@ const RestrictionValidator = (() => {
         /\bknife sharpener for industrial\b/i,
         /\b(?:top\s+and\s+bottom|cutoff|cut-off|shear|score|crush|trim|perforating|cross-cut|fly|bed|anvil|doctor|chipper|planer|shredder|crusher)\s+kni(?:fe|ves)\b/i,
         /\bkni(?:fe|ves)\s+(?:replacement|holder|holders|shaft|shafts|arbor|arbors|cylinder|cylinders|assembly|assemblies|unit|units|station|stations)\b/i,
+        /\bkni(?:fe|ves)[- ](?:edge|edges|jaws?|type|point|points|contact|contacts|beam)\b/i,
+        /\b(?:calipers?|micrometers?|measuring\s+(?:tools?|instruments?))\b/i,
         /\b(?:saw\s+arbor|slitter|rewinder|sheeter|cutterhead)\b/i
       ],
       reason: "Unpaid Category: Knives, blades, tactical cutlery, or consumer weapon cutlery company."
@@ -197,6 +199,7 @@ const RestrictionValidator = (() => {
       negativeExclusions: [
         /\bhospitality\b/i,
         /\bhospital-grade (?:flooring|lighting|paint|curtains?)\b/i,
+        /\bhospital\s+(?:furniture|seating|chairs?|tables?|desks?|cabinets?|lockers?|doors?|partitions?)\b/i,
         /\bhospital cleanroom\b/i,
         /\bcleanroom panels for hospitals\b/i
       ],
@@ -375,7 +378,7 @@ const RestrictionValidator = (() => {
       id: "food",
       name: "Food",
       positive: [
-        /\b(?:edible food products?|packaged foods?|bakery|restaurant|cafe|catering service|snack foods?|confectionery|dairy products?|processed meats?|frozen foods?|organic groceries|culinary spices?|seasonings?|beverages?|juices?|fresh produce|canned foods?|sauces and condiments|food items?)\b/i,
+        /\b(?:edible food products?|packaged foods?|bakery|restaurant\s+(?:menu|dining|reservations?|delivery|takeout|takeaway|bistro|eatery|cuisine|kitchen|serving|bar\s+and\s+grill)|(?:gourmet|italian|chinese|indian|thai|japanese|korean|mexican|french|seafood|fast\s+food|fine\s+dining|family)\s+restaurant|cafe\s+(?:menu|coffee|bakery|bistro|latte|espresso)|catering service|snack foods?|confectionery|dairy products?|processed meats?|frozen foods?|organic groceries|culinary spices?|seasonings?|beverages?|juices?|fresh produce|canned foods?|sauces and condiments|food items?)\b/i,
         /\b(?:delicious food|tasty snacks|gourmet meals|wholesome recipes|food catering|food supply company)\b/i,
         /\bfoods?\b/i
       ],
@@ -393,6 +396,8 @@ const RestrictionValidator = (() => {
         /\b(?:overhead cranes?|gantry cranes?|jibs?|monorails?|materials?\s+handling|height safety)\b/i,
         /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i,
         /\b(?:restaurant|cafe|hospitality)\s+(?:lighting|furniture|seating|chairs?|tables?|fixtures?|signage|equipment|machinery|hvac|refrigeration|ventilation|hoods?|flooring|doors?|panels?)\b/i,
+        /\b(?:restaurant|cafe|bar|hotel|office)\s*@\s*[A-Za-z0-9]/i,
+        /\b[A-Za-z0-9&\s]{2,35}\s*@\s*[A-Z][A-Za-z0-9\s]{2,35}\b/,
         /\b(?:for|serving|in)\s+(?:the\s+)?(?:restaurants?|cafes?|food\s+service)\b/i,
         /\b(?:beverage\s+cans?|recycl(?:ing|ed)\s+(?:aluminum|aluminium|metal|cans?|scrap)|scrap\s+(?:aluminum|aluminium|metal))\b/i
       ],
@@ -476,8 +481,8 @@ const RestrictionValidator = (() => {
     }
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
-    const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use))\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:used|applied|utilized|utilised)\s+(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
