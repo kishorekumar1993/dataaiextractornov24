@@ -117,7 +117,7 @@ const RestrictionValidator = (() => {
         /\bweapons?\b/i
       ],
       negativeExclusions: [
-        /\b(?:glue|heat|spray|grease|nail|staple|stapling|paint|caulking|soldering|rivet|powder[- ]actuated|fastening|pressure[- ]washer|thermography|temperature|hot[- ]air|air|impact|foam|sealant|adhesive|hot[- ]melt|blow|suction|sandblasting|sandblaster|texture|welding|spraying)\s+guns?\b/i,
+        /\b(?:glue|heat|spray|grease|nail|staple|stapling|paint|caulking|soldering|rivet|powder[- ]actuated|fastening|pressure[- ]washer|thermography|temperature|hot[- ]air|air|impact|foam|sealant|adhesive|hot[- ]melt|blow|suction|sandblasting|sandblaster|texture|welding|spraying|filling|fuel(?:ing)?|dispensing|nozzle|oil|gas|petrol|diesel)\s+guns?\b/i,
         /\b(?:nail|staple|paint|caulking|soldering|rivet|impact|foam|adhesive|heat|spray|glue|grease)\s+gun\s+(?:parts?|repair|kits?|nozzles?|tips?|service)\b/i,
         /\bbarcode scanner guns?\b/i,
         /\bweapon detection\b/i,
@@ -356,6 +356,8 @@ const RestrictionValidator = (() => {
         /\b(?:measurement|metering|dosing|monitoring|handling|transfer|control|sensing|detection|analysis|filtration|separation)\s+of\s+(?:[a-z]+\s*,\s*){0,3}chemicals?\b/i,
         /\b(?:water,\s*chemicals?|chemicals?\s+and\s+(?:other\s+)?(?:liquids?|fluids?|slurries?|gases?))\b/i,
         /\bchemical fume hoods?\b/i,
+        /\bpetrochemical\s+(?:safety|monitoring|control|metering|dosing|detection|sensing|equipment|systems?|valves?|pumps?|sensors?)\b/i,
+        /\bfor\s+(?:the\s+)?petrochemical\b/i,
         /\b(?:crane\s+parts?|overhead\s+cranes?|hoists?|gantr(?:y|ies))\b/i
       ],
       reason: "Unpaid Category: Chemical manufacturer, petrochemical, pesticide, or bulk chemical distributor."
@@ -386,13 +388,15 @@ const RestrictionValidator = (() => {
       name: "Tobacco",
       categoryPriority: 7,
       positive: [
-        /\b(?:cigarettes?|tobacco products?|cigar manufacturers?|cigars?|vape shop|e-cigarettes?|vaping products?|nicotine pouches?|rolling tobacco|hookah lounge|shisha tobacco|bidi manufacturing)\b/i,
+        /\b(?:cigarettes?(?!\s+(?:filter\s+)?papers?|\s+tissue|\s+lighters?)|tobacco products?|cigar manufacturers?|cigars?|vape shop|e-cigarettes?|vaping products?|nicotine pouches?|rolling tobacco|hookah lounge|shisha tobacco|bidi manufacturing)\b/i,
         /\b(?:tobacco and vape|e-liquids?)\b/i
       ],
       negativeExclusions: [
         /\btobacco curing machinery\b/i,
         /\banti-tobacco\b/i,
         /\btobacco moisture meters?\b/i,
+        /\bcigarette\s+(?:filter\s+)?papers?\b/i,
+        /\bcigarette\s+tissue\b/i,
         /\bcigarette\s+lighters?\b/i
       ],
       reason: "Unpaid Category: Tobacco, cigarette, cigar, or vaping product manufacturer, supplier, or trader."
@@ -508,7 +512,7 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|applied|utilized|utilised)\s+(?:(?:widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
@@ -544,7 +548,7 @@ const RestrictionValidator = (() => {
               (CLIENT_LIST_CONTEXT_RE.test(wideCtx) || (wideCtx.match(/\b(?:Corporation|Inc\.?|Limited|Ltd\.?|Manufacturing|Aerospace|Worldwide)\b/gi) || []).length >= 2);
             const isIndustryServedMention =
               !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
-              INDUSTRY_SERVED_CONTEXT_RE.test(ctx);
+              INDUSTRY_SERVED_CONTEXT_RE.test(wideCtx);
             const isLegalBoilerplateMention =
               !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
               LEGAL_BOILERPLATE_CONTEXT_RE.test(wideCtx) &&
