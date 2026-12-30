@@ -840,3 +840,36 @@ test("LinkedIn fallback: uses linked LinkedIn HQ address when website has no add
   });
   assert.strictEqual(res.data.companyAddress, "400 Industrial Parkway, Aurora, Illinois");
 });
+
+test("BusinessType: overrides false Manufacturer to Distributer when site distributes for manufacturers", () => {
+  const html = `<html><body>
+    <h1>Pacific Valve Supply</h1>
+    <p>We are an authorized distributor and stocking distributor serving the manufacturing industry.</p>
+    <p>We supply valves from leading manufacturers with full distribution network and distribution services.</p>
+  </body></html>`;
+  const checked = CrawlerEngine.applyBusinessTypeEligibilityRule({
+    websiteStatus: "Working",
+    businessType: "Manufacturer"
+  }, html);
+  assert.strictEqual(checked.businessType, "Distributer");
+});
+
+test("Address fetching: skips nav Headquarters heading, ignores Get Directions, and captures multi-line Address:", async () => {
+  const homeHtml = `<html><body>
+    <nav><a href="/contact">Headquarters</a></nav>
+    <h1>Summit Precision Inc.</h1>
+    <p>We manufacture precision gears.</p>
+    <a href="/contact">Contact Us</a>
+  </body></html>`;
+  const contactHtml = `<html><body>
+    <h2>Corporate Headquarters</h2>
+    <p>500 Oak Ridge Drive<br>Madison, WI 53703</p>
+    <p>Get Directions</p>
+    <p>Tel: 608-555-0190 | Email: info@summitprecision.com</p>
+  </body></html>`;
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.summitprecision-test.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtmlResponse(u.includes("contact") ? contactHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "500 Oak Ridge Drive Madison, Wisconsin");
+});

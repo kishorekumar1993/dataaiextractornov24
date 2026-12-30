@@ -1068,14 +1068,15 @@ const CrawlerEngine = (() => {
       return count;
     };
 
-    const bodyTextForMfg = bodyText
+    const stripFalseMfgPhrases = (s) => String(s || "")
       .replace(/\b(?:leading|major|top|various|multiple|all|from\s+(?:the|top|leading))\s+manufacturers?\b/gi, " ")
+      .replace(/\b(?:distributors?|dealers?|suppliers?|resellers?|partners?|agents?|stockists?)\s+(?:for|of|to)\s+(?:[a-z]+\s+){0,3}manufacturers?\b/gi, " ")
+      .replace(/\b(?:serving|supporting|supplying|for)\s+(?:the\s+)?(?:[a-z]+\s+){0,2}manufacturing\s+(?:industry|sector|companies|plants?|facilities)\b/gi, " ")
+      .replace(/\bmanufacturers?\s+(?:we\s+represent|we\s+distribute|we\s+carry|we\s+supply|list|directory|brands)\b/gi, " ")
       .replace(/\bmanufacturers?(?:'s|s')?\s+(?:warranty|guarantee|authorized|parts|pricing)\b/gi, " ")
       .replace(/\bfactory\s+(?:warranty|authorized|outlet|seconds)\b/gi, " ");
-    const priorityTextForMfg = priorityText
-      .replace(/\b(?:leading|major|top|various|multiple|all|from\s+(?:the|top|leading))\s+manufacturers?\b/gi, " ")
-      .replace(/\bmanufacturers?(?:'s|s')?\s+(?:warranty|guarantee|authorized|parts|pricing)\b/gi, " ")
-      .replace(/\bfactory\s+(?:warranty|authorized|outlet|seconds)\b/gi, " ");
+    const bodyTextForMfg = stripFalseMfgPhrases(bodyText);
+    const priorityTextForMfg = stripFalseMfgPhrases(priorityText);
 
     const add = (type, pattern, points, cap = 4) => {
       const bText = type === "Manufacturer" ? bodyTextForMfg : bodyText;
@@ -1094,11 +1095,11 @@ const CrawlerEngine = (() => {
     add("Industrial Services", /\b(?:industrial (?:services?|engineering|maintenance|installation|repair|contracting)|engineering (?:services?|contractor)|maintenance (?:services?|contractor)|contract\s+machining|precision\s+machining|metalworking|calibration\s+services?|turnkey\s+engineering|tubewell\s+drilling|borewell\s+drilling|pile\s+foundation|drilling\s+(?:services?|in\s+varied|contractor)|project\s+execution\s+services?|installation\s+(?:and|&)\s+maintenance|repair\s+(?:and|&)\s+maintenance|water\s+treatment\s+(?:services?|plants?|systems?)|hydrogeology\s+surveys?|epc\s+(?:services?|contractor))\b/i, 6);
     add("Exporter", /\b(?:exporters?|exporting|we export|global exports?|international exports?)\b/i, 6);
     add("Wholesaler", /\b(?:wholesalers?|wholesale|bulk (?:orders?|sales?|supply|supplier)|cash and carry)\b/i, 6);
-    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor)\b/i, 6);
+    add("Distributer", /\b(?:distributors?|distribution (?:company|network|partners?|services?)|authorized distributor|exclusive distributor|master distributor|stocking distributor|authorized dealer)\b/i, 6);
     add("Trader", /\b(?:traders?|trading (?:company|house|firm)|buy and sell|procurement and supply)\b/i, 6);
     add("Supplier", /\b(?:suppliers?|supply (?:company|services?|chain)|we supply)\b/i, 5);
     add("Online Shopping", /\b(?:add to cart|buy now|checkout|shopping cart|online (?:shopping|store)|e-commerce|retail store|shop online|payment gateway)\b/i, 4, 2);
-    add("Service Provider", /\b(?:service provider|consulting (?:firm|company)|professional services?|we provide services?|marketing agency|web design|software development|legal services?|accounting services?|financial services?|staffing|cleaning services?)\b/i, 6);
+    add("Service Provider", /\b(?:service provider|consulting (?:firm|company|services?)|professional services?|we provide services?|marketing agency|web design|software (?:development|company|solutions|services?)|it services?|legal services?|law firm|accounting services?|financial services?|staffing|recruitment|cleaning services?|logistics|freight|transportation services?|real estate|healthcare|hospitality|insurance|training services?)\b/i, 6);
 
     let inferredType = "Other";
     let highest = 0;
@@ -1253,7 +1254,7 @@ const CrawlerEngine = (() => {
     const rawType = String(data.businessType || "").trim();
     const currentStatus = data.websiteStatus || "Working";
     const crawledText = Array.isArray(crawledPages)
-      ? crawledPages.map(page => `${page?.html || ""} ${page?.text || page?.textSnippet || ""}`).join(" ")
+      ? crawledPages.map(page => `${page?.html || page?.text || page?.textSnippet || ""}`).join(" ")
       : "";
     const {
       inferredType,
@@ -1280,9 +1281,18 @@ const CrawlerEngine = (() => {
       normalizedRawType === "Online Shopping" &&
       hasFirstPartyManufacturerSignal &&
       !hasStrongerDistributorOrRetailerSignal;
+    const hasStrongNonManufacturerOverride =
+      normalizedRawType === "Manufacturer" &&
+      !hasFirstPartyManufacturerSignal &&
+      (scores["Manufacturer"] || 0) <= 4 &&
+      inferredType !== "Manufacturer" &&
+      inferredType !== "Other" &&
+      (scores[inferredType] || 0) >= 12 &&
+      (scores[inferredType] || 0) >= ((scores["Manufacturer"] || 0) * 2);
     const shouldOverrideWithInferred = !hasExplicitMixedServiceProvider && inferredType !== "Other" && (
       normalizedRawType === "Other" ||
       normalizedRawType === "Restricted Site" ||
+      hasStrongNonManufacturerOverride ||
       (normalizedRawType === "Online Shopping" && inferredType === "Manufacturer") ||
       (normalizedRawType === "Service Provider" && inferredType === "Industrial Services") ||
       (OVERRIDABLE_BY_INDUSTRIAL_SERVICES.has(normalizedRawType) && hasDominantIndustrialServices) ||
@@ -3287,67 +3297,72 @@ ${context.crawledText}
     if (!text || typeof text !== "string") return null;
     const cleanText = text
       .replace(/^---[^\r\n]+---/gm, "")
+      .replace(/^(?:Site Name|Page Title)\s*:[^\r\n]*$/gmi, "")
       .replace(/^(?:JSON-LD[^\r\n]*|\[\s*\{[^\r\n]*|\{\s*"@?(?:context|type)"[^\r\n]*)$/gm, "");
-    const hqHeaderPattern = /(?:^|[\r\n•|])\s*(?:(?:global\s+corporate\s+|global\s+|corporate\s+|world\s+)?(?:headquarters|head\s+office|corporate\s+office|main\s+office|principal\s+office|central\s+office|general\s+office|\bhq\b))\s*[:\-–—/ ]*\s*(?:[\r\n]+|[ \t]+)([\s\S]{10,400}?)(?=(?:[\r\n]+\s*(?:(?:factory|plant|works|workshop|manufacturing|branch|sales\s+office|registered\s+office|regional\s+office|warehouse|showroom|service\s+center|division|subsidiary|copyright|all\s+rights|directions|get\s+directions|main\s*\/\s*initial\s+page|crawled\s+subpage)\b|[A-Z][A-Za-z0-9\s/&.-]{2,25}\s*(?:factory|plant|works|branch|office|location)\s*[:：\-]))|$)/i;
-    const m = cleanText.match(hqHeaderPattern);
-    if (!m || !m[1]) return null;
-    const block = m[1].trim();
-    const rawLines = block.split(/[\r\n]+/);
-    const addrLines = [];
-    let phone = "";
-    let reachedEnd = false;
-    for (let line of rawLines) {
-      line = line.replace(/\s+/g, " ").trim();
-      if (!line) continue;
-      if (/^(?:main\s*\/\s*initial\s+page|crawled\s+subpage|content:|navigation|menu|footer|copyright|all\s+rights|follow\s+us|quick\s+links)\b/i.test(line)) {
-        break;
-      }
-      if (/"@?(?:type|context)"\s*:|"address"\s*:|"telephone"\s*:/i.test(line) || /^\s*[\[{]/.test(line)) {
-        continue;
-      }
-      if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us|fax)\b/i.test(line) ||
-        /\b(?:products|expertise|services|solutions|capabilities)\s*$/i.test(line) ||
-        /@/.test(line)) {
-        reachedEnd = true;
-        continue;
-      }
-      const phMatch = line.match(/(?:(?:tel|telephone|phone|ph|fax|direct|call|international(?:\s*calls)?|office)\s*[:\-]?\s*)?(\+?[0-9][0-9\s().\-\u2013\u2014]{7,20}\d)/i);
-      if (phMatch) {
-        reachedEnd = true;
-        const rawCandidatePh = phMatch[1].trim();
-        const candidatePh = rawCandidatePh.replace(/[^0-9]/g, "");
-        const isTollFree = /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(candidatePh);
-        if (!phone || (!isTollFree && /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(phone.replace(/[^0-9]/g, "")))) {
-          phone = rawCandidatePh;
+    const hqHeaderPattern = /(?:^|[\r\n•|])\s*(?:(?:global\s+corporate\s+|global\s+|corporate\s+|world\s+)?(?:headquarters|head\s+office|corporate\s+office|main\s+office|principal\s+office|central\s+office|general\s+office|\bhq\b))\s*[:\-–—/ ]*\s*(?:[\r\n]+|[ \t]+)([\s\S]{10,400}?)(?=(?:[\r\n]+\s*(?:(?:factory|plant|works|workshop|manufacturing|branch|sales\s+office|registered\s+office|regional\s+office|warehouse|showroom|service\s+center|division|subsidiary|copyright|all\s+rights|directions|get\s+directions|main\s*\/\s*initial\s+page|crawled\s+subpage)\b|[A-Z][A-Za-z0-9\s/&.-]{2,25}\s*(?:factory|plant|works|branch|office|location)\s*[:：\-]))|$)/gi;
+    let m;
+    while ((m = hqHeaderPattern.exec(cleanText)) !== null) {
+      if (!m[1]) continue;
+      const block = m[1].trim();
+      const rawLines = block.split(/[\r\n]+/);
+      const addrLines = [];
+      let phone = "";
+      let reachedEnd = false;
+      for (let line of rawLines) {
+        line = line.replace(/\s+/g, " ").trim();
+        if (!line) continue;
+        if (/^(?:main\s*\/\s*initial\s+page|crawled\s+subpage|content:|navigation|menu|footer|copyright|all\s+rights|follow\s+us|quick\s+links)\b/i.test(line)) {
+          break;
         }
-      }
-      if (!reachedEnd) {
-        const isNoiseLine = /^(?:phone|tel|fax|email|call|customer|all\s+other|international\s+calls|cin|gst|copyright|all\s+rights)\b/i.test(line) ||
-          /(?:8(?:00|88|77|66|55|44|33)|customer\s*service|direct\s*line)/i.test(line);
-        const isCompanyLine = /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|co\.|company|pty\.?\s*ltd\.?|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|sdn\.?\s*bhd\.?)\s*$/i.test(line);
-        const hasAddressKeyword = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|close|court|ct\.?|place|pl\.?|park|estate|industrial|business|house|building|unit|suite|floor|square|crescent|terrace|gardens|hill|mews|wharf|quay|row|green|common|village|district|sector|block|plot|phase|zone|boulevard|blvd\.?|highway|hwy\.?|parkway|pkwy\.?|circle|loop|plaza|mall|center|centre|campus)\b/i.test(line);
-        if (!isNoiseLine && !isCompanyLine) {
-          if (/\d/.test(line) || (addrLines.length === 0 && hasAddressKeyword)) {
-            addrLines.push(line);
-          } else if (addrLines.length > 0 && /^[A-Za-z\s.,-]+$/.test(line) && line.length < 50) {
-            addrLines.push(line);
+        if (/"@?(?:type|context)"\s*:|"address"\s*:|"telephone"\s*:/i.test(line) || /^\s*[\[{]/.test(line)) {
+          continue;
+        }
+        if (/^(?:cin|gst|email|e-mail|website|url|feedback|contact\s+us|fax|get\s+directions|view\s+(?:on\s+google\s+)?map|open\s+hours|business\s+hours)\b/i.test(line) ||
+          /\b(?:products|expertise|services|solutions|capabilities)\s*$/i.test(line) ||
+          /@/.test(line)) {
+          reachedEnd = true;
+          continue;
+        }
+        const phMatch = line.match(/(?:(?:tel|telephone|phone|ph|fax|direct|call|international(?:\s*calls)?|office)\s*[:\-]?\s*)?(\+?[0-9][0-9\s().\-\u2013\u2014]{7,20}\d)/i);
+        if (phMatch) {
+          reachedEnd = true;
+          const rawCandidatePh = phMatch[1].trim();
+          const candidatePh = rawCandidatePh.replace(/[^0-9]/g, "");
+          const isTollFree = /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(candidatePh);
+          if (!phone || (!isTollFree && /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(phone.replace(/[^0-9]/g, "")))) {
+            phone = rawCandidatePh;
+          }
+        }
+        if (!reachedEnd) {
+          const isNoiseLine = /^(?:phone|tel|fax|email|call|customer|all\s+other|international\s+calls|cin|gst|copyright|all\s+rights|get\s+directions|view\s+(?:on\s+google\s+)?maps?|learn\s+more|read\s+more|click\s+here|mon\s*[-–]\s*fri)\b/i.test(line) ||
+            /(?:8(?:00|88|77|66|55|44|33)|customer\s*service|direct\s*line)/i.test(line);
+          const isCompanyLine = /\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh|co\.|company|pty\.?\s*ltd\.?|pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|sdn\.?\s*bhd\.?)\s*$/i.test(line);
+          const hasAddressKeyword = /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|close|court|ct\.?|place|pl\.?|park|estate|industrial|business|house|building|unit|suite|floor|square|crescent|terrace|gardens|hill|mews|wharf|quay|row|green|common|village|district|sector|block|plot|phase|zone|boulevard|blvd\.?|highway|hwy\.?|parkway|pkwy\.?|circle|loop|plaza|mall|center|centre|campus)\b/i.test(line);
+          if (!isNoiseLine && !isCompanyLine) {
+            if (/\d/.test(line) || (addrLines.length === 0 && hasAddressKeyword)) {
+              addrLines.push(line);
+            } else if (addrLines.length > 0 && /^[A-Za-z\s.,-]+$/.test(line) && line.length < 50) {
+              addrLines.push(line);
+            }
           }
         }
       }
+      if (addrLines.length === 0) continue;
+      // Reject if only a bare postal code was captured with no street/locality
+      if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
+        continue;
+      }
+      const hasAnyComma = addrLines.some(l => /,/.test(l));
+      const joinedHqAddr = addrLines.map(l => l.replace(/,\s*$/, "")).join(hasAnyComma ? ", " : " ");
+      if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
+        continue;
+      }
+      return {
+        address: joinedHqAddr,
+        phone: phone || ""
+      };
     }
-    if (addrLines.length === 0) return null;
-    // Reject if only a bare postal code was captured with no street/locality
-    if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
-      return null;
-    }
-    const joinedHqAddr = addrLines.map(l => l.replace(/,\s*$/, "")).join(", ");
-    if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
-      return null;
-    }
-    return {
-      address: joinedHqAddr,
-      phone: phone || ""
-    };
+    return null;
   }
 
   // Orchestrates full crawl of target URL
@@ -4651,7 +4666,7 @@ ${context.crawledText}
         }
         return false;
       };
-      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company)\b/i.test(String(s || ""));
+      const isAddressProseNoise = (s) => !/\d/.test(String(s || "")) || isCopyrightOrCompanyOnlyAddress(s) || /\b(?:is\s+managed|years\s+of\s+experience|high\s+profile|engaged\s+in|established\s+in|we\s+are|our\s+company|sq\.?\s*ft|square\s+feet|more\s+than\s+\d+|over\s+\d+|since\s+19\d{2}|iso\s*9001|we\s+offer|we\s+provide|we\s+specialize|our\s+team|our\s+products|contact\s+us\s+today)\b/i.test(String(s || ""));
       // Address
       let cAddress = "Not Available";
       if (ctx && ctx.crawledText) {
@@ -4664,7 +4679,8 @@ ${context.crawledText}
         }
       }
       if (cAddress === "Not Available" && ctx && ctx.crawledText) {
-        const labelBlockMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Physical\s+Address|Street\s+Address|Factory\s+Address|Office\s+Address|Registered\s+Address)\s*[:：\-]?\s*[\r\n]+([^\r\n]{4,100}(?:[\r\n]+[^\r\n]{2,100}){0,4})/i);
+        const labelBlockMatch = ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Physical\s+Address|Street\s+Address|Company\s+Address|Our\s+Address|Contact\s+Address|Office\s+Address)\s*[:：\-]?\s*[\r\n]+([^\r\n]{4,100}(?:[\r\n]+[^\r\n]{2,100}){0,4})/i) ||
+          ctx.crawledText.match(/(?:^|[\r\n])\s*(?:Factory\s+Address|Registered\s+Address)\s*[:：\-]?\s*[\r\n]+([^\r\n]{4,100}(?:[\r\n]+[^\r\n]{2,100}){0,4})/i);
         if (labelBlockMatch && labelBlockMatch[1]) {
           const blockLines = labelBlockMatch[1]
             .split(/[\r\n]+/)
@@ -4689,13 +4705,16 @@ ${context.crawledText}
         while ((em = explicitAddrRe.exec(ctx.crawledText)) !== null) {
           let rawCand = em[1];
           let tailPos = em.index + em[0].length;
-          for (let cont = 0; cont < 2 && /,\s*$/.test(rawCand.trim()); cont++) {
+          for (let cont = 0; cont < 2; cont++) {
             const afterSlice = ctx.crawledText.slice(tailPos);
             const nextM = afterSlice.match(/^\s*[\r\n]+\s*([^\r\n]{2,120})/);
             if (!nextM || !nextM[1]) break;
             const nl = nextM[1].trim();
-            if (/^(?:tel|telephone|phone|ph|fax|email|e-mail|website|web|copyright|©|facebook|twitter|linkedin|instagram)/i.test(nl) || /@/.test(nl)) break;
-            rawCand = `${rawCand.trim()} ${nl}`;
+            if (/^(?:tel|telephone|phone|ph|fax|email|e-mail|website|web|copyright|©|facebook|twitter|linkedin|instagram|get\s+directions|view\s+map)/i.test(nl) || /@/.test(nl)) break;
+            const hasTrailingComma = /,\s*$/.test(rawCand.trim());
+            const isCityStateLine = /,/.test(nl) || /\b(?:[A-Z]\d[A-Z]\s*\d[A-Z]\d|[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}|\d{5}(?:-\d{4})?)\b/.test(nl);
+            if (!hasTrailingComma && !isCityStateLine) break;
+            rawCand = hasTrailingComma ? `${rawCand.trim()} ${nl}` : `${rawCand.trim()}, ${nl}`;
             tailPos += nextM[0].length;
           }
           const cand = rawCand.replace(/\s+\b(?:tel|telephone|phone|ph|fax|email|e-mail|website|web)\s*[:：].*$/i, "").replace(/,\s*$/, "").trim();
