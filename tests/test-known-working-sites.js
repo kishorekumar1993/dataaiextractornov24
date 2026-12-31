@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 5000 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 4802 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 5000);
+  assert.strictEqual(domains.length, 4802);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -146,7 +146,6 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.tenaris.com")).secondaryEmailId, "");
   assert.strictEqual((await check("http://www.supremex.com")).phoneNumber, "5145950555");
   assert.strictEqual((await check("http://www.rainx.com")).phoneNumber, "7137972400");
-  assert.strictEqual((await check("http://www.vantagehouse.com")).phoneNumber, "1273777002");
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
