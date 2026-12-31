@@ -81,6 +81,8 @@ const RestrictionValidator = (() => {
         /\badult supervision\b/i,
         /\badult dose\b/i,
         /\b(?:saatimil|grade|size|type|series|model|class|mesh)\s+xxx\b/i,
+        /\bxxx\s+(?:sample|model|series|part|code|number|no\.?)\b/i,
+        /[A-Z0-9]+-XXX(?:-[A-Z0-9]+)?\b/,
         /\b[A-Z][a-z]+[A-Z][a-z]+\s+XXX\b/,
         /\b(?:child\s+or\s+(?:an\s+)?adult|an\s+adult|young\s+adult|adult\s+(?:care|changing|disabled|patient|bathing|clothing|diaper|incontinence)|adults?\s+and\s+children)\b/i
       ],
@@ -149,7 +151,8 @@ const RestrictionValidator = (() => {
         /\bkni(?:fe|ves)\s+(?:replacement|holder|holders|shaft|shafts|arbor|arbors|cylinder|cylinders|assembly|assemblies|unit|units|station|stations)\b/i,
         /\bkni(?:fe|ves)[- ](?:edge|edges|jaws?|type|point|points|contact|contacts|beam)\b/i,
         /\b(?:calipers?|micrometers?|measuring\s+(?:tools?|instruments?))\b/i,
-        /\b(?:saw\s+arbor|slitter|rewinder|sheeter|cutterhead)\b/i
+        /\b(?:saw\s+arbor|slitter|rewinder|sheeter|cutterhead)\b/i,
+        /\bbayonet\s+(?:joint|fitting|mount|connector|coupling|lock|cap|plug|latch|socket)\b/i
       ],
       reason: "Unpaid Category: Knives, blades, tactical cutlery, or consumer weapon cutlery company."
     },
@@ -164,7 +167,8 @@ const RestrictionValidator = (() => {
         /\b(?:online pharmacy|retail pharmacy|pharma company|prescription drugs?)\b/i
       ],
       negativeExclusions: [
-        /\bmedicine cabinet\b/i,
+        /\bmedicine\s+(?:mirror\s+)?cabinets?\b/i,
+        /\bbegan\s+in\s+medicine\b/i,
         /\bpharmaceutical machinery\b/i,
         /\bpharmaceutical packaging (?:machine|equipment|line)\b/i,
         /\btablet (?:press|compression machine|tooling)\b/i,
@@ -378,6 +382,7 @@ const RestrictionValidator = (() => {
         /\balcohol rubbing\b/i,
         /\bbrewery (?:tanks?|equipment|machinery)\b/i,
         /\bbrewing equipment manufacturer\b/i,
+        /\bwine\s+(?:cooler|coolers|chiller|chillers|fridge|fridges|cellar|cellars|rack|racks|cabinet|cabinets)\b/i,
         /\b(?:mineral spirits|white spirit|paint thinner)\b/i
       ],
       reason: "Unpaid Category: Alcoholic beverage manufacturer, distillery, brewery, winery, or liquor supplier."
@@ -420,6 +425,7 @@ const RestrictionValidator = (() => {
         /\bfood-grade (?:tubing|silicone|stainless steel|conveyor|lubricant|grease|belts?|valves?|pumps?)\b/i,
         /\bconveyor belts for food\b/i,
         /\bfood storage bins?\b/i,
+        /\b(?:industrial\s+)?bakery\s+trays?\b/i,
         /\bfood service equipment manufacturing\b/i,
         /\b(?:overhead cranes?|gantry cranes?|jibs?|monorails?|materials?\s+handling|height safety)\b/i,
         /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i,
@@ -512,7 +518,7 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,40}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging)\b[\w\s,&/-]{0,35}\b(?:industries|sectors|applications))\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety)\s+of\s+industries|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering)\s+to\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial)|(?:designed|built|made|intended|suitable|ideal)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+devices?|electronics)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding)\b[\w\s,&/-]{0,35}\b(?:and\s+other\s+)?(?:industries|sectors|applications)|ships?\s+(?:and|or)\s+offshore)\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
@@ -659,7 +665,7 @@ const RestrictionValidator = (() => {
     { id: "aviation", name: "Aviation", re: /^(?:aviation(?:\s+industry)?)$/i, reason: "Unpaid Category: Aviation option detected in navigation/menu." },
     { id: "aircraft", name: "Aircraft", re: /^(?:aircrafts?|airplanes?)$/i, reason: "Unpaid Category: Aircraft option detected in navigation/menu." },
     { id: "marine", name: "Marine", re: /^(?:marine(?:\s+industry)?)$/i, reason: "Unpaid Category: Marine option detected in navigation/menu." },
-    { id: "shipbuilding", name: "Shipbuilding", re: /^(?:ship\s*building|shipyard|ships?)$/i, reason: "Unpaid Category: Shipbuilding option detected in navigation/menu." },
+    { id: "shipbuilding", name: "Shipbuilding", re: /^(?:ship\s*building|shipyard|shipyards)$/i, reason: "Unpaid Category: Shipbuilding option detected in navigation/menu." },
     { id: "weapons", name: "Weapons", re: /^(?:weapons?|firearms?|ammunition)$/i, reason: "Unpaid Category: Weapons / Firearms option detected in navigation/menu." },
     { id: "tobacco", name: "Tobacco", re: /^(?:tobacco|vaping|e-?cigarettes?)$/i, reason: "Unpaid Category: Tobacco option detected in navigation/menu." },
     { id: "alcohol", name: "Alcohol", re: /^(?:alcohol(?:ic\s+beverages?)?|beer|wine|spirits)$/i, reason: "Unpaid Category: Alcohol option detected in navigation/menu." },
