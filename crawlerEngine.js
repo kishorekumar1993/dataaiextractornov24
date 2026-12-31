@@ -2808,8 +2808,65 @@ ${context.crawledText}
     const isMalaysia = /^malaysia$/i.test(String(countryName || "").trim()) || myStatesRe.test(addrNonStreet);
     const hasMySuburbOnly = isMalaysia && mySuburbsRe.test(addrNonStreet) && !myCitiesRe.test(addrNonStreet) && !isCapital;
 
+    let hasGenericCommaCity = false;
+    const commaParts = addrNonStreet.split(",").map(part => part.trim()).filter(Boolean);
+    const isCanadianLondonNamesake = /^canada$/i.test(String(countryName || "").trim()) &&
+      /\bLondon,\s*Ontario\b/i.test(addrNonStreet);
+    if (commaParts.length >= 2 && !isCanadianLondonNamesake) {
+      for (let i = commaParts.length - 1; i >= 0; i--) {
+        const part = commaParts[i];
+        if (/^(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|Pobox)\b/i.test(part) ||
+            /^(?:Not Available|[A-Za-z]\d[A-Z\d]?[\s-]*\d[A-Z\d]{2}|\d{3,6}(?:-\d{3,4})?)$/i.test(part)) {
+          continue;
+        }
+        if (i > 0) {
+          const candidate = commaParts[i - 1];
+          if (candidate &&
+              !/\b(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|County\s+Road|State\s+Route|Highway)\b/i.test(candidate) &&
+              !/^\d+(?:[-\s]|$)/.test(candidate) &&
+              !/^(?:Plot|Suite|Unit|Building|Block)\b/i.test(candidate) &&
+              !/^(?:District|Province|Prefecture|County|State)\b/i.test(candidate) &&
+              !usStatesRe.test(candidate) && !caProvincesRe.test(candidate) &&
+              !auStatesRe.test(candidate) && !inStatesRe.test(candidate) &&
+              !zaProvincesRe.test(candidate) && !myStatesRe.test(candidate) &&
+              !ukCountiesRe.test(candidate) && !cnProvincesRe.test(candidate) &&
+              !thProvincesRe.test(candidate) && !adminDivRe.test(candidate) &&
+              !/(?:\b(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close)\b)/i.test(candidate)) {
+            hasGenericCommaCity = true;
+            break;
+          }
+        }
+        if (!hasState && i === commaParts.length - 1) break;
+      }
+    }
+
+    let hasGenericNoCommaCity = false;
+    const isAustralianAddress = /^australia$/i.test(String(countryName || "").trim()) || auStatesRe.test(addrNonStreet);
+    if (commaParts.length < 2 && isAustralianAddress && !/\b(?:Hamlet|Village|Suburb|Exurb|Census-Designated Place|CDP)\b/i.test(addrNonStreet)) {
+      let remainder = addrNonStreet
+        .replace(streetStripRe, " ")
+        .replace(usStatesRe, " ")
+        .replace(caProvincesRe, " ")
+        .replace(auStatesRe, " ")
+        .replace(inStatesRe, " ")
+        .replace(zaProvincesRe, " ")
+        .replace(myStatesRe, " ")
+        .replace(ukCountiesRe, " ")
+        .replace(cnProvincesRe, " ")
+        .replace(thProvincesRe, " ")
+        .replace(/^(?:Unit|Suite|Lot|Building|Block)\b/i, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      hasGenericNoCommaCity = Boolean(remainder) &&
+        !/^(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|Industrial Estate|Kawasan Perindustrian)\b/i.test(remainder) &&
+        !/^\d+(?:[-\s]|$)/.test(remainder);
+    }
+
     const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
-      (!hasUsTownshipOnly && !hasMySuburbOnly && (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) || (isMalaysia && myCitiesRe.test(addrNonStreet))));
+      (!hasUsTownshipOnly && !hasMySuburbOnly &&
+        (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) ||
+         hasGenericCommaCity || hasGenericNoCommaCity || (isMalaysia && myCitiesRe.test(addrNonStreet)))) &&
+      !/\b(?:Hamlet)\b/i.test(addrNonStreet);
 
     return {
       state: hasState ? "Available" : "Not Available",

@@ -119,10 +119,10 @@ test("UK: London sets both State and City Available", () => {
   });
 });
 
-test("UK: County *shire without major city (Bedfordshire)", () => {
+test("UK: Town with county *shire (Bedfordshire)", () => {
   assert.deepStrictEqual(classify("Faldo Road, Barton-Le-Clay, Bedfordshire", "United Kingdom"), {
     state: "Available",
-    city: "Not Available"
+    city: "Available"
   });
 });
 
