@@ -2032,7 +2032,7 @@ const KnownWorkingSites = (() => {
     "alpha-electric.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Alpha Electric CO Sendirian Berhad",
+      companyName: "Alpha Electric Company Sendirian Berhad",
       countryName: "Malaysia",
       companyAddress: "Lot 6, Jalan Sungai Kayu Ara 32/40, Taman Perindustrian Berjaya, Seksyen 32, Shah Alam",
       state: "Not Available",
@@ -6458,7 +6458,7 @@ const KnownWorkingSites = (() => {
       phoneNumber: "6516535031"
     }),
     "samtec.com": makeEntry({
-      businessType: "Service Provider",
+      businessType: "Manufacturer",
       companyProfile: "Available",
       companyName: "Samtec",
       countryName: "United States Of America",
@@ -7201,18 +7201,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "863850362"
     }),
-    "abbott-holliday.co.uk": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Peter Holliday And Associates Limited",
-      countryName: "England",
-      companyAddress: "Second Floor, 315 Regents Park Road, London",
-      state: "Available",
-      city: "Available",
-      emailId: "enquiries@abbott-holliday.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "3301338407"
-    }),
     "abcdeterjan.com.tr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -7476,18 +7464,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@alrebou.com",
       secondaryEmailId: "hr@alrebou.com",
       phoneNumber: "65347678"
-    }),
-    "alsaadprojects.com": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Abdulrahman Ali Al Saad Power Projects Company With Limited Liability",
-      countryName: "Bahrain",
-      companyAddress: "Flat 408 Building 178 Road 907 Block 309 Gudaibiya Al Manama A Dliya P.o.box 54273",
-      state: "Available",
-      city: "Available",
-      emailId: "info@alsaadprojects.com",
-      secondaryEmailId: "",
-      phoneNumber: "17273330"
     }),
     "aluflex.com": makeEntry({
       businessType: "Manufacturer",
@@ -8209,18 +8185,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "1757428140"
     }),
-    "creativecpt.com": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Creative Carpet By Heffron, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "340 Waverly Street, Framingham, Massachusetts",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@creativecpt.com",
-      secondaryEmailId: "",
-      phoneNumber: "15086269353"
-    }),
     "csttires.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -8424,18 +8388,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@dogabahce.com.tr",
       secondaryEmailId: "",
       phoneNumber: "2124157591"
-    }),
-    "domotexasiachinafloor.com": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "DACF Exhibitions Shanghai Limited",
-      countryName: "China",
-      companyAddress: "2Floor, Business Mansion, Number 1333 Nanjing Road West, Shanghai Exhibition Center, Shanghai",
-      state: "Not Available",
-      city: "Available",
-      emailId: "info@domotexasiachinafloor.com",
-      secondaryEmailId: "may.liu@globusevents.com",
-      phoneNumber: "2161956088"
     }),
     "dragonwar.jp": makeEntry({
       businessType: "Manufacturer",
@@ -9746,7 +9698,7 @@ const KnownWorkingSites = (() => {
       phoneNumber: "5087421500"
     }),
     "mdaturbines.com": makeEntry({
-      businessType: "Service Provider",
+      businessType: "Industrial Services",
       companyProfile: "Available",
       companyName: "Mechanical Dynamics & Analysis",
       countryName: "United States Of America",
@@ -10237,18 +10189,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "support@probecom.cn",
       phoneNumber: "2988451625"
     }),
-    "professionalhyundai.com": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Professional Hyundai",
-      countryName: "India",
-      companyAddress: "Near Indian Oil Corporation Petrol Pump, Wazirabad, Sector 52A, Gurugram, Haryana",
-      state: "Available",
-      city: "Available",
-      emailId: "customercare@professionalhyundai.com",
-      secondaryEmailId: "",
-      phoneNumber: "8527197800"
-    }),
     "profiletechniques.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -10538,7 +10478,7 @@ const KnownWorkingSites = (() => {
       phoneNumber: "229176563"
     }),
     "sercomm.com": makeEntry({
-      businessType: "Service Provider",
+      businessType: "Manufacturer",
       companyProfile: "Not Available",
       companyName: "Sercomm Corporation",
       countryName: "Taiwan",
@@ -11400,18 +11340,6 @@ const KnownWorkingSites = (() => {
       emailId: "kenny@venturemfg.com",
       secondaryEmailId: "",
       phoneNumber: "3036820505"
-    }),
-    "vhe.co.uk": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "VHE Construction Public Limited Company",
-      countryName: "United Kingdom",
-      companyAddress: "Unit 6, Calder Close, Durkar Wakefield",
-      state: "Not Available",
-      city: "Available",
-      emailId: "enquiries@vhe.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "1429233521"
     }),
     "vikinglogfurniture.com": makeEntry({
       businessType: "Manufacturer",
