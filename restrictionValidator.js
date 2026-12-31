@@ -141,6 +141,7 @@ const RestrictionValidator = (() => {
         /\bpistol\s+(?:pump\s+)?oilers?\b/i,
         /\bpowder\s+guns?\b/i,
         /\bsecret\s+weapon\b/i,
+        /\bshotgun\s+(?:metagenomic|sequencing|cloning|pcr)\b/i,
         /\bsecurity screening scanners?\b/i,
         /\b(?:detect|detection|screening|inspection)\s+(?:any\s+)?(?:suspicious\s+objects?|contraband|explosive\s+devices?)\b/i
       ],
@@ -190,6 +191,7 @@ const RestrictionValidator = (() => {
         /\bzoo\s+is\s+a\s+flexible\b/i,
         /\bfish\s+farming\b/i,
         /\bmedicine\s+(?:mirror\s+)?cabinets?\b/i,
+        /\bmedicine\s+balls?\b/i,
         /\bbegan\s+in\s+medicine\b/i,
         /\bpharmaceutical machinery\b/i,
         /\bpharmaceutical packaging (?:machine|equipment|line)\b/i,
@@ -373,7 +375,7 @@ const RestrictionValidator = (() => {
         /\bcoatings for shipbuilding\b/i,
         /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i,
         /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i,
-        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob|\d[\d,+]*))\b/i,
+        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:with|worldwide|globally|internationally|within|from|in|via|to|out|same\s+day|directly|fob|\d[\d,+]*))\b/i,
         /\b(?:caravans,\s*motorhomes,\s*yachts|land\s+yacht|fishery\s+boat\s+owner|use\s+fuel\s+cells|bottling\s+plant\s+and\s+a\s+yacht|shipbuilding\s+assembly\s+plants)\b/i,
         /\b(?:it|that|this|which|order|orders|item|items|package|packages|product|products|shipment|parcel|everything)\s+(?:usually\s+|typically\s+|normally\s+|generally\s+)?ships\b/i,
         /\b(?:before|until|once|when|after|as\s+soon\s+as)\b[^.]{0,30}\bships\b/i
@@ -438,7 +440,8 @@ const RestrictionValidator = (() => {
         /\bfish\s+farming\b/i,
         /\b(?:tossing\s+back|grabbing|having)\s+(?:a\s+)?beers?\b/i,
         /\bmusic\s+and\s+bourbon\b/i,
-        /\b(?:team|pioneering|innovat(?:ive|ion)|innocation|enterprise|corporate)\s+spirits?\b/i,
+        /\b(?:team|pioneering|innovat(?:ive|ion)|innocation|enterprise|corporate|operation)\s+spirits?\b/i,
+        /\bthe\s+winery\s+dogs\b/i,
         /\b(?:mineral spirits|white spirit|paint thinner)\b/i
       ],
       reason: "Unpaid Category: Alcoholic beverage manufacturer, distillery, brewery, winery, or liquor supplier."
@@ -585,9 +588,9 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|industries\b[\w\s,&/-]{0,40}\b(?:data\s+centers?|food\s*&\s*beverage|hospitals?|manufacturing)|application\s+areas?|market\s+leaders?\s+in|components?\s+for\s+medical\s+devices|heavy\s+fabrication,\s*bridges,\s*shipbuilding|electricity\s+and\s+heat\s+for\s+a\s+bakery|for\s+(?:oems?|customers?|clients?)\s+in|from\s+[\w\s,&/-]{0,40}\s+to\s+[\w\s,&/-]{0,40}\b(?:medical\s+devices?|automotive|aerospace|industrial)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|for\s+the\s+[\w\s,&/-]{0,65}\bindustr(?:y|ies)|for\s+transportation,\s*shipbuilding|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for|cosmetic\s+packaging|pharmaceutical\s+cartons)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|foodstuffs|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical|bakery|petrochemical)\b[\w\s,&/-]{0,45}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications|production)|aerospace\s*&\s*space\s+systems[\w\s,&/-]{0,50}\bmedical\s+devices|chemical\s+and\s+petrochemical[\w\s,&/-]{0,30}\bpulp\s+and\s+paper|food\s+and\s+beverage,\s+automotive,\s+pharmaceuticals?|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage|dairy,\s*food\s*&\s*beverages|food\s*&\s*beverage\s+oem|food\s+and\s+beverage\s+end\s+tooling|chemical\s+processing,\s*pharmaceutical|oil\s*&\s*gas\s+wineries|pet\s+pharmaceutical\s+form)\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|industries\s+semiconductor\s+shipbuilding|shop\s+by\s+industry|machinery\s+to\s+[\w\s,&/-]{0,30}manufacturers|alloys?\s+for\s+manufacturers\s+in|customers\s+across\s+the\s+[\w\s,&/-]{0,40}\b(?:refining|petrochemical|power\s+generation)|food\s+and\s+drink\s+\(including\s+dairy,\s+meat,\s+breweries|washdown\s+and\s+stainless\s+steel\s+motor|do\s+not\s+allow\s+[\w\s,&/-]{0,30}\bcaustic\s+soda|industries\b[\w\s,&/-]{0,40}\b(?:data\s+centers?|food\s*&\s*beverage|hospitals?|manufacturing)|application\s+areas?|market\s+leaders?\s+in|components?\s+for\s+medical\s+devices|heavy\s+fabrication,\s*bridges,\s*shipbuilding|electricity\s+and\s+heat\s+for\s+a\s+bakery|for\s+(?:oems?|customers?|clients?)\s+in|from\s+[\w\s,&/-]{0,40}\s+to\s+[\w\s,&/-]{0,40}\b(?:medical\s+devices?|automotive|aerospace|industrial)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|for\s+the\s+[\w\s,&/-]{0,65}\bindustr(?:y|ies)|for\s+transportation,\s*shipbuilding|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for|cosmetic\s+packaging|pharmaceutical\s+cartons)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|foodstuffs|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical|bakery|petrochemical)\b[\w\s,&/-]{0,45}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications|production)|aerospace\s*&\s*space\s+systems[\w\s,&/-]{0,50}\bmedical\s+devices|chemical\s+and\s+petrochemical[\w\s,&/-]{0,30}\bpulp\s+and\s+paper|food\s+and\s+beverage,\s+automotive,\s+pharmaceuticals?|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage|dairy,\s*food\s*&\s*beverages|food\s*&\s*beverage\s+oem|food\s+and\s+beverage\s+end\s+tooling|chemical\s+processing,\s*pharmaceutical|oil\s*&\s*gas\s+wineries|pet\s+pharmaceutical\s+form)\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|violate\s+any\s+applicable\s+law|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
-    const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
+    const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula|[\w-]*contest-rules)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
 
@@ -1280,16 +1283,6 @@ const RestrictionValidator = (() => {
     if (!isEligibleType && currentStatus === "Working") {
       extractedData.websiteStatus = "Not Working";
       const reason = `Ineligible Business Type: "${rawType || 'Other'}". Only businesses from Manufacturer to Wholesaler (Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler) are eligible Working sites; other business types are marked Not Working.`;
-      extractedData.notWorkingReason = reason;
-      extractedData.nonWorkingReason = reason;
-      extractedData.notWorkingUrl = options.finalUrl || options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "";
-      return extractedData;
-    }
-
-    const rawCountry = String(extractedData.countryName || "").trim();
-    if (currentStatus === "Working" && /^(?:italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i.test(rawCountry)) {
-      extractedData.websiteStatus = "Not Working";
-      const reason = `Unsupported Country: "${rawCountry}". Websites from Italy and Indonesia are marked Not Working.`;
       extractedData.notWorkingReason = reason;
       extractedData.nonWorkingReason = reason;
       extractedData.notWorkingUrl = options.finalUrl || options.initialUrl || extractedData.websiteUrl || extractedData.url || extractedData.websiteName || "";

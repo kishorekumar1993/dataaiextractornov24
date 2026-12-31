@@ -1252,27 +1252,11 @@ const CrawlerEngine = (() => {
     return TLD_TO_COUNTRY[tld] || null;
   }
 
-  const DISALLOWED_COUNTRIES_RE = /^(?:italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i;
-
-  function isAllowedCountry(countryName) {
-    const c = String(countryName || "").trim();
-    if (!c || c.toLowerCase() === "not available") return true;
-    return !DISALLOWED_COUNTRIES_RE.test(c);
+  function isAllowedCountry(_countryName) {
+    return true;
   }
 
-  function applyUnsupportedCountryRule(data, sourceUrl = "") {
-    if (!data) return data;
-    if (data.countryName && !isAllowedCountry(data.countryName)) {
-      if (String(data.websiteStatus || "Working").trim().toLowerCase() === "working") {
-        const reason = `Unsupported Country: "${data.countryName}". Websites from Italy and Indonesia are marked Not Working.`;
-        data.websiteStatus = "Not Working";
-        data.notWorkingReason = reason;
-        data.nonWorkingReason = reason;
-        if (!data.notWorkingUrl) {
-          data.notWorkingUrl = sourceUrl || data.websiteUrl || data.url || data.websiteName || "";
-        }
-      }
-    }
+  function applyUnsupportedCountryRule(data, _sourceUrl = "") {
     return data;
   }
 
