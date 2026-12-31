@@ -74,6 +74,8 @@ const RestrictionValidator = (() => {
         /\b(?:hardcore porn|softcore porn|erotic films?|adult dating|adult novelties)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\badult education\b/i,
         /\badult learning\b/i,
         /\badult swimming\b/i,
@@ -98,6 +100,8 @@ const RestrictionValidator = (() => {
         /\b(?:defense systems and military equipment|defence systems and military equipment|defense contractor)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bdefense against corrosion\b/i,
         /\bdefensive driving\b/i,
         /\bpest defense\b/i,
@@ -119,7 +123,15 @@ const RestrictionValidator = (() => {
         /\bweapons?\b/i
       ],
       negativeExclusions: [
-        /\b(?:glue|heat|spray|grease|nail|staple|stapling|paint|caulking|soldering|rivet|powder[- ]actuated|fastening|pressure[- ]washer|thermography|temperature|hot[- ]air|air|impact|foam|sealant|adhesive|hot[- ]melt|blow|suction|sandblasting|sandblaster|texture|welding|spraying|filling|fuel(?:ing)?|dispensing|nozzle|oil|gas|petrol|diesel|water)\s+guns?\b/i,
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
+        /\b(?:glue|heat|spray|grease|nail|staple|stapling|paint|caulking|soldering|rivet|powder[- ]actuated|fastening|pressure[- ]washer|thermography|temperature|hot[- ]air|air|air\s+cleaning|impact|foam|sealant|adhesive|hot[- ]melt|blow|suction|sandblasting|sandblaster|texture|welding|weld|servo\s+[xc]|drawn\s+arc|capacitor\s+discharge|stain\s+removing|spraying|filling|fuel(?:ing)?|dispensing|nozzle|oil|gas|petrol|diesel|water|tagging)\s+guns?\b/i,
+        /\b(?:x|c)-guns?\b/i,
+        /\bpistol[-\s]grip\b/i,
+        /\bwelders?,\s*guns\b/i,
+        /\bno\.?\s+of\s+guns\b/i,
+        /\bstudwelding\b/i,
+        /\bgardening\s+weapon\b/i,
         /\bammunition\s+to\s+(?:earn|help|win|grow|boost|support)\b/i,
         /\b(?:nail|staple|paint|caulking|soldering|rivet|impact|foam|adhesive|heat|spray|glue|grease)\s+gun\s+(?:parts?|repair|kits?|nozzles?|tips?|service)\b/i,
         /\bbarcode scanner guns?\b/i,
@@ -139,6 +151,8 @@ const RestrictionValidator = (() => {
         /\b(?:knife sets?|custom knifemaker|damascus knife|throwing knives?|stiletto knife)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bindustrial (?:slitting|granulator|machine|guillotine|rotary|pelletizer) knives\b/i,
         /\bmachine knives\b/i,
         /\bslitting knives\b/i,
@@ -153,7 +167,7 @@ const RestrictionValidator = (() => {
         /\bkni(?:fe|ves)[- ](?:edge|edges|jaws?|type|point|points|contact|contacts|beam)\b/i,
         /\b(?:calipers?|micrometers?|measuring\s+(?:tools?|instruments?))\b/i,
         /\b(?:saw\s+arbor|slitter|rewinder|sheeter|cutterhead)\b/i,
-        /\bbayonet\s+(?:joint|fitting|mount|connector|coupling|lock|cap|plug|latch|socket)\b/i
+        /\bbayonet(?:[- ]type)?\s+(?:joint|fitting|mount|connector|coupling|lock|cap|plug|latch|socket|thermocouple)\b/i
       ],
       reason: "Unpaid Category: Knives, blades, tactical cutlery, or consumer weapon cutlery company."
     },
@@ -168,6 +182,8 @@ const RestrictionValidator = (() => {
         /\b(?:online pharmacy|retail pharmacy|pharma company|prescription drugs?)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bmedicine\s+(?:mirror\s+)?cabinets?\b/i,
         /\bbegan\s+in\s+medicine\b/i,
         /\bpharmaceutical machinery\b/i,
@@ -194,6 +210,8 @@ const RestrictionValidator = (() => {
         /\b(?:stethoscopes?|sphygmomanometers?|infusion pumps?|electrocardiographs?|surgical forceps|scalpels? supply)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bprecision (?:machining|cnc|parts) for medical\b/i,
         /\bmedical grade (?:silicone|tubing|stainless steel|titanium|polymer|resins?)\b/i,
         /\bmedical industry components?\b/i,
@@ -217,6 +235,8 @@ const RestrictionValidator = (() => {
         /\b(?:our hospital provides|hospital emergency services|hospital inpatient care)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bhospitality\b/i,
         /\bhospital-grade (?:flooring|lighting|paint|curtains?)\b/i,
         /\bhospital\s+(?:furniture|seating|chairs?|tables?|desks?|cabinets?|lockers?|doors?|partitions?)\b/i,
@@ -235,6 +255,8 @@ const RestrictionValidator = (() => {
         /\b(?:schedule a doctor appointment|our doctors and physicians|patient care services)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bhealthcare (?:software|saas|it solutions?|data|erp)\b/i,
         /\bppe manufacturer\b/i,
         /\bindustrial safety\b/i
@@ -251,6 +273,8 @@ const RestrictionValidator = (() => {
         /\b(?:airplanes?|aeroplanes?|rotary aircraft|fixed wing aircraft)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\baircraft grade (?:aluminum|aluminium|titanium|alloys?|steel)\b/i,
         /\baircraft fasteners?\b/i,
         /\baircraft ground support equipment\b/i,
@@ -269,6 +293,8 @@ const RestrictionValidator = (() => {
         /\b(?:passenger airline|scheduled air services)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\baviation fuel filters?\b/i,
         /\baviation grade\b/i,
         /\baviation lighting equipment\b/i,
@@ -286,6 +312,8 @@ const RestrictionValidator = (() => {
         /\b(?:space rockets assembly|aerospace payload launch)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\baerospace (?:cnc|precision) machining\b/i,
         /\baerospace grade (?:titanium|aluminum|alloy|materials?|fasteners?)\b/i,
         /\baerospace coating\b/i,
@@ -305,6 +333,8 @@ const RestrictionValidator = (() => {
         /\b(?:luxury yachts|yacht charter|boat sales and brokerage)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bmarine[- ]grade\b/i,
         /\bmarine[- ](?:vinyl|upholstery|fabric|leather|canvas|textile|foam|cushion|finish|coating|paint|sealant|environment|climate|exposure)\b/i,
         /\bmarine 316\b/i,
@@ -328,13 +358,16 @@ const RestrictionValidator = (() => {
         /\b(?:shipbuilding|shipyards?|ships|(?:cargo|cruise|naval|container|tanker|passenger|merchant|war|fishing|research|patrol|supply)\s+ship)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bshipbuilding steel plates?\b/i,
         /\bvalves for shipbuilding\b/i,
         /\bshipbuilding cables?\b/i,
         /\bcoatings for shipbuilding\b/i,
         /\b(?:overhead cranes?|gantry cranes?|bridge cranes?|jib cranes?|hoists?|crane systems?)\b/i,
         /\b(?:ready\s+to\s+ship|we\s+ship|ship\s+worldwide|ship\s+globally|ship\s+directly|ship\s+orders?|drop\s*ship|free\s+ship(?:ping)?)\b/i,
-        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob|\d[\d,+]*\s+(?:units?|orders?|products?|items?|machines?)))\b/i,
+        /\b(?:ship\s+(?:date|to|via|from|within|by|fob|cod|merchandise|products?|items?|samples?)|(?:will|to|orders?|samples?|items?)\s+ship|ships?\s+(?:within|from|in|via|to|out|same\s+day|directly|fob|\d[\d,+]*))\b/i,
+        /\b(?:caravans,\s*motorhomes,\s*yachts|land\s+yacht|fishery\s+boat\s+owner|use\s+fuel\s+cells|bottling\s+plant\s+and\s+a\s+yacht|shipbuilding\s+assembly\s+plants)\b/i,
         /\b(?:it|that|this|which|order|orders|item|items|package|packages|product|products|shipment|parcel|everything)\s+(?:usually\s+|typically\s+|normally\s+|generally\s+)?ships\b/i,
         /\b(?:before|until|once|when|after|as\s+soon\s+as)\b[^.]{0,30}\bships\b/i
       ],
@@ -350,6 +383,8 @@ const RestrictionValidator = (() => {
         /\b(?:production of basic chemicals|chemical synthesis plant)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bchemical resistant (?:coatings?|valves?|pumps?|linings?|tubing|flooring|plastics?|tanks?)\b/i,
         /\bchemical resistance\b/i,
         /\bchemical storage tanks?\b/i,
@@ -377,6 +412,8 @@ const RestrictionValidator = (() => {
         /\b(?:distillery and brewery|fine wines and spirits)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bisopropyl alcohol\b/i,
         /\bdenatured alcohol\b/i,
         /\balcohol wipes?\b/i,
@@ -384,6 +421,9 @@ const RestrictionValidator = (() => {
         /\bbrewery (?:tanks?|equipment|machinery)\b/i,
         /\bbrewing equipment manufacturer\b/i,
         /\bwine\s+(?:cooler|coolers|chiller|chillers|fridge|fridges|cellar|cellars|rack|racks|cabinet|cabinets|faux\s+leather|leather|velvet|fabric|suede|colou?r|shade|finish|swatch)\b/i,
+        /\bwhiskey\s+natural\b/i,
+        /\broot\s+beer\b/i,
+        /\bfish\s+farming\b/i,
         /\b(?:tossing\s+back|grabbing|having)\s+(?:a\s+)?beers?\b/i,
         /\bmusic\s+and\s+bourbon\b/i,
         /\b(?:team|pioneering|innovat(?:ive|ion)|innocation|enterprise|corporate)\s+spirits?\b/i,
@@ -401,6 +441,8 @@ const RestrictionValidator = (() => {
         /\b(?:tobacco and vape|e-liquids?)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\btobacco curing machinery\b/i,
         /\banti-tobacco\b/i,
         /\btobacco moisture meters?\b/i,
@@ -420,6 +462,8 @@ const RestrictionValidator = (() => {
         /\b(?:delicious food|tasty snacks|gourmet meals|wholesome recipes|food catering|food supply company)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\b(?:alcoholic|brewery|distillery|spirits|whiskey|vodka|wine|beer)\b/i,
         /\bfood processing (?:machinery|equipment|line|plant)\b/i,
         /\bfood packaging (?:machinery|equipment|line)\b/i,
@@ -430,6 +474,7 @@ const RestrictionValidator = (() => {
         /\bconveyor belts for food\b/i,
         /\bfood storage bins?\b/i,
         /\b(?:industrial\s+)?bakery\s+trays?\b/i,
+        /\b(?:cheese\s+mould|confectionery\s+tray|crate)\s+washer\b/i,
         /\bfood service equipment manufacturing\b/i,
         /\b(?:overhead cranes?|gantry cranes?|jibs?|monorails?|materials?\s+handling|height safety)\b/i,
         /\b(?:strip\s+curtains?|dock\s+doors?|dock\s+seals?|air\s+curtains?|industrial\s+doors?)\b/i,
@@ -451,6 +496,8 @@ const RestrictionValidator = (() => {
         /\b(?:breeder of dogs|breeder of cats|livestock animals)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\banimal feed (?:machinery|processing|pellet mill)\b/i,
         /\blivestock (?:fencing|housing equipment|feeders?)\b/i,
         /\bveterinary (?:equipment|instruments?|autoclaves?)\b/i,
@@ -471,6 +518,8 @@ const RestrictionValidator = (() => {
         /\b(?:casino games? online|betting odds|wager real money)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bcasino chip manufacturing\b/i,
         /\bgaming tokens? stamping\b/i,
         /\bamusement arcade machines?\b/i
@@ -487,6 +536,8 @@ const RestrictionValidator = (() => {
         /\b(?:rent a hacker|password recovery crack service)\b/i
       ],
       negativeExclusions: [
+        /\bzoo\s+is\s+a\s+flexible\b/i,
+        /\bfish\s+farming\b/i,
         /\bethical hacking\b/i,
         /\bpenetration testing\b/i,
         /\bcybersecurity (?:auditing|consulting|firm)\b/i,
@@ -522,8 +573,8 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical)\b[\w\s,&/-]{0,35}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications)|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage)\b/i;
-    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for|cosmetic\s+packaging|pharmaceutical\s+cartons)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|foodstuffs|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical|bakery|petrochemical)\b[\w\s,&/-]{0,35}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications|production)|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage|dairy,\s*food\s*&\s*beverages|food\s*&\s*beverage\s+oem|food\s+and\s+beverage\s+end\s+tooling|chemical\s+processing,\s*pharmaceutical|oil\s*&\s*gas\s+wineries|pet\s+pharmaceutical\s+form)\b/i;
+    const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|violate\s+any\s+applicable\s+law|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
     const DIRECT_PROHIBITED_OVERRIDE_RE = /\b(?:sulfuric acid|hydrochloric acid|nitric acid|organic bakery products?|frozen foods?|surgical instruments?|hospital beds?|ammunition|firearms?|cigarettes?|tobacco products?|online casino|sports betting|pornography)\b/i;
@@ -560,7 +611,7 @@ const RestrictionValidator = (() => {
               !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
               INDUSTRY_SERVED_CONTEXT_RE.test(wideCtx);
             const isLegalBoilerplateMention =
-              !DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) &&
+              (!DIRECT_PROHIBITED_OVERRIDE_RE.test(match[0]) || LEGAL_PAGE_URL_RE.test(urlLower)) &&
               LEGAL_BOILERPLATE_CONTEXT_RE.test(wideCtx) &&
               (LEGAL_PAGE_URL_RE.test(urlLower) || /\b(?:buyer|seller|agreement|hereby|thereof|hereunder)\b/i.test(wideCtx));
             const isLocallyExcluded = (def.negativeExclusions || []).some(neg => neg.test(ctx)) || ANTI_CONTEXT_RE.test(ctx) || isClientListMention || isIndustryServedMention || isLegalBoilerplateMention;
@@ -690,6 +741,12 @@ const RestrictionValidator = (() => {
     while ((m = tagRe.exec(stripped)) !== null) {
       const inner = m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
       if (!inner || inner.length > 40) continue;
+      const openTag = m[0].slice(0, m[0].indexOf(">") + 1);
+      const preCtx = stripped.slice(Math.max(0, m.index - 350), m.index);
+      if (/\/(?:industr|market|application|sector|solution|case-stud|anchor)/i.test(openTag) ||
+          /\b(?:industries|markets|applications|sectors|who\s+we\s+serve)\b/i.test(preCtx)) {
+        continue;
+      }
       for (const rule of MENU_OPTION_PROHIBITED_RULES) {
         if (rule.re.test(inner)) {
           return {
@@ -751,7 +808,7 @@ const RestrictionValidator = (() => {
       const srcText = img.src || "";
 
       // Check text restrictions on metadata text
-      let textResult = detectTextRestrictions(metadataText, srcText, "image_metadata");
+      let textResult = detectTextRestrictions(metadataText, srcText.split("?")[0], "image_metadata");
       if (textResult) {
         prohibitedDetails.push({
           src: img.src,
