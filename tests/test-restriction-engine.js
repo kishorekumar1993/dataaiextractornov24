@@ -543,17 +543,26 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(RestrictionValidator.detectTextRestrictions(careText, "https://aceray.com/terms/"), null);
   });
 
-  await test("Unsupported country variants (DE/Deutschland/IT/TR/ID) mark Not Working and populate notWorkingUrl", () => {
-    for (const country of ["Germany", "Deutschland", "DE", "Italy", "Italia", "IT", "Turkey", "Türkiye", "TR", "Indonesia", "ID"]) {
+  await test("Unsupported country variants (IT/ID) mark Not Working while Germany/Turkey are allowed", () => {
+    for (const country of ["Italy", "Italia", "IT", "Indonesia", "ID"]) {
       const res = RestrictionValidator.validateFinalQC({
         websiteStatus: "Working",
         businessType: "Manufacturer",
         countryName: country,
-        websiteUrl: "https://sample-factory.de"
+        websiteUrl: "https://sample-factory.it"
       });
       assert.strictEqual(res.websiteStatus, "Not Working", `Expected ${country} to be marked Not Working`);
       assert(res.notWorkingReason.includes("Unsupported Country"), `Expected Unsupported Country reason for ${country}`);
-      assert.strictEqual(res.notWorkingUrl, "https://sample-factory.de", `Expected notWorkingUrl for ${country}`);
+      assert.strictEqual(res.notWorkingUrl, "https://sample-factory.it", `Expected notWorkingUrl for ${country}`);
+    }
+    for (const allowedCountry of ["Germany", "Deutschland", "DE", "Turkey", "Türkiye", "TR"]) {
+      const res = RestrictionValidator.validateFinalQC({
+        websiteStatus: "Working",
+        businessType: "Manufacturer",
+        countryName: allowedCountry,
+        websiteUrl: "https://sample-factory.de"
+      });
+      assert.strictEqual(res.websiteStatus, "Working", `Expected ${allowedCountry} to be Working`);
     }
   });
 

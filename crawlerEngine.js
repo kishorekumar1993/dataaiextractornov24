@@ -1252,7 +1252,7 @@ const CrawlerEngine = (() => {
     return TLD_TO_COUNTRY[tld] || null;
   }
 
-  const DISALLOWED_COUNTRIES_RE = /^(?:turkey|türkiye|turkiye|t(?:u|ü)rkiye\s+cumhuriyeti|republic\s+of\s+t(?:u|ü)rkiye?|tr|germany|deutschland|bundesrepublik\s+deutschland|federal\s+republic\s+of\s+germany|de|italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i;
+  const DISALLOWED_COUNTRIES_RE = /^(?:italy|italia|repubblica\s+italiana|italian\s+republic|it|indonesia|republic\s+of\s+indonesia|id)$/i;
 
   function isAllowedCountry(countryName) {
     const c = String(countryName || "").trim();
@@ -1264,7 +1264,7 @@ const CrawlerEngine = (() => {
     if (!data) return data;
     if (data.countryName && !isAllowedCountry(data.countryName)) {
       if (String(data.websiteStatus || "Working").trim().toLowerCase() === "working") {
-        const reason = `Unsupported Country: "${data.countryName}". Websites from Turkey, Germany, Italy, and Indonesia are marked Not Working.`;
+        const reason = `Unsupported Country: "${data.countryName}". Websites from Italy and Indonesia are marked Not Working.`;
         data.websiteStatus = "Not Working";
         data.notWorkingReason = reason;
         data.nonWorkingReason = reason;
