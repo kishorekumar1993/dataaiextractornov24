@@ -2623,9 +2623,9 @@ FIELD RULES:
    - COMPLETENESS & INTERNAL SYMBOLS: Never truncate internal words or legal suffixes; keep established brand acronyms (IBM, BMW) and internal special characters (&, -, /, ') as-is; strip slogans and copyright text.
     - LINKED SOCIAL (FACEBOOK/LINKEDIN) TITLE & SLUG: If the website text/footer/header only shows a short/trade name without a legal suffix (Inc, LLC, Ltd, Corp, etc.), check the linked on-site Facebook/LinkedIn URL slug or page title in LINKED SOCIAL PROFILES for the full legal company name (preserving "&" if present in the brand/title).
     - OFFICIAL ENGLISH VERSION PRIORITY: If an official English version of the site (/en or en. subdomain) is crawled alongside a non-English page, ALWAYS prefer the official English company name and English address from the English page (e.g. "PAT NBK CO., LTD." -> "Pat Nbk Company, Limited") instead of translating the non-English name/address yourself.
-5. "countryName": Full official English name in Title Case. Always use "United States Of America" (never "USA"/"United States"), "United Arab Emirates", etc.
-   - DISALLOWED COUNTRIES: If "countryName" is Turkey, Germany, Italy, or Indonesia, mark "websiteStatus": "Not Working" and explain in "notWorkingReason".
-   - UK COUNTRY RULE: Use England, Scotland, Wales or Northern Ireland as the country based only on the physical address. Use United Kingdom only if no locality is given.
+5. "countryName": Full official English name in Title Case. Always use "United States Of America" (never "USA"/"United States"), "Türkiye" (never "Turkey"), "United Arab Emirates", etc.
+   - EXPLICIT COUNTRY PRIORITY: If the website, Contact page, Facebook, or LinkedIn explicitly mentions a country name, ALWAYS use that mentioned country name.
+   - UK COUNTRY RULE: If both "England" (or "Scotland"/"Wales"/"Northern Ireland") and "United Kingdom" are mentioned on the site/Contact/social page, use "England" (or the constituent country). If ONLY "United Kingdom" or "UK" is mentioned, use "United Kingdom". Only infer England/Scotland/Wales/Northern Ireland from the physical address if NO country name is mentioned anywhere on the site, Contact page, Facebook, or LinkedIn.
 
 6. "companyAddress" — HEADQUARTERS (HQ) ABSOLUTE PRIORITY & Source Selection:
    - HEADQUARTERS IS ALWAYS TOP PRIORITY: The physical HQ (Headquarters) address is always first priority over any Factory, Plant, Works, Manufacturing Facility, Workshop, Warehouse, Distribution Center, Branch Office, Regional Office, Sales Office, Service Center, Showroom, or Registered Office.
@@ -2865,28 +2865,41 @@ ${context.crawledText}
     return placeType;
   }
 
-  function ukNation(address, sourceText = "") {
+  function ukNation(address, sourceText = "", currentCountry = "") {
     let rawAddress = String(address || "");
     const source = String(sourceText || "");
     const addressWords = rawAddress.match(/[A-Za-z]{4,}/g) || [];
+    const matchedContexts = [];
     for (const word of addressWords) {
-      if (/^(?:street|road|avenue|boulevard|drive|lane|court|place|parkway|highway|unit|building|suite)$/i.test(word)) continue;
-      const locationIndex = source.toLowerCase().indexOf(word.toLowerCase());
-      if (locationIndex < 0) continue;
-      const addressContext = source.slice(locationIndex, locationIndex + 180);
-      if (/\b(?:GIR\s?0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2})\b/i.test(addressContext)) {
-        rawAddress = `${rawAddress}\n${addressContext}`;
-        break;
+      if (/^(?:street|road|avenue|boulevard|drive|lane|court|place|parkway|highway|unit|building|suite|industrial|estate|business|park|trading|house|floor|close|way)$/i.test(word)) continue;
+      let searchFrom = 0;
+      const wordLow = word.toLowerCase();
+      const sourceLow = source.toLowerCase();
+      while (searchFrom < sourceLow.length) {
+        const locationIndex = sourceLow.indexOf(wordLow, searchFrom);
+        if (locationIndex < 0) break;
+        const addressContext = source.slice(Math.max(0, locationIndex - 40), locationIndex + 220);
+        if (/\b(?:GIR\s?0AA|[A-Z]{1,2}\d[A-Z\d]?\s*\d[ABDEFGHJLNPQRSTUWXYZ]{2}|United\s+Kingdom|U\.?\s*K\.?|England|Scotland|Wales|Northern\s+Ireland)\b/i.test(addressContext)) {
+          matchedContexts.push(addressContext);
+        }
+        searchFrom = locationIndex + word.length;
       }
+      if (matchedContexts.length >= 3) break;
+    }
+    if (matchedContexts.length > 0) {
+      rawAddress = `${rawAddress}\n${matchedContexts.join("\n")}`;
     }
     const cleanedAddress = rawAddress
       .replace(/\bNew\s+South\s+Wales\b/gi, "")
+      .replace(/\b(?:registered|incorporated|established)\s+in\s+(?:england(?:\s+and\s+wales)?|scotland|wales|northern\s+ireland)\b/gi, "")
+      .replace(/\b(?:made|crafted|manufactured|designed|built|grown)\s+in\s+(?:england|scotland|wales|northern\s+ireland)\b/gi, "")
+      .replace(/\bengland\s+(?:and|&)\s+wales\b/gi, "")
       .replace(/\b(?:Prince\s+of\s+Wales|(?:Wales|Scotland|England)\s+(?:Road|Street|Lane|Avenue|Drive))\b/gi, "");
     const namedNation = cleanedAddress.match(/\b(?:Northern\s+Ireland|England|Scotland|Wales)\b/i);
     if (namedNation) {
       return namedNation[0].replace(/\b\w/g, char => char.toUpperCase());
     }
-    if (/\b(?:United\s+Kingdom|U\.?\s*K\.?)\b/i.test(cleanedAddress)) {
+    if (/\b(?:United\s+Kingdom|U\.?\s*K\.?)\b/i.test(cleanedAddress) || /^(?:united\s+kingdom|u\.?\s*k\.?|great\s+britain)$/i.test(String(currentCountry || "").trim())) {
       return "United Kingdom";
     }
 
@@ -5188,7 +5201,7 @@ ${context.crawledText}
           /^(?:united\s+kingdom|uk|great\s+britain|england|scotland|wales|northern\s+ireland)$/.test(cLow);
 
         if (isUkFamily) {
-          aiResult.data.countryName = ukNation(rawAddrForUk, context.crawledText);
+          aiResult.data.countryName = ukNation(rawAddrForUk, context.crawledText, aiResult.data.countryName);
         }
       }
       applyUnsupportedCountryRule(aiResult.data, cleanUrl);
