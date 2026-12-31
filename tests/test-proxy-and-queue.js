@@ -228,6 +228,7 @@ function httpRequest(port, method, path, headers = {}, body = null) {
   process.env.PORT = "0";
   process.env.HOST = "127.0.0.1";
   process.env.PROXY_AUTH_TOKEN = "test-secret-token";
+  process.env.ALLOWED_ORIGIN = "chrome-extension://abcdef";
   const server = require("../server/server.js");
   await new Promise(resolve => {
     if (server.listening) return resolve();

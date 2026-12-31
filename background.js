@@ -71,9 +71,24 @@ const queueManager = new CrawlerQueueManager({
   interRequestDelayMs: 250
 });
 
+// Initialize queue once when service worker wakes up, applying stored concurrency/delay settings
+const queueReady = (async () => {
+  await setupDeclarativeRules();
+  await queueManager.init();
+  await queueManager.pruneStaleCompleted(CRAWL_CACHE_VERSION, CRAWL_CACHE_TTL_MS);
+  try {
+    const cfg = await chrome.storage.local.get(["concurrency", "interRequestDelayMs"]);
+    if (cfg && typeof cfg.concurrency === "number" && cfg.concurrency >= 1) {
+      queueManager.concurrency = cfg.concurrency;
+    }
+    if (cfg && typeof cfg.interRequestDelayMs === "number" && cfg.interRequestDelayMs >= 0) {
+      queueManager.interRequestDelayMs = cfg.interRequestDelayMs;
+    }
+  } catch (_) {}
+})().catch(err => console.warn("Queue init error:", err));
+
 chrome.runtime.onInstalled.addListener(async (details) => {
   console.log(`Site Intelligence Crawler Extension ${details?.reason || "installed/updated"} (${CRAWL_CACHE_VERSION}).`);
-  await setupDeclarativeRules();
 
   // Set default settings if not already present
   const res = await chrome.storage.local.get(["geminiModel", "fallbackModel", "crawlDepth", "concurrency", "interRequestDelayMs"]);
@@ -105,22 +120,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   }
 });
 
-// Initialize queue once when service worker wakes up, applying stored concurrency/delay settings
-const queueReady = (async () => {
-  await setupDeclarativeRules();
-  await queueManager.init();
-  await queueManager.pruneStaleCompleted(CRAWL_CACHE_VERSION, CRAWL_CACHE_TTL_MS);
-  try {
-    const cfg = await chrome.storage.local.get(["concurrency", "interRequestDelayMs"]);
-    if (cfg && typeof cfg.concurrency === "number" && cfg.concurrency >= 1) {
-      queueManager.concurrency = cfg.concurrency;
-    }
-    if (cfg && typeof cfg.interRequestDelayMs === "number" && cfg.interRequestDelayMs >= 0) {
-      queueManager.interRequestDelayMs = cfg.interRequestDelayMs;
-    }
-  } catch (_) {}
-})().catch(err => console.warn("Queue init error:", err));
-
 // Listener for subpage fetch requests and queue management
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // 1. Fetch subpage
@@ -129,16 +128,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     try {
       parsedUrl = new URL(request.url);
     } catch (_) {
-      sendResponse({ success: false, error: "Invalid URL" });
+      try { sendResponse({ success: false, error: "Invalid URL" }); } catch (_) { }
       return false;
     }
     if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-      sendResponse({ success: false, error: `Unsupported protocol: ${parsedUrl.protocol}` });
+      try { sendResponse({ success: false, error: `Unsupported protocol: ${parsedUrl.protocol}` }); } catch (_) { }
       return false;
     }
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+    // A closed message port makes sendResponse throw; guard every call and
+    // always clear the abort timer once the response is delivered.
+    const safeSendResponse = (payload) => {
+      if (timeoutId) clearTimeout(timeoutId);
+      try { sendResponse(payload); } catch (_) { }
+    };
 
     fetch(parsedUrl.href, {
       method: "GET",
@@ -152,7 +157,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
         const text = await response.text();
-        sendResponse({
+        safeSendResponse({
           success: true,
           text: text,
           status: response.status,
@@ -161,10 +166,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
       })
       .catch((error) => {
-        sendResponse({ success: false, error: error.name === "AbortError" ? "Fetch timed out after 12s" : error.message });
-      })
-      .finally(() => {
-        if (timeoutId) clearTimeout(timeoutId);
+        safeSendResponse({ success: false, error: error.name === "AbortError" ? "Fetch timed out after 12s" : error.message });
       });
     return true; // Keep message channel open
   }
@@ -305,6 +307,116 @@ async function saveCrawlEntryToLocal(data, meta = {}, targetUrl = "", recordId =
   }
 }
 
+// Opens a hidden tab for URL rendering fallback (SPA / JS-heavy pages), waits
+// for hydration, extracts the DOM HTML, then closes the tab. Top-level so it
+// can be unit tested independently of handlePortalCrawl.
+async function renderTabFallbackForCrawl(chromeApi, url) {
+  if (!chromeApi || !chromeApi.tabs || !chromeApi.scripting) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    if (/\.(?:pdf|zip|rar|7z|exe|dmg|docx?|xlsx?|pptx?|png|jpe?g|gif|webp|svg|mp4|mp3)(?:$|\?)/i.test(parsed.pathname)) {
+      return "";
+    }
+  } catch (_) {
+    return "";
+  }
+  let tabId = null;
+  try {
+    const tab = await chromeApi.tabs.create({ url, active: false });
+    tabId = tab.id;
+    const hydrationDelayMs = (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)))
+      ? 700
+      : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 900 : 250);
+
+    if (tab.status !== "complete") {
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = (delayMs = 0) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          chromeApi.tabs.onUpdated.removeListener(onUpdated);
+          chromeApi.tabs.onRemoved.removeListener(onRemoved);
+          if (delayMs > 0) setTimeout(resolve, delayMs);
+          else resolve();
+        };
+        const timer = setTimeout(() => finish(0), 6500);
+        const onUpdated = (id, info) => {
+          if (id === tabId && info.status === "complete") {
+            finish(hydrationDelayMs);
+          }
+        };
+        const onRemoved = (id) => {
+          if (id === tabId) finish(0);
+        };
+        chromeApi.tabs.onUpdated.addListener(onUpdated);
+        chromeApi.tabs.onRemoved.addListener(onRemoved);
+      });
+    } else {
+      await new Promise((r) => setTimeout(r, hydrationDelayMs));
+    }
+
+    const runExtractScript = () => chromeApi.scripting.executeScript({
+      target: { tabId },
+      func: async (isMapsUrl, isFbUrl, isLiUrl) => {
+        if (isFbUrl) {
+          for (let i = 0; i < 8; i++) {
+            const text = (document.body && document.body.innerText ? document.body.innerText : "");
+            if (/(?:intro|about|united states|\+\d|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|court|ct)\b)/i.test(text) && text.length >= 400) {
+              break;
+            }
+            await new Promise(r => setTimeout(r, 150));
+          }
+        } else if (isLiUrl) {
+          for (let i = 0; i < 8; i++) {
+            const text = (document.body && document.body.innerText ? document.body.innerText : "");
+            if (/\bLocations\b/i.test(text) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(text) || /\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|way|park|estate)\b/i.test(text))) {
+              break;
+            }
+            await new Promise(r => setTimeout(r, 150));
+          }
+        } else if (!isMapsUrl) {
+          // Wait briefly for SPA hydration or JS cookie-reload challenge if body text is still empty/Loading...
+          for (let i = 0; i < 12; i++) {
+            const titleLow = (document.title || "").trim().toLowerCase();
+            const text = (document.body && document.body.innerText ? document.body.innerText.trim() : "");
+            if (text.length >= 200 && titleLow !== "loading...") break;
+            await new Promise(r => setTimeout(r, 250));
+          }
+        }
+        return document.documentElement ? document.documentElement.outerHTML : "";
+      },
+      args: [
+        /google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)),
+        /(?:facebook\.com|fb\.com)/i.test(url),
+        /linkedin\.com\/company/i.test(url)
+      ]
+    });
+    let res;
+    try {
+      [res] = await Promise.race([
+        runExtractScript(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
+      ]);
+    } catch (navErr) {
+      // Retry once if a JS cookie challenge triggered location.reload() mid-execution
+      await new Promise(r => setTimeout(r, 1200));
+      [res] = await Promise.race([
+        runExtractScript(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
+      ]);
+    }
+    return res && res.result ? res.result : "";
+  } catch (_) {
+    return "";
+  } finally {
+    if (tabId !== null) {
+      try { await chromeApi.tabs.remove(tabId); } catch (_) {}
+    }
+  }
+}
+
 async function handlePortalCrawl(request) {
   let keepAliveTimer = null;
   if (typeof chrome !== "undefined" && chrome.runtime && typeof chrome.runtime.getPlatformInfo === "function") {
@@ -352,112 +464,7 @@ async function handlePortalCrawl(request) {
           console.warn("Gemini API key not configured. Crawling will run in resilient offline heuristic mode.");
         }
 
-        const renderTabFallback = async (url) => {
-          if (!chrome.tabs || !chrome.scripting) return "";
-          try {
-            const parsed = new URL(url);
-            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
-            if (/\.(?:pdf|zip|rar|7z|exe|dmg|docx?|xlsx?|pptx?|png|jpe?g|gif|webp|svg|mp4|mp3)(?:$|\?)/i.test(parsed.pathname)) {
-              return "";
-            }
-          } catch (_) {
-            return "";
-          }
-          let tabId = null;
-          try {
-            const tab = await chrome.tabs.create({ url, active: false });
-            tabId = tab.id;
-            const hydrationDelayMs = (/google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)))
-              ? 700
-              : (/(?:facebook\.com|fb\.com|linkedin\.com)/i.test(url) ? 900 : 250);
-
-            if (tab.status !== "complete") {
-              await new Promise((resolve) => {
-                let settled = false;
-                const finish = (delayMs = 0) => {
-                  if (settled) return;
-                  settled = true;
-                  clearTimeout(timer);
-                  chrome.tabs.onUpdated.removeListener(onUpdated);
-                  chrome.tabs.onRemoved.removeListener(onRemoved);
-                  if (delayMs > 0) setTimeout(resolve, delayMs);
-                  else resolve();
-                };
-                const timer = setTimeout(() => finish(0), 6500);
-                const onUpdated = (id, info) => {
-                  if (id === tabId && info.status === "complete") {
-                    finish(hydrationDelayMs);
-                  }
-                };
-                const onRemoved = (id) => {
-                  if (id === tabId) finish(0);
-                };
-                chrome.tabs.onUpdated.addListener(onUpdated);
-                chrome.tabs.onRemoved.addListener(onRemoved);
-              });
-            } else {
-              await new Promise((r) => setTimeout(r, hydrationDelayMs));
-            }
-
-            const runExtractScript = () => chrome.scripting.executeScript({
-              target: { tabId },
-              func: async (isMapsUrl, isFbUrl, isLiUrl) => {
-                if (isFbUrl) {
-                  for (let i = 0; i < 8; i++) {
-                    const text = (document.body && document.body.innerText ? document.body.innerText : "");
-                    if (/(?:intro|about|united states|\+\d|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|court|ct)\b)/i.test(text) && text.length >= 400) {
-                      break;
-                    }
-                    await new Promise(r => setTimeout(r, 150));
-                  }
-                } else if (isLiUrl) {
-                  for (let i = 0; i < 8; i++) {
-                    const text = (document.body && document.body.innerText ? document.body.innerText : "");
-                    if (/\bLocations\b/i.test(text) && (/\b[A-Z]{1,2}\d[A-Z0-9]?\s*\d[A-Z]{2}\b/i.test(text) || /\b(?:street|st|road|rd|avenue|ave|highway|hwy|drive|dr|way|park|estate)\b/i.test(text))) {
-                      break;
-                    }
-                    await new Promise(r => setTimeout(r, 150));
-                  }
-                } else if (!isMapsUrl) {
-                  // Wait briefly for SPA hydration or JS cookie-reload challenge if body text is still empty/Loading...
-                  for (let i = 0; i < 12; i++) {
-                    const titleLow = (document.title || "").trim().toLowerCase();
-                    const text = (document.body && document.body.innerText ? document.body.innerText.trim() : "");
-                    if (text.length >= 200 && titleLow !== "loading...") break;
-                    await new Promise(r => setTimeout(r, 250));
-                  }
-                }
-                return document.documentElement ? document.documentElement.outerHTML : "";
-              },
-              args: [
-                /google\.com[^/]*\/maps\/embed/i.test(url) || (/maps\.google\./i.test(url) && /output=embed/i.test(url)),
-                /(?:facebook\.com|fb\.com)/i.test(url),
-                /linkedin\.com\/company/i.test(url)
-              ]
-            });
-            let res;
-            try {
-              [res] = await Promise.race([
-                runExtractScript(),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
-              ]);
-            } catch (navErr) {
-              // Retry once if a JS cookie challenge triggered location.reload() mid-execution
-              await new Promise(r => setTimeout(r, 1200));
-              [res] = await Promise.race([
-                runExtractScript(),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("Tab script execution timed out")), 4500))
-              ]);
-            }
-            return res && res.result ? res.result : "";
-          } catch (_) {
-            return "";
-          } finally {
-            if (tabId !== null) {
-              try { await chrome.tabs.remove(tabId); } catch (_) {}
-            }
-          }
-        };
+        const renderTabFallback = (url) => renderTabFallbackForCrawl(chrome, url);
 
         const browserFetch = async (url, fetchOptions = {}) => {
           const safeOptions = { ...fetchOptions };

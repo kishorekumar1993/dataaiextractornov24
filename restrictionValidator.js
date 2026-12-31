@@ -568,6 +568,70 @@ const RestrictionValidator = (() => {
   };
 
   /**
+   * Fallback rule table mirroring the legacy Rules 1-8 in crawlerEngine.js.
+   * Used by checkUnpaidWebsiteContent when the richer contextual detection
+   * above finds nothing, preserving exact legacy behavior.
+   */
+  const UNPAID_CONTENT_RULES = [
+    {
+      id: "rule1_weapons",
+      re: /\b(weapon|weapons|firearms?|ammunition|body armor|bulletproof vest|ballistic armor)\b/i,
+      urlRe: /\b(weapons?|guns|firearms?)\b/i,
+      reason: "Unpaid Category: Companies involved in armor, weapons manufacturing, trading, supply, exporting, or repairing services."
+    },
+    {
+      id: "rule2_porn",
+      re: /\b(porn|pornography|pornographic|xxx\s+(?:adult|video|videos|movies?|porn|sex|cam|site|tube|clips?|photos?|pics?|gallery|stars?)|adult video|sex shop|erotic massage|adult entertainment)\b/i,
+      urlRe: /\bporn\b/i,
+      reason: "Unpaid Category: Pornographic or adult content website."
+    },
+    {
+      id: "rule3_gambling",
+      phrases: ["online casino", "sports betting", "slot machine", "poker online", "online gaming real money"],
+      re: /\bgambling\b/i,
+      reason: "Unpaid Category: Online gambling or online gaming website."
+    },
+    {
+      id: "rule5_hacking",
+      phrases: ["hacking service", "hire a hacker", "exploit kit", "ddos for hire", "crack passwords"],
+      reason: "Unpaid Category: Hacking services or hacking information website."
+    },
+    {
+      id: "rule6_alcohol_tobacco",
+      re: /\b(cigarettes?|tobacco products?|cigar manufacturer|vape shop|alcoholic beverages?|whiskey distillery|vodka distillery|brewery and beer)\b/i,
+      reason: "Unpaid Category: Alcoholic or tobacco product manufacturers, suppliers, or traders."
+    },
+    {
+      id: "rule7_aviation",
+      phrases: ["airline flights", "air passenger transport", "book flights online", "commercial airline", "aviation passenger service"],
+      reason: "Unpaid Category: Airline or aviation passenger industry."
+    },
+    {
+      id: "rule8_personal_blog",
+      phrases: ["personal blog", "my personal website"],
+      matchAll: [["thoughts, stories and ideas", "personal"]],
+      reason: "Unpaid Category: Personal website or blog."
+    }
+  ];
+
+  /**
+   * Legacy-style unpaid content check: quick keyword/URL matching against the
+   * fallback UNPAID_CONTENT_RULES table. Pure function, no DOM dependency.
+   */
+  function checkUnpaidWebsiteContent(cleanText, url) {
+    if (!cleanText && !url) return null;
+    const lower = String(cleanText || "").toLowerCase();
+    const urlLower = String(url || "").toLowerCase();
+    for (const rule of UNPAID_CONTENT_RULES) {
+      if (rule.re && rule.re.test(cleanText || "")) return rule.reason;
+      if (rule.urlRe && rule.urlRe.test(urlLower)) return rule.reason;
+      if (rule.phrases && rule.phrases.some(p => lower.includes(p))) return rule.reason;
+      if (rule.matchAll && rule.matchAll.some(pair => pair.every(p => lower.includes(p)))) return rule.reason;
+    }
+    return null;
+  }
+
+  /**
    * Evaluates text contextually against all 20 prohibited categories.
    * Returns detection results with evidence and confidence score.
    */
@@ -1305,6 +1369,7 @@ const RestrictionValidator = (() => {
 
   return {
     PROHIBITED_CATEGORIES,
+    UNPAID_CONTENT_RULES,
     RESTRICTED_IMAGE_SITES: _RestrictedSites ? _RestrictedSites.RESTRICTED_IMAGE_SITES : [],
     isRestrictedImageSite: _RestrictedSites ? _RestrictedSites.isRestrictedImageSite : (() => ({ restricted: false, matchedDomain: "" })),
     stripHtml,
@@ -1312,6 +1377,7 @@ const RestrictionValidator = (() => {
     detectProhibitedMenuOptions,
     detectImageRestrictions,
     detectOnlineShopping,
+    checkUnpaidWebsiteContent,
     formatReasonWithDetails,
     validateWebsiteRestrictions,
     validateFinalQC

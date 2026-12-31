@@ -49,21 +49,34 @@ const DEFAULT_PRIMARY = process.env.PRIMARY_MODEL || "gemini-3.5-flash-lite";
 const DEFAULT_FALLBACK = process.env.FALLBACK_MODEL || "gemini-3.1-flash-lite";
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB request limit
 
+// Only explicitly approved origins receive CORS headers. Any chrome-extension
+// origin must match ALLOWED_ORIGIN (a comma-separated list, e.g.
+// "chrome-extension://abc123,chrome-extension://def456"); localhost variants
+// are always approved for local development.
+const ALLOWED_ORIGIN_SET = new Set(
+  String(ALLOWED_ORIGIN || "")
+    .split(",")
+    .map(o => o.trim())
+    .filter(Boolean)
+);
+
+function isApprovedOrigin(origin) {
+  if (!origin) return false;
+  if (origin === "http://localhost" || origin.startsWith("http://localhost:") ||
+      origin === "http://127.0.0.1" || origin.startsWith("http://127.0.0.1:")) {
+    return true;
+  }
+  return ALLOWED_ORIGIN_SET.has(origin);
+}
+
 function setCorsHeaders(req, res) {
   const origin = req.headers.origin || "";
-  if (
-    origin.startsWith("chrome-extension://") ||
-    origin === "http://localhost" ||
-    origin.startsWith("http://localhost:") ||
-    origin === "http://127.0.0.1" ||
-    origin.startsWith("http://127.0.0.1:") ||
-    (ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN)
-  ) {
+  if (isApprovedOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-api-key");
   }
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-api-key");
 }
 
 function safeEqual(a, b) {
@@ -175,36 +188,17 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const chunks = [];
-    let totalBytes = 0;
-    let aborted = false;
+    let payload;
+    try {
+      payload = await readJsonBody(req);
+    } catch (err) {
+      res.writeHead(err.httpStatus || 400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
 
-    req.on("data", chunk => {
-      if (aborted) return;
-      totalBytes += chunk.length;
-      if (totalBytes > MAX_BODY_BYTES) {
-        aborted = true;
-        res.writeHead(413, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ success: false, error: "Request payload too large." }));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-
-    req.on("end", async () => {
-      if (aborted) return;
+    (async () => {
       try {
-        let payload;
-        try {
-          const bodyText = Buffer.concat(chunks).toString("utf8");
-          payload = JSON.parse(bodyText || "{}");
-        } catch (_) {
-          res.writeHead(400, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ success: false, error: "Invalid JSON request body." }));
-          return;
-        }
-
         if (!GEMINI_API_KEY || GEMINI_API_KEY === "your_gemini_api_key_here") {
           res.writeHead(500, { "Content-Type": "application/json" });
           res.end(JSON.stringify({
@@ -259,7 +253,7 @@ const server = http.createServer(async (req, res) => {
           error: err.message
         }));
       }
-    });
+    })();
     return;
   }
 

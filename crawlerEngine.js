@@ -148,63 +148,13 @@ const CrawlerEngine = (() => {
         }
       }
     }
+    // Fallback: legacy Rules 1-8 keyword matching, now centralized in
+    // restrictionValidator.js's UNPAID_CONTENT_RULES table (single source of truth).
     const cleanText = cleanHtmlToText(html || "");
-    const lower = cleanText.toLowerCase();
-    const urlLower = (url || "").toLowerCase();
-
-    // Rule 1: Weapons & Armor
-    if (
-      /\b(weapon|weapons|firearms?|ammunition|body armor|bulletproof vest|ballistic armor)\b/i.test(cleanText) ||
-      /\b(weapons?|guns|firearms?)\b/i.test(urlLower)
-    ) {
-      return "Unpaid Category: Companies involved in armor, weapons manufacturing, trading, supply, exporting, or repairing services.";
-    }
-
-    // Rule 2: Pornographic / Adult Content
-    if (
-      /\b(porn|pornography|pornographic|xxx\s+(?:adult|video|videos|movies?|porn|sex|cam|site|tube|clips?|photos?|pics?|gallery|stars?)|adult video|sex shop|erotic massage|adult entertainment)\b/i.test(cleanText) ||
-      /\bporn\b/i.test(urlLower)
-    ) {
-      return "Unpaid Category: Pornographic or adult content website.";
-    }
-
-    // Rule 3: Online Gambling / Gaming
-    if (
-      lower.includes("online casino") || lower.includes("sports betting") || /\bgambling\b/i.test(cleanText) ||
-      lower.includes("slot machine") || lower.includes("poker online") || lower.includes("online gaming real money")
-    ) {
-      return "Unpaid Category: Online gambling or online gaming website.";
-    }
-
-    // Rule 5: Hacking Services / Information
-    if (
-      lower.includes("hacking service") || lower.includes("hire a hacker") || lower.includes("exploit kit") ||
-      lower.includes("ddos for hire") || lower.includes("crack passwords")
-    ) {
-      return "Unpaid Category: Hacking services or hacking information website.";
-    }
-
-    // Rule 6: Alcohol or Tobacco
-    if (
-      /\b(cigarettes?|tobacco products?|cigar manufacturer|vape shop|alcoholic beverages?|whiskey distillery|vodka distillery|brewery and beer)\b/i.test(cleanText)
-    ) {
-      return "Unpaid Category: Alcoholic or tobacco product manufacturers, suppliers, or traders.";
-    }
-
-    // Rule 7: Airline / Aviation Industry
-    if (
-      lower.includes("airline flights") || lower.includes("air passenger transport") || lower.includes("book flights online") ||
-      lower.includes("commercial airline") || lower.includes("aviation passenger service")
-    ) {
-      return "Unpaid Category: Airline or aviation passenger industry.";
-    }
-
-    // Rule 8: Personal Website / Blog
-    if (
-      lower.includes("personal blog") || lower.includes("my personal website") ||
-      (lower.includes("thoughts, stories and ideas") && lower.includes("personal"))
-    ) {
-      return "Unpaid Category: Personal website or blog.";
+    if (typeof RestrictionValidator !== "undefined" && RestrictionValidator && RestrictionValidator.checkUnpaidWebsiteContent) {
+      const fallbackReason = RestrictionValidator.checkUnpaidWebsiteContent(cleanText, url);
+      if (fallbackReason) return fallbackReason;
+      return null;
     }
 
     return null;
@@ -347,6 +297,74 @@ const CrawlerEngine = (() => {
     return "SAME_DOMAIN_CANONICAL";
   }
 
+  function parseRedirectTarget(location, currentUrl) {
+    let nextUrl = location;
+    let isHttpTarget = false;
+    try {
+      const parsed = new URL(location, currentUrl);
+      nextUrl = parsed.href;
+      isHttpTarget = parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch (e) { }
+    return { nextUrl, isHttpTarget };
+  }
+
+  // Resolves the redirect target of an HTTP 3xx response, falling back to
+  // redirect:"follow" (for CORS/HSTS-hidden Location headers) and an
+  // http->https upgrade when no Location is exposed.
+  async function resolveHttpRedirectLocation(resp, currentUrl, opts) {
+    let location = null;
+    if (resp.headers && typeof resp.headers.get === "function") {
+      location = resp.headers.get("location");
+    }
+    if (!location && resp.url && resp.url !== currentUrl) {
+      location = resp.url;
+    }
+    if (!location && opts.fetchFn && !opts.fetchFn._isMock) {
+      try {
+        const followedResp = await opts.runHopFetch({
+          method: "GET",
+          redirect: "follow",
+          headers: opts.headers
+        });
+        if (followedResp) {
+          resp = followedResp;
+          if (resp.headers && typeof resp.headers.get === "function") {
+            location = resp.headers.get("location");
+          }
+          if (!location && resp.url && resp.url !== currentUrl) {
+            location = resp.url;
+          }
+        }
+      } catch (_) { }
+    }
+    if (!location && /^http:\/\//i.test(currentUrl)) {
+      location = currentUrl.replace(/^http:\/\//i, "https://");
+    }
+    return { resp, location };
+  }
+
+  // Extracts a meta-refresh redirect target from HTML, or null when absent/non-HTTP.
+  function extractMetaRefreshTarget(html, currentUrl) {
+    const metaMatch = html.match(/<meta\s+[^>]*?http-equiv=["']?refresh["']?[^>]*?content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?/i) ||
+      html.match(/<meta\s+[^>]*?content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?[^>]*?http-equiv=["']?refresh["']?/i);
+    if (!metaMatch || !metaMatch[1]) return null;
+    const target = parseRedirectTarget(metaMatch[1].trim(), currentUrl);
+    return target.isHttpTarget ? target : null;
+  }
+
+  // Extracts a JavaScript redirect target (window.location / location.href /
+  // location.replace / location.assign) from a stub/redirect page, or null.
+  function extractJsRedirectTarget(html, currentUrl) {
+    const htmlWithoutIeCond = String(html || "").replace(/<!--\[if\b[\s\S]*?<!\[endif\]-->/gi, " ");
+    if (cleanHtmlToText(htmlWithoutIeCond, false).trim().length >= 500) return null;
+    const jsMatch = htmlWithoutIeCond.match(/(?:window\.|document\.|location\.)(?:location(?:\.href)?|replace|assign)\s*[=(]\s*["']([^"']+)["']/i);
+    if (!jsMatch || !jsMatch[1]) return null;
+    const { nextUrl } = parseRedirectTarget(jsMatch[1].trim(), currentUrl);
+    const isBrowserUpgradeUrl = /(?:google\.com(?:\.[a-z]{2})?\/chrome|browsehappy\.com|outdatedbrowser\.com|mozilla\.org\/.*firefox|microsoft\.com\/.*(?:edge|ie)|apple\.com\/safari)/i.test(nextUrl);
+    if (isBrowserUpgradeUrl) return null;
+    return nextUrl;
+  }
+
   async function traceRedirects(startUrl, options = {}) {
     const fetchFn = options.fetchFn || (typeof fetch !== "undefined" ? fetch : null);
     const maxRedirects = options.maxRedirects || 5;
@@ -462,62 +480,29 @@ const CrawlerEngine = (() => {
 
       // Handle HTTP redirects (301, 302, 303, 307, 308)
       if (resp && resp.status >= 300 && resp.status < 400) {
-        let location = null;
-        if (resp.headers && typeof resp.headers.get === "function") {
-          location = resp.headers.get("location");
-        }
-        if (!location && resp.url && resp.url !== currentUrl) {
-          location = resp.url;
-        }
-
-        // In browser fetch(), HSTS 307 internal redirects or CORS-restricted redirects may omit Location with redirect:"manual".
-        // Retry with redirect:"follow", or upgrade http:// -> https:// on 307/308 if no Location is exposed.
-        if (!location && !fetchFn._isMock) {
-          try {
-            const followedResp = await runHopFetch({
-              method: "GET",
-              redirect: "follow",
-              headers: fetchOpts.headers
-            });
-            if (followedResp) {
-              resp = followedResp;
-              httpStatus = resp.status || httpStatus;
-              if (resp.headers && typeof resp.headers.get === "function") {
-                location = resp.headers.get("location");
-              }
-              if (!location && resp.url && resp.url !== currentUrl) {
-                location = resp.url;
-              }
-            }
-          } catch (_) { }
-        }
-        if (!location && resp && resp.status >= 300 && resp.status < 400 && /^http:\/\//i.test(currentUrl)) {
-          location = currentUrl.replace(/^http:\/\//i, "https://");
-        }
-
+        const resolved = await resolveHttpRedirectLocation(resp, currentUrl, {
+          runHopFetch,
+          fetchFn,
+          headers: fetchOpts.headers
+        });
+        resp = resolved.resp;
+        httpStatus = resp.status || httpStatus;
+        const location = resolved.location;
         if (location) {
-          let nextUrl;
-          let isHttpTarget = false;
-          try {
-            const parsedLoc = new URL(location, currentUrl);
-            nextUrl = parsedLoc.href;
-            isHttpTarget = parsedLoc.protocol === "http:" || parsedLoc.protocol === "https:";
-          } catch (e) {
-            nextUrl = location;
-          }
-          if (!isHttpTarget) {
+          const target = parseRedirectTarget(location, currentUrl);
+          if (!target.isHttpTarget) {
             break;
           }
 
           // If location points to the exact same URL (self-redirect), stop following to avoid false loop
-          if (nextUrl.toLowerCase().replace(/\/+$/, "") === currentUrl.toLowerCase().replace(/\/+$/, "")) {
+          if (target.nextUrl.toLowerCase().replace(/\/+$/, "") === currentUrl.toLowerCase().replace(/\/+$/, "")) {
             break;
           }
 
           hopCount++;
           redirectChain.push({
             from: currentUrl,
-            to: nextUrl,
+            to: target.nextUrl,
             status: resp.status,
             type: "HTTP_HEADER"
           });
@@ -527,7 +512,7 @@ const CrawlerEngine = (() => {
             break;
           }
 
-          currentUrl = nextUrl;
+          currentUrl = target.nextUrl;
           continue;
         }
       }
@@ -563,24 +548,12 @@ const CrawlerEngine = (() => {
         } catch (e) { }
 
         // Check Meta Refresh (<meta http-equiv="refresh" content="0;url=...">)
-        const metaMatch = finalHtml.match(/<meta\s+[^>]*?http-equiv=["']?refresh["']?[^>]*?content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?/i) ||
-          finalHtml.match(/<meta\s+[^>]*?content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?[^>]*?http-equiv=["']?refresh["']?/i);
-        if (metaMatch && metaMatch[1]) {
-          let nextUrl = metaMatch[1].trim();
-          let isHttpTarget = false;
-          try {
-            const parsedMeta = new URL(nextUrl, currentUrl);
-            nextUrl = parsedMeta.href;
-            isHttpTarget = parsedMeta.protocol === "http:" || parsedMeta.protocol === "https:";
-          } catch (e) { }
-          if (!isHttpTarget) {
-            break;
-          }
-
+        const metaTarget = extractMetaRefreshTarget(finalHtml, currentUrl);
+        if (metaTarget) {
           hopCount++;
           redirectChain.push({
             from: currentUrl,
-            to: nextUrl,
+            to: metaTarget.nextUrl,
             status: 200,
             type: "META_REFRESH"
           });
@@ -590,39 +563,28 @@ const CrawlerEngine = (() => {
             break;
           }
 
-          currentUrl = nextUrl;
+          currentUrl = metaTarget.nextUrl;
           continue;
         }
 
         // Check JavaScript Redirect (window.location, location.href, location.replace) — only on stub/redirect pages without substantial body content
-        const htmlWithoutIeCond = finalHtml.replace(/<!--\[if\b[\s\S]*?<!\[endif\]-->/gi, " ");
-        const jsMatch = cleanHtmlToText(htmlWithoutIeCond, false).trim().length < 500
-          ? htmlWithoutIeCond.match(/(?:window\.|document\.|location\.)(?:location(?:\.href)?|replace|assign)\s*[=(]\s*["']([^"']+)["']/i)
-          : null;
-        if (jsMatch && jsMatch[1]) {
-          let nextUrl = jsMatch[1].trim();
-          try {
-            nextUrl = new URL(nextUrl, currentUrl).href;
-          } catch (e) { }
+        const jsTarget = extractJsRedirectTarget(finalHtml, currentUrl);
+        if (jsTarget) {
+          hopCount++;
+          redirectChain.push({
+            from: currentUrl,
+            to: jsTarget,
+            status: 200,
+            type: "JAVASCRIPT"
+          });
 
-          const isBrowserUpgradeUrl = /(?:google\.com(?:\.[a-z]{2})?\/chrome|browsehappy\.com|outdatedbrowser\.com|mozilla\.org\/.*firefox|microsoft\.com\/.*(?:edge|ie)|apple\.com\/safari)/i.test(nextUrl);
-          if (!isBrowserUpgradeUrl) {
-            hopCount++;
-            redirectChain.push({
-              from: currentUrl,
-              to: nextUrl,
-              status: 200,
-              type: "JAVASCRIPT"
-            });
-
-            if (hopCount > maxRedirects) {
-              isExcessive = true;
-              break;
-            }
-
-            currentUrl = nextUrl;
-            continue;
+          if (hopCount > maxRedirects) {
+            isExcessive = true;
+            break;
           }
+
+          currentUrl = jsTarget;
+          continue;
         }
 
         break;
@@ -653,6 +615,109 @@ const CrawlerEngine = (() => {
     };
   }
 
+  // Temporary HTTP error codes -> Manual Review
+  const TEMPORARY_HTTP_ERRORS = {
+    403: { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Temporary server error (HTTP 403 Forbidden / Access Restricted). Verification required." },
+    429: { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Temporary server error (HTTP 429 Rate Limit / Too Many Requests). Verification required." },
+    500: { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Temporary server error (HTTP 500 Internal Server Error). Verification required." },
+    502: { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Temporary server error (HTTP 502 Bad Gateway). Verification required." },
+    503: { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Temporary server error (HTTP 503 Service Unavailable). Verification required." }
+  };
+
+  function classifyNetworkError(error) {
+    const errMsg = ((error && error.message) || "").toLowerCase();
+    if (errMsg.includes("enotfound") || errMsg.includes("getaddrinfo")) {
+      return { websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `DNS Lookup Failed (ENOTFOUND - Domain does not exist): ${error.message}` };
+    }
+    if (errMsg.includes("certificate") || errMsg.includes("cert_") || errMsg.includes("ssl") || errMsg.includes("tls")) {
+      return { websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: `SSL Certificate Failure: ${error.message}` };
+    }
+    if (errMsg.includes("econnrefused")) {
+      return { websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Connection Refused (ECONNREFUSED): ${error.message}` };
+    }
+    return { websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Connection failure: ${error.message}` };
+  }
+
+  function isCaptchaChallengePage(ctx) {
+    return (
+      ctx.cleanTextLower.includes("verify you are human") ||
+      (ctx.cleanTextLower.includes("security check") && ctx.cleanTextLower.includes("human")) ||
+      (ctx.cleanTextLower.includes("please verify") && ctx.cleanTextLower.includes("robot")) ||
+      ((ctx.strippedLower.includes("g-recaptcha") || ctx.strippedLower.includes("hcaptcha") || ctx.strippedLower.includes("cf-turnstile") || (ctx.strippedLower.includes("recaptcha") && ctx.strippedLower.includes("challenge"))) && ctx.cleanText.length < 800)
+    );
+  }
+
+  function isCloudflareChallengePage(ctx) {
+    return (
+      ctx.strippedLower.includes("cf-chl-bypass") ||
+      ctx.cleanTextLower.includes("attention required! | cloudflare") ||
+      ctx.cleanTextLower.includes("checking your browser before accessing") ||
+      (ctx.cleanTextLower.includes("just a moment") && ctx.cleanTextLower.includes("cloudflare"))
+    );
+  }
+
+  function isLoginPortalPage(ctx) {
+    const urlLower = ctx.finalUrl.toLowerCase();
+    return (
+      (urlLower.includes("/login") || urlLower.includes("/signin")) &&
+      (ctx.htmlLower.includes("<input type=\"password\"") || ctx.htmlLower.includes("system login") || ctx.htmlLower.includes("sign in to your account")) &&
+      !ctx.htmlLower.includes("about us") && !ctx.htmlLower.includes("products")
+    );
+  }
+
+  function isExpiredOrParkedDomain(ctx) {
+    return (
+      ctx.htmlLower.includes("this domain has expired") ||
+      ctx.htmlLower.includes("domain has expired") ||
+      ctx.htmlLower.includes("domain expired") ||
+      (ctx.htmlLower.includes("renewal notice") && ctx.htmlLower.includes("renew")) ||
+      ctx.htmlLower.includes("is parked free") ||
+      ctx.htmlLower.includes("godaddy parking") ||
+      (ctx.htmlLower.includes("sedo") && ctx.htmlLower.includes("parking")) ||
+      ctx.htmlLower.includes("buy this domain") ||
+      ctx.htmlLower.includes("domain is for sale") ||
+      ctx.htmlLower.includes("inquire about this domain") ||
+      ctx.htmlLower.includes("hugedomains")
+    );
+  }
+
+  function isUnderConstructionPage(ctx) {
+    return (
+      ctx.htmlLower.includes("site is under construction") ||
+      ctx.htmlLower.includes("website is under construction") ||
+      ctx.htmlLower.includes("this site is under construction") ||
+      (ctx.htmlLower.includes("coming soon") && ctx.htmlLower.includes("under construction")) ||
+      ctx.htmlLower.includes("our website coming soon")
+    );
+  }
+
+  function isFlashRequiredPage(ctx) {
+    return (
+      ctx.htmlLower.includes("adobe flash player is required") ||
+      ((ctx.htmlLower.includes("application/x-shockwave-flash") || (ctx.htmlLower.includes(".swf") && ctx.htmlLower.includes("flash player"))) &&
+        ctx.cleanTextLower.trim().length < 250)
+    );
+  }
+
+  function classifyNonEnglishPage(ctx) {
+    const cleanStatusText = cleanHtmlToText(ctx.finalHtml, false);
+    const nonLatinCount = (cleanStatusText.match(/[\u4E00-\u9FFF\uAC00-\uD7AF\u3040-\u30FF\u0400-\u04FF\u0600-\u06FF\u0590-\u05FF\u0E00-\u0E7F]/g) || []).length;
+    const nonLatinRatio = cleanStatusText.length > 0 ? nonLatinCount / cleanStatusText.length : 0;
+    const hasEnglishToggleOrText = /\b(?:english|en-us|en-gb)\b/i.test(cleanStatusText) || /[a-z]{4,}\s+[a-z]{4,}\s+[a-z]{4,}/i.test(cleanStatusText);
+    if (nonLatinRatio > 0.2 && !hasEnglishToggleOrText) {
+      return { websiteStatus: "Non English", manualReviewRequired: false, nonWorkingReason: "Website content is not in English and no English version is accessible." };
+    }
+    return classifyUnpaidOrWorking(ctx);
+  }
+
+  function classifyUnpaidOrWorking(ctx) {
+    const unpaidReason = checkUnpaidWebsiteContent(ctx.finalHtml, ctx.finalUrl);
+    if (unpaidReason) {
+      return { websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: unpaidReason };
+    }
+    return { websiteStatus: "Working", manualReviewRequired: false, nonWorkingReason: "", isEligibleForExtraction: true };
+  }
+
   function classifyWebsiteStatus(traceResult) {
     const {
       originalUrl,
@@ -670,208 +735,130 @@ const CrawlerEngine = (() => {
       error
     } = traceResult;
 
-    let websiteStatus = "Working";
-    let nonWorkingReason = "";
-    let isEligibleForExtraction = false;
-    let manualReviewRequired = false;
-
     const htmlLower = (finalHtml || "").toLowerCase();
     const cleanText = cleanHtmlToText(finalHtml || "");
     const cleanTextLower = cleanText.toLowerCase();
     const strippedHtml = (finalHtml || "").replace(SCRIPT_STYLE_REGEX, " ");
     const strippedLower = strippedHtml.toLowerCase();
 
-    // 1. Broken destination after redirect
-    if (isBrokenDestination) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = `Original website redirects to an unavailable destination (HTTP ${httpStatus || "dead/unreachable"}).`;
-    }
-    // 2. Redirect loop -> Not Working
-    else if (isRedirectLoop) {
-      websiteStatus = "Not Working";
-      manualReviewRequired = false;
-      nonWorkingReason = `Redirect loop detected: ${finalUrl}`;
-    }
-    // 3. Excessive redirects (> 5 hops)
-    else if (isExcessive) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Excessive redirect chain detected (exceeded maximum limit of 5 hops).";
-    }
-    // 4. Network / DNS / SSL Error
-    else if (error) {
-      const errMsg = (error.message || "").toLowerCase();
-      if (errMsg.includes("enotfound") || errMsg.includes("getaddrinfo")) {
-        websiteStatus = "Not Working";
-        nonWorkingReason = `DNS Lookup Failed (ENOTFOUND - Domain does not exist): ${error.message}`;
-      } else if (errMsg.includes("certificate") || errMsg.includes("cert_") || errMsg.includes("ssl") || errMsg.includes("tls")) {
-        websiteStatus = "Manual Review";
-        manualReviewRequired = true;
-        nonWorkingReason = `SSL Certificate Failure: ${error.message}`;
-      } else if (errMsg.includes("econnrefused")) {
-        websiteStatus = "Not Working";
-        nonWorkingReason = `Connection Refused (ECONNREFUSED): ${error.message}`;
-      } else {
-        websiteStatus = "Not Working";
-        nonWorkingReason = `Connection failure: ${error.message}`;
+    const ctx = { finalUrl, finalHtml, finalDomain, originalDomain, htmlLower, cleanText, cleanTextLower, strippedLower };
+
+    // Ordered rule table: first matching predicate determines the classification.
+    const STATUS_RULES = [
+      {
+        id: 1,
+        test: () => isBrokenDestination,
+        result: () => ({
+          websiteStatus: "Manual Review",
+          manualReviewRequired: true,
+          nonWorkingReason: `Original website redirects to an unavailable destination (HTTP ${httpStatus || "dead/unreachable"}).`
+        })
+      },
+      {
+        id: 2,
+        test: () => isRedirectLoop,
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Redirect loop detected: ${finalUrl}` })
+      },
+      {
+        id: 3,
+        test: () => isExcessive,
+        result: () => ({ websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Excessive redirect chain detected (exceeded maximum limit of 5 hops)." })
+      },
+      {
+        id: 4,
+        test: () => Boolean(error),
+        result: () => classifyNetworkError(error)
+      },
+      {
+        id: 5,
+        test: () => TEMPORARY_HTTP_ERRORS[httpStatus] !== undefined,
+        result: () => TEMPORARY_HTTP_ERRORS[httpStatus]
+      },
+      {
+        id: 6,
+        test: () => httpStatus === 404,
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: "Website not found (HTTP 404)." })
+      },
+      {
+        id: 7,
+        test: () => Boolean(httpStatus && httpStatus >= 400),
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Website returned HTTP error ${httpStatus}.` })
+      },
+      {
+        id: 8,
+        test: () => isCaptchaChallengePage(ctx),
+        result: () => ({ websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "CAPTCHA or anti-bot challenge page detected. Manual verification required." })
+      },
+      {
+        id: 9,
+        test: () => isCloudflareChallengePage(ctx),
+        result: () => ({ websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Cloudflare security / anti-bot challenge page detected. Manual verification required." })
+      },
+      {
+        id: 10,
+        test: () => isLoginPortalPage(ctx),
+        result: () => ({ websiteStatus: "Manual Review", manualReviewRequired: true, nonWorkingReason: "Website redirects to a system login portal without public company content." })
+      },
+      {
+        id: 11,
+        test: () => isExpiredOrParkedDomain(ctx),
+        result: () => ({ websiteStatus: "Domain Expired", manualReviewRequired: false, nonWorkingReason: "Domain has expired, is parked, or is listed for sale." })
+      },
+      {
+        id: 12,
+        test: () => isUnderConstructionPage(ctx),
+        result: () => ({ websiteStatus: "Under Construction", manualReviewRequired: false, nonWorkingReason: "Website explicitly indicates that it is under construction." })
+      },
+      {
+        id: 13,
+        test: () => isFlashRequiredPage(ctx),
+        result: () => ({ websiteStatus: "Flash", manualReviewRequired: false, nonWorkingReason: "Website requires unsupported Adobe Flash Player." })
+      },
+      {
+        id: 14,
+        test: () => Boolean(originalDomain && finalDomain && originalDomain !== finalDomain),
+        result: () => ({ websiteStatus: "Redirect Site", manualReviewRequired: false, nonWorkingReason: `External Domain Redirect to ${finalDomain} (${finalUrl}).` })
+      },
+      {
+        id: 15,
+        test: () => /\blang\s*=\s*["'](?:zh|ja|ko|ru|ar|he|th)\b/i.test(htmlLower),
+        result: () => classifyNonEnglishPage(ctx)
+      },
+      {
+        id: "15b",
+        test: () => isFreeHostingPlatform(finalDomain) || isFreeHostingPlatform(finalUrl),
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Unpaid Category: Website hosted on a free platform (${finalDomain || finalUrl}).` })
+      },
+      {
+        id: "15c",
+        test: () => isIneligibleSubdomain(finalUrl),
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Unpaid Category: Subdomain website not hosted at root level (${finalUrl}).` })
+      },
+      {
+        id: "15c-2",
+        test: () => isIneligibleTld(finalDomain) || isIneligibleTld(finalUrl),
+        result: () => ({ websiteStatus: "Not Working", manualReviewRequired: false, nonWorkingReason: `Unpaid Category: Non-commercial/educational/organization/government domain (${finalDomain || finalUrl}).` })
+      },
+      {
+        id: "15d",
+        test: () => true,
+        result: () => classifyUnpaidOrWorking(ctx)
       }
-    }
-    // 5. Temporary HTTP Error Codes (403, 429, 500, 502, 503) -> Manual Review
-    else if (httpStatus === 403) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Temporary server error (HTTP 403 Forbidden / Access Restricted). Verification required.";
-    } else if (httpStatus === 429) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Temporary server error (HTTP 429 Rate Limit / Too Many Requests). Verification required.";
-    } else if (httpStatus === 500) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Temporary server error (HTTP 500 Internal Server Error). Verification required.";
-    } else if (httpStatus === 502) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Temporary server error (HTTP 502 Bad Gateway). Verification required.";
-    } else if (httpStatus === 503) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Temporary server error (HTTP 503 Service Unavailable). Verification required.";
-    }
-    // 6. HTTP 404 Not Found
-    else if (httpStatus === 404) {
-      websiteStatus = "Not Working";
-      nonWorkingReason = "Website not found (HTTP 404).";
-    }
-    // 7. Other HTTP >= 400
-    else if (httpStatus && httpStatus >= 400) {
-      websiteStatus = "Not Working";
-      nonWorkingReason = `Website returned HTTP error ${httpStatus}.`;
-    }
-    // 8. CAPTCHA / Bot challenges (Only if explicit challenge prompt or challenge element on page without normal business content)
-    else if (
-      cleanTextLower.includes("verify you are human") ||
-      (cleanTextLower.includes("security check") && cleanTextLower.includes("human")) ||
-      (cleanTextLower.includes("please verify") && cleanTextLower.includes("robot")) ||
-      ((strippedLower.includes("g-recaptcha") || strippedLower.includes("hcaptcha") || strippedLower.includes("cf-turnstile") || (strippedLower.includes("recaptcha") && strippedLower.includes("challenge"))) && cleanText.length < 800)
-    ) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "CAPTCHA or anti-bot challenge page detected. Manual verification required.";
-    }
-    // 9. Cloudflare protection
-    else if (
-      strippedLower.includes("cf-chl-bypass") ||
-      cleanTextLower.includes("attention required! | cloudflare") ||
-      cleanTextLower.includes("checking your browser before accessing") ||
-      (cleanTextLower.includes("just a moment") && cleanTextLower.includes("cloudflare"))
-    ) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Cloudflare security / anti-bot challenge page detected. Manual verification required.";
-    }
-    // 10. Login portal redirect (e.g. intranet, auth required)
-    else if (
-      (finalUrl.toLowerCase().includes("/login") || finalUrl.toLowerCase().includes("/signin")) &&
-      (htmlLower.includes("<input type=\"password\"") || htmlLower.includes("system login") || htmlLower.includes("sign in to your account")) &&
-      !htmlLower.includes("about us") && !htmlLower.includes("products")
-    ) {
-      websiteStatus = "Manual Review";
-      manualReviewRequired = true;
-      nonWorkingReason = "Website redirects to a system login portal without public company content.";
-    }
-    // 11. Domain Expired / Parked Page
-    else if (
-      htmlLower.includes("this domain has expired") ||
-      htmlLower.includes("domain has expired") ||
-      htmlLower.includes("domain expired") ||
-      (htmlLower.includes("renewal notice") && htmlLower.includes("renew")) ||
-      htmlLower.includes("is parked free") ||
-      htmlLower.includes("godaddy parking") ||
-      (htmlLower.includes("sedo") && htmlLower.includes("parking")) ||
-      htmlLower.includes("buy this domain") ||
-      htmlLower.includes("domain is for sale") ||
-      htmlLower.includes("inquire about this domain") ||
-      htmlLower.includes("hugedomains")
-    ) {
-      websiteStatus = "Domain Expired";
-      nonWorkingReason = "Domain has expired, is parked, or is listed for sale.";
-    }
-    // 12. Under Construction
-    else if (
-      htmlLower.includes("site is under construction") ||
-      htmlLower.includes("website is under construction") ||
-      htmlLower.includes("this site is under construction") ||
-      (htmlLower.includes("coming soon") && htmlLower.includes("under construction")) ||
-      htmlLower.includes("our website coming soon")
-    ) {
-      websiteStatus = "Under Construction";
-      nonWorkingReason = "Website explicitly indicates that it is under construction.";
-    }
-    // 13. Flash requirement
-    else if (
-      htmlLower.includes("adobe flash player is required") ||
-      ((htmlLower.includes("application/x-shockwave-flash") || (htmlLower.includes(".swf") && htmlLower.includes("flash player"))) &&
-        cleanTextLower.trim().length < 250)
-    ) {
-      websiteStatus = "Flash";
-      nonWorkingReason = "Website requires unsupported Adobe Flash Player.";
-    }
-    // 14. External Domain Redirect (Different Registered Domain)
-    else if (originalDomain && finalDomain && originalDomain !== finalDomain) {
-      websiteStatus = "Redirect Site";
-      nonWorkingReason = `External Domain Redirect to ${finalDomain} (${finalUrl}).`;
-    }
-    // 15. Non English (if explicit non-English lang attribute and high non-Latin script ratio without English text)
-    else if (/\blang\s*=\s*["'](?:zh|ja|ko|ru|ar|he|th)\b/i.test(htmlLower)) {
-      const cleanStatusText = cleanHtmlToText(finalHtml, false);
-      const nonLatinCount = (cleanStatusText.match(/[\u4E00-\u9FFF\uAC00-\uD7AF\u3040-\u30FF\u0400-\u04FF\u0600-\u06FF\u0590-\u05FF\u0E00-\u0E7F]/g) || []).length;
-      const nonLatinRatio = cleanStatusText.length > 0 ? nonLatinCount / cleanStatusText.length : 0;
-      const hasEnglishToggleOrText = /\b(?:english|en-us|en-gb)\b/i.test(cleanStatusText) || /[a-z]{4,}\s+[a-z]{4,}\s+[a-z]{4,}/i.test(cleanStatusText);
-      if (nonLatinRatio > 0.2 && !hasEnglishToggleOrText) {
-        websiteStatus = "Non English";
-        nonWorkingReason = "Website content is not in English and no English version is accessible.";
-      } else {
-        const unpaidReason = checkUnpaidWebsiteContent(finalHtml, finalUrl);
-        if (unpaidReason) {
-          websiteStatus = "Not Working";
-          nonWorkingReason = unpaidReason;
-        } else {
-          websiteStatus = "Working";
-          nonWorkingReason = "";
-          isEligibleForExtraction = true;
-        }
-      }
-    }
-    // 15b. Unpaid Category: Free Hosting Platforms (Rule 9)
-    else if (isFreeHostingPlatform(finalDomain) || isFreeHostingPlatform(finalUrl)) {
-      websiteStatus = "Not Working";
-      nonWorkingReason = `Unpaid Category: Website hosted on a free platform (${finalDomain || finalUrl}).`;
-    }
-    // 15c. Unpaid Category: Subdomain Website (Rule 10)
-    else if (isIneligibleSubdomain(finalUrl)) {
-      websiteStatus = "Not Working";
-      nonWorkingReason = `Unpaid Category: Subdomain website not hosted at root level (${finalUrl}).`;
-    }
-    // 15c-2. Unpaid Category: .edu / .org / .gov / .ac.* non-commercial domains
-    else if (isIneligibleTld(finalDomain) || isIneligibleTld(finalUrl)) {
-      websiteStatus = "Not Working";
-      nonWorkingReason = `Unpaid Category: Non-commercial/educational/organization/government domain (${finalDomain || finalUrl}).`;
-    }
-    // 15d. Unpaid Category: Prohibited Industry / Content (20 Categories)
-    else {
-      const unpaidReason = checkUnpaidWebsiteContent(finalHtml, finalUrl);
-      if (unpaidReason) {
-        websiteStatus = "Not Working";
-        nonWorkingReason = unpaidReason;
-      }
-      // 16. Working
-      else {
-        websiteStatus = "Working";
-        nonWorkingReason = "";
-        isEligibleForExtraction = true;
-      }
+    ];
+
+    let websiteStatus = "Working";
+    let nonWorkingReason = "";
+    let isEligibleForExtraction = false;
+    let manualReviewRequired = false;
+
+    for (const rule of STATUS_RULES) {
+      if (!rule.test()) continue;
+      const outcome = rule.result();
+      websiteStatus = outcome.websiteStatus;
+      nonWorkingReason = outcome.nonWorkingReason || "";
+      manualReviewRequired = Boolean(outcome.manualReviewRequired);
+      isEligibleForExtraction = Boolean(outcome.isEligibleForExtraction);
+      break;
     }
 
     return {
