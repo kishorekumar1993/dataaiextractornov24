@@ -289,7 +289,8 @@ const AddressNormalizer = (() => {
     addr = addr.replace(/\bNo\.(\s*)(\d+)號/gi, (_, sp, d) => `Number${sp}${d}`);
     addr = addr.replace(/(\d+)號/g, "$1");
 
-    // 2. Expand No. / No preserving exact spacing before digits (e.g. "No.1" -> "Number1", "No. 1" -> "Number 1", "No.472" -> "Number472")
+    // 2. Expand No: / No. / No preserving exact colon and spacing before digits (e.g. "No:28" -> "Number:28", "No: 18" -> "Number: 18", "No.1" -> "Number1", "No. 1" -> "Number 1", "No.472" -> "Number472")
+    addr = addr.replace(/\b(?:no\.?:)(\s*)(\d+)/gi, (_, sp, d) => `Number:${sp ? " " : ""}${d}`);
     addr = addr.replace(/\b(?:no\.|no)(\s*)(\d+)/gi, (_, sp, d) => `Number${sp ? " " : ""}${d}`);
     addr = addr.replace(/\bno\.(?=\s|$)/gi, "Number");
 
