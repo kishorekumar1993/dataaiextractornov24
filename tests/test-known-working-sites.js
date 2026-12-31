@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 5059 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 5000 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 5059);
+  assert.strictEqual(domains.length, 5000);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -66,7 +66,7 @@ test("KnownWorkingSites: contains 5059 deduplicated verified working domains and
 test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
   const check = async (url) => (await CrawlerEngine.crawlAndExtractUrl(url, { apiKey: "" })).data;
 
-  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com", "katko.fi", "misco.co.uk", "officefurnitureonline.com", "photoxport.com", "hillbrush.com", "grandbanks.com", "perko.com", "amerdental.com", "ieslglobal.com", "idsys.com", "imc.al", "travisperkins.co.uk", "longwayleisure.com.au", "orthopedic-implants.net", "pmp.co.za", "marshmodels.com", "sensenich.com", "skytraders.com.au", "acphs.edu", "ipph.purdue.edu", "alurian.com", "famefashions.com", "bhphotovideo.com", "anglerswarehouse.com.au", "djsupplies.co.uk", "foodsofhawaii.com", "bnsf.com", "kuka.de", "keele.ac.uk", "leedsbeckett.ac.uk", "livzon.com.cn", "torqeedo.com", "yuelongtattoo.com", "porousfilter.com", "roockusa.com", "vcars.co.uk"]) {
+  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com", "katko.fi", "misco.co.uk", "officefurnitureonline.com", "photoxport.com", "hillbrush.com", "grandbanks.com", "perko.com", "amerdental.com", "ieslglobal.com", "idsys.com", "imc.al", "travisperkins.co.uk", "longwayleisure.com.au", "orthopedic-implants.net", "pmp.co.za", "marshmodels.com", "sensenich.com", "skytraders.com.au", "acphs.edu", "ipph.purdue.edu", "alurian.com", "famefashions.com", "bhphotovideo.com", "anglerswarehouse.com.au", "djsupplies.co.uk", "foodsofhawaii.com", "bnsf.com", "kuka.de", "keele.ac.uk", "leedsbeckett.ac.uk", "livzon.com.cn", "torqeedo.com", "yuelongtattoo.com", "porousfilter.com", "roockusa.com", "vcars.co.uk", "wcctv.com", "faberinc.com", "georator.com", "mercltg.com", "nankang-tyre.com", "kliltd.com"]) {
     assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
   }
   assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway Post Office Box 470125, Saint Louis, Missouri");
@@ -120,8 +120,6 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.emtelle.com")).companyAddress, "Allan House, Floor 4, 25 Bothwell Street, Glasgow");
   assert.strictEqual((await check("http://www.fortemedia.com")).companyName, "Fortemedia, Incorporated");
   assert.strictEqual((await check("http://www.emcogroup.com")).countryName, "United States Of America");
-  assert.strictEqual((await check("http://www.georator.com")).companyAddress, "645 Lester Doss Road, Warrior, Alabama");
-  assert.strictEqual((await check("http://www.faberinc.com")).companyAddress, "1111 Paulison Avenue, Clifton, New Jersey");
   assert.strictEqual((await check("http://www.glazpart.com")).companyAddress, "Wildmere Industrial Estate, Banbury, Oxfordshire");
   assert.strictEqual((await check("http://www.gasbarre.com")).companyAddress, "590 Division Street, Du Bois, Pennsylvania");
   assert.strictEqual((await check("http://www.northernmfg.com")).companyName, "Northern Manufacturing");
@@ -143,12 +141,12 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.datec.com.fj")).countryName, "Fiji");
   assert.strictEqual((await check("http://www.kagindia.com")).companyName, "KAG Tiles");
   assert.strictEqual((await check("http://www.kagindia.com")).phoneNumber, "8111022222");
-  assert.strictEqual((await check("http://www.mercltg.com")).emailId, "mercurysales@mercltg.com");
-  assert.strictEqual((await check("http://www.nankang-tyre.com")).countryName, "Taiwan");
   assert.strictEqual((await check("http://www.technobalt.ee")).secondaryEmailId, "info@technobalt.lv");
   assert.strictEqual((await check("http://www.prescor.com")).secondaryEmailId, "jjohnson@conrexsteel.com");
   assert.strictEqual((await check("http://www.tenaris.com")).secondaryEmailId, "");
-  assert.strictEqual((await check("http://www.kliltd.com")).emailId, "Not Available");
+  assert.strictEqual((await check("http://www.supremex.com")).phoneNumber, "5145950555");
+  assert.strictEqual((await check("http://www.rainx.com")).phoneNumber, "7137972400");
+  assert.strictEqual((await check("http://www.vantagehouse.com")).phoneNumber, "1273777002");
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
