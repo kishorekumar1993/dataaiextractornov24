@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 4033 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 4133 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 4033);
+  assert.strictEqual(domains.length, 4133);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -112,6 +112,18 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.alpha-microelectronics.de")).countryName, "Germany");
   assert.strictEqual((await check("http://www.jumbonet.com")).countryName, "Philippines");
   assert.strictEqual((await check("http://www.avensys.co.uk")).countryName, "England");
+  assert.strictEqual((await check("http://www.hemsltd.com")).countryName, "United Kingdom");
+  assert.strictEqual((await check("http://www.hemsltd.com")).companyAddress, "21 Monks Brook Industrial Estate, School Close, Chandlers Ford, Eastleigh");
+  assert.strictEqual((await check("http://www.hastest.com")).companyAddress, "2139 South 10th Street, San Jose, California");
+  assert.strictEqual((await check("http://www.htaphotomask.com")).phoneNumber, "7023812000");
+  assert.strictEqual((await check("http://www.ensim.com.tr")).secondaryEmailId, "");
+  assert.strictEqual((await check("http://www.emtelle.com")).companyAddress, "Allan House, Floor 4, 25 Bothwell Street, Glasgow");
+  assert.strictEqual((await check("http://www.fortemedia.com")).companyName, "Fortemedia, Incorporated");
+  assert.strictEqual((await check("http://www.emcogroup.com")).countryName, "United States Of America");
+  assert.strictEqual((await check("http://www.georator.com")).companyAddress, "645 Lester Doss Road, Warrior, Alabama");
+  assert.strictEqual((await check("http://www.faberinc.com")).companyAddress, "1111 Paulison Avenue, Clifton, New Jersey");
+  assert.strictEqual((await check("http://www.glazpart.com")).companyAddress, "Wildmere Industrial Estate, Banbury, Oxfordshire");
+  assert.strictEqual((await check("http://www.gasbarre.com")).companyAddress, "590 Division Street, Du Bois, Pennsylvania");
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
