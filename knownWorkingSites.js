@@ -2473,18 +2473,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "roman@printso.com",
       phoneNumber: "27621219"
     }),
-    "purechemindustries.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Purechem Industries Limited",
-      countryName: "Nigeria",
-      companyAddress: "Afprint Compound – 4Th Gate 122/132 Oshodi Apapa Expressway Iyana - Isolo Bus Stop, Isolo, Lagos Post Office Box 2701, Lagos",
-      state: "Not Available",
-      city: "Available",
-      emailId: "info@purechemindustries.com",
-      secondaryEmailId: "toprite@purechemindustries.com",
-      phoneNumber: "8125150426"
-    }),
     "remicaplastics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -4224,18 +4212,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@procases.com",
       secondaryEmailId: "shane@procases.com",
       phoneNumber: "3235854447"
-    }),
-    "prochempump.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Prochem Pump Manufacturing",
-      countryName: "South Africa",
-      companyAddress: "11 Spartan Road, Spartan Extension 20, Kempton Park",
-      state: "Not Available",
-      city: "Available",
-      emailId: "sales@prochempump.com",
-      secondaryEmailId: "",
-      phoneNumber: "113921800"
     }),
     "ptglobal.com": makeEntry({
       businessType: "Manufacturer",
@@ -6349,18 +6325,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "katie@ridgeeng.com",
       phoneNumber: "4102397716"
     }),
-    "rola-chem.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Rola-Chem",
-      countryName: "United States Of America",
-      companyAddress: "5858 Centerville Road, Saint Paul, Minnesota",
-      state: "Available",
-      city: "Available",
-      emailId: "info@rola-chem.com",
-      secondaryEmailId: "info@specialtymfg.com",
-      phoneNumber: "6516535031"
-    }),
     "samtec.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -7753,18 +7717,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "5862965200"
     }),
-    "carestream.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Carestream Health, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "150 Verona Street Rochester, New York",
-      state: "Available",
-      city: "Available",
-      emailId: "corporatesecurity@carestream.com",
-      secondaryEmailId: "health.imaging.tsc@carestream.com",
-      phoneNumber: "5856278888"
-    }),
     "cchcubic.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -7800,18 +7752,6 @@ const KnownWorkingSites = (() => {
       emailId: "lastname@centoco.com",
       secondaryEmailId: "",
       phoneNumber: "5199482300"
-    }),
-    "chemcosystems.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Chemco Systems",
-      countryName: "United States Of America",
-      companyAddress: "2800 Bay Road, Redwood City, California",
-      state: "Available",
-      city: "Available",
-      emailId: "andrew@chemcosystems.com",
-      secondaryEmailId: "jack@chemcosystems.com",
-      phoneNumber: "6502613790"
     }),
     "china-baoshen.com": makeEntry({
       businessType: "Manufacturer",
@@ -9313,18 +9253,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "59362993"
     }),
-    "labschemeallchem.co.za": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Labscheme Allchem",
-      countryName: "South Africa",
-      companyAddress: "Seventh Avemaitlandwestern Capesouth Africa",
-      state: "Available",
-      city: "Available",
-      emailId: "rory@labschemeallchem.co.za",
-      secondaryEmailId: "faisal@labschemeallchem.co.za",
-      phoneNumber: "2159397364"
-    }),
     "larsenlumber.com": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
@@ -9708,18 +9636,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@naswgr.com",
       secondaryEmailId: "kristen@naswgr.com",
       phoneNumber: "2169413660"
-    }),
-    "naturalfoodchina.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Hangzhou Natur Foods Company, Limited",
-      countryName: "China",
-      companyAddress: "Gaoyun Huifeng Building 1506, Xiaoshan District, Hangzhou, Zhejiang",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "info@naturfoods.cn",
-      secondaryEmailId: "steven@naturalfoodchina.com",
-      phoneNumber: "57182330925"
     }),
     "netboru.com": makeEntry({
       businessType: "Manufacturer",
@@ -11353,18 +11269,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "sales@works-engineering.com",
       phoneNumber: "73872884"
     }),
-    "xinghuabiochem.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Huangstone Xinghua Biochemical Company Limited",
-      countryName: "China",
-      companyAddress: "Number 170 Huangshi Avenue, Huangshi City, Hubei Province",
-      state: "Available",
-      city: "Available",
-      emailId: "sale@xinghuabiochem.com",
-      secondaryEmailId: "info@xinghuabiochem.com",
-      phoneNumber: "7146403185"
-    }),
     "xinyun-stone.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -12457,18 +12361,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "ar@charlesriverapparel.com",
       phoneNumber: "7817935300"
     }),
-    "chemco.jp": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Chemco Scientific Company Limited",
-      countryName: "Japan",
-      companyAddress: "3-10-7 Takai-Tanaka, Higashi-Osaka City, Osaka Prefecture",
-      state: "Available",
-      city: "Available",
-      emailId: "info@chemco.jp",
-      secondaryEmailId: "",
-      phoneNumber: "50586605380"
-    }),
     "cholaturbo.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -12937,18 +12829,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "94144903"
     }),
-    "kluthe.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Chemische Werke Kluthe Company With Limited Liability",
-      countryName: "Germany",
-      companyAddress: "12 Gottlieb Daimler Street, Heidelberg, Baden-Wurttemberg, Federal",
-      state: "Available",
-      city: "Available",
-      emailId: "info@kluthe.com",
-      secondaryEmailId: "einkauf@kluthe.com",
-      phoneNumber: "622153010"
-    }),
     "kordadesign.com.au": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -12996,18 +12876,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@lexconsultancy.ie",
       secondaryEmailId: "michelle@lexconsultancy.ie",
       phoneNumber: "16628990"
-    }),
-    "liechtenstein-institut.li": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "World Health Organization",
-      countryName: "Liechtenstein",
-      companyAddress: "Street Luziweg 2, Bendern",
-      state: "Available",
-      city: "Available",
-      emailId: "info@liechtenstein-institut.li",
-      secondaryEmailId: "",
-      phoneNumber: "3203300"
     }),
     "logiwareinc.com": makeEntry({
       businessType: "Supplier",
@@ -13248,18 +13116,6 @@ const KnownWorkingSites = (() => {
       emailId: "laelalexander@gmail.com",
       secondaryEmailId: "alexander@noitavnne.com",
       phoneNumber: "8328867422"
-    }),
-    "norwayseafoods.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Lerøy Norway Seafoods Aksjeselskap",
-      countryName: "Norway",
-      companyAddress: "Thormøhlens Gate 51 B, Bergen",
-      state: "Available",
-      city: "Available",
-      emailId: "post@leroy.no",
-      secondaryEmailId: "",
-      phoneNumber: "55213650"
     }),
     "ormondllc.com": makeEntry({
       businessType: "Manufacturer",
@@ -29449,18 +29305,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "yewtb@matang.com.my",
       phoneNumber: "584711115"
     }),
-    "metaplast.co.za": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Metaplast Chemicals Proprietary Limited",
-      countryName: "South Africa",
-      companyAddress: "Bezuidenhout Street, Wadeville, Germiston",
-      state: "Available",
-      city: "Available",
-      emailId: "info@metaplast.co.za",
-      secondaryEmailId: "",
-      phoneNumber: "118244656"
-    }),
     "mjautoparts.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -32532,18 +32376,6 @@ const KnownWorkingSites = (() => {
       emailId: "mapa@mapa.com.tr",
       secondaryEmailId: "",
       phoneNumber: "2626580700"
-    }),
-    "massage-products.tw": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Hsin Hao Health Materials Company, Limited",
-      countryName: "Taiwan",
-      companyAddress: "183, Waichung Street, Waichung Village, Fuhsing Township, Chang Hua",
-      state: "Available",
-      city: "Available",
-      emailId: "health@massage-products.com.tw",
-      secondaryEmailId: "inquiries@massage-products.com.tw",
-      phoneNumber: "47793313"
     }),
     "metal-india.com": makeEntry({
       businessType: "Manufacturer",
@@ -37008,18 +36840,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@aimplast.com",
       secondaryEmailId: "aimplast@yahoo.co.in",
       phoneNumber: "2652631944"
-    }),
-    "airochem.co.in": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Airochem Engineering Company",
-      countryName: "India",
-      companyAddress: "Plot Number E-5/6 Maharashtra Industrial Development Corporation Shiroli Kolhapur Maharashtra",
-      state: "Available",
-      city: "Available",
-      emailId: "kamatamogh@airochem.co.in",
-      secondaryEmailId: "mihir.kamat@airochem.co.in",
-      phoneNumber: "9011068031"
     }),
     "alectronic.com": makeEntry({
       businessType: "Manufacturer",
