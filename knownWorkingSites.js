@@ -7393,18 +7393,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "9506686"
     }),
-    "animalarks.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Animal Arks",
-      countryName: "England",
-      companyAddress: "West Frogwell Farm, Frogwell Road, Callington, Cornwall",
-      state: "Available",
-      city: "Available",
-      emailId: "arks@animalarks.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "1579382743"
-    }),
     "aoiwholesale.com": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
@@ -7824,18 +7812,6 @@ const KnownWorkingSites = (() => {
       emailId: "andrew@chemcosystems.com",
       secondaryEmailId: "jack@chemcosystems.com",
       phoneNumber: "6502613790"
-    }),
-    "chemtechroof.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Chemical Technology Roof & Insulation Systems, Incorporation",
-      countryName: "United States Of America",
-      companyAddress: "3539 Glenn Avenue Winston Salem, North Carolina",
-      state: "Available",
-      city: "Available",
-      emailId: "rutledge@chemtechroof.com",
-      secondaryEmailId: "dan@chemtechroof.com",
-      phoneNumber: "3367674500"
     }),
     "china-baoshen.com": makeEntry({
       businessType: "Manufacturer",
@@ -11401,18 +11377,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "7668557301"
     }),
-    "xypex.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Xypex Chemical Corporation",
-      countryName: "Canada",
-      companyAddress: "13731 Mayfield Place, Richmond, British Columbia",
-      state: "Available",
-      city: "Available",
-      emailId: "info@xypex.com",
-      secondaryEmailId: "",
-      phoneNumber: "6042735265"
-    }),
     "yeeyoung.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -12169,18 +12133,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "aiganswers@aiga.org",
       phoneNumber: "6088461025"
     }),
-    "aircraftfoundry.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Aircraft Foundry Company Incorporation",
-      countryName: "United States Of America",
-      companyAddress: "5316 Pacific Boulevard Huntington Park, California",
-      state: "Available",
-      city: "Available",
-      emailId: "info@aircraftfoundry.com",
-      secondaryEmailId: "",
-      phoneNumber: "90255888922"
-    }),
     "airhydraulic.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -12396,18 +12348,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@camporese.it",
       secondaryEmailId: "",
       phoneNumber: "49767166"
-    }),
-    "carolinaequineclinic.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Caroline Equine Clinic",
-      countryName: "United States Of America",
-      companyAddress: "Two Notch Road Seaiken SC",
-      state: "Available",
-      city: "Available",
-      emailId: "cec4horses@gmail.com",
-      secondaryEmailId: "",
-      phoneNumber: "8036429195"
     }),
     "casa-pools.com": makeEntry({
       businessType: "Manufacturer",
@@ -12901,18 +12841,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "2380732000"
     }),
-    "hobbsmedical.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Hobbs Medical Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "8 Spring Street, Stafford Springs, Connecticut",
-      state: "Available",
-      city: "Available",
-      emailId: "info@hobbsmedical.com",
-      secondaryEmailId: "",
-      phoneNumber: "8606845875800"
-    }),
     "hwtrek.com": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
@@ -12936,18 +12864,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@i-neema.com",
       secondaryEmailId: "",
       phoneNumber: "302737454"
-    }),
-    "imcfzc.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "International Marine Consultancy",
-      countryName: "United Arab Emirates",
-      companyAddress: "East LOB Office Number East 50g24 Hamriyah Free Zone Sharjah",
-      state: "Available",
-      city: "Available",
-      emailId: "lng@imcfzc.com",
-      secondaryEmailId: "project@imcfzc.com",
-      phoneNumber: "508487833"
     }),
     "interacoustics.com": makeEntry({
       businessType: "Manufacturer",
@@ -13381,18 +13297,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "export@pelsan.com.tr",
       phoneNumber: "2163646015"
     }),
-    "personalblimp.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Skyacht Aircraft Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "110 Pulpit Hill Road",
-      state: "Available",
-      city: "Available",
-      emailId: "daniel.nachbar@gmail.com",
-      secondaryEmailId: "",
-      phoneNumber: "4135491321"
-    }),
     "pipefittingweb.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -13692,18 +13596,6 @@ const KnownWorkingSites = (() => {
       emailId: "info.at@technopolis-group.com",
       secondaryEmailId: "info.be@technopolis-group.com",
       phoneNumber: "205352244"
-    }),
-    "teraigroup.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Terai Tea Company Limited",
-      countryName: "India",
-      companyAddress: "East India House 20B British Indian Street 2Nd Floor Kolkata, West Bengal",
-      state: "Available",
-      city: "Available",
-      emailId: "terai@cal2.vsnl.net.in",
-      secondaryEmailId: "slg_teraitea@sancharnet.in",
-      phoneNumber: "3346039789"
     }),
     "thinkgreensolutions.com": makeEntry({
       businessType: "Manufacturer",
@@ -34945,18 +34837,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "5227631"
     }),
-    "medical-rubber.com.my": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Medical Rubber Products Sendirian Berhad",
-      countryName: "Malaysia",
-      companyAddress: "Number One, Jalan Industri Desa One Slash One, Desa Aman Light Industrial Park",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@medical-rubber.com.my",
-      secondaryEmailId: "",
-      phoneNumber: "6044581223"
-    }),
     "merryking.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -37236,18 +37116,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@autogrip.com.tw",
       secondaryEmailId: "",
       phoneNumber: "88648228719"
-    }),
-    "awvalve.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Jingjiang Aowei Marine Valve Factory, Incorporated",
-      countryName: "China",
-      companyAddress: "Number 999, Gushan South Road, Gushan Town, Jingjiang, Jiangsu Province",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@awvalve.com",
-      secondaryEmailId: "ruby3016@hotmail.com",
-      phoneNumber: "52384569899"
     }),
     "axeequipment.com": makeEntry({
       businessType: "Manufacturer",
@@ -39805,18 +39673,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "service@alevo.co",
       phoneNumber: "295610100"
     }),
-    "auxin-tech.com.cn": makeEntry({
-      businessType: "Exporter",
-      companyProfile: "Available",
-      companyName: "Beijing Auxin Chemical Technology Limited",
-      countryName: "China",
-      companyAddress: "NORINCO International Plaza Number 6 Zhengda ROAD Shijingshan District Beijing",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@auxin-tech.com.cn",
-      secondaryEmailId: "",
-      phoneNumber: "1068137300"
-    }),
     "awmcl.com.hk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -40632,18 +40488,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@jq-bearing.com",
       secondaryEmailId: "",
       phoneNumber: "51986580081"
-    }),
-    "karmanhealthcare.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Karman Healthcare, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "19255 San Jose Avenue, City Of Industry, California",
-      state: "Available",
-      city: "Available",
-      emailId: "info@karmanhealthcare.com",
-      secondaryEmailId: "customerservice@karmanhealthcare.com",
-      phoneNumber: "6265812235"
     }),
     "keenmaxhk.com": makeEntry({
       businessType: "Manufacturer",
