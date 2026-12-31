@@ -7389,7 +7389,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "255 North Union Street | Rochester Ny",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "9506686"
     }),
@@ -7689,7 +7689,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "1925 Lena Carter Road Buford Georgia",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "7704759528"
     }),
@@ -8421,7 +8421,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "West Building 12 Hongfa Hi Tech Park Tangtou Shiyan Bao An District Shen Zhen City Guangdong",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "8998939571"
     }),
@@ -8517,7 +8517,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "21115 Radius Bend Union Grove Wisconsin",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "2628780756"
     }),
@@ -9117,7 +9117,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Via Ghiarola Nuovafiorano Modenese Modena",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "536862111"
     }),
@@ -9969,7 +9969,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "1510 North Hobson Street, Gilbert, AZ",
       state: "Available",
       city: "Available",
-      emailId: "not available",
+      emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "902402070"
     }),
@@ -10485,7 +10485,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Naas Industrial Estate, Naas, County Kildare",
       state: "Available",
       city: "Available",
-      emailId: "parts@southcoastdiesels.ie or",
+      emailId: "parts@southcoastdiesels.ie",
       secondaryEmailId: "service@southcoastdiesels.ie",
       phoneNumber: "45866556"
     }),
@@ -14782,7 +14782,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@ovislink.ca",
-      secondaryEmailId: "tech@ovislink.ca",
+      secondaryEmailId: "tech@ovislink.com",
       phoneNumber: "9055133737"
     }),
     "allrightladder.com": makeEntry({
@@ -14829,7 +14829,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "470 Beauty Spot Road East, Bennettsville, South Carolina",
       state: "Available",
       city: "Available",
-      emailId: "webmaster@marleymep.com",
+      emailId: "mep.notices@marleymep.com",
       secondaryEmailId: "mep.notices@marleymep.com",
       phoneNumber: "8434794006"
     }),
@@ -14961,7 +14961,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "420 East Danieldale Road, Desoto, Texas",
       state: "Available",
       city: "Available",
-      emailId: "orderentry@glasfloss.com",
+      emailId: "inquiry@glasfloss.com",
       secondaryEmailId: "inquiry@glasfloss.com",
       phoneNumber: "2147417056"
     }),
@@ -15249,8 +15249,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "457 School Street, Mansfield, Massachusetts",
       state: "Available",
       city: "Available",
-      emailId: "orders1@acornmfg.com",
-      secondaryEmailId: "orders@acornmfg.com",
+      emailId: "orders@acornmfg.com",
+      secondaryEmailId: "orders1@acornmfg.com",
       phoneNumber: "5083394500"
     }),
     "jm-inc.com": makeEntry({
@@ -15430,7 +15430,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@lewtec.co.uk",
-      secondaryEmailId: "recruitment@lewtec.co.uk",
+      secondaryEmailId: "update@lewtec.co.uk",
       phoneNumber: "1823286698"
     }),
     "ngtlight.com": makeEntry({
@@ -15586,7 +15586,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@hilitemfg.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "contact@hilitemfg.com",
       phoneNumber: "9094651999"
     }),
     "airtechnical.com": makeEntry({
@@ -15741,8 +15741,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "301 Commerce Street, Suite 2700, Fort Worth, Texas",
       state: "Available",
       city: "Available",
-      emailId: "mktmgr@cantexinc.com",
-      secondaryEmailId: "privacyofficer@cantexinc.com",
+      emailId: "sales@cantexinc.com",
+      secondaryEmailId: "techinfo@cantexinc.com",
       phoneNumber: "8172157000"
     }),
     "kofit.co.kr": makeEntry({
@@ -15909,7 +15909,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 11, Jalan 1/1, Kawasan Perusahaan Olak Lempit, Banting, Kuala Langat, Selangor",
       state: "Available",
       city: "Available",
-      emailId: "hplast@heveaplast.com.my",
+      emailId: "sales@heveaplast.com.my",
       secondaryEmailId: "sales@heveaplast.com.my",
       phoneNumber: "331492713"
     }),
@@ -16149,8 +16149,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Jiaoxi 2nd Industrial Park, Jiaozhou, Qingdao, Shandong",
       state: "Available",
       city: "Available",
-      emailId: "baozhuang@sinoy.com",
-      secondaryEmailId: "irene@sinoy.com",
+      emailId: "info@world-seal.com",
+      secondaryEmailId: "",
       phoneNumber: "2157609662"
     }),
     "kayulama.com": makeEntry({
@@ -16398,7 +16398,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Autoprocess Far East Company, Limited",
       countryName: "Hong Kong",
-      companyAddress: "Unit A, 3/F Lin Fung Centre 184-186 Texaco Rd. Tsuen Wan",
+      companyAddress: "Unit A, 3/F, Lin Fung Centre, 184-186 Texaco Road, Tsuen Wan",
       state: "Not Available",
       city: "Available",
       emailId: "info@autoprocess.com",
@@ -16629,7 +16629,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Unit 2, Carley Drive, Sheffield",
       state: "Not Available",
       city: "Available",
-      emailId: "info@hydraulic-components.net",
+      emailId: "sales@hydraulic-components.net",
       secondaryEmailId: "sales@hydraulic-components.net",
       phoneNumber: "1142764430"
     }),
@@ -16989,7 +16989,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 25, Lane 233, Caoti Road, Dali District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "sales.chunlin@gmail.com",
+      emailId: "welding@chunlin.com.tw",
       secondaryEmailId: "welding@chunlin.com.tw",
       phoneNumber: "424950919"
     }),
@@ -17074,7 +17074,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@ascco.com",
-      secondaryEmailId: "webmaster@ascco.com",
+      secondaryEmailId: "",
       phoneNumber: "424716756"
     }),
     "izumi-products.co.uk": makeEntry({
@@ -17097,7 +17097,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "2771 Plaza Del Amo, Suite 807, Torrance, California",
       state: "Available",
       city: "Available",
-      emailId: "sales@ati-amp.com",
+      emailId: "support@ati-amp.com",
       secondaryEmailId: "natasha.brady@ati-amp.com",
       phoneNumber: "3232780001"
     }),
@@ -17181,7 +17181,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "W237N2920 Woodgate Road, Suite 200, Pewaukee, Wisconsin",
       state: "Available",
       city: "Available",
-      emailId: "info@ttelectricusa.com",
+      emailId: "sales@ttelectricusa.com",
       secondaryEmailId: "sales@ttelectricusa.com",
       phoneNumber: "2622440581"
     }),
@@ -17194,7 +17194,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@grancoclark.com",
-      secondaryEmailId: "parts@grancoclark.com",
+      secondaryEmailId: "shipping-dept@grancoclark.com",
       phoneNumber: "6167942600"
     }),
     "hohm.com": makeEntry({
@@ -17506,7 +17506,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@kerotest.com",
-      secondaryEmailId: "jhayes@kerotest.com",
+      secondaryEmailId: "rreardon@kerotest.com",
       phoneNumber: "4125214200"
     }),
     "miketony.com.tw": makeEntry({
@@ -17590,7 +17590,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "customerservice@integraseating.com",
-      secondaryEmailId: "info@integraseating.com",
+      secondaryEmailId: "cputnam@integraseating.com",
       phoneNumber: "2622752161"
     }),
     "wonderfz.com": makeEntry({
@@ -17649,7 +17649,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "2967 Oak Run Parkway Suite 515 New Braunfels, Texas",
       state: "Available",
       city: "Available",
-      emailId: "rsaldana@hvmtech.com",
+      emailId: "sales@hvmtech.com",
       secondaryEmailId: "sales@hvmtech.com",
       phoneNumber: "8306265552"
     }),
@@ -17709,7 +17709,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Building B, Chuangfuyu Science Technology Park, Beihuan Road, Shiyan Town, Bao'an District, Shenzhen, Guangdong Province",
       state: "Available",
       city: "Available",
-      emailId: "sales@lepowerled.com",
+      emailId: "led@lepowerled.com",
       secondaryEmailId: "led@lepowerled.com",
       phoneNumber: "18922896149"
     }),
@@ -18021,7 +18021,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "28435 Industry Drive Valencia, California",
       state: "Available",
       city: "Not Available",
-      emailId: "info@lightwayind.com",
+      emailId: "sales@lightwayind.com",
       secondaryEmailId: "sales@lightwayind.com",
       phoneNumber: "6612570286"
     }),
@@ -18045,7 +18045,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "8 Floor-1, 96, Long And Street, Taoyuan",
       state: "Not Available",
       city: "Available",
-      emailId: "info@axistechindia.com",
+      emailId: "service@axisstech.com",
       secondaryEmailId: "service@axisstech.com",
       phoneNumber: "33698818"
     }),
@@ -18189,7 +18189,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "17, Jalan Perniagaan Setia 1/4, Taman Pernigaan Setia Johor Bahru, Johor",
       state: "Available",
       city: "Available",
-      emailId: "sales@corpapp.com",
+      emailId: "enquiry@corpapp.com",
       secondaryEmailId: "enquiry@corpapp.com",
       phoneNumber: "75547333"
     }),
@@ -18225,7 +18225,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "9 East College Drive, Arlington Heights, Illinois",
       state: "Available",
       city: "Not Available",
-      emailId: "sales@amerimation.net",
+      emailId: "service@amerimation.net",
       secondaryEmailId: "service@amerimation.net",
       phoneNumber: "8473887189"
     }),
@@ -18382,7 +18382,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "partner@rextron.com",
-      secondaryEmailId: "service@rextron.com",
+      secondaryEmailId: "info@rextron.com",
       phoneNumber: "223910060"
     }),
     "deltacabletrays.com": makeEntry({
@@ -18633,7 +18633,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 84, Wuxun Street, Anle District, Keelung City",
       state: "Not Available",
       city: "Available",
-      emailId: "sales@amtouchusa.com",
+      emailId: "amt1@amtouch.com.tw",
       secondaryEmailId: "amt1@amtouch.com.tw",
       phoneNumber: "224302666"
     }),
@@ -18765,8 +18765,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "25 Tucker Drive, Leominster, Massachusetts",
       state: "Available",
       city: "Available",
-      emailId: "info@ais-inc.com",
-      secondaryEmailId: "hqshowroom@ais-inc.com",
+      emailId: "droberts@ais-inc.com",
+      secondaryEmailId: "sbassett@ais-inc.com",
       phoneNumber: "9785627500"
     }),
     "kingsgate.co.uk": makeEntry({
@@ -19581,7 +19581,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "400 Murray Road, Cincinnati, Ohio",
       state: "Available",
       city: "Available",
-      emailId: "sales@ventsus.com",
+      emailId: "support@vents-us.com",
       secondaryEmailId: "support@vents-us.com",
       phoneNumber: "5135835786"
     }),
@@ -19666,7 +19666,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@gyroplastics.com",
-      secondaryEmailId: "info@gyroplastics.com",
+      secondaryEmailId: "admin@gyroplastics.com",
       phoneNumber: "63232237"
     }),
     "hamco.com.tw": makeEntry({
@@ -19725,7 +19725,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "7050 Winnetka Avenue North, Minneapolis, Minnesota",
       state: "Available",
       city: "Available",
-      emailId: "marketing@seeclearfield.com",
+      emailId: "sales@seeclearfield.com",
       secondaryEmailId: "sales@seeclearfield.com",
       phoneNumber: "7634766866"
     }),
@@ -19822,7 +19822,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "viatin@viatin.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "accounts@viatin.com",
       phoneNumber: "3323352925"
     }),
     "bargraphic.com": makeEntry({
@@ -20146,7 +20146,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "mspack@ms36.hinet.net",
-      secondaryEmailId: "sales@misan.com.twâ€‹â€‹",
+      secondaryEmailId: "sales@misan.com.tw",
       phoneNumber: "424060078"
     }),
     "toplightled.com": makeEntry({
@@ -20433,7 +20433,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "248 Route 25A # 2013, East Setauket, New York",
       state: "Not Available",
       city: "Available",
-      emailId: "sales@winset.net",
+      emailId: "mikev@winset.net",
       secondaryEmailId: "mikev@winset.net",
       phoneNumber: "6312347077"
     }),
@@ -20866,7 +20866,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "asco@asco.com.tw",
-      secondaryEmailId: "",
+      secondaryEmailId: "customerservice@asco.org",
       phoneNumber: "226897456"
     }),
     "camtechvalve.com": makeEntry({
@@ -21009,7 +21009,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "1401 Courtneypark Drive East, Mississauga, Ontario",
       state: "Available",
       city: "Available",
-      emailId: "dainolite@dainolite.ca",
+      emailId: "cs@dainolite.ca",
       secondaryEmailId: "cs@dainolite.ca",
       phoneNumber: "9055641262"
     }),
@@ -21201,7 +21201,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "21/23 Tampines Industrial Avenue 5, T5@ Tampines, Singapore",
       state: "Available",
       city: "Available",
-      emailId: "dpo@pilotpen.com.sg",
+      emailId: "mktg@pilotpen.com.sg",
       secondaryEmailId: "mktg@pilotpen.com.sg",
       phoneNumber: "67892121"
     }),
@@ -21993,7 +21993,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "167 Commerce Drive, LaGrange, Ohio",
       state: "Available",
       city: "Available",
-      emailId: "tom@tapindustries.net",
+      emailId: "allen@tapindustries.net",
       secondaryEmailId: "",
       phoneNumber: "4403554557"
     }),
@@ -22377,7 +22377,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "398# Cilong East Road, Jin'Ao Village, Longshan Town, Cixi City, Zhejiang Province",
       state: "Available",
       city: "Available",
-      emailId: "kama@hcsiren.com",
+      emailId: "hongchang@hcsiren.com",
       secondaryEmailId: "",
       phoneNumber: "57463789931"
     })
