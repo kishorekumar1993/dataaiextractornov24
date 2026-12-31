@@ -1227,7 +1227,7 @@ const CrawlerEngine = (() => {
     "sd": "Sudan", "sr": "Suriname", "se": "Sweden", "ch": "Switzerland", "sy": "Syria",
     "tw": "Taiwan", "com.tw": "Taiwan", "tj": "Tajikistan", "tz": "Tanzania",
     "th": "Thailand", "co.th": "Thailand", "tl": "Timor-Leste", "tg": "Togo", "to": "Tonga",
-    "tt": "Trinidad And Tobago", "tn": "Tunisia", "tr": "Turkey", "com.tr": "Turkey",
+    "tt": "Trinidad And Tobago", "tn": "Tunisia", "tr": "Türkiye", "com.tr": "Türkiye",
     "tm": "Turkmenistan", "tv": "Tuvalu", "ug": "Uganda", "ua": "Ukraine", "com.ua": "Ukraine",
     "ae": "United Arab Emirates", "com.ae": "United Arab Emirates",
     "uk": "United Kingdom", "co.uk": "United Kingdom", "wales": "Wales", "cymru": "Wales", "us": "United States Of America",
@@ -2769,7 +2769,7 @@ ${context.crawledText}
     }
     if (/\b(?:Germany|Deutschland)\b/i.test(addr)) return "Germany";
     if (/\b(?:Italy|Italia)\b/i.test(addr)) return "Italy";
-    if (/\b(?:Turkey|Türkiye|Turkiye)\b/i.test(addr)) return "Turkey";
+    if (/\b(?:Turkey|Türkiye|Turkiye)\b/i.test(addr)) return "Türkiye";
     if (/\bIndonesia\b/i.test(addr)) return "Indonesia";
     return "";
   }

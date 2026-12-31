@@ -705,7 +705,7 @@
         "prc": "China", "p.r.c.": "China", "p.r. china": "China",
         "roc": "Taiwan", "r.o.c.": "Taiwan", "chinese taipei": "Taiwan",
         "rok": "South Korea", "republic of korea": "South Korea", "korea": "South Korea",
-        "czechia": "Czech Republic", "holland": "Netherlands", "turkiye": "Turkey", "türkiye": "Turkey",
+        "czechia": "Czech Republic", "holland": "Netherlands", "turkey": "Türkiye", "turkiye": "Türkiye", "türkiye": "Türkiye",
         "russian federation": "Russia", "viet nam": "Vietnam", "hong kong": "China", "hong kong sar": "China"
       };
       return aliases[c.toLowerCase()] || c;

@@ -54,7 +54,7 @@ var StateNormalizer = (typeof globalThis !== "undefined" && globalThis.StateNorm
     "india", "usa", "united states", "united states of america", "canada", "australia",
     "uk", "united kingdom", "japan", "china", "france", "germany", "brazil",
     "south africa", "mexico", "uae", "united arab emirates", "saudi arabia", "qatar",
-    "turkey", "netherlands", "switzerland", "kenya", "hong kong", "new zealand", "country"
+    "turkey", "türkiye", "turkiye", "netherlands", "switzerland", "kenya", "hong kong", "new zealand", "country"
   ]);
 
   function normalizeCountryKey(country = "") {
