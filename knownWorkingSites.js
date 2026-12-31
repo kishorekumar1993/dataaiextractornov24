@@ -7389,7 +7389,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "255 North Union Street | Rochester Ny",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "power.sales@ametek.com",
       secondaryEmailId: "",
       phoneNumber: "9506686"
     }),
@@ -8421,7 +8421,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "West Building 12 Hongfa Hi Tech Park Tangtou Shiyan Bao An District Shen Zhen City Guangdong",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "752670265@qq.com",
       secondaryEmailId: "",
       phoneNumber: "8998939571"
     }),
@@ -9117,7 +9117,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Via Ghiarola Nuovafiorano Modenese Modena",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "privacy@granitifiandre.it",
       secondaryEmailId: "",
       phoneNumber: "536862111"
     }),
@@ -9261,7 +9261,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 282, West Renmin Road, Xinxiang City, Henan Province",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "info-china@kmdgroup.com",
       secondaryEmailId: "changjian.lu@kmdgroup.com",
       phoneNumber: "2164478680"
     }),
@@ -9969,7 +9969,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "1510 North Hobson Street, Gilbert, AZ",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "uksales@power-electronics.com",
       secondaryEmailId: "",
       phoneNumber: "902402070"
     }),
