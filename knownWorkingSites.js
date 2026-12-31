@@ -17764,7 +17764,7 @@ const KnownWorkingSites = (() => {
     "astonbrass.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Aston international",
+      companyName: 'Aston International',
       countryName: "India",
       companyAddress: "Plot Number 3598, Road Number I, Gujarat Industrial Development Corporation, Phase-3, Dared, Jamnagar, Gujarat",
       state: "Available",
@@ -19768,7 +19768,7 @@ const KnownWorkingSites = (() => {
     "alfacomercialda.com": makeEntry({
       businessType: "Distributer",
       companyProfile: "Available",
-      companyName: "Alfa Comercial and Industrial Limitada",
+      companyName: 'Alfa Comercial And Industrial Limitada',
       countryName: "Mozambique",
       companyAddress: "Alfa Comercial & Industrial, Estrada Nacional 7, Rotunda Do Mpadue, Perto De MLTOBACCO, Tete",
       state: "Not Available",
@@ -19984,7 +19984,7 @@ const KnownWorkingSites = (() => {
     "priorywindows.uk.com": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
-      companyName: "Priory Windows and Conservatories",
+      companyName: 'Priory Windows And Conservatories',
       countryName: "United Kingdom",
       companyAddress: "5 Burnt House Road, Whitley Bay, Tyne And Wear",
       state: "Available",
@@ -23512,7 +23512,7 @@ const KnownWorkingSites = (() => {
     "cbi-lowvoltage.co.za": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "CBi-electric: low voltage",
+      companyName: 'CBi-electric: Low Voltage',
       countryName: "South Africa",
       companyAddress: "1 Tripswitch Drive Elandsfontein Gauteng South Africa",
       state: "Available",
@@ -23992,7 +23992,7 @@ const KnownWorkingSites = (() => {
     "williamsandwhiteequipment.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Williams and White Equipment",
+      companyName: 'Williams And White Equipment',
       countryName: "Canada",
       companyAddress: "6307 Laurel Street, Burnaby, British Columbia",
       state: "Available",
@@ -26236,7 +26236,7 @@ const KnownWorkingSites = (() => {
     "dahlvalve.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "dahl Valve Limited",
+      companyName: 'Dahl Valve Limited',
       countryName: "Canada",
       companyAddress: "2600 South Sheridan Way Mississauga, Ontario",
       state: "Available",
@@ -27988,7 +27988,7 @@ const KnownWorkingSites = (() => {
     "artcarpet.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Art Carpet Sanayi ve Ticaret Anonim Şirketi",
+      companyName: 'Art Carpet Sanayi Ve Ticaret Anonim Şirketi',
       countryName: "Türkiye",
       companyAddress: "3Rd Organized Industrial Zone, 83303 Nolu Cadde, Number 2, Başpınar, Şehitkamil, Gaziantep",
       state: "Available",
@@ -28528,7 +28528,7 @@ const KnownWorkingSites = (() => {
     "braun-tacho.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Braun Gesellschaft mit beschränkter Haftung Industrie-Elektronik",
+      companyName: 'Braun Gesellschaft Mit Beschränkter Haftung Industrie-Elektronik',
       countryName: "Germany",
       companyAddress: "Esslinger Straße 26, Waiblingen",
       state: "Available",
@@ -29632,7 +29632,7 @@ const KnownWorkingSites = (() => {
     "cbptools.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "YongKang ChuanBen power tools Company Limited",
+      companyName: 'YongKang ChuanBen Power Tools Company Limited',
       countryName: "China",
       companyAddress: "Yinchuan East Road Number 23, Yongkang City, Zhejiang",
       state: "Available",
@@ -30520,7 +30520,7 @@ const KnownWorkingSites = (() => {
     "iacindustries.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "IAC, A Division of Treston",
+      companyName: 'IAC, A Division Of Treston',
       countryName: "United States Of America",
       companyAddress: "3831 South Bullard Avenue, Goodyear, Arizona",
       state: "Available",
@@ -30568,7 +30568,7 @@ const KnownWorkingSites = (() => {
     "jung-pumpen.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Jung Pumpen Gesellschaft mit beschränkter Haftung",
+      companyName: 'Jung Pumpen Gesellschaft Mit Beschränkter Haftung',
       countryName: "Germany",
       companyAddress: "Industriestraße 4-6, Steinhagen, North Rhine-Westphalia",
       state: "Available",
@@ -31648,7 +31648,7 @@ const KnownWorkingSites = (() => {
     "tradesigns.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "NCS Trade signs",
+      companyName: 'NCS Trade Signs',
       countryName: "United Kingdom",
       companyAddress: "Ascot Drive, Derby",
       state: "Available",
@@ -31708,7 +31708,7 @@ const KnownWorkingSites = (() => {
     "walton.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Walton Società a Responsabilità Limitata",
+      companyName: 'Walton Società A Responsabilità Limitata',
       countryName: "Italy",
       companyAddress: "Via Matteotti, 2, Rovello Porro, Como, Lombardy",
       state: "Available",
@@ -31732,7 +31732,7 @@ const KnownWorkingSites = (() => {
     "yilmazayakkabi.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Yılmaz Shoe Industry and Trade Limited",
+      companyName: 'Yılmaz Shoe Industry And Trade Limited',
       countryName: "Türkiye",
       companyAddress: "Akçaburgaz Mahallesi Sokak Number 5 Esenyurt Istanbul",
       state: "Available",
@@ -32368,7 +32368,7 @@ const KnownWorkingSites = (() => {
     "metal-india.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Mother Engineering and Technology Applications Limited Liability Partnership",
+      companyName: 'Mother Engineering And Technology Applications Limited Liability Partnership',
       countryName: "India",
       companyAddress: "Plot Number 82, R P Nagar, Sector 1, Pithampur, Madhya Pradesh",
       state: "Available",
@@ -32548,7 +32548,7 @@ const KnownWorkingSites = (() => {
     "schramminc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Schramm Powered by Epiroc",
+      companyName: 'Schramm Powered By Epiroc',
       countryName: "Australia",
       companyAddress: "60 Paramount Drive, Wangara",
       state: "Not Available",
@@ -32836,7 +32836,7 @@ const KnownWorkingSites = (() => {
     "arvor.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "ARVOR Holding Società a Responsabilità Limitata",
+      companyName: 'ARVOR Holding Società A Responsabilità Limitata',
       countryName: "Italy",
       companyAddress: "Via Umbria 13 - Osteria Grande, Bologna",
       state: "Available",
@@ -34048,7 +34048,7 @@ const KnownWorkingSites = (() => {
     "carolinasignandservice.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Carolina Sign and Service Limited Liability Company",
+      companyName: 'Carolina Sign And Service Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "7003 North Carolina Highway 210 North, Angier, North Carolina",
       state: "Available",
@@ -34768,7 +34768,7 @@ const KnownWorkingSites = (() => {
     "optolink.ru": makeEntry({
       businessType: "Distributer",
       companyProfile: "Available",
-      companyName: "Research and Production Company \"Optolink\" Limited",
+      companyName: 'Research And Production Company "Optolink" Limited',
       countryName: "Russia",
       companyAddress: "124489, Russia, Moscow, Zelenograd, Sosnovaya Alley, Building 6A, Premises 5",
       state: "Available",
@@ -35500,7 +35500,7 @@ const KnownWorkingSites = (() => {
     "atilimmakine.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Atılım Makina İmalat Sanayi ve Ticaret Limited Şirket",
+      companyName: 'Atılım Makina İmalat Sanayi Ve Ticaret Limited Şirket',
       countryName: "Türkiye",
       companyAddress: "ITOSB Recep Bilal Hancı Caddesi, Number 5, Tepeören-Tuzla - Istanbul",
       state: "Available",
@@ -37360,7 +37360,7 @@ const KnownWorkingSites = (() => {
     "eversharp-pro.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Scissor manufacturing solutions company",
+      companyName: 'Scissor Manufacturing Solutions Company',
       countryName: "Taiwan",
       companyAddress: "Number 3, Gongyequ 34Th Road, Xitun District, Taichung City",
       state: "Not Available",
@@ -38548,7 +38548,7 @@ const KnownWorkingSites = (() => {
     "turfmachineryengineering.co.uk": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
-      companyName: "turf machinery engineering",
+      companyName: 'Turf Machinery Engineering',
       countryName: "United Kingdom",
       companyAddress: 'Dingley Dell Nurseries, Windlesham Road, Chobham, Woking',
       state: "Available",
@@ -39532,7 +39532,7 @@ const KnownWorkingSites = (() => {
     "bilton.ca": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Bilton Welding and Manufacturing Limited",
+      companyName: 'Bilton Welding And Manufacturing Limited',
       countryName: "Canada",
       companyAddress: "Post Office Box 6106, 5815 37Th Street, Innisfail, Alberta",
       state: "Available",
@@ -39664,7 +39664,7 @@ const KnownWorkingSites = (() => {
     "cemltd.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Contract Engineering and Manufacturing",
+      companyName: 'Contract Engineering And Manufacturing',
       countryName: "United States Of America",
       companyAddress: "700 Blue Point Road Holtsville, New York",
       state: "Available",
@@ -40036,7 +40036,7 @@ const KnownWorkingSites = (() => {
     "graztai.lt": makeEntry({
       businessType: "Wholesaler",
       companyProfile: "Available",
-      companyName: "Akcinė bendrovė Grąžtai",
+      companyName: 'Akcinė Bendrovė Grąžtai',
       countryName: "Lithuania",
       companyAddress: "Naugarduko Gatvė 102, Vilnius, Vilniaus Miesto Savivaldybė",
       state: "Available",
@@ -41068,7 +41068,7 @@ const KnownWorkingSites = (() => {
     "secompower.it": makeEntry({
       businessType: "Distributer",
       companyProfile: "Available",
-      companyName: "SECOM Società a Responsabilità Limitata",
+      companyName: 'SECOM Società A Responsabilità Limitata',
       countryName: "Italy",
       companyAddress: "Via Archimede 18, Sesto San Giovanni, Milan",
       state: "Available",
@@ -41440,7 +41440,7 @@ const KnownWorkingSites = (() => {
     "vialli.com.tr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Oğuzhan Plastics and Mold Industry Limited Company",
+      companyName: 'Oğuzhan Plastics And Mold Industry Limited Company',
       countryName: "Türkiye",
       companyAddress: 'Kocaeli SME Organized Industrial Zone, Köseler Neighborhood, 6Th Avenue Number: 18 Dilovası, Kocaeli',
       state: "Available",
@@ -42292,7 +42292,7 @@ const KnownWorkingSites = (() => {
     "comec.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Comec-Binder Società a responsabilitá limitata",
+      companyName: 'Comec-Binder Società A Responsabilitá Limitata',
       countryName: "Italy",
       companyAddress: 'Via della Tecnica, 4, Codognè',
       state: "Available",
@@ -42400,7 +42400,7 @@ const KnownWorkingSites = (() => {
     "diamondtoolsupplies.ie": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
-      companyName: "Brian Mc Cann trading as Diamond Tool Supplies",
+      companyName: 'Brian Mc Cann Trading As Diamond Tool Supplies',
       countryName: "Ireland",
       companyAddress: "Clovelly House, Corballis, Donore, Drogheda, County Meath",
       state: "Available",
@@ -43540,7 +43540,7 @@ const KnownWorkingSites = (() => {
     "molokna.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "molok proudly canadian",
+      companyName: 'Molok Proudly Canadian',
       countryName: "Canada",
       companyAddress: "152 Harry Bye Boulevard, Post Office Box 693, Mount Forest, Ontario",
       state: "Available",
@@ -46384,7 +46384,7 @@ const KnownWorkingSites = (() => {
     "alkab.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "ALKAB Machine and Welding",
+      companyName: 'ALKAB Machine And Welding',
       countryName: "United States Of America",
       companyAddress: "843 Industrial Boulevard, New Kensington, Pennsylvania",
       state: "Available",
@@ -46912,7 +46912,7 @@ const KnownWorkingSites = (() => {
     "caresystemscontrols.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Care Systems and Controls",
+      companyName: 'Care Systems And Controls',
       countryName: "India",
       companyAddress: "587, 1st Cross, 15th Main Road, Hindustan Machine Tools Layout, Mathikere, Bengaluru, Karnataka",
       state: "Available",
@@ -47488,7 +47488,7 @@ const KnownWorkingSites = (() => {
     "duerkopp-adler.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Dürkopp Adler Gesellschaft mit beschränkter Haftung",
+      companyName: 'Dürkopp Adler Gesellschaft Mit Beschränkter Haftung',
       countryName: "Germany",
       companyAddress: "Potsdamer Straße 190, Bielefeld",
       state: "Not Available",
@@ -48592,7 +48592,7 @@ const KnownWorkingSites = (() => {
     "index-werke.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "INDEX-Werke Gesellschaft mit beschränkter Haftung & Compagnie Kommanditgesellschaft Hahn & Tessky",
+      companyName: 'INDEX-Werke Gesellschaft Mit Beschränkter Haftung & Compagnie Kommanditgesellschaft Hahn & Tessky',
       countryName: "United States Of America",
       companyAddress: "14700 North Pointe Boulevard, Noblesville, Indiana",
       state: "Not Available",
@@ -48964,7 +48964,7 @@ const KnownWorkingSites = (() => {
     "kitchenpeople.com": makeEntry({
       businessType: "Wholesaler",
       companyProfile: "Available",
-      companyName: "Carole Kitchen and Bath Design Incorporated",
+      companyName: 'Carole Kitchen And Bath Design Incorporated',
       countryName: "United States Of America",
       companyAddress: "215 Salem Street, Woburn, Massachusetts",
       state: "Available",
@@ -49288,7 +49288,7 @@ const KnownWorkingSites = (() => {
     "maucotools.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Maucotools Società a Responsabilità Limitata",
+      companyName: 'Maucotools Società A Responsabilità Limitata',
       countryName: "Italy",
       companyAddress: "Contrada Serramonda, Zona Industriale, Marcellinara, Catanzaro",
       state: "Available",
@@ -50404,7 +50404,7 @@ const KnownWorkingSites = (() => {
     "progressive-stamping-die.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Qingdao Hiparter Metal and Plastic Products Company Limited",
+      companyName: 'Qingdao Hiparter Metal And Plastic Products Company Limited',
       countryName: "China",
       companyAddress: "Henantou Industry Park, Jihongtan, Chengyang District, Qingdao, Shandong",
       state: "Available",
@@ -50620,7 +50620,7 @@ const KnownWorkingSites = (() => {
     "risse-warstein.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Risse & Company Gesellschaft mit beschränkter Haftung",
+      companyName: 'Risse & Company Gesellschaft Mit Beschränkter Haftung',
       countryName: "Germany",
       companyAddress: "Zur Lütgenheide 14, Warstein",
       state: "Not Available",
@@ -51328,7 +51328,7 @@ const KnownWorkingSites = (() => {
     "talon.com.sg": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Talon Technology limited",
+      companyName: 'Talon Technology Limited',
       countryName: "Singapore",
       companyAddress: "18 Mandai Estate, Floor 6, Unit 4, Multi Wide Industrial Building",
       state: "Available",
@@ -51568,7 +51568,7 @@ const KnownWorkingSites = (() => {
     "treasuryoflives.org": makeEntry({
       businessType: "Trader",
       companyProfile: "Available",
-      companyName: "The Treasury of Lives",
+      companyName: 'The Treasury Of Lives',
       countryName: "United States Of America",
       companyAddress: "17 West 17th Street, Ninth Floor, New York, New York",
       state: "Available",
@@ -52180,7 +52180,7 @@ const KnownWorkingSites = (() => {
     "aamraresources.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "aamra resources limited",
+      companyName: 'Aamra Resources Limited',
       countryName: "Bangladesh",
       companyAddress: '10th Floor, BTA Tower, 29 Kemal Ataturk Avenue, Dhaka',
       state: "Available",
@@ -52672,7 +52672,7 @@ const KnownWorkingSites = (() => {
     "beautytouch.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Beauty Touch Company limited",
+      companyName: 'Beauty Touch Company Limited',
       countryName: "Taiwan",
       companyAddress: "Keelung Road, Daan District, Taipei City",
       state: "Available",
@@ -52708,7 +52708,7 @@ const KnownWorkingSites = (() => {
     "beissbarth.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "beissbarth messbar bessar",
+      companyName: 'Beissbarth Messbar Bessar',
       countryName: "Germany",
       companyAddress: "Friedrichshafener Straße 602, Gilching",
       state: "Available",
@@ -53692,7 +53692,7 @@ const KnownWorkingSites = (() => {
     "fidelitytool.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Fidelity Tool and Mold",
+      companyName: 'Fidelity Tool And Mold',
       countryName: "United States Of America",
       companyAddress: "1885 Suncast Lane",
       state: "Available",
@@ -53824,7 +53824,7 @@ const KnownWorkingSites = (() => {
     "furniko.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Furniko Fabryka Mebli Biurowych Spółka z Ograniczoną Odpowiedzialnością",
+      companyName: 'Furniko Fabryka Mebli Biurowych Spółka Z Ograniczoną Odpowiedzialnością',
       countryName: "Poland",
       companyAddress: "75-303 Koszalin, ul. Batalionów Chłopskich",
       state: "Available",
@@ -54028,7 +54028,7 @@ const KnownWorkingSites = (() => {
     "helios-systems.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "HELIOS Gesellschaft mit beschränkter Haftung",
+      companyName: 'HELIOS Gesellschaft Mit Beschränkter Haftung',
       countryName: "Germany",
       companyAddress: "Hechtseestrasse 8 Rosenheim",
       state: "Not Available",
@@ -54136,7 +54136,7 @@ const KnownWorkingSites = (() => {
     "hofmann-powerweight.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "WEGMANN automotive",
+      companyName: 'WEGMANN Automotive',
       countryName: "Germany",
       companyAddress: "Rudolf-Diesel-Straße 6, Veitshöchheim",
       state: "Available",
@@ -54316,7 +54316,7 @@ const KnownWorkingSites = (() => {
     "ironitefloors.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Ironite Company of India Limited",
+      companyName: 'Ironite Company Of India Limited',
       countryName: "India",
       companyAddress: "Number 704-705, Akshat Tower, Near Pakwan-2, Sarkhej Gandhinagar Road, Ahmedabad, Gujarat",
       state: "Available",
@@ -54820,7 +54820,7 @@ const KnownWorkingSites = (() => {
     "mapfactor.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "MAPFACTOR, společnost s ručením omezeným",
+      companyName: 'MAPFACTOR, Společnost S Ručením Omezeným',
       countryName: "Czechia",
       companyAddress: "Štefánikova 24, Praha 5 - Smíchov",
       state: "Not Available",
@@ -55216,7 +55216,7 @@ const KnownWorkingSites = (() => {
     "ontime-autoparts.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "On time Taiwan Limited",
+      companyName: 'On Time Taiwan Limited',
       countryName: "Taiwan",
       companyAddress: "9th Floor, Number 84, Section 3, Jianguo North Road, Taipei",
       state: "Available",
@@ -55240,7 +55240,7 @@ const KnownWorkingSites = (() => {
     "opremaravne.si": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Oprema Ravne doo",
+      companyName: 'Oprema Ravne Doo',
       countryName: "Slovenia",
       companyAddress: "Carinthian Road 14 Ravne na Koroškem",
       state: "Not Available",
@@ -55384,7 +55384,7 @@ const KnownWorkingSites = (() => {
     "pdqplastics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Perfect pallets Incorporated",
+      companyName: 'Perfect Pallets Incorporated',
       countryName: "United States Of America",
       companyAddress: "450 West 16th Place, Indianapolis",
       state: "Available",
@@ -55816,7 +55816,7 @@ const KnownWorkingSites = (() => {
     "ritetech.com.tw": makeEntry({
       businessType: "Wholesaler",
       companyProfile: "Available",
-      companyName: "Rite Tech Industrial Company limited",
+      companyName: 'Rite Tech Industrial Company Limited',
       countryName: "Taiwan",
       companyAddress: "4th Floor, Number 1, Lane 50, Section 3, Nangang Road, Taipei",
       state: "Not Available",
@@ -56644,7 +56644,7 @@ const KnownWorkingSites = (() => {
     "transportsecurity.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Transport Security incorporated",
+      companyName: 'Transport Security Incorporated',
       countryName: 'United States Of America',
       companyAddress: "80 8th Street East, Suite 100, Waconia, Minnesota",
       state: "Available",
@@ -56824,7 +56824,7 @@ const KnownWorkingSites = (() => {
     "vegaholster.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Vega Holster Società a Responsabilità Limitata",
+      companyName: 'Vega Holster Società A Responsabilità Limitata',
       countryName: "Italy",
       companyAddress: "Via di Mezzo, 31, Calcinaia",
       state: "Available",
@@ -56848,7 +56848,7 @@ const KnownWorkingSites = (() => {
     "vesbo.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Vesbo piping System",
+      companyName: 'Vesbo Piping System',
       countryName: "Singapore",
       companyAddress: "Number 71, Bukit Batok Crescent, #06-04 Prestige Centre",
       state: "Not Available",
@@ -57124,7 +57124,7 @@ const KnownWorkingSites = (() => {
     "wmh-trans.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Wmh transmissions limited",
+      companyName: 'Wmh Transmissions Limited',
       countryName: "England",
       companyAddress: "Centurion Way, Centurion Park, Tamworth, Staffordshire",
       state: "Available",
@@ -57172,7 +57172,7 @@ const KnownWorkingSites = (() => {
     "yagelaser.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Wuhan Yage optic & Electronic Company limited",
+      companyName: 'Wuhan Yage Optic & Electronic Company Limited',
       countryName: "China",
       companyAddress: "Number 159, Zhushan Lake Avenue, Wuhan Economic and Technological Development Zone",
       state: "Available",
@@ -57376,7 +57376,7 @@ const KnownWorkingSites = (() => {
     'ist.org.uk': makeEntry({
       businessType: 'Industrial Services',
       companyProfile: 'http://www.ist.org.uk',
-      companyName: 'Institute of Spring Technology',
+      companyName: 'Institute Of Spring Technology',
       countryName: 'United Kingdom',
       companyAddress: 'Henry Street, Sheffield, South Yorkshire',
       state: 'Not Available',
