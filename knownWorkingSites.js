@@ -13590,7 +13590,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Volociti",
       countryName: "United States Of America",
-      companyAddress: "Velociti LLC 41St Street Suite 500 Riverside Missouri",
+      companyAddress: '41St Street Suite 500 Riverside Missouri',
       state: "Available",
       city: "Available",
       emailId: "info@www.velociti.com",
@@ -28679,7 +28679,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@it.indevagroup.com",
       secondaryEmailId: "service@it.indevagroup.com",
-      phoneNumber: "345599"
+      phoneNumber: '34559411'
     }),
     "keithcompany.com": makeEntry({
       businessType: "Manufacturer",
@@ -36863,7 +36863,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "contact@arburg.com",
       secondaryEmailId: "rednitzhembach@arburg.com",
-      phoneNumber: "446330"
+      phoneNumber: '7446330'
     }),
     "arizonashowerdoor.com": makeEntry({
       businessType: "Manufacturer",
@@ -41519,7 +41519,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@weldfastservices.co.uk",
       secondaryEmailId: "",
-      phoneNumber: "261631"
+      phoneNumber: '1942261631'
     }),
     "werner-schmid.de": makeEntry({
       businessType: "Manufacturer",
@@ -45131,7 +45131,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@euroventilatori.com",
       secondaryEmailId: "",
-      phoneNumber: "472472"
+      phoneNumber: '444472472'
     }),
     "evermotor.com": makeEntry({
       businessType: "Manufacturer",
@@ -46487,7 +46487,7 @@ const KnownWorkingSites = (() => {
       city: "Not Available",
       emailId: "roger@applied-image.com",
       secondaryEmailId: "",
-      phoneNumber: "875000"
+      phoneNumber: '5854820300'
     }),
     "aquilagroup.com": makeEntry({
       businessType: "Manufacturer",
@@ -48935,7 +48935,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "technical@kflex.com",
       secondaryEmailId: "kflex-marketing@kflex.com",
-      phoneNumber: "396824"
+      phoneNumber: '3968241'
     }),
     "kitchenpeople.com": makeEntry({
       businessType: "Wholesaler",
@@ -52103,7 +52103,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "marketing@zucchettidesign.it",
       secondaryEmailId: "showroom.milano@zucchettidesign.it",
-      phoneNumber: "954700"
+      phoneNumber: '3715941'
     }),
     "4cfm.com": makeEntry({
       businessType: "Manufacturer",
@@ -52691,7 +52691,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@beissbarth.com",
       secondaryEmailId: "",
-      phoneNumber: "149010"
+      phoneNumber: '89149010'
     }),
     "berkeleypoint.com": makeEntry({
       businessType: "Manufacturer",
