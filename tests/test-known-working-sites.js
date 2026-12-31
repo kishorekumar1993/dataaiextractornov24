@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 3633 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 4033 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 3633);
+  assert.strictEqual(domains.length, 4033);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -91,9 +91,27 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.preferred-eng.com")).city, "Available");
   assert.strictEqual((await check("http://www.supersealni.com")).city, "Available");
   assert.strictEqual((await check("http://www.efsinc.net")).city, "Not Available");
+  assert.strictEqual((await check("http://www.trmi.com")).city, "Available");
+  assert.strictEqual((await check("http://www.preferred-eng.com")).city, "Available");
+  assert.strictEqual((await check("http://www.supersealni.com")).city, "Available");
+  assert.strictEqual((await check("http://www.efsinc.net")).city, "Not Available");
   assert.strictEqual((await check("http://www.gtype.com.tw")).companyAddress, "Number77, Lane 370, Section 4, Yatan Road, Daya District, Taichung City");
   assert.strictEqual((await check("http://www.lynflex.com")).companyAddress, "405 Red Oak Road Post Office Box 570 Owensville, Missouri");
   assert.strictEqual((await check("http://www.brgrecyclingmachinery.co.uk")).secondaryEmailId, "");
+  assert.strictEqual((await check("http://www.ozonenz.com")).companyAddress, "22B Turner Place, Onekawa, Napier");
+  assert.strictEqual((await check("http://www.neumo.co.uk")).companyAddress, "Halesfield 4, Telford, Shropshire");
+  assert.strictEqual((await check("http://www.paulbristow.co.uk")).companyAddress, "Redwither Business Park, Wrexham Industrial Estate, Wales");
+  assert.strictEqual((await check("http://www.breffniireland.com")).phoneNumber, "872555229");
+  assert.strictEqual((await check("http://www.avc.hr")).countryName, "Slovenia");
+  assert.strictEqual((await check("http://www.doculuslumus.com")).countryName, "Austria");
+  assert.strictEqual((await check("http://www.ferreterro.com")).emailId, "sales@ferreterro.com");
+  assert.strictEqual((await check("http://www.greenerubber.com")).secondaryEmailId, "");
+  assert.strictEqual((await check("http://www.maheshtradingoman.com")).emailId, "sales@maheshtradingoman.com");
+  assert.strictEqual((await check("http://www.mw-ind.com")).emailId, "sales@mwcomponents.com");
+  assert.strictEqual((await check("http://www.rainbowsandals.com")).companyName, "Rainbow Sandals Incorporated");
+  assert.strictEqual((await check("http://www.alpha-microelectronics.de")).countryName, "Germany");
+  assert.strictEqual((await check("http://www.jumbonet.com")).countryName, "Philippines");
+  assert.strictEqual((await check("http://www.avensys.co.uk")).countryName, "England");
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
