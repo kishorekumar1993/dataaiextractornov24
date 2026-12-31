@@ -994,3 +994,40 @@ test("Province suffix: strips AI-inserted unwanted 'Province' when source only h
   assert.strictEqual(res.data.companyAddress, "Number 88, Jinshan Road, Suzhou, Jiangsu");
   assert.strictEqual(res.data.state, "Available");
 });
+
+test("Mixed No.1 and No. 1 on the same website prefers spaced Number 1", async () => {
+  const homeHtml = `<html><body>
+    <h1>Apex Precision Machinery Co., Ltd.</h1>
+    <p>Apex Precision Machinery Co., Ltd. is a leading CNC manufacturer.</p>
+    <a href="/contact.html">Contact Us</a>
+    <footer>Address: No.1, Sec.1, Gongye Rd., Taichung City, Taiwan</footer>
+  </body></html>`;
+  const contactHtml = `<html><body>
+    <h1>Contact Us</h1>
+    <p>Address: No. 1, Sec. 1, Gongye Rd., Taichung City, Taiwan</p>
+    <p>Tel: +886-4-23501111 | Email: sales@apexprec-test.com</p>
+  </body></html>`;
+  const mockGemini = makeMockGemini({
+    websiteStatus: "Working",
+    notWorkingReason: "",
+    businessType: "Manufacturer",
+    companyProfile: "Available",
+    companyName: "Apex Precision Machinery Company, Limited",
+    countryName: "Taiwan",
+    companyAddress: "Number1, Section1, Gongye Road, Taichung City",
+    state: "Not Available",
+    city: "Available",
+    emailId: "sales@apexprec-test.com",
+    secondaryEmailId: "",
+    phoneNumber: "423501111",
+    numberOfProducts: "3",
+    productImages: "3",
+    numberOfProductDescriptions: "3"
+  });
+  const res = await CrawlerEngine.crawlAndExtractUrl("http://www.apexprec-test.com/", {
+    apiKey: "test",
+    geminiClient: mockGemini,
+    fetchFn: async (u) => makeHtmlResponse(u.includes("contact.html") ? contactHtml : homeHtml, u)
+  });
+  assert.strictEqual(res.data.companyAddress, "Number 1, Section 1, Gongye Road, Taichung City");
+});

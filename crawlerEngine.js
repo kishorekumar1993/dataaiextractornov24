@@ -5725,6 +5725,25 @@ ${context.crawledText}
           cleanedAddr = AddressNormalizer.normalizeAddress(cleanedAddr, { countryName: aiResult.data.countryName });
           cleanedAddr = cleanAddressCountryAndPostal(cleanedAddr, aiResult.data.countryName);
         }
+        // Prefer spaced prefix (e.g. "No. 1" -> "Number 1", "Sec. 1" -> "Section 1", "Ln. 15" -> "Lane 15")
+        // whenever any crawled source on the same site uses the spaced form for that number.
+        if (cleanedAddr && /\b(?:Number|Section|Lane|Alley)(\d+)\b/i.test(cleanedAddr)) {
+          const allRawTexts = [
+            mainFooter || "",
+            ...(mainMapAddresses || []),
+            ...crawledPages.flatMap(p => [p.fullText || p.textSnippet || "", p.footerText || "", ...(p.mapAddresses || [])])
+          ].join("\n");
+          const spacedReMap = {
+            number: (d) => new RegExp(`\\b(?:no\\.?|number)\\s+${d}\\b`, "i"),
+            section: (d) => new RegExp(`\\b(?:sec\\.?|section)\\s+${d}\\b`, "i"),
+            lane: (d) => new RegExp(`\\b(?:ln\\.?|lane)\\s+${d}\\b`, "i"),
+            alley: (d) => new RegExp(`\\b(?:aly\\.?|alley)\\s+${d}\\b`, "i")
+          };
+          cleanedAddr = cleanedAddr.replace(/\b(Number|Section|Lane|Alley)(\d+)\b/gi, (m, prefix, d) => {
+            const checker = spacedReMap[prefix.toLowerCase()];
+            return checker && checker(d).test(allRawTexts) ? `${prefix} ${d}` : m;
+          });
+        }
         // Also ensure Contact Page City is not dropped if AI adopted Embedded Map sub-locality instead (e.g. "550 Oakdale Road, North York, Ontario" + Contact "550 Oakdale Road, Toronto, ON" -> "550 Oakdale Road, North York, Toronto, Ontario")
         if (allContactMaps.length > 0 && contactPages.length > 0) {
           const cPartsNow = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
@@ -6183,7 +6202,7 @@ ${context.crawledText}
             // Deterministically restore "Number " before numbers/ranges (e.g. "No. 2-9 Qilihe" -> "Number 2-9 Qilihe") ONLY if the website's matching address line literally has "No."/"Number" at that exact position
             cleanedAddr = cleanedAddr.replace(/(^|,\s*|\s+)(\d+(?:-\d+)?)(?=$|[\s,);])/g, (full, pre, num, offset) => {
               const before = cleanedAddr.slice(0, offset);
-              if (/\bNumber\s*$/i.test(before) || /[#\/]\s*$/.test(before)) return full;
+              if (/\b(?:Number|Section|Sec\.?|Lane|Ln\.?|Alley|Aly\.?|Floor|Fl\.?|Suite|Ste\.?|Unit|Block|Blk\.?|Room|Rm\.?|Apt\.?|Apartment|Building|Bldg\.?|Phase|Sector|Lot|Plot)\s*$/i.test(before) || /[#\/]\s*$/.test(before)) return full;
               const afterWords = cleanedAddr.slice(offset + full.length).trim().split(/[\s,;)]+/)[0] || "";
               const numEsc = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const nextEsc = afterWords ? `\\s+${afterWords.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b` : "(?=$|[\\s,;)])";
