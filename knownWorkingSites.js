@@ -8218,7 +8218,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@display-stands-uk.com",
-      secondaryEmailId: "sales@display-stands-uk.com",
+      secondaryEmailId: "",
       phoneNumber: "2392632633"
     }),
     "dogabahce.com.tr": makeEntry({
@@ -9166,7 +9166,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "karbona@karbona.com",
-      secondaryEmailId: "karbona@karbona.com",
+      secondaryEmailId: "",
       phoneNumber: "422950598"
     }),
     "katepaluk.co.uk": makeEntry({
@@ -9261,7 +9261,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 282, West Renmin Road, Xinxiang City, Henan Province",
       state: "Available",
       city: "Available",
-      emailId: "www.kmdgroup.com",
+      emailId: "Not Available",
       secondaryEmailId: "changjian.lu@kmdgroup.com",
       phoneNumber: "2164478680"
     }),
@@ -9562,7 +9562,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@mls.com.au",
-      secondaryEmailId: "sales@mls.com.au",
+      secondaryEmailId: "",
       phoneNumber: "893837510"
     }),
     "mesinc.net": makeEntry({
@@ -10294,7 +10294,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sentron@ms10.hinet.net",
-      secondaryEmailId: "sentron@ms10.hinet.net",
+      secondaryEmailId: "",
       phoneNumber: "229176563"
     }),
     "sercomm.com": makeEntry({
@@ -14830,7 +14830,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "mep.notices@marleymep.com",
-      secondaryEmailId: "mep.notices@marleymep.com",
+      secondaryEmailId: "",
       phoneNumber: "8434794006"
     }),
     "adamsmanufacturing.com": makeEntry({
@@ -14962,7 +14962,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "inquiry@glasfloss.com",
-      secondaryEmailId: "inquiry@glasfloss.com",
+      secondaryEmailId: "",
       phoneNumber: "2147417056"
     }),
     "yichangsheng.com.tw": makeEntry({
@@ -15094,7 +15094,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@jepson-power-tool-koshin.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "hr@jepson-power-tool-koshin.com",
       phoneNumber: "33280199"
     }),
     "toughfurniture.com": makeEntry({
@@ -15910,7 +15910,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@heveaplast.com.my",
-      secondaryEmailId: "sales@heveaplast.com.my",
+      secondaryEmailId: "",
       phoneNumber: "331492713"
     }),
     "bluffmanufacturing.com": makeEntry({
@@ -16630,7 +16630,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@hydraulic-components.net",
-      secondaryEmailId: "sales@hydraulic-components.net",
+      secondaryEmailId: "",
       phoneNumber: "1142764430"
     }),
     "eastgold.com.pk": makeEntry({
@@ -16738,7 +16738,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@euronetwork.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: "privacy@euronetwork.co.uk",
       phoneNumber: "1908371909"
     }),
     "megagasket.com": makeEntry({
@@ -16762,7 +16762,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "response@unitechtransformers.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "careers@unitechtransformers.com",
       phoneNumber: "2192266856"
     }),
     "excelhardware.com": makeEntry({
@@ -16954,7 +16954,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@measomfreer.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: "recruitment@measomfreer.co.uk",
       phoneNumber: "1162881588"
     }),
     "ch-spandex.com.tw": makeEntry({
@@ -16990,7 +16990,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "welding@chunlin.com.tw",
-      secondaryEmailId: "welding@chunlin.com.tw",
+      secondaryEmailId: "",
       phoneNumber: "424950919"
     }),
     "lionmetal.co.id": makeEntry({
@@ -17062,7 +17062,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@sherborne-uph.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: "vacancies@sherborne-uph.co.uk",
       phoneNumber: "1274882633"
     }),
     "ascco.com": makeEntry({
@@ -17074,7 +17074,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@ascco.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "webmaster@ascco.com",
       phoneNumber: "424716756"
     }),
     "izumi-products.co.uk": makeEntry({
@@ -17182,7 +17182,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@ttelectricusa.com",
-      secondaryEmailId: "sales@ttelectricusa.com",
+      secondaryEmailId: "",
       phoneNumber: "2622440581"
     }),
     "grancoclark.com": makeEntry({
@@ -17278,7 +17278,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "csrmsales@rdus.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "dataprivacy@rdus.com",
       phoneNumber: "5034724181"
     }),
     "flex-core.com": makeEntry({
@@ -17650,7 +17650,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@hvmtech.com",
-      secondaryEmailId: "sales@hvmtech.com",
+      secondaryEmailId: "",
       phoneNumber: "8306265552"
     }),
     "taiwanlevel.com": makeEntry({
@@ -17710,7 +17710,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "led@lepowerled.com",
-      secondaryEmailId: "led@lepowerled.com",
+      secondaryEmailId: "",
       phoneNumber: "18922896149"
     }),
     "coloniallighting.com.au": makeEntry({
@@ -17950,7 +17950,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "rtb_sales@roguetruckbody.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "careers@roguetruckbody.com",
       phoneNumber: "9516747755"
     }),
     "towellers.com": makeEntry({
@@ -18022,7 +18022,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "sales@lightwayind.com",
-      secondaryEmailId: "sales@lightwayind.com",
+      secondaryEmailId: "",
       phoneNumber: "6612570286"
     }),
     "astonbrass.com": makeEntry({
@@ -18046,7 +18046,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "service@axisstech.com",
-      secondaryEmailId: "service@axisstech.com",
+      secondaryEmailId: "",
       phoneNumber: "33698818"
     }),
     "drawbolt-lock.com": makeEntry({
@@ -18190,7 +18190,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "enquiry@corpapp.com",
-      secondaryEmailId: "enquiry@corpapp.com",
+      secondaryEmailId: "",
       phoneNumber: "75547333"
     }),
     "detzo.com": makeEntry({
@@ -18226,7 +18226,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "service@amerimation.net",
-      secondaryEmailId: "service@amerimation.net",
+      secondaryEmailId: "",
       phoneNumber: "8473887189"
     }),
     "furniturebusiness.com.tw": makeEntry({
@@ -18634,7 +18634,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "amt1@amtouch.com.tw",
-      secondaryEmailId: "amt1@amtouch.com.tw",
+      secondaryEmailId: "",
       phoneNumber: "224302666"
     }),
     "celco.com.tw": makeEntry({
@@ -19402,7 +19402,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@ccmodels.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "webmaster@ccmodels.com",
       phoneNumber: "5036266395"
     }),
     "chichung-textile.com.tw": makeEntry({
@@ -19438,7 +19438,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "inquiry-sg@giti.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "webmaster@giti.com",
       phoneNumber: "62495399"
     }),
     "hiroichi.com.tw": makeEntry({
@@ -19582,7 +19582,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "support@vents-us.com",
-      secondaryEmailId: "support@vents-us.com",
+      secondaryEmailId: "",
       phoneNumber: "5135835786"
     }),
     "fast.ae": makeEntry({
@@ -19726,7 +19726,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@seeclearfield.com",
-      secondaryEmailId: "sales@seeclearfield.com",
+      secondaryEmailId: "",
       phoneNumber: "7634766866"
     }),
     "gfsa.co.uk": makeEntry({
@@ -20074,7 +20074,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "elsteel@elsteel.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "privacy@elsteel.com",
       phoneNumber: "49223344"
     }),
     "gofast.com.tw": makeEntry({
@@ -20182,7 +20182,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@boowon.co.kr",
-      secondaryEmailId: "",
+      secondaryEmailId: "human@boowon.co.kr",
       phoneNumber: "326848484"
     }),
     "btbexhausts.co.uk": makeEntry({
@@ -20194,7 +20194,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@btbexhausts.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: "dataprivacy@btbexhausts.co.uk",
       phoneNumber: "1327261797"
     }),
     "dwyermfg.com": makeEntry({
@@ -20434,7 +20434,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "mikev@winset.net",
-      secondaryEmailId: "mikev@winset.net",
+      secondaryEmailId: "",
       phoneNumber: "6312347077"
     }),
     "dnd.com.tw": makeEntry({
@@ -20818,7 +20818,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@sikripackaging.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "jobs@sikri.net",
       phoneNumber: "3323293760"
     }),
     "techgene.com.tw": makeEntry({
@@ -20842,7 +20842,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Not Available",
       emailId: "info@tsman.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "careers@tsman.com",
       phoneNumber: "7053243762"
     }),
     "useurotek.com": makeEntry({
@@ -21010,7 +21010,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "cs@dainolite.ca",
-      secondaryEmailId: "cs@dainolite.ca",
+      secondaryEmailId: "",
       phoneNumber: "9055641262"
     }),
     "dsrubber.com.my": makeEntry({
@@ -21202,7 +21202,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "mktg@pilotpen.com.sg",
-      secondaryEmailId: "mktg@pilotpen.com.sg",
+      secondaryEmailId: "",
       phoneNumber: "67892121"
     }),
     "sounddevices.com": makeEntry({
@@ -21418,7 +21418,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@soneil.com",
-      secondaryEmailId: "",
+      secondaryEmailId: "careers@soneil.com",
       phoneNumber: "9055650360"
     }),
     "visionairelighting.com": makeEntry({
@@ -22090,7 +22090,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "info@flexdsl.ch",
-      secondaryEmailId: "",
+      secondaryEmailId: "security@flexdsl.ch",
       phoneNumber: "447415290"
     }),
     "galbraithbros.co.uk": makeEntry({
