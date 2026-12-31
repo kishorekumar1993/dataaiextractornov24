@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 4133 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 4106 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 4133);
+  assert.strictEqual(domains.length, 4106);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -66,7 +66,7 @@ test("KnownWorkingSites: contains 4133 deduplicated verified working domains and
 test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
   const check = async (url) => (await CrawlerEngine.crawlAndExtractUrl(url, { apiKey: "" })).data;
 
-  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com"]) {
+  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com", "katko.fi", "misco.co.uk", "officefurnitureonline.com", "photoxport.com", "hillbrush.com", "grandbanks.com", "perko.com", "amerdental.com", "ieslglobal.com", "idsys.com"]) {
     assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
   }
   assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway Post Office Box 470125, Saint Louis, Missouri");
