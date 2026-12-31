@@ -162,8 +162,8 @@ const CrawlerEngine = (() => {
 
     // Rule 2: Pornographic / Adult Content
     if (
-      /\b(porn|pornography|pornographic|xxx|adult video|sex shop|erotic massage|adult entertainment)\b/i.test(cleanText) ||
-      /\b(porn|xxx)\b/i.test(urlLower)
+      /\b(porn|pornography|pornographic|xxx\s+(?:adult|video|videos|movies?|porn|sex|cam|site|tube|clips?|photos?|pics?|gallery|stars?)|adult video|sex shop|erotic massage|adult entertainment)\b/i.test(cleanText) ||
+      /\bporn\b/i.test(urlLower)
     ) {
       return "Unpaid Category: Pornographic or adult content website.";
     }

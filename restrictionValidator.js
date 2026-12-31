@@ -70,7 +70,7 @@ const RestrictionValidator = (() => {
       name: "Porn / Adult Content",
       categoryPriority: 1,
       positive: [
-        /\b(?:porn|pornography|pornographic|xxx|adult video|sex shop|sex toys?|erotic massage|escort service|adult entertainment|strip club|cam girls?|webcam models?|erotic boutique|bdsm)\b/i,
+        /\b(?:porn|pornography|pornographic|xxx\s+(?:adult|video|videos|movies?|porn|sex|cam|site|tube|clips?|photos?|pics?|gallery|stars?)|adult video|sex shop|sex toys?|erotic massage|escort service|adult entertainment|strip club|cam girls?|webcam models?|erotic boutique|bdsm)\b/i,
         /\b(?:hardcore porn|softcore porn|erotic films?|adult dating|adult novelties)\b/i
       ],
       negativeExclusions: [
@@ -83,6 +83,8 @@ const RestrictionValidator = (() => {
         /\badult supervision\b/i,
         /\badult dose\b/i,
         /\b(?:saatimil|grade|size|type|series|model|class|mesh)\s+xxx\b/i,
+        /\bxxx\s*(?:large|l|xl|small|size|shirt|t-?shirt|tee)\b/i,
+        /\bxx\s*large\b[\s\S]{0,15}\bxxx\b/i,
         /\bxxx\s+(?:sample|model|series|part|code|number|no\.?)\b/i,
         /[A-Z0-9]+-XXX(?:-[A-Z0-9]+)?\b/,
         /\b[A-Z][a-z]+[A-Z][a-z]+\s+XXX\b/,
@@ -136,6 +138,9 @@ const RestrictionValidator = (() => {
         /\b(?:nail|staple|paint|caulking|soldering|rivet|impact|foam|adhesive|heat|spray|glue|grease)\s+gun\s+(?:parts?|repair|kits?|nozzles?|tips?|service)\b/i,
         /\bbarcode scanner guns?\b/i,
         /\bweapon detection\b/i,
+        /\bpistol\s+(?:pump\s+)?oilers?\b/i,
+        /\bpowder\s+guns?\b/i,
+        /\bsecret\s+weapon\b/i,
         /\bsecurity screening scanners?\b/i,
         /\b(?:detect|detection|screening|inspection)\s+(?:any\s+)?(?:suspicious\s+objects?|contraband|explosive\s+devices?)\b/i
       ],
@@ -259,7 +264,8 @@ const RestrictionValidator = (() => {
         /\bfish\s+farming\b/i,
         /\bhealthcare (?:software|saas|it solutions?|data|erp)\b/i,
         /\bppe manufacturer\b/i,
-        /\bindustrial safety\b/i
+        /\bindustrial safety\b/i,
+        /\bsupport\s+(?:local\s+)?hospice\s+care\b/i
       ],
       reason: "Unpaid Category: Healthcare, clinic, or medical practice service provider."
     },
@@ -279,7 +285,8 @@ const RestrictionValidator = (() => {
         /\baircraft fasteners?\b/i,
         /\baircraft ground support equipment\b/i,
         /\baircraft maintenance tooling\b/i,
-        /\bprecision machining for aircraft\b/i
+        /\bprecision machining for aircraft\b/i,
+        /\baircraft\s+manufacturer\s+required\b/i
       ],
       reason: "Unpaid Category: Aircraft manufacturing, sales, charter, or assembly company."
     },
@@ -418,7 +425,12 @@ const RestrictionValidator = (() => {
         /\bdenatured alcohol\b/i,
         /\balcohol wipes?\b/i,
         /\balcohol rubbing\b/i,
+        /\bammonia\s+liquor\b/i,
+        /\bcastings?\s+for\s+the\s+brewery\b/i,
         /\bbrewery (?:tanks?|equipment|machinery)\b/i,
+        /\bbrewery\s*\/\s*food\s+industry\b/i,
+        /\bzinc\s+beer\s+taps?\b/i,
+        /\bwine\s+bottles?\s+and\s+food\s+containers?\b/i,
         /\bbrewing equipment manufacturer\b/i,
         /\bwine\s+(?:cooler|coolers|chiller|chillers|fridge|fridges|cellar|cellars|rack|racks|cabinet|cabinets|faux\s+leather|leather|velvet|fabric|suede|colou?r|shade|finish|swatch)\b/i,
         /\bwhiskey\s+natural\b/i,
@@ -573,7 +585,7 @@ const RestrictionValidator = (() => {
 
     const ANTI_CONTEXT_RE = /\b(?:anti[-\s]|avoid|stop|prevent(?:ing|ion)?|against|(?:do|should|must)\s+not\s+(?:use|apply)|never\s+use|not\s+be\s+used|addiction\s+(?:recovery|treatment|counseling|support)|control\s+(?:advocacy|bill|act|law))\b/i;
     const CLIENT_LIST_CONTEXT_RE = /\b(?:customers?|clients?|who\s+uses?|used\s+by|trusted\s+by|testimonials?|references?|our\s+clients|companies\s+(?:using|that\s+use)|photo\s*album|project\s+(?:gallery|list|references?)|our\s+projects?)\b/i;
-    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for|cosmetic\s+packaging|pharmaceutical\s+cartons)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|foodstuffs|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical|bakery|petrochemical)\b[\w\s,&/-]{0,35}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications|production)|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage|dairy,\s*food\s*&\s*beverages|food\s*&\s*beverage\s+oem|food\s+and\s+beverage\s+end\s+tooling|chemical\s+processing,\s*pharmaceutical|oil\s*&\s*gas\s+wineries|pet\s+pharmaceutical\s+form)\b/i;
+    const INDUSTRY_SERVED_CONTEXT_RE = /\b(?:(?:range|variety|diverse)\s+(?:of\s+)?industries|industry\s+applications|industries\s+(?:including|such\s+as|like|served|we\s+serve)|industries\b[\w\s,&/-]{0,40}\b(?:data\s+centers?|food\s*&\s*beverage|hospitals?|manufacturing)|application\s+areas?|market\s+leaders?\s+in|components?\s+for\s+medical\s+devices|heavy\s+fabrication,\s*bridges,\s*shipbuilding|electricity\s+and\s+heat\s+for\s+a\s+bakery|for\s+(?:oems?|customers?|clients?)\s+in|from\s+[\w\s,&/-]{0,40}\s+to\s+[\w\s,&/-]{0,40}\b(?:medical\s+devices?|automotive|aerospace|industrial)|(?:sectors|applications|markets)\s+(?:include|including|such\s+as|like)|(?:such\s+as|best\s+for)\s+(?:[\w\s,&/-]{0,40})(?:food|beverage|pharma|pharmaceutical|medical|chemical|laborator)|for\s+(?:food\s+packaging|non-food\s+packaging|pharmaceuticals)|for\s+the\s+[\w\s,&/-]{0,65}\bindustr(?:y|ies)|for\s+transportation,\s*shipbuilding|from\s+[\w\s,&/-]{0,30}(?:pharmaceutical\s+plants?|food\s+plants?)\s+to\b|applications?\s+(?:in|ranging\s+from|for|cosmetic\s+packaging|pharmaceutical\s+cartons)\b|(?:used|in\s+used?|applied|utilized|utilised)\s+(?:(?:not\s+only|widely|commonly|extensively|primarily|mainly)\s+)?(?:in|by|for)|serving\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:industries|sectors|markets)|installation\s+for\s+(?:the\s+)?[\w\s,&/-]{0,30}(?:oil\s+and\s+gas|petrochemical|industries|sectors)|(?:supply|supplying|sell|selling|provide|providing|deliver|delivering|cater|catering|trusted\s+by\s+fleets\s+in)\s+(?:to|in)\b[\w\s,&/-]{0,50}\b(?:hotels?|hospitals?|government|private\s+sector|public\s+sector|schools?|universities|offices?|commercial|residential|industrial|foodservice)|(?:designed|built|made|intended|suitable|ideal|ideally\s+suited|suited|solutions?)\s+for\b[\w\s,&/-]{0,45}\b(?:hotels?|hospitals?|restaurants?|cafes?|schools?|offices?|commercial|audio\s+equipment|medical\s+(?:devices?|facilities)|pharmacies|pharmaceutical\s+companies|foodstuffs|electronics|wearable\s+tech)|(?:automotive|plumbing|general\s+engineering|construction|mining|oil\s+and\s+gas|telecommunications|electronics|packaging|metallurgy|petroleum|machine\s+tools|military|shipbuilding|beverage|pharmaceutical|bakery|petrochemical)\b[\w\s,&/-]{0,45}\b(?:and\s+other\s+)?(?:industry|industries|sectors|applications|production)|aerospace\s*&\s*space\s+systems[\w\s,&/-]{0,50}\bmedical\s+devices|chemical\s+and\s+petrochemical[\w\s,&/-]{0,30}\bpulp\s+and\s+paper|food\s+and\s+beverage,\s+automotive,\s+pharmaceuticals?|ships?\s+(?:and|or)\s+offshore|trucks,\s*ships\s+as\s+well\s+as|fluid\s+power\s+food\s*&\s*beverage|dairy,\s*food\s*&\s*beverages|food\s*&\s*beverage\s+oem|food\s+and\s+beverage\s+end\s+tooling|chemical\s+processing,\s*pharmaceutical|oil\s*&\s*gas\s+wineries|pet\s+pharmaceutical\s+form)\b/i;
     const LEGAL_BOILERPLATE_CONTEXT_RE = /\b(?:indemnif(?:y|ication)|hold\s+harmless|limitation\s+of\s+liability|statute\s+of\s+limitations|workers['’]?\s+compensation|governing\s+law|jurisdiction|arbitration|negligence|tort|breach\s+of\s+(?:contract|warranty)|recoupment|setoff|subrogation|force\s+majeure|severability|waives?\s+(?:its\s+right|any\s+immunity)|violate\s+any\s+applicable\s+law|legal\s+claims?|personal\s+(?:data|information)|data\s+protection|gdpr|ccpa|right\s+to\s+(?:restrict|erasure|object|access)|processing\s+of\s+(?:your\s+)?data|privacy\s+policy|health\s+insurance|financial\s+information|vulgar|obscene|invasive\s+of\s+another['’]?s\s+privacy|prohibited\s+conduct|acceptable\s+use|user[- ]generated\s+content)\b/i;
     const LEGAL_PAGE_URL_RE = /\/(?:terms(?:-and-conditions|-of-use|-of-service)?|privacy(?:-policy)?|legal|disclaimer|imprint|impressum|conditions|eula)\b/i;
     // Direct unambiguous prohibited substances/products that should not be suppressed by a distant page-level exclusion
@@ -728,7 +740,7 @@ const RestrictionValidator = (() => {
     { id: "animals", name: "Animals", re: /^(?:animals?|pets?|livestock)$/i, reason: "Unpaid Category: Animals option detected in navigation/menu." },
     { id: "chemicals", name: "Chemicals", re: /^(?:chemicals?)$/i, reason: "Unpaid Category: Chemicals option detected in navigation/menu." },
     { id: "knives", name: "Knives", re: /^(?:knives?|knife)$/i, reason: "Unpaid Category: Knives option detected in navigation/menu." },
-    { id: "porn_adult", name: "Porn / Adult Content", re: /^(?:porn|xxx|adult(?:\s+content|\s+products?)?)$/i, reason: "Unpaid Category: Adult / Porn option detected in navigation/menu." }
+    { id: "porn_adult", name: "Porn / Adult Content", re: /^(?:porn|adult(?:\s+content|\s+products?)?)$/i, reason: "Unpaid Category: Adult / Porn option detected in navigation/menu." }
   ];
 
   function detectProhibitedMenuOptions(html, url = "") {
@@ -742,9 +754,9 @@ const RestrictionValidator = (() => {
       const inner = m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
       if (!inner || inner.length > 40) continue;
       const openTag = m[0].slice(0, m[0].indexOf(">") + 1);
-      const preCtx = stripped.slice(Math.max(0, m.index - 350), m.index);
-      if (/\/(?:industr|market|application|sector|solution|case-stud|anchor)/i.test(openTag) ||
-          /\b(?:industries|markets|applications|sectors|who\s+we\s+serve)\b/i.test(preCtx)) {
+      const preCtx = stripped.slice(Math.max(0, m.index - 1200), m.index);
+      if (/\/(?:industr|market|application|sector|solution|case-stud|anchor|field|usage|capabilit|end-use|where-used|customer)/i.test(openTag) ||
+          /\b(?:industries|markets|applications|sectors|who\s+we\s+serve|fields?\s+of\s+application|end[- ]uses?)\b/i.test(preCtx)) {
         continue;
       }
       for (const rule of MENU_OPTION_PROHIBITED_RULES) {
@@ -826,7 +838,7 @@ const RestrictionValidator = (() => {
       const filename = srcText.split("/").pop().split("?")[0].toLowerCase();
       const normalizedFilename = filename.replace(/[-_]+/g, " ");
       if (
-        /\b(?:porn|xxx|handgun|assault rifle|ammunition|combat knife|hunting knife|whiskey bottle|vodka bottle|wine bottle|beer bottle|cigarette pack|vape pod|slot machine|casino chips?|hospital bed|surgical instruments?|fighter jet|cargo ship|cruise ship)\b/i.test(normalizedFilename) &&
+        /\b(?:porn|handgun|assault rifle|ammunition|combat knife|hunting knife|whiskey bottle|vodka bottle|wine bottle|beer bottle|cigarette pack|vape pod|slot machine|casino chips?|hospital bed|surgical instruments?|fighter jet|cargo ship|cruise ship)\b/i.test(normalizedFilename) &&
         !/(?:safety|training|compliance|certification|course|guide|awareness)/i.test(normalizedFilename)
       ) {
         prohibitedDetails.push({
