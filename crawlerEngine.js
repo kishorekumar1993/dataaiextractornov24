@@ -2042,6 +2042,19 @@ const CrawlerEngine = (() => {
         const cand = em[1].trim().toLowerCase();
         if (isValidCompanyEmail(cand)) foundEmails.add(cand);
       }
+      // Also join PDF Tj/TJ text fragments like (g)(ferguson)(@)(safeconveyor.com)
+      if (/\([^)]*\)\s*\]?\s*(?:Tj|TJ|-?\d)/i.test(unescaped)) {
+        const joinedPdfText = (unescaped.match(/\(([^()]*)\)/g) || []).map(p => p.slice(1, -1)).join("");
+        if (joinedPdfText && /@/.test(joinedPdfText)) {
+          let jem;
+          const normJoined = normalizeObfuscatedEmailText(joinedPdfText);
+          emailRe.lastIndex = 0;
+          while ((jem = emailRe.exec(normJoined)) !== null) {
+            const cand = jem[1].trim().toLowerCase();
+            if (isValidCompanyEmail(cand)) foundEmails.add(cand);
+          }
+        }
+      }
       if (/@/.test(unescaped)) {
         const readable = unescaped.replace(/[^\x20-\x7E\r\n]+/g, " ").replace(/\s+/g, " ").trim();
         if (readable) textChunks.push(readable.slice(0, 600));

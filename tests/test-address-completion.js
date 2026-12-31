@@ -1031,3 +1031,16 @@ test("Mixed No.1 and No. 1 on the same website prefers spaced Number 1", async (
   });
   assert.strictEqual(res.data.companyAddress, "Number 1, Section 1, Gongye Road, Taichung City");
 });
+
+test("extractEmailsFromPdfBuffer joins split TJ text fragments inside FlateDecode streams", async () => {
+  const zlib = require("zlib");
+  const streamContent = "BT [(Email: ) (gfer) (guson@) (safeconveyor.com)] TJ ET";
+  const compressed = zlib.deflateSync(Buffer.from(streamContent, "latin1"));
+  const pdfBuf = Buffer.concat([
+    Buffer.from("%PDF-1.4\n1 0 obj << /Filter /FlateDecode /Length " + compressed.length + " >>\nstream\n", "latin1"),
+    compressed,
+    Buffer.from("\nendstream\nendobj\n%%EOF", "latin1")
+  ]);
+  const parsed = await CrawlerEngine.extractEmailsFromPdfBuffer(pdfBuf);
+  assert(parsed.emails.includes("gferguson@safeconveyor.com"), `Expected gferguson@safeconveyor.com, got: ${JSON.stringify(parsed.emails)}`);
+});
