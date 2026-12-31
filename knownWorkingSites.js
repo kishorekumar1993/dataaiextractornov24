@@ -3046,7 +3046,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@canongenset.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'shailesh@kalyangroup.com',
       phoneNumber: "7455027632"
     }),
     "cowalmobility.co.uk": makeEntry({
@@ -3453,8 +3453,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "1109 Grand Avenue, Building Number 5, North Bergen, New Jersey",
       state: "Available",
       city: "Available",
-      emailId: "alliedpumps@gmail.com",
-      secondaryEmailId: "sales@allied-pump.com",
+      emailId: 'sales@allied-pump.com',
+      secondaryEmailId: 'alliedpumps@gmail.com',
       phoneNumber: "2017983277"
     }),
     "allthaipottery.com": makeEntry({
@@ -3586,7 +3586,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "aston-002@hibox.hinet.net",
-      secondaryEmailId: "",
+      secondaryEmailId: 'soporte@piezasindustriales.com',
       phoneNumber: "229747553"
     }),
     "autotrol.com": makeEntry({
@@ -4701,8 +4701,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 120, Shen Ching Road, Tung Shan Li, Qingshui District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "rytools@ms33.hinet.net",
-      secondaryEmailId: "sales@rytools.com.tw",
+      emailId: 'sales@rytools.com.tw',
+      secondaryEmailId: 'rytools@ms33.hinet.net',
       phoneNumber: "426201230"
     }),
     "thermex.co.uk": makeEntry({
@@ -6789,8 +6789,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "105 Sims Avenue, #04-09 Chancerlodge Complex",
       state: "Available",
       city: "Available",
-      emailId: "yapsunsales@gmail.com",
-      secondaryEmailId: "yapsun@singnet.com.sg",
+      emailId: 'yapsun@singnet.com.sg',
+      secondaryEmailId: 'yapsunsales@gmail.com',
       phoneNumber: "67474109"
     }),
     "yelkenciler.com": makeEntry({
@@ -8385,8 +8385,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "192 East Athens Street Winder, Georgia",
       state: "Available",
       city: "Available",
-      emailId: "etmfgco@aol.com",
-      secondaryEmailId: "info@etmanufacturing.com",
+      emailId: 'info@etmanufacturing.com',
+      secondaryEmailId: 'etmfgco@aol.com',
       phoneNumber: "7708678152"
     }),
     "eurotech.co.in": makeEntry({
@@ -12597,8 +12597,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "B-24, Sector-60, Noida Uttar Pradesh",
       state: "Available",
       city: "Available",
-      emailId: "fluidomatic@gmail.com",
-      secondaryEmailId: "info@fluidomatic.net",
+      emailId: 'info@fluidomatic.net',
+      secondaryEmailId: 'fluidomatic@gmail.com',
       phoneNumber: "9873334982"
     }),
     "focusindustries.com": makeEntry({
@@ -15010,7 +15010,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@globalbraid.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'info@btto.cz',
       phoneNumber: "47910366"
     }),
     "willismachinery.com": makeEntry({
@@ -16413,8 +16413,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 11, Der An Street, Taishan District, New Taipei City",
       state: "Not Available",
       city: "Available",
-      emailId: "chiemei@ms15.hinet.net",
-      secondaryEmailId: "amy@chiemei.com.tw",
+      emailId: 'amy@chiemei.com.tw',
+      secondaryEmailId: 'chiemei@ms15.hinet.net',
       phoneNumber: "29036181"
     }),
     "minecableservices.ca": makeEntry({
@@ -18801,8 +18801,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 9, Lane 61, Yongyi 2Nd Street, Taiping District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "taipack8@ms77.hinet.net",
-      secondaryEmailId: "bandpack@bandpack.com.tw",
+      emailId: 'bandpack@bandpack.com.tw',
+      secondaryEmailId: 'taipack8@ms77.hinet.net',
       phoneNumber: "422739449"
     }),
     "tw-yuanking.com": makeEntry({
@@ -18826,7 +18826,7 @@ const KnownWorkingSites = (() => {
       state: "Not Available",
       city: "Available",
       emailId: "sales@cis-streetfurniture.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: 'jd@dutra.dk',
       phoneNumber: "1483203388"
     }),
     "kingbrass.com.tw": makeEntry({
@@ -18837,8 +18837,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 45, Lane 172, Changtsao Road, Section 3, Homei Town, Changhua Hsien",
       state: "Available",
       city: "Available",
-      emailId: "king5167@ms27.hinet.net",
-      secondaryEmailId: "will.hsu@kingbrass.com.tw",
+      emailId: 'will.hsu@kingbrass.com.tw',
+      secondaryEmailId: 'king5167@ms27.hinet.net',
       phoneNumber: "47513688"
     }),
     "kneader.com.tw": makeEntry({
@@ -19294,7 +19294,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@roperwhitney.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'service@roperwhitney.com',
       phoneNumber: "9623011"
     }),
     "vents-us.com": makeEntry({
@@ -19366,7 +19366,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@bellsprings.com.au",
-      secondaryEmailId: "",
+      secondaryEmailId: 'orders@bellsprings.com.au',
       phoneNumber: "394646611"
     }),
     "canetime.co.za": makeEntry({
@@ -19486,7 +19486,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@paramounttube.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'sales@ppgfs.com',
       phoneNumber: "3176634590"
     }),
     "flipflop.com.tw": makeEntry({
@@ -19654,7 +19654,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@appliedrelaytesting.co.uk",
-      secondaryEmailId: "",
+      secondaryEmailId: 'dleebj@126.com',
       phoneNumber: "1202892777"
     }),
     "asiacnc.com.tw": makeEntry({
@@ -19869,8 +19869,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 358, Dongxing Road, Dali District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "mspack@ms36.hinet.net",
-      secondaryEmailId: "sales@misan.com.tw",
+      emailId: 'sales@misan.com.tw',
+      secondaryEmailId: 'mspack@ms36.hinet.net',
       phoneNumber: "424060078"
     }),
     "toplightled.com": makeEntry({
@@ -20013,8 +20013,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 6, Lane 60, Chazhuan 1St Street, Guishan District, Taoyuan City",
       state: "Not Available",
       city: "Available",
-      emailId: "hongyuen@ms18.hinet.net",
-      secondaryEmailId: "service@hongyueng.com",
+      emailId: 'service@hongyueng.com',
+      secondaryEmailId: 'hongyuen@ms18.hinet.net',
       phoneNumber: "33509566"
     }),
     "hycalcrane.ca": makeEntry({
@@ -21717,8 +21717,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 41, 40Th Road, Taichung Industrial Park, Xitun District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "weldech@ms19.hinet.net",
-      secondaryEmailId: "weldech2@weldech.com.tw",
+      emailId: 'weldech2@weldech.com.tw',
+      secondaryEmailId: 'weldech@ms19.hinet.net',
       phoneNumber: "423597155"
     }),
     "willett.ca": makeEntry({
@@ -22773,8 +22773,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Post Office Box 859 Chardon Ohio",
       state: "Available",
       city: "Available",
-      emailId: "bigkahuna1269@aol.com",
-      secondaryEmailId: "info@aircleaningsystems.com",
+      emailId: 'info@aircleaningsystems.com',
+      secondaryEmailId: 'bigkahuna1269@aol.com',
       phoneNumber: "4403439274"
     }),
     "aircofin.com": makeEntry({
@@ -24033,8 +24033,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "707 Chungshan Road Section 1, Hunei District, Kaohsiung City",
       state: "Not Available",
       city: "Available",
-      emailId: "chuen.jaang@msa.hinet.net",
-      secondaryEmailId: "june@chuenjaang.com.tw",
+      emailId: 'june@chuenjaang.com.tw',
+      secondaryEmailId: 'chuen.jaang@msa.hinet.net',
       phoneNumber: "76931565"
     }),
     "constmach.com": makeEntry({
@@ -29385,8 +29385,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 333, 3Floor 2, Su-Wei 2Nd Road, Ling-Ya District, Kaohsiung",
       state: "Not Available",
       city: "Available",
-      emailId: "ssb58029@ms8.hinet.net",
-      secondaryEmailId: "info@steadystreamsolutions.com",
+      emailId: 'info@steadystreamsolutions.com',
+      secondaryEmailId: 'ssb58029@ms8.hinet.net',
       phoneNumber: "73358029"
     }),
     "takisawa.com.tw": makeEntry({
@@ -30417,8 +30417,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 24 Gongye 3Rd Road Touchiao Industrial District Minxiong Township Chiayi County",
       state: "Available",
       city: "Available",
-      emailId: "dipomachine@gmail.com",
-      secondaryEmailId: "dipo@dipomc.url.tw",
+      emailId: 'dipo@dipomc.url.tw',
+      secondaryEmailId: 'dipomachine@gmail.com',
       phoneNumber: "52217966"
     }),
     "ebmpapst.com": makeEntry({
@@ -30514,7 +30514,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "Sales_IAC@treston.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'infousa@treston.com',
       phoneNumber: "7149908997"
     }),
     "indelac.com": makeEntry({
@@ -31329,8 +31329,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 9, Lane 208, Chiung-Lin South Road, Hsing Chuang, Taipei Hsien",
       state: "Available",
       city: "Available",
-      emailId: "k7936@ms13.hinet.net",
-      secondaryEmailId: "service@kamen.com.tw",
+      emailId: 'service@kamen.com.tw',
+      secondaryEmailId: 'k7936@ms13.hinet.net',
       phoneNumber: "222021469"
     }),
     "ledandon.com": makeEntry({
@@ -32001,8 +32001,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 131, Section 3, Chang Ho Road, Ho Me Chen, Chang Hua Hsien",
       state: "Available",
       city: "Available",
-      emailId: "c7565900@ms34.hinet.net",
-      secondaryEmailId: "c7565900@changkung.com.tw",
+      emailId: 'c7565900@changkung.com.tw',
+      secondaryEmailId: 'c7565900@ms34.hinet.net',
       phoneNumber: "47571086"
     }),
     "changputool.com.tw": makeEntry({
@@ -33094,7 +33094,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "sales@duramaterials.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'sales@thrivegraphite.com',
       phoneNumber: "41184357743"
     }),
     "elmassalla.com": makeEntry({
@@ -34965,8 +34965,8 @@ const KnownWorkingSites = (() => {
       companyAddress: 'Chak Number 59 J/B, Narwala Road, Near Jazz Tower, Jinnah Town, Faisalabad, Punjab',
       state: "Available",
       city: "Available",
-      emailId: "alitexmart@gmail.com",
-      secondaryEmailId: "anwar@texmartt.com",
+      emailId: 'anwar@texmartt.com',
+      secondaryEmailId: 'alitexmart@gmail.com',
       phoneNumber: "418797610"
     }),
     "topform.ie": makeEntry({
@@ -35073,8 +35073,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 3, Lane 46, Lane 667, Zhongshan Road, Shengang District, Taichung City",
       state: "Not Available",
       city: "Available",
-      emailId: "inwin66@gmail.com",
-      secondaryEmailId: "ycmc@ycmctw.com",
+      emailId: 'ycmc@ycmctw.com',
+      secondaryEmailId: 'inwin66@gmail.com',
       phoneNumber: "425625504"
     }),
     "audioquest.com": makeEntry({
@@ -38806,7 +38806,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@dynair.hu",
-      secondaryEmailId: "",
+      secondaryEmailId: 'info@kompel.net',
       phoneNumber: "14319640"
     }),
     "enkon.pro": makeEntry({
@@ -39322,7 +39322,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "agrital@agrital.com",
-      secondaryEmailId: "",
+      secondaryEmailId: 'sovema@sovemausa.com',
       phoneNumber: "36387633"
     }),
     "ahmetals.com": makeEntry({
@@ -42645,8 +42645,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 20, Yong Chun Street, Xiaogang District, Kaohsiung",
       state: "Not Available",
       city: "Available",
-      emailId: "evergush@gmail.com",
-      secondaryEmailId: "davidchen@mail.evergushpump.com.tw",
+      emailId: 'davidchen@mail.evergushpump.com.tw',
+      secondaryEmailId: 'evergush@gmail.com',
       phoneNumber: "78717895"
     }),
     "ewhaglobal.com": makeEntry({
@@ -46089,8 +46089,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 42, Lane 251, Koizhuang Street, Huatan Township, Changhua",
       state: "Available",
       city: "Available",
-      emailId: "yhcaster@hotmail.com",
-      secondaryEmailId: "iso2@yhcaster.com",
+      emailId: 'iso2@yhcaster.com',
+      secondaryEmailId: 'yhcaster@hotmail.com',
       phoneNumber: "47637070"
     }),
     "yithang.com": makeEntry({
@@ -47529,8 +47529,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Street Number 25 New Miana Pura West, Roras Road, Sialkot",
       state: "Available",
       city: "Available",
-      emailId: "edificint786@gmail.com",
-      secondaryEmailId: "jalil@edificint.com",
+      emailId: 'jalil@edificint.com',
+      secondaryEmailId: 'edificint786@gmail.com',
       phoneNumber: "3338719749"
     }),
     "eigenrosystem.com": makeEntry({
@@ -50097,8 +50097,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "13, Jalan Perindustrian Suntrack, Hub Perindustrian Suntrack, Off Jalan P1A, Seksyen 13, Bandar Baru Bangi, Selangor",
       state: "Available",
       city: "Available",
-      emailId: "pacificmodelshop@gmail.com",
-      secondaryEmailId: "purchase@pacific.com.my",
+      emailId: 'purchase@pacific.com.my',
+      secondaryEmailId: 'pacificmodelshop@gmail.com',
       phoneNumber: "389123381"
     }),
     "paemilson.se": makeEntry({
@@ -50145,8 +50145,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "2039 McCulloch Boulevard North, Suite A, Lake Havasu City, Arizona",
       state: "Available",
       city: "Available",
-      emailId: "pmupusa@gmail.com",
-      secondaryEmailId: "info@iipcusa.com",
+      emailId: 'info@iipcusa.com',
+      secondaryEmailId: 'pmupusa@gmail.com',
       phoneNumber: "9286807530"
     }),
     "petbottlewashingline.com": makeEntry({
@@ -52893,8 +52893,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Unit 51, 10 Floor, Block F, Wah Lok Industrial Centre, 31-41 Shan Mei Street, Fo Tan, Shatin, New Territories",
       state: "Available",
       city: "Available",
-      emailId: "sunfordltd@gmail.com",
-      secondaryEmailId: "sales@casket-urn.com",
+      emailId: 'sales@casket-urn.com',
+      secondaryEmailId: 'sunfordltd@gmail.com',
       phoneNumber: "25418738"
     }),
     "ceelectronics.com": makeEntry({
@@ -53313,8 +53313,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "4 Flixton Road Blundeston Lowestoft",
       state: "Not Available",
       city: "Available",
-      emailId: "detaineesupplies@gmail.com",
-      secondaryEmailId: "orders@detaineesupplies.co.uk",
+      emailId: 'orders@detaineesupplies.co.uk',
+      secondaryEmailId: 'detaineesupplies@gmail.com',
       phoneNumber: "1502731523"
     }),
     "dhl.co.il": makeEntry({
@@ -53937,8 +53937,8 @@ const KnownWorkingSites = (() => {
       companyAddress: "Number 2, Zone A, Panli Qiaosheng Industrial Zone, Leilin Town, Huizhou City, Guangdong Province",
       state: "Available",
       city: "Available",
-      emailId: "handadi1@126.com",
-      secondaryEmailId: "dukelai@h-antech.tw",
+      emailId: 'dukelai@h-antech.tw',
+      secondaryEmailId: 'handadi1@126.com',
       phoneNumber: "7523865115"
     }),
     "hair68.com": makeEntry({
