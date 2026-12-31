@@ -308,7 +308,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5120 United States Highway 209, Accord, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "inquiry@trmi.com",
       secondaryEmailId: "hkroll@trmi.com",
       phoneNumber: "8456268655"
@@ -356,7 +356,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "75 Rowntree Dairy Road, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@preferred-eng.com",
       secondaryEmailId: "",
       phoneNumber: "9052650325"
@@ -536,7 +536,7 @@ const KnownWorkingSites = (() => {
       countryName: "Northern Ireland",
       companyAddress: "Unit 3 Moyola Industrial Estate, Moyola Road, Castledawson, County Londonderry",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@supersealni.com",
       secondaryEmailId: "reception@supersealni.com",
       phoneNumber: "2879469606"
@@ -764,7 +764,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5751 Molly Pitcher Highway, Chambersburg, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@truckcraft.com",
       secondaryEmailId: "sales@truckcraft.com",
       phoneNumber: "7173752900"
@@ -788,7 +788,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "24 - 26 Japaddy Street, Mordialloc, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@filterfit.com.au",
       secondaryEmailId: "infoqld@filterfit.com.au",
       phoneNumber: "395877330"
@@ -800,7 +800,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "625 Erie Avenue Morton, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mnalley@go4b.com",
       secondaryEmailId: "sbiock@go4b.com",
       phoneNumber: "3096985611"
@@ -812,7 +812,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5401 Trillium Boulevard Suite A225, Hoffman Estates, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@futaba.com",
       secondaryEmailId: "corporate@futaba.com",
       phoneNumber: "8478841444"
@@ -848,7 +848,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "20 Valley Street, Endicott, Endwell, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customerservice@cablesondemand.com",
       secondaryEmailId: "acdwebmaster@cablesondemand.com",
       phoneNumber: "6073212115"
@@ -956,7 +956,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2113 State Route 31, Port Byron, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@drill-grinder.com",
       secondaryEmailId: "sales@drillgrinder.com",
       phoneNumber: "3157769602"
@@ -1328,7 +1328,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "66 Norfolk County Road # 13, Courtland, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "frank@vothsales.com",
       secondaryEmailId: "steve@vothsales.com",
       phoneNumber: "5198427200"
@@ -1664,7 +1664,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9714 Variel Avenue Chatsworth, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hevilite.com",
       secondaryEmailId: "sales@hevilite.com",
       phoneNumber: "8183418091"
@@ -1784,7 +1784,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "16 Helles Avenue, Moorebank, New South Wales",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@haigh.com.au",
       secondaryEmailId: "orders@haigh.com.au",
       phoneNumber: "737139345"
@@ -1844,7 +1844,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1015 Foggy Hollow Road, Gibsonia, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sealguardinc.com",
       secondaryEmailId: "",
       phoneNumber: "7246254550"
@@ -2012,7 +2012,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "60 Cutler Road, Jandakot, Western Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@furnace-technologies.com.au",
       secondaryEmailId: "lee@furnace-technologies.com.au",
       phoneNumber: "894174226"
@@ -2732,7 +2732,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "Unit 12, 21 Eugene Terrace Ringwood, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ingrams.com.au",
       secondaryEmailId: "",
       phoneNumber: "398760066"
@@ -2840,7 +2840,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4 North Corporate Drive, Riverdale, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@savacable.com",
       secondaryEmailId: "",
       phoneNumber: "9738350882"
@@ -2996,7 +2996,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "35 National Drive, Hallam, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@asaplabels.com.au",
       secondaryEmailId: "",
       phoneNumber: "397086733"
@@ -3056,7 +3056,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Cowal Court, Heath End Road, Great Kingshill, Buckinghamshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@cowalmobility.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1494714400"
@@ -3176,7 +3176,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "350 Country Club Drive Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hutchisontool.com",
       secondaryEmailId: "tom@hutchisontool.com",
       phoneNumber: "6307662585"
@@ -4784,7 +4784,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "20 Clavering Road, Bayswater, Western Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@wdw.com.au",
       secondaryEmailId: "",
       phoneNumber: "893716649"
@@ -5096,7 +5096,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "8 Glory Road, Gnangara Western Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@comwire.com.au",
       secondaryEmailId: "",
       phoneNumber: "893716779"
@@ -5276,7 +5276,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "306 Halstead Boulevard, Zelienople, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@eaglerubber.com",
       secondaryEmailId: "",
       phoneNumber: "7244523200"
@@ -5336,7 +5336,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "123 Oliva Drive, Mattydale, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@eraser.com",
       secondaryEmailId: "repairs@eraser.com",
       phoneNumber: "3154543237"
@@ -6452,7 +6452,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "53-55 Sheehan Road, Heidelberg West, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@staetite.com",
       secondaryEmailId: "info@staetite.com",
       phoneNumber: "394550500"
@@ -6536,7 +6536,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "8-12 Ford Street, Greenacre, New South Wales",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@theatrequip.com.au",
       secondaryEmailId: "",
       phoneNumber: "287558500"
@@ -7028,7 +7028,7 @@ const KnownWorkingSites = (() => {
       countryName: "Malaysia",
       companyAddress: "Lot 5154, Jalan 18/62B, Taman Sri Serdang, Seri Kembangan, Selangor",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customerservice@3gdoor.com.my",
       secondaryEmailId: "penang@3gdoor.com.my",
       phoneNumber: "172075999"
@@ -7088,7 +7088,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "5 Diligent Drive, Bayswater North, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "service@accentwindows.com.au",
       secondaryEmailId: "sales@accentwindows.com.au",
       phoneNumber: "397294088"
@@ -8108,7 +8108,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "1 Pottery Road, Dinmore, Queensland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contactus@directsteel.com.au",
       secondaryEmailId: "",
       phoneNumber: "738161500"
@@ -8756,7 +8756,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "33 Technology Circuit, Hallam, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hallamracks.com",
       secondaryEmailId: "t.hallam@hallamracks.com",
       phoneNumber: "1300722519"
@@ -11432,7 +11432,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "484 Thomas Drive, Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acemetal.com",
       secondaryEmailId: "",
       phoneNumber: "8892883381"
@@ -11792,7 +11792,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "88 Technology Drive Sunshine West Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@motordrives.com.au",
       secondaryEmailId: "darren@motordrives.com.au",
       phoneNumber: "393124722"
@@ -11828,7 +11828,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "Unit 4, 32 Royal Street, Kenwick, Western Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@pumpwesteng.com.au",
       secondaryEmailId: "",
       phoneNumber: "488930747"
@@ -12680,7 +12680,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "17 Gibbon Road, Winston Hills, New South Wales",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "enquiries@gme.net.au",
       secondaryEmailId: "",
       phoneNumber: "1300463463"
@@ -12692,7 +12692,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "354 Melton Road Northgate Queensland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@hamiltonaustralia.com.au",
       secondaryEmailId: "",
       phoneNumber: "732671919"
@@ -12956,7 +12956,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "290 Executive Drive, Suite 200, Cranberry Township, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "marking.info@bradycorp.com",
       secondaryEmailId: "marking.support@bradycorp.com",
       phoneNumber: "6066888369"
@@ -12992,7 +12992,7 @@ const KnownWorkingSites = (() => {
       countryName: "Malaysia",
       companyAddress: "Number 21, Jalan P1, Kawasan Perindustrian Balakong, Kampung Baru Balakong, Batu 13, Seri Kembangan, Selangor",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "enquiry@metwork.com.my",
       secondaryEmailId: "",
       phoneNumber: "389618899"
@@ -13988,7 +13988,7 @@ const KnownWorkingSites = (() => {
       countryName: "Malaysia",
       companyAddress: "Lot 4844, Balakong New Village Industrial Estate, Seri Kembangan, Selangor Darul Ehsan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@binaplast.com",
       secondaryEmailId: "yh.ong@binaplast.com",
       phoneNumber: "389612211"
@@ -18752,7 +18752,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Holly End House Water Lane Bovingdon Hertfordshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@inagas.com",
       secondaryEmailId: "",
       phoneNumber: "1442832764"
@@ -20168,7 +20168,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "248 Route 25A # 2013, East Setauket, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mikev@winset.net",
       secondaryEmailId: "",
       phoneNumber: "6312347077"
@@ -20252,7 +20252,7 @@ const KnownWorkingSites = (() => {
       countryName: "Taiwan",
       companyAddress: "Number 50-12, Zhongzhou, Qing'an Village",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "twei895@ms15.hinet.net",
       secondaryEmailId: "",
       phoneNumber: "67961603"
@@ -20324,7 +20324,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "199A Marbledale Road Tuckahoe, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sigmaus.com",
       secondaryEmailId: "",
       phoneNumber: "9146821820"
@@ -20648,7 +20648,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "27 Rosedale Avenue Greenacre New South Wales",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@goodproducts.com.au",
       secondaryEmailId: "",
       phoneNumber: "297903102"
@@ -21176,7 +21176,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "400 Zenway Boulevard Unit 1, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vhmetal.com",
       secondaryEmailId: "nick@vhmetal.com",
       phoneNumber: "9058511211"
@@ -21872,7 +21872,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "151 Aviva Park Drive, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sanremolighting.com",
       secondaryEmailId: "admin@sanremolighting.com",
       phoneNumber: "9056691230"
@@ -21980,7 +21980,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "338 Gnangara Road, Landsdale Western Australia Post Office Box 4249, Alexander Heights",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "jcoetzee@clemcorp.com.au",
       secondaryEmailId: "agreen@clemcorp.com.au",
       phoneNumber: "894063000"
@@ -22964,7 +22964,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "10-12 Becon Court, Hallam, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales.lumenau@motherson.com",
       secondaryEmailId: "privacyofficer@lumen.com.au",
       phoneNumber: "387871000"
@@ -23144,7 +23144,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "140 West Devon Avenue, Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@kanetec.com",
       secondaryEmailId: "accounting@kanetec.com",
       phoneNumber: "6308601545"
@@ -23204,7 +23204,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "47-59 Deeds Road North Plympton South Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "export@philmac.com.au",
       secondaryEmailId: "marketing@philmac.com.au",
       phoneNumber: "883009200"
@@ -25844,7 +25844,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "10 Tinga Place, Kelmscott, Western Australia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@artifexaustralia.com",
       secondaryEmailId: "",
       phoneNumber: "894551400"
@@ -28124,7 +28124,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "12 – 14 Austral Place, Hallam, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "support@coolon.com.au",
       secondaryEmailId: "archsales@coolon.com.au",
       phoneNumber: "386813633"
@@ -28904,7 +28904,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "500 Industrial Drive Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@spiral-helix.com",
       secondaryEmailId: "info@spiro.ch",
       phoneNumber: "2246597870"
@@ -29384,7 +29384,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "5 Glencairn Avenue Ringwood, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sherlockamps.com",
       secondaryEmailId: "",
       phoneNumber: "388020499"
@@ -30344,7 +30344,7 @@ const KnownWorkingSites = (() => {
       countryName: "Malaysia",
       companyAddress: "60, Jalan Pbs 14/11, Kawasan Perindustrian Bukit Serdang, Seri Kembangan, Selangor",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "chenfg88@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "162773190"
@@ -31040,7 +31040,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "76 North View Drive Sunshine West Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "admin@alclaminating.com",
       secondaryEmailId: "",
       phoneNumber: "393127400"
@@ -31712,7 +31712,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "625 Zenway Boulevard Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vinylguard.com",
       secondaryEmailId: "",
       phoneNumber: "9052651123"
@@ -38780,7 +38780,7 @@ const KnownWorkingSites = (() => {
       countryName: "Australia",
       companyAddress: "3 Culverlands Street, Heidelberg West, Victoria",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@dawntools.com.au",
       secondaryEmailId: "",
       phoneNumber: "394576111"
