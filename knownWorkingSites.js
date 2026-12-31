@@ -9076,7 +9076,7 @@ const KnownWorkingSites = (() => {
     "katepaluk.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Katepal Products United Kingdom Limited",
+      companyName: 'Katepal Products UK Limited',
       countryName: "United Kingdom",
       companyAddress: "Unit 1A Corinium Industrial Estate Raans Road Amersham Buckinghamshire",
       state: "Available",
@@ -18124,7 +18124,7 @@ const KnownWorkingSites = (() => {
     "sankosha-usa.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Sankosha U.S.A., Incorporated",
+      companyName: 'Sankosha U.S.A., Incorporated',
       countryName: "United States Of America",
       companyAddress: "406 Amapola Avenue, Suite 135, Torrance, California",
       state: "Available",
@@ -26416,7 +26416,7 @@ const KnownWorkingSites = (() => {
     "isuzutruck.co.uk": makeEntry({
       businessType: "Wholesaler",
       companyProfile: "Available",
-      companyName: "Isuzu Truck United Kingdom Limited",
+      companyName: 'Isuzu Truck UK Limited',
       countryName: "United Kingdom",
       companyAddress: "Isuzu House, 164 Great North Road, Hatfield",
       state: "Available",
@@ -31540,7 +31540,7 @@ const KnownWorkingSites = (() => {
     "roppe.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Roppe Corporation, United States Of America',
+      companyName: 'Roppe Corporation, U.S.A',
       countryName: "United States Of America",
       companyAddress: "1602 North Union Street, Fostoria, Ohio",
       state: "Available",
@@ -32380,7 +32380,7 @@ const KnownWorkingSites = (() => {
     "monarchknitting.net": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
-      companyName: "Monarch Knitting Machinery United Kingdom, Limited",
+      companyName: 'Monarch Knitting Machinery UK, Limited',
       countryName: "England",
       companyAddress: "74 Boston Road, Beaumont Leys, Leicester",
       state: "Available",
@@ -35572,7 +35572,7 @@ const KnownWorkingSites = (() => {
     "cabletapesuk.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cable Tapes United Kingdom Limited",
+      companyName: 'Cable Tapes UK Limited',
       countryName: "England",
       companyAddress: 'New Saint Mark\'s Works, Saint Mark\'s Lane, Cheetham Hill, Manchester',
       state: "Available",
@@ -40324,7 +40324,7 @@ const KnownWorkingSites = (() => {
     "krse.co.kr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Korea Radiation Shield ENG",
+      companyName: 'Korea Radiation Shield Engineering',
       countryName: "South Korea",
       companyAddress: "47, Gongdan 8-Ro 26-Gil, Jillyang-Eup, Gyeongsan-Si, Gyeongsangbuk-Do",
       state: "Available",
@@ -41404,7 +41404,7 @@ const KnownWorkingSites = (() => {
     "uswebcon.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "U.S. Web Converting Machinery Corporation",
+      companyName: 'U.S. Web Converting Machinery Corporation',
       countryName: "United States Of America",
       companyAddress: "138 Miles Road, Paxinos, Pennsylvania",
       state: "Available",
@@ -43288,7 +43288,7 @@ const KnownWorkingSites = (() => {
     "kleenstrike.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Kleen Strike United Kingdom Limited",
+      companyName: 'Kleen Strike UK Limited',
       countryName: "United Kingdom",
       companyAddress: "Pioneer House, Regent Street, Rochdale, Greater Manchester",
       state: "Not Available",
@@ -44092,7 +44092,7 @@ const KnownWorkingSites = (() => {
     "sommer-usa.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Sommer United States Of America Incorporated",
+      companyName: 'Sommer USA Incorporated',
       countryName: "United States Of America",
       companyAddress: "Number 2217, Distribution Center Drive, Suite F, Charlotte, North Carolina",
       state: "Available",
@@ -48340,7 +48340,7 @@ const KnownWorkingSites = (() => {
     "hochikieurope.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hochiki Europe United Kingdom Limited",
+      companyName: 'Hochiki Europe UK Limited',
       countryName: 'United Kingdom',
       companyAddress: "Grosvenor Road, Gillingham Business Park, Gillingham, Kent",
       state: "Available",
@@ -49228,7 +49228,7 @@ const KnownWorkingSites = (() => {
     "marleypipesystems.co.za": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Marley Pipe Systems South Africa Proprietary Limited',
+      companyName: 'Marley Pipe Systems SA Proprietary Limited',
       countryName: "South Africa",
       companyAddress: "1 Bickley Road, Pretoriusstad, Nigel, Gauteng",
       state: "Available",
