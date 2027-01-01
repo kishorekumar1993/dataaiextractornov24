@@ -4750,7 +4750,7 @@ const KnownWorkingSites = (() => {
       countryName: "Vietnam",
       companyAddress: "Voi La Hamlet, My Yen Commune, Tay Ninh Province",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vinaonesteel.com",
       secondaryEmailId: "quang.tran@vinaonesteel.com",
       phoneNumber: "2723989898"
@@ -20074,7 +20074,7 @@ const KnownWorkingSites = (() => {
       countryName: "Taiwan",
       companyAddress: "Number 50-12, Zhongzhou, Qing'an Village",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "twei895@ms15.hinet.net",
       secondaryEmailId: "",
       phoneNumber: "67961603"
@@ -46090,7 +46090,7 @@ const KnownWorkingSites = (() => {
       countryName: "Bulgaria",
       companyAddress: "Number 2, First Street, Mitrovtsi Village, Montana Province",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "office@arsov90.com",
       secondaryEmailId: "",
       phoneNumber: "96302522"
@@ -73378,7 +73378,7 @@ const KnownWorkingSites = (() => {
       countryName: "Malta",
       companyAddress: "Plot TQL027, Crafts Village, Ta'Qali",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@cassarwoodworks.com",
       secondaryEmailId: "",
       phoneNumber: "99430936"
@@ -81418,7 +81418,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "16735 Saticoy Street, Suite 107 Neighborhood California",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "pvoogt@allvalleyhose.com",
       secondaryEmailId: "rvoogt@allvalleyhose.com",
       phoneNumber: "8189897055"
@@ -90538,7 +90538,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5350 Evergreen Parkway Sheffield Village, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@benkoproducts.com",
       secondaryEmailId: "info@benkoproducts.com",
       phoneNumber: "4409342180"
@@ -100354,7 +100354,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1005 Tonne Road Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@pac-clad.com",
       secondaryEmailId: "rheselbarth@petersenmail.com",
       phoneNumber: "6038367122"
@@ -111454,7 +111454,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Number 9-11, Caxton Street North, Canning Town",
       state: "Not Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@royaldocksmetals.com",
       secondaryEmailId: "",
       phoneNumber: "2074760820"
