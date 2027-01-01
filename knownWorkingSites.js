@@ -322,7 +322,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5120 United States Highway 209, Accord, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "inquiry@trmi.com",
       secondaryEmailId: "hkroll@trmi.com",
       phoneNumber: "8456268655"
@@ -778,7 +778,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5751 Molly Pitcher Highway, Chambersburg, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@truckcraft.com",
       secondaryEmailId: "sales@truckcraft.com",
       phoneNumber: "7173752900"
@@ -826,7 +826,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5401 Trillium Boulevard Suite A225, Hoffman Estates, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@futaba.com",
       secondaryEmailId: "corporate@futaba.com",
       phoneNumber: "8478841444"
@@ -862,7 +862,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "20 Valley Street, Endicott, Endwell, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customerservice@cablesondemand.com",
       secondaryEmailId: "acdwebmaster@cablesondemand.com",
       phoneNumber: "6073212115"
@@ -970,7 +970,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2113 State Route 31, Port Byron, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@drill-grinder.com",
       secondaryEmailId: "sales@drillgrinder.com",
       phoneNumber: "3157769602"
@@ -1858,7 +1858,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1015 Foggy Hollow Road, Gibsonia, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sealguardinc.com",
       secondaryEmailId: "",
       phoneNumber: "7246254550"
@@ -2854,7 +2854,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4 North Corporate Drive, Riverdale, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@savacable.com",
       secondaryEmailId: "",
       phoneNumber: "9738350882"
@@ -3970,7 +3970,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6500 Badgley Road, East Syracuse, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@infitec.com",
       secondaryEmailId: "",
       phoneNumber: "3154331150"
@@ -4054,7 +4054,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "44 Executive Boulevard, Farmingdale, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hello@ladyburd.com",
       secondaryEmailId: "sales@ladyburd.com",
       phoneNumber: "6314540444"
@@ -4090,7 +4090,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "445 East Ogden Avenue, Clarendon Hills, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@margecarson.com",
       secondaryEmailId: "customerservice@margecarson.com",
       phoneNumber: "6306862686"
@@ -4162,7 +4162,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "117 Docks Corner Road, Suite A, Dayton, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@ntwgroup.net",
       secondaryEmailId: "sales@ntwgroup.net",
       phoneNumber: "7323551288"
@@ -4306,7 +4306,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "200 Oser Avenue, Hauppauge, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@royalproducts.com",
       secondaryEmailId: "support@royalproducts.com",
       phoneNumber: "6312731010"
@@ -4810,7 +4810,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "306 Thompson Road, Export, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "leroys@3rpsinc.com",
       secondaryEmailId: "",
       phoneNumber: "4127956544"
@@ -5146,7 +5146,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "263 Veterans Boulevard, Carlstadt, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@ctatools.com",
       secondaryEmailId: "sales@ctatools.com",
       phoneNumber: "2018961000"
@@ -5206,7 +5206,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Blackhawk Drive, Westmont, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "denbur@denbur.com",
       secondaryEmailId: "",
       phoneNumber: "6309869667"
@@ -5290,7 +5290,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "306 Halstead Boulevard, Zelienople, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@eaglerubber.com",
       secondaryEmailId: "",
       phoneNumber: "7244523200"
@@ -5350,7 +5350,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "123 Oliva Drive, Mattydale, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@eraser.com",
       secondaryEmailId: "repairs@eraser.com",
       phoneNumber: "3154543237"
@@ -5974,7 +5974,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 Burman Boulevard, Calverton, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@lidostoneworks.net",
       secondaryEmailId: "",
       phoneNumber: "6312081165"
@@ -5998,7 +5998,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "851 Kent Avenue, Brooklyn, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@lightingbybaron.com",
       secondaryEmailId: "",
       phoneNumber: "7183846303"
@@ -6598,7 +6598,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1303 Barclay Boulevard, Buffalo Grove, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "inquiry@tohnichi.com",
       secondaryEmailId: "overseas@tohnichi.co.jp",
       phoneNumber: "8479478560"
@@ -6610,7 +6610,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1246 High Street, Fairport Harbor, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@torquetrans.com",
       secondaryEmailId: "marketing@torquetrans.com",
       phoneNumber: "4403528995"
@@ -7174,7 +7174,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Minden, Nevada",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "aimkilns@yahoo.com",
       secondaryEmailId: "",
       phoneNumber: "7752672607"
@@ -7366,7 +7366,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "501 South Gary Avenue, Roselle, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@affordableoffice.com",
       secondaryEmailId: "password@aoiwholesale.com",
       phoneNumber: "6307847730"
@@ -7522,7 +7522,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1332 Massachusetts Avenue, Arlington, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "arlington@bigpictureframing.com",
       secondaryEmailId: "belmont@bigpictureframing.com",
       phoneNumber: "7816481489"
@@ -7822,7 +7822,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "995, Griffin Pond Road, Clarks Summit, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@circlemfg.com",
       secondaryEmailId: "",
       phoneNumber: "5705852138"
@@ -8686,7 +8686,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2201 South Branson Street, Marion, Indiana",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@grantcountysteel.com",
       secondaryEmailId: "",
       phoneNumber: "7656687547"
@@ -8866,7 +8866,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "50 North Brockway Street / Suite 3-2, Palatine, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@hilltech.com",
       secondaryEmailId: "",
       phoneNumber: "8472554400"
@@ -10366,7 +10366,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14025 County Highway G, Viola, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "socialmedia@sscycle.com",
       secondaryEmailId: "",
       phoneNumber: "6086271497"
@@ -10774,7 +10774,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2592 Pleasant Valley Road, Marcellus, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@theusatrailerstore.com",
       secondaryEmailId: "",
       phoneNumber: "3156730040"
@@ -11410,7 +11410,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "484 Thomas Drive, Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acemetal.com",
       secondaryEmailId: "",
       phoneNumber: "8892883381"
@@ -11554,7 +11554,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "500 North Vine Street, New Lenox, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "wjkramer@corcoranpumps.com",
       secondaryEmailId: "jkramer@corcoranpumps.com",
       phoneNumber: "8154852156"
@@ -11710,7 +11710,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "67 Fifth Avenue, Hawthorne, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@magnatrol.com",
       secondaryEmailId: "techsupport@magnatrol.com",
       phoneNumber: "9734274341"
@@ -11746,7 +11746,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2000 Touhy Avenue, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@midaco-corp.com",
       secondaryEmailId: "",
       phoneNumber: "8475586720"
@@ -12034,7 +12034,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3116 Expressway Drive South, Islandia, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@allair.com",
       secondaryEmailId: "",
       phoneNumber: "7142419203"
@@ -12166,7 +12166,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "State Highway 282, Downingtown, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@bramcostainless.com",
       secondaryEmailId: "tshepherd@bramcostainless.com",
       phoneNumber: "6102695604"
@@ -12322,7 +12322,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1205 Providence Highway, Sharon, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "custserv@charlesriverapparel.com",
       secondaryEmailId: "ar@charlesriverapparel.com",
       phoneNumber: "7817935300"
@@ -12550,7 +12550,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8850 Stanford Boulevard, Suite 1900, Columbia, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "events@fbcinc.com",
       secondaryEmailId: "",
       phoneNumber: "3012062940"
@@ -13306,7 +13306,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1 Stickley Drive, Manlius, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "stickley.information@stickley.com",
       secondaryEmailId: "",
       phoneNumber: "3156825500"
@@ -14542,7 +14542,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "525 Northern Boulevard, Great Neck, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ht-blowers.com",
       secondaryEmailId: "",
       phoneNumber: "5168296633"
@@ -15418,7 +15418,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7051 West Wilson Avenue, Norridge, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@richardgrayspowercompany.com",
       secondaryEmailId: "info@richardgrayspowercompany.com",
       phoneNumber: "7084571200"
@@ -15478,7 +15478,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4601 Lawndale Avenue, Lyons, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@accushim.com",
       secondaryEmailId: "",
       phoneNumber: "7084426448"
@@ -15754,7 +15754,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7051 West Wilson Avenue, Norridge, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@tmitransformers.com",
       secondaryEmailId: "",
       phoneNumber: "7084571200"
@@ -15778,7 +15778,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1613 Magda Drive, Montpelier, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales1@powersandsonsllc.com",
       secondaryEmailId: "forgingsales@powersandsonsllc.com",
       phoneNumber: "4194853151"
@@ -15886,7 +15886,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1375 Industrial Park Drive, Union Grove, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@encyclon.com",
       secondaryEmailId: "matt.brockhaus@encyclon.com",
       phoneNumber: "2626540032"
@@ -16822,7 +16822,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "W237N2920 Woodgate Road, Suite 200, Pewaukee, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ttelectricusa.com",
       secondaryEmailId: "",
       phoneNumber: "2622440581"
@@ -17566,7 +17566,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Post Office Box 794, 9 Rochambeau Avenue, Andover, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "justin@coogarproducts.com",
       secondaryEmailId: "",
       phoneNumber: "6074785029"
@@ -17590,7 +17590,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "240 Finch Road, Kerby, Oregon",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "rtb_sales@roguetruckbody.com",
       secondaryEmailId: "careers@roguetruckbody.com",
       phoneNumber: "9516747755"
@@ -17866,7 +17866,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9 East College Drive, Arlington Heights, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "service@amerimation.net",
       secondaryEmailId: "",
       phoneNumber: "8473887189"
@@ -18190,7 +18190,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "131 Radio Circle, Mount Kisco, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contactus@zierick.com",
       secondaryEmailId: "bharvey@zierickhq.com",
       phoneNumber: "9146662911"
@@ -18826,7 +18826,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4000 Bordentown Avenue #4, Sayreville, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hawaflooring@gmail.com",
       secondaryEmailId: "hawachina@126.com",
       phoneNumber: "7323901818"
@@ -18850,7 +18850,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5838 State Route 128, Suite A, Cleves, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@takk.com",
       secondaryEmailId: "",
       phoneNumber: "5133534306"
@@ -19114,7 +19114,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3400 Cleveland Street, Post Office Box 67, Skokie, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@keckley.com",
       secondaryEmailId: "denny.knight@keckley.com",
       phoneNumber: "8476748422"
@@ -19630,7 +19630,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14499 Illinois Route 72 East, Davis Junction, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@formrelief.com",
       secondaryEmailId: "tammy@formrelief.com",
       phoneNumber: "8153934263"
@@ -20062,7 +20062,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3601 Hargrave Drive, Hebron, Kentucky",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@tenryu.com",
       secondaryEmailId: "europe@tenryu.com",
       phoneNumber: "8592828158"
@@ -20074,7 +20074,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "248 Route 25A # 2013, East Setauket, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mikev@winset.net",
       secondaryEmailId: "",
       phoneNumber: "6312347077"
@@ -20206,7 +20206,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4148 Louis Avenue, Holiday, Florida",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@colonialseal.com",
       secondaryEmailId: "commercial@colonialseal.com",
       phoneNumber: "8564320012"
@@ -20746,7 +20746,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "889 State Route 12, Frenchtown, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@zerosurge.com",
       secondaryEmailId: "ddevico@zerosurge.com",
       phoneNumber: "9089967700"
@@ -21082,7 +21082,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "334 West Jefferson Street, West Salem, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "eric@westsalemtool.com",
       secondaryEmailId: "",
       phoneNumber: "6087861104"
@@ -21394,7 +21394,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1099 Linden Avenue, Post Office Box 33, Ridgefield, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acmedoor.com",
       secondaryEmailId: "joe.gazzillo@acmedoor.com",
       phoneNumber: "2019437070"
@@ -21610,7 +21610,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "167 Commerce Drive, LaGrange, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "allen@tapindustries.net",
       secondaryEmailId: "",
       phoneNumber: "4403554557"
@@ -21826,7 +21826,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "411 Manhattan Avenue, Babylon, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@mcitransformer.com",
       secondaryEmailId: "skip@mcitransformer.com",
       phoneNumber: "6315870510"
@@ -22354,7 +22354,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1000 West Isabel Street, Burbank, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@jlfisher.com",
       secondaryEmailId: "info@jlfisher.de",
       phoneNumber: "8188468366"
@@ -22786,7 +22786,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "135 Oser Avenue, Hauppauge, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "techsupport@hauppauge.com",
       secondaryEmailId: "sales@hauppauge.com",
       phoneNumber: "6314341600"
@@ -22858,7 +22858,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2600 American Lane, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@meaincorporated.com",
       secondaryEmailId: "service@meaincorporated.com",
       phoneNumber: "8477669040"
@@ -23026,7 +23026,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "140 West Devon Avenue, Bensenville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@kanetec.com",
       secondaryEmailId: "accounting@kanetec.com",
       phoneNumber: "6308601545"
@@ -23530,7 +23530,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13165 Monterey Road, Suite # 100, San Martin, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@newlinerubber.com",
       secondaryEmailId: "",
       phoneNumber: "4086830636"
@@ -23866,7 +23866,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "604 Hemlock Road, Morgantown, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@spanco.com",
       secondaryEmailId: "sales@spanco.com",
       phoneNumber: "6102867200"
@@ -23986,7 +23986,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8 Leonard Way, Deposit, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@ezred.com",
       secondaryEmailId: "sales@ezred.com",
       phoneNumber: "6074672866"
@@ -24142,7 +24142,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "One Martin Place, Neponset, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@martin-eng.com",
       secondaryEmailId: "facebook@martin-eng.com",
       phoneNumber: "3098522384"
@@ -24718,7 +24718,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "150 Motor Parkway, Suite 410, Hauppauge, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "dmaher@h-b.com",
       secondaryEmailId: "arich@h-b.com",
       phoneNumber: "6312340600"
@@ -24958,7 +24958,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1400 Howard Street, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@blockmaster.com",
       secondaryEmailId: "blockmaster@blockmaster.com",
       phoneNumber: "8479561680"
@@ -25750,7 +25750,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1175 East North Territorial Road, Whitmore Lake, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@cautomation.com",
       secondaryEmailId: "service@cautomation.com",
       phoneNumber: "7347803175"
@@ -25798,7 +25798,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9G Commerce Circle, Durham, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@evergreenlaser.com",
       secondaryEmailId: "support@evergreenlaser.com",
       phoneNumber: "8603491797"
@@ -25906,7 +25906,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "10 Maple Street, Ware, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@quabbin.com",
       secondaryEmailId: "tedb@quabbin.com",
       phoneNumber: "4139676281"
@@ -26026,7 +26026,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13984 Balboa Boulevard, Sylmar, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "alnoinc@alnoinc.com",
       secondaryEmailId: "orders@alnoinc.com",
       phoneNumber: "8188826028"
@@ -26062,7 +26062,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "One Bemis Way, Shirley, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@bemisworldwide.com",
       secondaryEmailId: "orders@bemisworldwide.com",
       phoneNumber: "9784256500"
@@ -28606,7 +28606,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "101 North Causeway Boulevard, Metairie, Louisiana",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@liberty-welding.com",
       secondaryEmailId: "",
       phoneNumber: "5044573200"
@@ -29770,7 +29770,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "810 Lincoln Avenue, West Chester, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@metprodco.com",
       secondaryEmailId: "kclary@metprodco.com",
       phoneNumber: "6106966770"
@@ -31138,7 +31138,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "226 Upton Road, Colchester, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@incord.com",
       secondaryEmailId: "netting@incord.com",
       phoneNumber: "8605371414"
@@ -31630,7 +31630,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2741 South Lilac Avenue, Bloomington, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hoganco.com",
       secondaryEmailId: "",
       phoneNumber: "9094210245"
@@ -32014,7 +32014,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13428 Victory Lane, Post Office Box 124, Adams Center, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@empirehyd.com",
       secondaryEmailId: "",
       phoneNumber: "3152844012"
@@ -33370,7 +33370,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "21 Noyes Avenue, Swoyersville, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@pennlockcorp.com",
       secondaryEmailId: "dvaughan@pennlockcorp.com",
       phoneNumber: "5702885547"
@@ -33958,7 +33958,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "25524 Frampton Avenue, Harbor City, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mail@cityindustrial.com",
       secondaryEmailId: "",
       phoneNumber: "3105301234"
@@ -34138,7 +34138,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "17863 170Th Avenue, Suite 201, Spring Lake, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@eqiltd.com",
       secondaryEmailId: "cambridge@eqiltd.com",
       phoneNumber: "6168502630"
@@ -35290,7 +35290,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8301 Patuxent Range Road, Jessup, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mseman@apiaudio.com",
       secondaryEmailId: "dhintze@apiaudio.com",
       phoneNumber: "3017767879"
@@ -35530,7 +35530,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "329 United States Route 202, Pomona, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "tmamo@drts.com",
       secondaryEmailId: "info@drts-corp.com",
       phoneNumber: "8584120133"
@@ -36010,7 +36010,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "614 East State Parkway, Schaumburg, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "msi@machsys.com",
       secondaryEmailId: "hr@machsys.com",
       phoneNumber: "8478828085"
@@ -36118,7 +36118,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1401 Route 23 South, Butler, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "rawn@nynjtrailer.com",
       secondaryEmailId: "",
       phoneNumber: "9738381050"
@@ -36226,7 +36226,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "118 Napco Drive, Terryville, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@rimfg.com",
       secondaryEmailId: "sales@rimfg.com",
       phoneNumber: "8605896364"
@@ -37438,7 +37438,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "624 Shelvey Summit, Kersey, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hwp@horizonwood.com",
       secondaryEmailId: "",
       phoneNumber: "8147721651"
@@ -37726,7 +37726,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3175 MacArthur Boulevard, Northbrook, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@lund-industries.com",
       secondaryEmailId: "orders@lund-industries.com",
       phoneNumber: "8474591460"
@@ -37990,7 +37990,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "16394 United States-224, Kalida, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@remlingermfg.com",
       secondaryEmailId: "dschimmoeller@remlingermfg.com",
       phoneNumber: "4195322244"
@@ -38350,7 +38350,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "75 Stilson Road, Wyoming, Rhode Island",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@vibco.com",
       secondaryEmailId: "canadasales@vibco.com",
       phoneNumber: "4015392392"
@@ -38674,7 +38674,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 Old Mill Road, Coon Valley, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@iht-inc.com",
       secondaryEmailId: "",
       phoneNumber: "6084523103"
@@ -38806,7 +38806,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2262 Northwind Parkway, Glendale Heights, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "inquiry@northmanamerica.com",
       secondaryEmailId: "",
       phoneNumber: "8472851624"
@@ -39250,7 +39250,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "215 Plexus Drive, Oxford, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@barron-industries.com",
       secondaryEmailId: "",
       phoneNumber: "2486284300"
@@ -39598,7 +39598,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "295 Hemlock Street, Horseheads, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fennellspring.com",
       secondaryEmailId: "",
       phoneNumber: "6077393541"
@@ -39910,7 +39910,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "16755 Park Circle Drive, Chagrin Falls, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@hitemp.com",
       secondaryEmailId: "paul@hitemp.com",
       phoneNumber: "4405438271"
@@ -41026,7 +41026,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "755 Greenleaf Avenue, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@tmrobotics.com",
       secondaryEmailId: "",
       phoneNumber: "8477097308"
@@ -41530,7 +41530,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "471 Brighton Drive, Bloomingdale, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales_usa@amphenolmcp.com",
       secondaryEmailId: "sales.atm@amphenolmcp.com",
       phoneNumber: "8474785600"
@@ -41782,7 +41782,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "167 Maple Street, Post Office Box148, Apple Creek, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "rick@casadisassi.com",
       secondaryEmailId: "",
       phoneNumber: "3308309760"
@@ -42526,7 +42526,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Post Office Box 357, Stottville, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@generalrollleaf.com",
       secondaryEmailId: "",
       phoneNumber: "5186716800"
@@ -42850,7 +42850,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5 Collamer Circle, East Syracuse, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@jmschaefer.com",
       secondaryEmailId: "",
       phoneNumber: "3154635223"
@@ -42898,7 +42898,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "45 Norton Street, Honeoye Falls, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contacts@kandhprecision.com",
       secondaryEmailId: "",
       phoneNumber: "5856244894"
@@ -43318,7 +43318,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "416 South 4Th Street, Coopersburg, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "eurospares@ritetrack.com",
       secondaryEmailId: "techsupport@ritetrack.com",
       phoneNumber: "6102820105"
@@ -43414,7 +43414,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 North Washington Avenue, Bradley, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@peddinghaus.com",
       secondaryEmailId: "employment@peddinghaus.com",
       phoneNumber: "8159373800"
@@ -43438,7 +43438,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3131 West Soffel Avenue, Melrose Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ppsvcs.com",
       secondaryEmailId: "inquiries@powerservicesgroup.com",
       phoneNumber: "7083458600"
@@ -43918,7 +43918,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1380 Hamilton Parkway, Itasca, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@suginocorp.com",
       secondaryEmailId: "mach@suginocorp.com",
       phoneNumber: "6302508585"
@@ -44242,7 +44242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "600 New Park Avenue, West Hartford, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@waltontools.com",
       secondaryEmailId: "",
       phoneNumber: "8605235231"
@@ -44326,7 +44326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "60 Shames Drive, Westbury, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@easthillsinstruments.com",
       secondaryEmailId: "",
       phoneNumber: "5167239900"
@@ -44890,7 +44890,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7431 Sawyer Circle, Port Charlotte, Florida",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@galaxymultirides.com",
       secondaryEmailId: "",
       phoneNumber: "9416970324"
@@ -45286,7 +45286,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1300 Industrial Park Drive, Union Grove, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@plasticpartsinc.com",
       secondaryEmailId: "",
       phoneNumber: "2628783776"
@@ -45298,7 +45298,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2271 Johnson Mill Road, Lewisburg, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@polyoutdoorfurniture.com",
       secondaryEmailId: "",
       phoneNumber: "5702032530"
@@ -45430,7 +45430,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "340 Washington Avenue, La Grange, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@sandman.com",
       secondaryEmailId: "",
       phoneNumber: "6309807710"
@@ -45586,7 +45586,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3606 California Road, Post Office Box 957, Orchard Park, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "tools@techleader.com",
       secondaryEmailId: "",
       phoneNumber: "7166626818"
@@ -45898,7 +45898,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "99 Servidea Drive, Ridgway, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@advantagesales.biz",
       secondaryEmailId: "djordan@advantagesales.biz",
       phoneNumber: "8147724766"
@@ -46306,7 +46306,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "22 Industrial Drive, Exeter, New Hampshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "support@tutcosureheat.com",
       secondaryEmailId: "",
       phoneNumber: "6034187662"
@@ -46450,7 +46450,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "21 Haring Avenue, Sparkill, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "cadintl@aol.com",
       secondaryEmailId: "",
       phoneNumber: "8453658290"
@@ -46810,7 +46810,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14155 Sullyfield Circle, Suite C, Chantilly, Virginia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "salesamericas@colortrac.com",
       secondaryEmailId: "emea-india@colortrac.com",
       phoneNumber: "7037175325"
@@ -46870,7 +46870,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "83 Enterprise Drive, Marshfield, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "webmaster@crownautomotive.net",
       secondaryEmailId: "",
       phoneNumber: "7813193100"
@@ -47170,7 +47170,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "526 Industrial Way West, Eatontown, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ecicaps.com",
       secondaryEmailId: "sales@ecicaps.ie",
       phoneNumber: "7325427880"
@@ -47458,7 +47458,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Post Office Box 694, Schoolcraft, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@formingsystemsinc.com",
       secondaryEmailId: "",
       phoneNumber: "2696793557"
@@ -47590,7 +47590,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "405 Commercial Court, Suite C, Venice, Florida",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@general-rubber.com",
       secondaryEmailId: "lloyda@general-rubber.com",
       phoneNumber: "9414120001"
@@ -47758,7 +47758,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4520 James Place, Melrose Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@greenhoe.com",
       secondaryEmailId: "ajatelierdescuivres@gmail.com",
       phoneNumber: "7083438858"
@@ -48454,7 +48454,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4100 West 124Th Place, Alsip, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@kastalon.com",
       secondaryEmailId: "20sales@kastalon.com",
       phoneNumber: "7083892210"
@@ -49150,7 +49150,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "117 Antrim Road, Bennington, New Hampshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@mpm.com",
       secondaryEmailId: "",
       phoneNumber: "6035883311"
@@ -49210,7 +49210,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1953 West Point Pike, Lansdale, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customerservice@nameeks.com",
       secondaryEmailId: "sales@nameeks.com",
       phoneNumber: "2152564197"
@@ -49450,7 +49450,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "North Lake Winds Parkway, Oak Harbor, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@northernmfg.com",
       secondaryEmailId: "",
       phoneNumber: "4198982821"
@@ -49678,7 +49678,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "18900 Panduit Drive, Tinley Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "cs@panduit.com",
       secondaryEmailId: "sgp-customer_service@panduit.com",
       phoneNumber: "7085321800"
@@ -50458,7 +50458,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2885 Terwood Road, Willow Grove, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@sgpinc.com",
       secondaryEmailId: "beau@sgpinc.com",
       phoneNumber: "2156598400"
@@ -50722,7 +50722,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "121 Crescent Street, Athol, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@starrett.com",
       secondaryEmailId: "sales@starrett.com",
       phoneNumber: "9782493551"
@@ -51658,7 +51658,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6851 West Sunrise Boulevard, Suite 170, Plantation, Florida",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@aabstyle.com",
       secondaryEmailId: "order@aabstyle.com",
       phoneNumber: "9543274262"
@@ -52342,7 +52342,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "310 West Main Street, Waynesboro, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "celysigns@yahoo.com",
       secondaryEmailId: "",
       phoneNumber: "7177629404"
@@ -52714,7 +52714,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "700 Industrial Drive, Cary, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@customcylinders.com",
       secondaryEmailId: "info@customcylinders.com",
       phoneNumber: "8475166467"
@@ -52750,7 +52750,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8834 Mayfield Road, Chesterland, Ohio",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "tn3llc@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "2166310912"
@@ -52906,7 +52906,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "204 West Lafayette Street, Maurice, Louisiana",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@drillinginstruments.com",
       secondaryEmailId: "",
       phoneNumber: "3378983790"
@@ -53242,7 +53242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3 Landing Lane, Hopedale, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "fh@forthillsigns.com",
       secondaryEmailId: "",
       phoneNumber: "5083810357"
@@ -53434,7 +53434,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4744 Shelburne Road, Shelburne, Vermont",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@harbourind.com",
       secondaryEmailId: "",
       phoneNumber: "8029853311"
@@ -53926,7 +53926,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "219 US Highway 206, Andover, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@kanomax-usa.com",
       secondaryEmailId: "",
       phoneNumber: "9737866386"
@@ -55342,7 +55342,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13165 Monterey Road, Building 100, San Martin, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@newlinerubber.com",
       secondaryEmailId: "",
       phoneNumber: "4086830636"
@@ -55366,7 +55366,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8625 Byron Commerce Drive Southwest, Suite B, Byron Center, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "marketing@provisionusa.com",
       secondaryEmailId: "mathews@provisionusa.com",
       phoneNumber: "6165831520"
@@ -55414,7 +55414,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4851 Lake Brook Drive, Glen Allen, Virginia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "support@snagajob.com",
       secondaryEmailId: "",
       phoneNumber: "8042369934"
@@ -55438,7 +55438,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "590 Newburyport Turnpike, Rowley, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "signsbydoug@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "9784632222"
@@ -55474,7 +55474,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1260 Highway 22, Mountainside, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@snapaction.net",
       secondaryEmailId: "",
       phoneNumber: "9086544380"
@@ -55834,7 +55834,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Topanga Canyon Boulevard 101, Woodland Hills, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "orderinfo@telescopes.net",
       secondaryEmailId: "",
       phoneNumber: "8183472270"
@@ -56086,7 +56086,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Union Special Plaza, Huntley, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@unionspecial.com",
       secondaryEmailId: "",
       phoneNumber: "8476694500"
@@ -56134,7 +56134,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "81 Hartwell Avenue, Lexington, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vanu.com",
       secondaryEmailId: "sales@vanu.com",
       phoneNumber: "6178641711"
@@ -56326,7 +56326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "281 Shore Drive, Unit A, Burr Ridge, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@weilertechnologies.com",
       secondaryEmailId: "",
       phoneNumber: "7738268900"
@@ -56722,7 +56722,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Post Office Box 182, 10 Precision Lane, Swanton, Vermont",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@vermontprecisiontools.com",
       secondaryEmailId: "",
       phoneNumber: "8028684246"
@@ -57322,7 +57322,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1340 West National Avenue, Addison, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "ad.info@sanmina.com",
       secondaryEmailId: "ad.orders@sanmina.com",
       phoneNumber: "6305431144"
@@ -57946,7 +57946,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "920 North Ridge Avenue Unit C3, Lombard, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@superiorbumpers.com",
       secondaryEmailId: "",
       phoneNumber: "6309324910"
@@ -57970,7 +57970,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7 Broadway Avenue Extension, Mystic, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acmewire.com",
       secondaryEmailId: "mary@acmewire.com",
       phoneNumber: "8605720511"
@@ -58162,7 +58162,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "580 Mayer Street #9, Bridgeville, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@brightlines.com",
       secondaryEmailId: "krosemeier@brightlines.com",
       phoneNumber: "4122060106"
@@ -58462,7 +58462,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Siemon Business Park, 101 Siemon Company Drive, Watertown, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customer_service@siemon.com",
       secondaryEmailId: "gps_na@siemon.com",
       phoneNumber: "8609454395"
@@ -59410,7 +59410,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "380 Log Canoe Circle, Stevensville, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "custserv@prsguitars.com",
       secondaryEmailId: "webmaster@prsguitars.com",
       phoneNumber: "4106439970"
@@ -59530,7 +59530,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6360 West 73rd Street, Unit B, Bedford Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@advancegrinding.com",
       secondaryEmailId: "",
       phoneNumber: "7084427100"
@@ -59878,7 +59878,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2490 Pembroke Avenue, Hoffman Estates, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@himmelstein.com",
       secondaryEmailId: "news@himmelstein.com",
       phoneNumber: "8478433300"
@@ -60310,7 +60310,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "21 Grand Boulevard North, Brentwood, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@thurometal.com",
       secondaryEmailId: "",
       phoneNumber: "6314350444"
@@ -60382,7 +60382,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1801 Arctic Avenue, Bohemia, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@viconmachinery.com",
       secondaryEmailId: "",
       phoneNumber: "6315637234"
@@ -60406,7 +60406,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "401 York Avenue, Duryea, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@pridemobility.com",
       secondaryEmailId: "smallbusiness@pridemobility.com",
       phoneNumber: "5706555574"
@@ -60610,7 +60610,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14 Bonazzoli Avenue, Hudson, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@fabcomfg.com",
       secondaryEmailId: "",
       phoneNumber: "9785688519"
@@ -60706,7 +60706,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4000 Hollywood Boulevard, Suite 445-South, Hollywood, Florida",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "leb@lebenterprises.com",
       secondaryEmailId: "",
       phoneNumber: "9549665630"
@@ -61018,7 +61018,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "101 East Gloucester Pike, Barrington, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@edmundoptics.com",
       secondaryEmailId: "techsup@edmundoptics.com",
       phoneNumber: "8565473488"
@@ -61762,7 +61762,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "403 Kent Place, Newmarket, NH",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@bestfelt.com",
       secondaryEmailId: "info@bestfelt.com",
       phoneNumber: "6032650617"
@@ -61978,7 +61978,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "105 Snyder Road, South Plainfield, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@pfingstco.com",
       secondaryEmailId: "customerservice@pfingstco.com",
       phoneNumber: "9085616400"
@@ -62002,7 +62002,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "70 Bond Street, Lincolnshire, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@brassfittings.com",
       secondaryEmailId: "steve@brassfittings.com",
       phoneNumber: "8476348990"
@@ -62290,7 +62290,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "734 Oakridge Drive, Romeoville, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "kodiak@kodiakcontrols.com",
       secondaryEmailId: "",
       phoneNumber: "6306293733"
@@ -62734,7 +62734,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "301 East Marquardt Drive, Wheeling, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ustsubaki.com",
       secondaryEmailId: "serviciocliente@cedema.com",
       phoneNumber: "8474599500"
@@ -64486,7 +64486,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3386 Tartan Trail, El Dorado Hills, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@jbiwater.com",
       secondaryEmailId: "",
       phoneNumber: "9169335500"
@@ -64570,7 +64570,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "192 South Street, Hopkinton, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@fishmancorp.com",
       secondaryEmailId: "",
       phoneNumber: "5084352115"
@@ -64678,7 +64678,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "80 Republic Drive, North Haven, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ibagna.com",
       secondaryEmailId: "",
       phoneNumber: "2034070397"
@@ -65026,7 +65026,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "379 Throop Avenue, Brooklyn, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "information@quentzel.com",
       secondaryEmailId: "",
       phoneNumber: "7184556600"
@@ -65038,7 +65038,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3000 Hill Avenue, Suite 3, Superior, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@northshorecompressor.com",
       secondaryEmailId: "",
       phoneNumber: "2182264695"
@@ -65050,7 +65050,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5170 North 126Th Street, Butler, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@boschertusa.com",
       secondaryEmailId: "",
       phoneNumber: "2627837816"
@@ -65326,7 +65326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "321 Route 5 West, Elbridge, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "service@dragonplate.com",
       secondaryEmailId: "rma@allredcorp.com",
       phoneNumber: "3152522559"
@@ -65362,7 +65362,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1100 Falls Road, Grafton, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mannhardt1@aol.com",
       secondaryEmailId: "",
       phoneNumber: "9204671027"
@@ -65530,7 +65530,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "417 Industrial Drive, Post Office Box 147, Westfield, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@assemblyproducts.com",
       secondaryEmailId: "",
       phoneNumber: "6082961666"
@@ -65722,7 +65722,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1001 Technology Drive, Mount Pleasant, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@dnp.imgcomm.com",
       secondaryEmailId: "cdg@dnp.imgcomm.com",
       phoneNumber: "7246967500"
@@ -65926,7 +65926,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1775 Route 34, Unit D-10, Farmingdale, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@atlantadrives.com",
       secondaryEmailId: "info@atlantagmbh.de",
       phoneNumber: "7322820480"
@@ -66814,7 +66814,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4 Commerce Street, Springfield, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales2@inmanmolding.com",
       secondaryEmailId: "",
       phoneNumber: "7323813033"
@@ -67162,7 +67162,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1900 South Des Plaines Avenue, Forest Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "service@bodysolid.com",
       secondaryEmailId: "mediarelations@bodysolid.com",
       phoneNumber: "7084273556"
@@ -67198,7 +67198,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "18 Newberry Avenue, La Grange Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "avongearandengineering@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "7083545525"
@@ -67270,7 +67270,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6931 Arlington Road, Suite 460, Bethesda, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@liquidation.com",
       secondaryEmailId: "support@liquidation.com",
       phoneNumber: "2024676868"
@@ -67318,7 +67318,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "123 Powerhouse Road, Post Office Box 9, Roslyn Heights, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@starcnc.com",
       secondaryEmailId: "service@starcnc.com",
       phoneNumber: "5164840500"
@@ -67366,7 +67366,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "122 Banner Road, Stroudsburg, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "solutions@megaphase.com",
       secondaryEmailId: "rma@megaphase.com",
       phoneNumber: "5704248400"
@@ -67690,7 +67690,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1605 Penny Lane, Schaumburg, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "ckdsales@ckdusa.com",
       secondaryEmailId: "sales@ckdin.co.in",
       phoneNumber: "8476484400"
@@ -67834,7 +67834,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9265 Owensmouth Avenue, Chatsworth, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@coonerwire.com",
       secondaryEmailId: "",
       phoneNumber: "8188828311"
@@ -68278,7 +68278,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4015 Casillo Parkway, Clarence, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "ca.gasket@sealanddesign.com",
       secondaryEmailId: "",
       phoneNumber: "7167592222"
@@ -70102,7 +70102,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3005 Highland Parkway, Suite 110, Downers Grove, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@psgdover.com",
       secondaryEmailId: "",
       phoneNumber: "6304872240"
@@ -70126,7 +70126,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "420 Northgate Parkway, Wheeling, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acttapes.com",
       secondaryEmailId: "",
       phoneNumber: "8477375900"
@@ -70510,7 +70510,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 Bond Street, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@wittekgolf.com",
       secondaryEmailId: "",
       phoneNumber: "8479432399"
@@ -70642,7 +70642,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8127 Clybourn Avenue, Sun Valley, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fandisc.com",
       secondaryEmailId: "",
       phoneNumber: "8187671886"
@@ -70930,7 +70930,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1 Komo Drive, Lakewood, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@komo.com",
       secondaryEmailId: "",
       phoneNumber: "7327196222"
@@ -71326,7 +71326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "W229 N591 Foster Court, Waukesha, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@woodway.com",
       secondaryEmailId: "",
       phoneNumber: "2625486235"
@@ -71506,7 +71506,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "One Martin Place, Neponset, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@martin-eng.com",
       secondaryEmailId: "",
       phoneNumber: "3098522384"
@@ -71914,7 +71914,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3455 Woodhead Drive, Northbrook, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@rogancorp.com",
       secondaryEmailId: "",
       phoneNumber: "8474982300"
@@ -72406,7 +72406,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "172 Eaton Street, Springville, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "kputt@winsmith.com",
       secondaryEmailId: "sales@winsmith.com",
       phoneNumber: "7165929310"
@@ -72670,7 +72670,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "100 South Third Street, Evans City, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@fiberconfiber.com",
       secondaryEmailId: "",
       phoneNumber: "7245385006"
@@ -73078,7 +73078,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2880 Bergey Road, Suite G, Hatfield, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "shawn@telancorp.com",
       secondaryEmailId: "",
       phoneNumber: "2159977603"
@@ -73222,7 +73222,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "53 Church Hill Road, Newtown, Connecticut",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sonics.com",
       secondaryEmailId: "",
       phoneNumber: "2032704600"
@@ -73546,7 +73546,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Hudson, New Hampshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@drainvacnh.com",
       secondaryEmailId: "",
       phoneNumber: "6035669516"
@@ -73690,7 +73690,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "82 East Main Street, Suite 4, Webster, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "tom@viatraninc.com",
       secondaryEmailId: "",
       phoneNumber: "5855454748"
@@ -73750,7 +73750,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "604 Progress Drive, Hartland, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@hartmanncontrols.com",
       secondaryEmailId: "",
       phoneNumber: "2623674299"
@@ -73822,7 +73822,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1975 John Brady Drive, Muncy, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@tele-pole.com",
       secondaryEmailId: "",
       phoneNumber: "5705463699"
@@ -74026,7 +74026,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 North Washington Avenue, Bradley, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@peddinghaus.com",
       secondaryEmailId: "",
       phoneNumber: "8159373800"
@@ -74278,7 +74278,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "20640 Nordhoff Street, Chatsworth, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@electro-adapter.com",
       secondaryEmailId: "",
       phoneNumber: "8189981198"
@@ -74506,7 +74506,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "730 Bangor Road, Nazareth, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@asgco.com",
       secondaryEmailId: "akuzma@asgco.com",
       phoneNumber: "6108210216"
@@ -75358,7 +75358,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "19 Tinker Avenue, Londonderry, New Hampshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@carrtoolcoinc.com",
       secondaryEmailId: "",
       phoneNumber: "6036690177"
@@ -75454,7 +75454,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3rd And Oak Street, Berwick, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "cheetahevanscustomerservice@cheetahchassis.com",
       secondaryEmailId: "cheetahevanswarranty@cheetahchassis.com",
       phoneNumber: "5707522708"
@@ -76078,7 +76078,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "481 South Governors Highway Suite 1, Peotone, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "amcyl@americancylinder.com",
       secondaryEmailId: "",
       phoneNumber: "7082583935"
@@ -76486,7 +76486,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "200 Whiteside Drive, Oxford, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hearnehardwoods.com",
       secondaryEmailId: "",
       phoneNumber: "6109327400"
@@ -77326,7 +77326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "461 Boston Street, Unit E6, Topsfield, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "meters@spectrumind.com",
       secondaryEmailId: "",
       phoneNumber: "9788872020"
@@ -78082,7 +78082,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "110 Valley View Drive, Ford City, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hepco@heatexchangerproducts.com",
       secondaryEmailId: "",
       phoneNumber: "7817490220"
@@ -78574,7 +78574,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "480 Boot Road, Downingtown, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vanguardid.com",
       secondaryEmailId: "",
       phoneNumber: "6107190700"
@@ -78814,7 +78814,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "975 Cottonwood Avenue, Hartland, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@dorner.com",
       secondaryEmailId: "",
       phoneNumber: "2623677600"
@@ -79426,7 +79426,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "23220 Interstate 45 North, Spring, Texas",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "accounting@springcarpets.com",
       secondaryEmailId: "",
       phoneNumber: "2817150916"
@@ -79474,7 +79474,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1526 West 259th Street, Unit 4, Harbor City, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "martin@bmfences.com",
       secondaryEmailId: "",
       phoneNumber: "3103707332"
@@ -79606,7 +79606,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "29A Lafayette Street, Arlington, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@inter-bulk.com",
       secondaryEmailId: "",
       phoneNumber: "6177180229"
@@ -79618,7 +79618,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13600 West Volunteer Drive, Bellemont, Arizona",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@movittire.com",
       secondaryEmailId: "",
       phoneNumber: "9287795311"
@@ -79678,7 +79678,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "512 Harrison Street, North Fond Du Lac, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@bciburke.com",
       secondaryEmailId: "",
       phoneNumber: "9209219220"
@@ -80386,7 +80386,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "362 Highway 31, Flemington, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@hitrancorp.com",
       secondaryEmailId: "sales@hitran.com",
       phoneNumber: "9087825525"
@@ -80638,7 +80638,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1800 Global Parkway, Hoffman Estates, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@nskamericacorp.com",
       secondaryEmailId: "",
       phoneNumber: "8478437664"
@@ -80986,7 +80986,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "20 Corporate Drive, Orangeburg, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@aalborg.com",
       secondaryEmailId: "",
       phoneNumber: "8457703000"
@@ -81310,7 +81310,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "710 Old Willets Path,Hauppauge,New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mail@mixers.com",
       secondaryEmailId: "",
       phoneNumber: "6312340500"
@@ -81502,7 +81502,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1333 Butterfield Road, Suite 200, Downers Grove, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "intlcare@elkay.com",
       secondaryEmailId: "cis@elkay.com",
       phoneNumber: "6305748484"
@@ -81514,7 +81514,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "131 Railroad Street, Roebuck, South Carolina",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@griffingear.com",
       secondaryEmailId: "",
       phoneNumber: "8645766495"
@@ -81910,7 +81910,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "11408 Pulaski Highway, White Marsh, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@promaco.com",
       secondaryEmailId: "",
       phoneNumber: "4105742110"
@@ -82894,7 +82894,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3035 Richmond Terrace, Staten Island",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@esfusa.com",
       secondaryEmailId: "",
       phoneNumber: "7184427400"
@@ -83050,7 +83050,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1138 D Street, Ramona, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@designerstoneinc.com",
       secondaryEmailId: "support@designerstoneinc.com",
       phoneNumber: "7607882461"
@@ -83242,7 +83242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "115 E Stevens Avenue, Suite 208, Valhalla, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "salesusa@schmersal.com",
       secondaryEmailId: "supportusa@schmersal.com",
       phoneNumber: "9143474775"
@@ -83494,7 +83494,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "161 Clear Road, Oriskany, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fiberinstrumentsales.com",
       secondaryEmailId: "global@fissales.com",
       phoneNumber: "3157362206"
@@ -84898,7 +84898,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1600 North 25th Avenue, Melrose Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@interlakemecalux.com",
       secondaryEmailId: "",
       phoneNumber: "7083449999"
@@ -85282,7 +85282,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "755 Union Boulevard, Totowa, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vibrascrew.com",
       secondaryEmailId: "",
       phoneNumber: "9732567410"
@@ -86038,7 +86038,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9116 Virginia Road, Lake In The Hills, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@barringtonautomation.com",
       secondaryEmailId: "cs@barringtonautomation.com",
       phoneNumber: "8474580900"
@@ -86686,7 +86686,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "725 Landwehr Road, Northbrook, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "jlamontagne@leviton.com",
       secondaryEmailId: "elizabeth.hunt@leviton.com",
       phoneNumber: "8475595500"
@@ -87046,7 +87046,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2001 Marcus Avenue, Suite 125E, Lake Success, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@tadiranbat.com",
       secondaryEmailId: "",
       phoneNumber: "5166214980"
@@ -87070,7 +87070,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1115 North Ellsworth Avenue, Villa Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@nikro.com",
       secondaryEmailId: "",
       phoneNumber: "6305300558"
@@ -87190,7 +87190,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "555 Pleasantville Road, South Building - 1st Floor, Briarcliff Manor, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "epoulton@simmonsgroupltd.com",
       secondaryEmailId: "",
       phoneNumber: "9147731555"
@@ -87730,7 +87730,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "195 Callies Haven Way, Moncure, North Carolina",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@autonetics.com",
       secondaryEmailId: "",
       phoneNumber: "9195424417"
@@ -87838,7 +87838,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "45 Main Street, Brooklyn, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@wolffkran.com",
       secondaryEmailId: "datenschutz@wolffkran.de",
       phoneNumber: "7184189650"
@@ -88222,7 +88222,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6164 All World Way, Roscoe, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "customerservice@allworldmachinery.com",
       secondaryEmailId: "servicioalcliente@allworldmachinery.com",
       phoneNumber: "8159439111"
@@ -89206,7 +89206,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "815 South Kay Avenue, Addison, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "elcastltg@elcastltg.com",
       secondaryEmailId: "",
       phoneNumber: "6305435390"
@@ -89242,7 +89242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1020 Airpark Drive, Sugar Grove, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@compass-instruments.com",
       secondaryEmailId: "",
       phoneNumber: "6305564835"
@@ -89314,7 +89314,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8 Union Hill Road, West Conshohocken, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@rankinautomation.com",
       secondaryEmailId: "techsupport@rankinautomation.com",
       phoneNumber: "6105446800"
@@ -91054,7 +91054,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1658 Cold Springs Road, Saukville, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "commercial@chartersteel.com",
       secondaryEmailId: "privacypolicy@chartermfg.com",
       phoneNumber: "2168833800"
@@ -91390,7 +91390,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "659 Old Willets Path, Hauppauge, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "support@bewild.com",
       secondaryEmailId: "",
       phoneNumber: "5165131531"
@@ -92482,7 +92482,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14 Lee Boulevard, Malvern, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "dra.info@doosan.com",
       secondaryEmailId: "",
       phoneNumber: "6104317271"
@@ -92518,7 +92518,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Number 222, Industrial Way West, Eatontown, Eatontown, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@brecoflex.com",
       secondaryEmailId: "retenfor@retenfor.com",
       phoneNumber: "7324609500"
@@ -92998,7 +92998,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "216 North Main Street, Freeport, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@lamarplastics.com",
       secondaryEmailId: "",
       phoneNumber: "5163782500"
@@ -93310,7 +93310,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "6693 Dixie Highway, Bridgeport, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mciadmin@myamigo.com",
       secondaryEmailId: "service@myamigo.com",
       phoneNumber: "9897770910"
@@ -93574,7 +93574,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "305 West Crossroads Parkway, Bolingbrook, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@gwelec.com",
       secondaryEmailId: "info@venetaisolatori.it",
       phoneNumber: "7083885010"
@@ -93622,7 +93622,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5507 Nesconset Highway, Suite 10-175, Mount Sinai, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@partsbridgeassociate.com",
       secondaryEmailId: "info@partsbridgeassociates.com",
       phoneNumber: "6314737007"
@@ -93910,7 +93910,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3203 East Highway 80, Mesquite, Texas",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "callcenterdallas@cccarpet.com",
       secondaryEmailId: "",
       phoneNumber: "2146310704"
@@ -94510,7 +94510,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4167 Stedman Drive, Richland, Michigan",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@stedmancorp.com",
       secondaryEmailId: "",
       phoneNumber: "2696295930"
@@ -94702,7 +94702,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "70 Newtown Road, Plainview, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@machinecomp.com",
       secondaryEmailId: "",
       phoneNumber: "5166947222"
@@ -95266,7 +95266,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "425 Bayview Avenue, Amityville, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@usdynamicscorp.com",
       secondaryEmailId: "accountspayable@usdynamicscorp.com",
       phoneNumber: "6318425600"
@@ -95458,7 +95458,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1385 101St Street, Suite A, Lemont, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@stucki.com",
       secondaryEmailId: "talent@stucki.com",
       phoneNumber: "6307832570"
@@ -96238,7 +96238,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "540 Central Avenue, Scarsdale, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@dilmaghani.com",
       secondaryEmailId: "",
       phoneNumber: "9144721700"
@@ -96382,7 +96382,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "South Prairie Avenue, Waukesha, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info.brushware@goodwinworldmedia.com",
       secondaryEmailId: "",
       phoneNumber: "7734892330"
@@ -96478,7 +96478,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "13 Neptune Avenue, Brooklyn",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@minicircuits.com",
       secondaryEmailId: "",
       phoneNumber: "7189344500"
@@ -97066,7 +97066,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "41155 State Highway 10, Delhi, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sportsfield.com",
       secondaryEmailId: "",
       phoneNumber: "6077468911"
@@ -97174,7 +97174,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "24 Creek Circle, Boothwyn, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@gehrplastics.com",
       secondaryEmailId: "",
       phoneNumber: "6104978941"
@@ -97270,7 +97270,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "165 Martin Lane, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@nuway.net",
       secondaryEmailId: "",
       phoneNumber: "8474377120"
@@ -97306,7 +97306,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7001 Columbia Gateway Drive Suite 210, Columbia, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "information@autani.com",
       secondaryEmailId: "quotes@autani.com",
       phoneNumber: "4433202233"
@@ -97642,7 +97642,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "304 West 2nd Street, East Syracuse, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@ddmotorsystems.com",
       secondaryEmailId: "",
       phoneNumber: "3157010635"
@@ -98914,7 +98914,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "21358 Nordhoff Street, Canoga Park, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "help@motocrossgiant.com",
       secondaryEmailId: "",
       phoneNumber: "8187035076"
@@ -99886,7 +99886,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "49 Walnut Steet, Unit 3A, Norwood, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "admin@usaofficemachines.com",
       secondaryEmailId: "returns@usaofficemachines.com",
       phoneNumber: "2015885021"
@@ -100042,7 +100042,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "55 Industrial Drive, Alpha, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@torelco.com",
       secondaryEmailId: "",
       phoneNumber: "9083870814"
@@ -100198,7 +100198,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "5500 West 111th Street, Oak Lawn, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "quotes@canlet.com",
       secondaryEmailId: "orders@canlet.com",
       phoneNumber: "7084991700"
@@ -100318,7 +100318,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3005 Highland Parkway, Downers Grove, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@dovercorp.com",
       secondaryEmailId: "",
       phoneNumber: "6305411540"
@@ -101338,7 +101338,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "300 Holbrook Drive, Wheeling, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@taapcorp.com",
       secondaryEmailId: "",
       phoneNumber: "8472157447"
@@ -102166,7 +102166,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "160 Hoover Drive, Cresskill, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@magnafabrics.com",
       secondaryEmailId: "",
       phoneNumber: "2016932281"
@@ -102478,7 +102478,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "North 53 West 25314 Highlands Court, Sussex, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@dynamicratings.com",
       secondaryEmailId: "support@dynamicratings.com",
       phoneNumber: "2627461230"
@@ -103474,7 +103474,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9633 Liberty Road, Suite Q, Randallstown, Maryland",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "wichitech@wichitech.com",
       secondaryEmailId: "",
       phoneNumber: "4109221000"
@@ -104170,7 +104170,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Number 350, Northgate Parkway, Wheeling, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "illinois@horizonsteel.com",
       secondaryEmailId: "michigan@horizonsteel.com",
       phoneNumber: "8472910440"
@@ -104206,7 +104206,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Post Office Box 4097, Wyoming, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "jegolden@jameseagen.com",
       secondaryEmailId: "",
       phoneNumber: "5706932100"
@@ -104830,7 +104830,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "25 Newbridge Road, Hicksville, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "nfo@kleinroof.com",
       secondaryEmailId: "",
       phoneNumber: "5169372200"
@@ -104854,7 +104854,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "316C Old York Hampton Highway, Yorktown, Virginia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@affordablefast.com",
       secondaryEmailId: "",
       phoneNumber: "7579888099"
@@ -105034,7 +105034,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9 Deforest Street, Amityville, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "websales@romanoff.com",
       secondaryEmailId: "",
       phoneNumber: "6318422400"
@@ -105358,7 +105358,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2201 Neptune Avenue, Suite 5, Brooklyn, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@globmarble.com",
       secondaryEmailId: "",
       phoneNumber: "3477174088"
@@ -105538,7 +105538,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1248 Shappert Drive, Machesney Park, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "operations@freeflowtech.com",
       secondaryEmailId: "",
       phoneNumber: "8152172553"
@@ -105718,7 +105718,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2 Cabot Road, Hudson, Massachusetts",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@golifeward.com",
       secondaryEmailId: "",
       phoneNumber: "5082511154"
@@ -106246,7 +106246,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "47 West Browning Road, Bellmawr, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "matt@bartoncarpets.com",
       secondaryEmailId: "",
       phoneNumber: "8569333500"
@@ -106822,7 +106822,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3817 Main Street, Morgantown, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@renkertoil.com",
       secondaryEmailId: "",
       phoneNumber: "6102868012"
@@ -107002,7 +107002,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1 Stickley Drive, Manlius, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "stickley.information@stickley.com",
       secondaryEmailId: "",
       phoneNumber: "3156825500"
@@ -107938,7 +107938,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "308 Woodland Drive, LaPlace, Louisiana",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "barriere_info@barriere.com",
       secondaryEmailId: "",
       phoneNumber: "5045817283"
@@ -109834,7 +109834,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "8820 Baird Avenue, Northridge, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@sealersales.com",
       secondaryEmailId: "",
       phoneNumber: "8187188818"
@@ -110062,7 +110062,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3000 Marcus Avenue, Suite 3E03, Lake Success, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "afterhours@gadgeusa.com",
       secondaryEmailId: "",
       phoneNumber: "5164376340"
@@ -110230,7 +110230,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1872 Pleasantville Road, Number 132, Briarcliff Manor, New York",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hello@ecobags.com",
       secondaryEmailId: "",
       phoneNumber: "9149444556"
@@ -110758,7 +110758,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "21314 Lassen Street, Chatsworth, California",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@deltatau.com",
       secondaryEmailId: "support@deltatau.com",
       phoneNumber: "8189982095"
@@ -110926,7 +110926,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "380 Crooked Lane, Unit Number 3, King Of Prussia, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@pergamon-corp.com",
       secondaryEmailId: "",
       phoneNumber: "4842356970"
@@ -111310,7 +111310,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "905 East Saint Paul Avenue, Waukesha, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@metaltek.com",
       secondaryEmailId: "",
       phoneNumber: "2625447777"
@@ -111658,7 +111658,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Number 107 Garlisch Drive, Elk Grove Village, Illinois",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "expert@homesafeguard.com",
       secondaryEmailId: "",
       phoneNumber: "8474278340"
@@ -111754,7 +111754,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2 Holland Way, Exeter, New Hampshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "marketing@anvilintl.com",
       secondaryEmailId: "customerservice@anvilintl.com",
       phoneNumber: "6034182800"
@@ -112930,7 +112930,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1099 Linden Avenue, Post Office Box 33, Ridgefield, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@acmedoor.com",
       secondaryEmailId: "",
       phoneNumber: "2019437070"
@@ -113110,7 +113110,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "22420 Rothwood Road, Spring, Texas",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fulbrightco.com",
       secondaryEmailId: "",
       phoneNumber: "2813531288"
@@ -113482,7 +113482,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1174 Fischer Boulevard, Toms River, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "quotes@dev.woodcabinetfactory.com",
       secondaryEmailId: "",
       phoneNumber: "9733639300"
@@ -113878,7 +113878,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "24 Creek Circle, Boothwyn, Pennsylvania",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@gehrplastics.com",
       secondaryEmailId: "",
       phoneNumber: "6104978941"
@@ -114046,7 +114046,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "200 North Main Street, Elmwood, Wisconsin",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "Not Available",
       secondaryEmailId: "",
       phoneNumber: "3026458068"
