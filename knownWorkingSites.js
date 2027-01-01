@@ -11622,7 +11622,7 @@ const KnownWorkingSites = (() => {
     "elektromaterial.si": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Elektromaterial Lendava Druå¾ba Z Omejeno Odgovornostjo",
+      companyName: "Elektromaterial Lendava Družba Z Omejeno Odgovornostjo",
       countryName: "Slovenia",
       companyAddress: "Kolodvorska 8, Lendava",
       state: "Not Available",
@@ -66366,7 +66366,7 @@ const KnownWorkingSites = (() => {
     "boschini.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Boschini Societã A Responsabilitã Limitata",
+      companyName: "Boschini Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Guido Rossa, 20 Â€“ Localitã Crespellano, Valsamoggia Bologna",
       state: "Available",
@@ -67326,7 +67326,7 @@ const KnownWorkingSites = (() => {
     "juodeliai.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Uå¾daroji Akcinä— Bendrovä— Juodeliai",
+      companyName: "Uždaroji Akcinė Bendrovė Juodeliai",
       countryName: "Lithuania",
       companyAddress: "Jonavos Gatvä— 244, Kaunas",
       state: "Not Available",
@@ -67674,7 +67674,7 @@ const KnownWorkingSites = (() => {
     "valmex.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Valmex Societã Per Azioni",
+      companyName: "Valmex Società Per Azioni",
       countryName: "Italy",
       companyAddress: "Via Fiume, 6, Lucrezia Di Cartoceto, Pesaro East Urbino",
       state: "Not Available",
@@ -68982,7 +68982,7 @@ const KnownWorkingSites = (() => {
     "eurowkret.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Eurowkrä T K.M. Piasta I Wspã³lnicy Spã³å‚ka Jawna",
+      companyName: "Eurowkręt K.M. Piasta I Wspólnicy Spółka Jawna",
       countryName: "Poland",
       companyAddress: "Ulica Żakowicka 28, Radom, Mazowieckie",
       state: "Available",
@@ -69438,7 +69438,7 @@ const KnownWorkingSites = (() => {
     "vegalift.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Vega Societã A Responsabilitã Limitata",
+      companyName: "Vega Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Degli Appennini, 11-13 Contrada Capparuccia Ponzano Di Fermo, Fermo",
       state: "Not Available",
@@ -71862,7 +71862,7 @@ const KnownWorkingSites = (() => {
     "trabaldosrl.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Trabaldo Societã A Responsabilitã Limitata",
+      companyName: "Trabaldo Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Progresso 55, Marano Vicentino, Vicenza",
       state: "Available",
@@ -72126,7 +72126,7 @@ const KnownWorkingSites = (() => {
     "mollificiocodega.it": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Mollificio Luigi Codega Societã A Responsabilitã Limitata",
+      companyName: "Mollificio Luigi Codega Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Paradiso 3, Malgrate, Lecco",
       state: "Not Available",
@@ -72318,7 +72318,7 @@ const KnownWorkingSites = (() => {
     "florenceleathermarket.com": makeEntry({
       businessType: "Supplier",
       companyProfile: "Available",
-      companyName: "Florence Leather Market Societã A Responsabilitã Limitata Unipersonale",
+      companyName: "Florence Leather Market Società A Responsabilità Limitata Unipersonale",
       countryName: "Italy",
       companyAddress: "Viale Alessandro Guidoni 183-183, Firenze",
       state: "Available",
@@ -72426,7 +72426,7 @@ const KnownWorkingSites = (() => {
     "faster-air.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Faster Societã A Responsabilitã Limitata",
+      companyName: "Faster Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Raffaele Merendi Via 22, Cornaredo, Milano",
       state: "Available",
@@ -74202,7 +74202,7 @@ const KnownWorkingSites = (() => {
     "koro.net.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Koronet Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "Koronet Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "Brzeska 120, Siedlce",
       state: "Not Available",
@@ -74394,7 +74394,7 @@ const KnownWorkingSites = (() => {
     "beninca.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Automatismi Benincã€ Societã Per Azioni",
+      companyName: "Automatismi Benincà Società Per Azioni",
       countryName: "Italy",
       companyAddress: "Via Del Capitello 45 Sandrigo Vicenza",
       state: "Available",
@@ -77538,7 +77538,7 @@ const KnownWorkingSites = (() => {
     "archilight.cz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Archilight Spoleänost S Ruäenãm Omezenã½m",
+      companyName: "Archilight Spoleänost S Ruäenàm Omezenà½m",
       countryName: "Czech Republic",
       companyAddress: "Prazska 636, Dolni Brezany, Praha-Zapad",
       state: "Available",
@@ -78090,7 +78090,7 @@ const KnownWorkingSites = (() => {
     "czech-glassbeads.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Pegaso Production Spoleänost S Ruäenãm Omezenã½m",
+      companyName: "Pegaso Production Spoleänost S Ruäenàm Omezenà½m",
       countryName: "Czech Republic",
       companyAddress: "KubelÃkova 1224/42, Praha 3 - Å½iÅ¾kov",
       state: "Available",
@@ -79710,7 +79710,7 @@ const KnownWorkingSites = (() => {
     "schaffer.co.at": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Schaffer Sã„gewerk-Holzexport Gesellschaft Mit Beschränkter Haftung",
+      companyName: "Schaffer Sà„gewerk-Holzexport Gesellschaft Mit Beschränkter Haftung",
       countryName: "Austria",
       companyAddress: "Hintersieding 12 Eppenstein",
       state: "Not Available",
@@ -82758,7 +82758,7 @@ const KnownWorkingSites = (() => {
     "stuewa.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Stãœwa Konrad Stã¼kerjã¼rgen Gesellschaft Mit Beschrã¤nkter Haftung",
+      companyName: "Stàœwa Konrad Stükerjürgen Gesellschaft Mit Beschränkter Haftung",
       countryName: "Germany",
       companyAddress: "Gewerbegebiet Hemmersweg 80, Rietberg",
       state: "Not Available",
@@ -86046,7 +86046,7 @@ const KnownWorkingSites = (() => {
     "moravawood.eu": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Morava Wood Products, Spoleänost S Ruäenãm Omezenã½m",
+      companyName: "Morava Wood Products, Spoleänost S Ruäenàm Omezenà½m",
       countryName: "Czech Republic",
       companyAddress: "U Pily 1530, UniÄov",
       state: "Not Available",
@@ -87858,7 +87858,7 @@ const KnownWorkingSites = (() => {
     "eltorrent.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "EL Torrent Luminaciã“ Sociedad DE Limitada",
+      companyName: "EL Torrent Luminacià“ Sociedad DE Limitada",
       countryName: "Spain",
       companyAddress: "Carrer Del Curreró, 8, Mieres, Girona",
       state: "Not Available",
@@ -88674,7 +88674,7 @@ const KnownWorkingSites = (() => {
     "vyrtych.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Vyrtych Akciovã¡ Spoleänost",
+      companyName: "Vyrtych Akciová Spoleänost",
       countryName: "Czech Republic",
       companyAddress: "Å½idnÄ›ves 116, BÅezno",
       state: "Not Available",
@@ -89286,7 +89286,7 @@ const KnownWorkingSites = (() => {
     "smer.cz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Smäšr Vã½robnã Druå¾stvo",
+      companyName: "Smäšr Và½robnà Družstvo",
       countryName: "Czech Republic",
       companyAddress: "Bellova 124, Praha 10",
       state: "Available",
@@ -92346,7 +92346,7 @@ const KnownWorkingSites = (() => {
     "edwood.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Edwood Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "Edwood Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "86 Åomaska Street, BiaÅ‚a Podlaska",
       state: "Not Available",
@@ -93102,7 +93102,7 @@ const KnownWorkingSites = (() => {
     "temac.cz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Temac Akciovã¡ Spoleänost",
+      companyName: "Temac Akciová Spoleänost",
       countryName: "Czech Republic",
       companyAddress: "NymburskÃ¡ 53, ZvÄ›ÅÃnek",
       state: "Not Available",
@@ -93402,7 +93402,7 @@ const KnownWorkingSites = (() => {
     "elka.hr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "ELKA Druå¡tvo S Ograniäenom Odgovornoå¡ä‡u",
+      companyName: "ELKA Društvo S Ograniäenom Odgovornošću",
       countryName: "Croatia",
       companyAddress: "KoledovÄina 1L, Zagreb",
       state: "Available",
@@ -97122,7 +97122,7 @@ const KnownWorkingSites = (() => {
     "wlomet.com.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Wå‚omet Limited",
+      companyName: "Włomet Limited",
       countryName: "Poland",
       companyAddress: "adeusza KoÅ›ciuszki 144c, MyszkÃ³w",
       state: "Not Available",
@@ -97146,7 +97146,7 @@ const KnownWorkingSites = (() => {
     "sariv.pl": makeEntry({
       businessType: "Distributer",
       companyProfile: "Available",
-      companyName: "Sariv Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "Sariv Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "Chocianowska Street 6, Legnica",
       state: "Not Available",
@@ -97434,7 +97434,7 @@ const KnownWorkingSites = (() => {
     "aagm.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "AAGM Aalener Gieãÿereimaschinen Gesellschaft Mit Beschrã¤nkter Haftung",
+      companyName: "AAGM Aalener Gieàÿereimaschinen Gesellschaft Mit Beschränkter Haftung",
       countryName: "Germany",
       companyAddress: "Gewerbehof 28 Bopfingen",
       state: "Not Available",
@@ -100938,7 +100938,7 @@ const KnownWorkingSites = (() => {
     "janus.com.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Janus Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "Janus Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "Ulica Grzybowa 1, Sosnowiec",
       state: "Not Available",
@@ -101442,7 +101442,7 @@ const KnownWorkingSites = (() => {
     "metrodat.eu": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Metrodat, Spoleänost S Ruäenãm Omezenã½m",
+      companyName: "Metrodat, Spoleänost S Ruäenàm Omezenà½m",
       countryName: "Slovakia",
       companyAddress: "Beblaveho 8 Bratislava",
       state: "Available",
@@ -101946,7 +101946,7 @@ const KnownWorkingSites = (() => {
     "elcomgroup.cz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Elvac Akciovã¡ Spoleänost",
+      companyName: "Elvac Akciová Spoleänost",
       countryName: "Czech Republic",
       companyAddress: "HasiÄskÃ¡ 930/53 Ostrava HrabÅ¯vka",
       state: "Not Available",
@@ -102366,7 +102366,7 @@ const KnownWorkingSites = (() => {
     "optokon.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Optokon, Akciovã¡ Spoleänost",
+      companyName: "Optokon, Akciová Spoleänost",
       countryName: "Czech Republic",
       companyAddress: "ÄŒervenÃ½ KÅÃÅ¾ 250, Jihlava",
       state: "Not Available",
@@ -103578,7 +103578,7 @@ const KnownWorkingSites = (() => {
     "kamat.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Kamat Gesellschaft Mit Beschrã„nkter Haftung & Company Kommanditgesellschaft",
+      companyName: "Kamat Gesellschaft Mit Beschrà„nkter Haftung & Company Kommanditgesellschaft",
       countryName: "Germany",
       companyAddress: "Salinger Feld 10, Witten",
       state: "Not Available",
@@ -103602,7 +103602,7 @@ const KnownWorkingSites = (() => {
     "pomkrapkowice.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "PUP \"POM\" Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "PUP POM Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "Prudnicka 30, Krapkowice",
       state: "Not Available",
@@ -104742,7 +104742,7 @@ const KnownWorkingSites = (() => {
     "hirth-motoren.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hirth Engines Gesellschaft Mit Beschrã„nkter Haftung",
+      companyName: "Hirth Engines Gesellschaft Mit Beschrà„nkter Haftung",
       countryName: "Germany",
       companyAddress: "Max-Eyth-StraÃŸe 10 Benningen Am Neckar",
       state: "Not Available",
@@ -107370,7 +107370,7 @@ const KnownWorkingSites = (() => {
     "pardam.cz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Pardam Nano4Fibers Spoleänost S Ruäenãm Omezenã½m",
+      companyName: "Pardam Nano4Fibers Spoleänost S Ruäenàm Omezenà½m",
       countryName: "Czech Republic",
       companyAddress: "PÅÃvoznÃ 1240, Lovosice",
       state: "Not Available",
@@ -108030,7 +108030,7 @@ const KnownWorkingSites = (() => {
     "tkd-kabel.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "TKD Kabel Gesellschaft Mit Beschrã„nkter Haftung",
+      companyName: "TKD Kabel Gesellschaft Mit Beschrà„nkter Haftung",
       countryName: "Germany",
       companyAddress: "An der Kleinbahn 16 Nettetal",
       state: "Not Available",
@@ -109494,7 +109494,7 @@ const KnownWorkingSites = (() => {
     "kws.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "KWS Polska Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "KWS Polska Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "GÅ‚ogowska Street 151",
       state: "Not Available",
@@ -113346,7 +113346,7 @@ const KnownWorkingSites = (() => {
     "lustan.com.pl": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Lustan Spã³å‚ka Z Ograniczonä… Odpowiedzialnoå›ciä",
+      companyName: "Lustan Spółka Z Ograniczoną Odpowiedzialnością",
       countryName: "Poland",
       companyAddress: "OkrÄÅ¼na Street Number 18/22 RÄ…bieÅ„",
       state: "Not Available",
@@ -113454,7 +113454,7 @@ const KnownWorkingSites = (() => {
     "fleibel.ee": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Fleibel Group Oãœ",
+      companyName: "Fleibel Group Oàœ",
       countryName: "Estonia",
       companyAddress: "Peterburi Road 94a, Tallinn",
       state: "Available",
