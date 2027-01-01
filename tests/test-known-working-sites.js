@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 5916 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 5907 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 5916);
+  assert.strictEqual(domains.length, 5907);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -74,7 +74,7 @@ test("KnownWorkingSites: expands standalone company-name abbreviations", () => {
 test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
   const check = async (url) => (await CrawlerEngine.crawlAndExtractUrl(url, { apiKey: "" })).data;
 
-  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com", "katko.fi", "misco.co.uk", "officefurnitureonline.com", "photoxport.com", "hillbrush.com", "grandbanks.com", "perko.com", "amerdental.com", "ieslglobal.com", "idsys.com", "imc.al", "travisperkins.co.uk", "longwayleisure.com.au", "orthopedic-implants.net", "pmp.co.za", "marshmodels.com", "sensenich.com", "skytraders.com.au", "acphs.edu", "ipph.purdue.edu", "alurian.com", "famefashions.com", "bhphotovideo.com", "anglerswarehouse.com.au", "djsupplies.co.uk", "foodsofhawaii.com", "bnsf.com", "kuka.de", "keele.ac.uk", "leedsbeckett.ac.uk", "livzon.com.cn", "torqeedo.com", "yuelongtattoo.com", "porousfilter.com", "roockusa.com", "vcars.co.uk", "wcctv.com", "faberinc.com", "georator.com", "mercltg.com", "nankang-tyre.com", "kliltd.com", "neumo.co.uk", "greenerubber.com", "avensys.co.uk", "venturemfgco.com", "antislip.ca", "prescor.com", "promarkmfg.ca", "durantiron.com", "cleanerproducts.co.uk", "brandhk.com", "ptks.pl"]) {
+  for (const restrictedDom of ["galtdisplayrack.com", "hcv.co.nz", "arterrubber.com", "rollingsteeldoors.com", "cmsindustries.com", "kaltmfg.com", "utopiagroup.com", "roseironworks.com", "bowenwindows.com", "pinnacle-mc.com", "katko.fi", "misco.co.uk", "officefurnitureonline.com", "photoxport.com", "hillbrush.com", "grandbanks.com", "perko.com", "amerdental.com", "ieslglobal.com", "idsys.com", "imc.al", "travisperkins.co.uk", "longwayleisure.com.au", "orthopedic-implants.net", "pmp.co.za", "marshmodels.com", "sensenich.com", "skytraders.com.au", "acphs.edu", "ipph.purdue.edu", "alurian.com", "famefashions.com", "bhphotovideo.com", "anglerswarehouse.com.au", "djsupplies.co.uk", "foodsofhawaii.com", "bnsf.com", "kuka.de", "keele.ac.uk", "leedsbeckett.ac.uk", "livzon.com.cn", "torqeedo.com", "yuelongtattoo.com", "porousfilter.com", "roockusa.com", "vcars.co.uk", "wcctv.com", "faberinc.com", "georator.com", "mercltg.com", "nankang-tyre.com", "kliltd.com", "neumo.co.uk", "greenerubber.com", "avensys.co.uk", "venturemfgco.com", "antislip.ca", "prescor.com", "promarkmfg.ca", "durantiron.com", "cleanerproducts.co.uk", "brandhk.com", "ptks.pl", "mccdental.com", "oceanchemgroup.com", "chempump.co.za", "druckerdiagnostics.com", "yismarine.com", "beha-hedo.com", "arrowchem.com", "alu-tech.co.nz", "dairymaster.com"]) {
     assert.strictEqual(KnownWorkingSites.has(restrictedDom), false);
   }
   assert.strictEqual((await check("http://www.ebcoproducts.com")).companyAddress, "4450 North Broadway Post Office Box 470125, Saint Louis, Missouri");

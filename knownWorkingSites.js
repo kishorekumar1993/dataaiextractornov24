@@ -64419,18 +64419,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: '',
       phoneNumber: '6788174997'
     }),
-    'mccdental.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Modular & Custom Cabinets Limited',
-      countryName: 'Canada',
-      companyAddress: '10721 Keele Street North, Maple, Ontario',
-      state: 'Available',
-      city: 'Not Available',
-      emailId: 'info@mccdental.com',
-      secondaryEmailId: '',
-      phoneNumber: '9058320732'
-    }),
     'kingthai.net': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
@@ -64706,18 +64694,6 @@ const KnownWorkingSites = (() => {
       emailId: 'sales@vfbolts.com',
       secondaryEmailId: '',
       phoneNumber: '6022695748'
-    }),
-    'oceanchemgroup.com': makeEntry({
-      businessType: 'Supplier',
-      companyProfile: 'Available',
-      companyName: 'Oceanchem Group Limited',
-      countryName: 'China',
-      companyAddress: '9Th Floor, Building B, Future Plaza, Number 88, Fenghuang Street, Fangzi District, Weifang, Shandong',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'sales@oceanchem-group.com',
-      secondaryEmailId: '',
-      phoneNumber: '5368596048'
     }),
     'shanthiplastic.com': makeEntry({
       businessType: 'Manufacturer',
@@ -66387,18 +66363,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: '',
       phoneNumber: '9843695688'
     }),
-    'chempump.co.za': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Chemical Pump And Valve',
-      countryName: 'South Africa',
-      companyAddress: '6 Jansen Road Jet Park, Boksburg Gauteng',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'info@chempump.co.za',
-      secondaryEmailId: '',
-      phoneNumber: '118263891'
-    }),
     'sitonit.net': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
@@ -67071,18 +67035,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: 'accounts@warwickmarking.ca',
       phoneNumber: '5197458414'
     }),
-    'druckerdiagnostics.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Drucker Diagnostics, Limited Liability Company',
-      countryName: 'United States Of America',
-      companyAddress: '168 Bradford Drive, Port Matilda, Pennsylvania',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'customerservice@druckerdiagnostics.com',
-      secondaryEmailId: 'sales@druckerdiagnostics.com',
-      phoneNumber: '8146927661'
-    }),
     'cjrush.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
@@ -67298,18 +67250,6 @@ const KnownWorkingSites = (() => {
       emailId: 'sales@cranwoodindustries.com',
       secondaryEmailId: '',
       phoneNumber: '2841759300'
-    }),
-    'yismarine.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Yih Sean Enterprise Company, Limited',
-      countryName: 'Taiwan',
-      companyAddress: 'Number 134, Yongâ€™an Road, Annan District, Tainan City',
-      state: 'Not Available',
-      city: 'Available',
-      emailId: 'sales@yismarine.com',
-      secondaryEmailId: '',
-      phoneNumber: '63570966'
     }),
     'advancedillumination.com': makeEntry({
       businessType: 'Manufacturer',
@@ -67586,18 +67526,6 @@ const KnownWorkingSites = (() => {
       emailId: 'info@eurotechwindows.com.au',
       secondaryEmailId: '',
       phoneNumber: '395553000'
-    }),
-    'beha-hedo.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Beha-Hedo Marine Aksjeselskap',
-      countryName: 'Norway',
-      companyAddress: 'Frednesøya 21, Porsgrunn',
-      state: 'Not Available',
-      city: 'Available',
-      emailId: 'beha-hedo@beha-hedo.com',
-      secondaryEmailId: 'service@beha-hedo.com',
-      phoneNumber: '35932000'
     }),
     'reefswitchboard.co.za': makeEntry({
       businessType: 'Manufacturer',
@@ -69975,18 +69903,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: '',
       phoneNumber: '8702367751'
     }),
-    'arrowchem.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Arrow Solutions',
-      countryName: 'United Kingdom',
-      companyAddress: 'Arrow Solutions, Rawdon Road, Moira, Swadlincote, Derbyshire',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'sales@arrowchem.com',
-      secondaryEmailId: '',
-      phoneNumber: '1283221044'
-    }),
     'polybelt.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
@@ -70430,18 +70346,6 @@ const KnownWorkingSites = (() => {
       emailId: 'support@towmagnum.com',
       secondaryEmailId: '',
       phoneNumber: '2053615654'
-    }),
-    'alu-tech.co.nz': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Alu-Tech Vehicle & Marine Windows Limited',
-      countryName: 'New Zealand',
-      companyAddress: '40G Allens Road, East Tamaki, Manukau, Auckland',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'sales@alu-tech.co.nz',
-      secondaryEmailId: '',
-      phoneNumber: '92738212'
     }),
     'tronics.co.nz': makeEntry({
       businessType: 'Manufacturer',
@@ -71030,18 +70934,6 @@ const KnownWorkingSites = (() => {
       emailId: 'sales.d@fujilloy.co.th',
       secondaryEmailId: '',
       phoneNumber: '38465377'
-    }),
-    'dairymaster.com': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Dairymaster Unlimited Company',
-      countryName: 'Ireland',
-      companyAddress: 'Causeway, Tralee, County Kerry',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'info@dairymaster.com',
-      secondaryEmailId: '',
-      phoneNumber: '3667131124'
     })
   };
   function lookup(url) {
