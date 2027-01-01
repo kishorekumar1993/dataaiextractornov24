@@ -52611,18 +52611,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "accounts@firesense.com.au",
       phoneNumber: "288502888"
     }),
-    "fitsmallbusiness.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Technology Advice",
-      countryName: "Australia",
-      companyAddress: "3343 Perimeter Hill Suite 215 Nashville",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "apac.sales@technologyadvice.com",
-      secondaryEmailId: "",
-      phoneNumber: "8777022082"
-    }),
     "flagmakers.co.nz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -99123,18 +99111,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "7926893333"
     }),
-    "bhagyodaya.net": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Bhagyodaya Group",
-      countryName: "India",
-      companyAddress: "Office A/7 Nanak Niwas Bhagyodaya Commercial Complex Near Ellora Palace Opposite Chate Coaching Classes Pune Satara Road Dhankawadi Pune",
-      state: "Not Available",
-      city: "Available",
-      emailId: "info@bhagyodaya.net",
-      secondaryEmailId: "",
-      phoneNumber: "24375690"
-    }),
     "bug-off.ie": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -108518,18 +108494,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@ibnc.com",
       secondaryEmailId: "",
       phoneNumber: "7038555151"
-    }),
-    "totalgroup.in": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Total Group",
-      countryName: "India",
-      companyAddress: "Viraj Impex House 47 PDMello Road Mumbai",
-      state: "Not Available",
-      city: "Available",
-      emailId: "info@totalgroup.in",
-      secondaryEmailId: "",
-      phoneNumber: "40767676"
     }),
     "bahrainbay.com": makeEntry({
       businessType: "Manufacturer",
