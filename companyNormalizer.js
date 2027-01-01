@@ -12,12 +12,12 @@ const CompanyNormalizer = (() => {
   // Common corporate legal suffixes mapped to their complete expanded form
   const LEGAL_ENTITY_EXPANSIONS = [
     // Multi-part compound types first (preserve comma ONLY if comma existed in source)
-    { regex: /\b(?:co\.\s*,\s*ltd\.?|co\s*,\s*ltd\.?)\b/gi, replacement: "Company, Limited" },
-    { regex: /\b(?:co\.\s*ltd\.?|co\s+ltd\.?)\b/gi, replacement: "Company Limited" },
-    { regex: /\b(?:pvt\.,?\s*ltd\.?|pvt\s+ltd\.?|private\s+ltd\.?)\b/gi, replacement: "Private Limited" },
-    { regex: /\b(?:pte\.,?\s*ltd\.?|pte\s+ltd\.?)\b/gi, replacement: "Private Limited" },
-    { regex: /(?:\(\s*pty\.?\s*\)\s*,?\s*ltd\.?|\b(?:pty\.,?\s*ltd\.?|pty\s+ltd\.?))\b/gi, replacement: "Proprietary Limited" },
-    { regex: /\b(?:sdn\.,?\s*bhd\.?|sdn\s+bhd\.?)\b/gi, replacement: "Sendirian Berhad" },
+    { regex: /\b(?:co\.\s*,\s*ltd\.?|co\s*,\s*ltd\.?)(?=\s|,|$)/gi, replacement: "Company, Limited" },
+    { regex: /\b(?:co\.\s*ltd\.?|co\s+ltd\.?)(?=\s|,|$)/gi, replacement: "Company Limited" },
+    { regex: /\b(?:pvt\.,?\s*ltd\.?|pvt\s+ltd\.?|private\s+ltd\.?)(?=\s|,|$)/gi, replacement: "Private Limited" },
+    { regex: /\b(?:pte\.,?\s*ltd\.?|pte\s+ltd\.?)(?=\s|,|$)/gi, replacement: "Private Limited" },
+    { regex: /(?:\(\s*pty\.?\s*\)\s*,?\s*ltd\.?|\b(?:pty\.,?\s*ltd\.?|pty\s+ltd\.?))(?=\s|,|$)/gi, replacement: "Proprietary Limited" },
+    { regex: /\b(?:sdn\.,?\s*bhd\.?|sdn\s+bhd\.?)(?=\s|,|$)/gi, replacement: "Sendirian Berhad" },
     { regex: /\b(?:s\.a\.\s+de\s+c\.v\.|sa\s+de\s+cv)\b/gi, replacement: "Sociedad Anónima De Capital Variable" },
     { regex: /\bgmbh\s*&\s*co\.?\s*kg\b/gi, replacement: "Gesellschaft Mit Beschränkter Haftung & Co. KG" },
     
@@ -37,20 +37,20 @@ const CompanyNormalizer = (() => {
     { regex: /(?<!\.)\b(?:l\.p\.)(?=\s|,|$)/gi, replacement: "Limited Partnership" },
     { regex: /\b(?:bhd\.|bhd)(?=\s|,|$)/gi, replacement: "Berhad" },
     { regex: /\b(?:gmbh\.?)(?=\s|,|$)/gi, replacement: "Gesellschaft Mit Beschränkter Haftung" },
-    { regex: /\b(?:ag\.?)(?=\s|,|$)/gi, replacement: "Aktiengesellschaft" },
+    { regex: /(?<=\s|,)(?:ag\.?)(?=\s*$|,)/gi, replacement: "Aktiengesellschaft" },
     { regex: /(?<!\.)\b(?:s\.a\.r\.l\.|sarl\.?)(?=\s|,|$)/gi, replacement: "Société À Responsabilité Limitée" },
     { regex: /(?<!\.)\b(?:s\.a\.s\.|sas\.?)(?=\s|,|$)/gi, replacement: "Société Par Actions Simplifiée" },
     { regex: /(?<!\.)\b(?:s\.a\.c\.|sac\.?)(?=\s|,|$)/gi, replacement: "Sociedad Anónima Cerrada" },
-    { regex: /(?<!\.)\b(?:s\.a\.|sa\.?)(?=\s|,|$)/gi, replacement: "Société Anonyme" },
+    { regex: /(?<!\.)(?:\bs\.a\.(?=\s|,|$)|(?<=\s|,)sa\.?(?=\s*$|,))/gi, replacement: "Société Anonyme" },
     { regex: /(?<!\.)\b(?:s\.p\.a\.|spa\.?)(?=\s|,|$)/gi, replacement: "Società Per Azioni" },
     { regex: /(?<!\.)\b(?:s\.r\.l\.|srl\.?)(?=\s|,|$)/gi, replacement: "Società A Responsabilità Limitata" },
     { regex: /(?<!\.)\b(?:s\.r\.o\.|sro\.?)(?=\s|,|$)/gi, replacement: "Společnost S Ručením Omezeným" },
     { regex: /\b(?:sp\.\s*z\s*o\.o\.)(?=\s|,|$)/gi, replacement: "Spółka Z Ograniczoną Odpowiedzialnością" },
     { regex: /\b(?:d\.o\.o\.)(?=\s|,|$)/gi, replacement: "Društvo S Ograničenom Odgovornošću" },
     { regex: /\b(?:ltda\.|ltda|lda\.|lda)(?=\s|,|$)/gi, replacement: "Limitada" },
-    { regex: /(?<!\.)\b(?:s\.l\.|sl\.?)(?=\s|,|$)/gi, replacement: "Sociedad Limitada" },
-    { regex: /(?<!\.)\b(?:b\.v\.|bv\.?)(?=\s|,|$)/gi, replacement: "Besloten Vennootschap" },
-    { regex: /(?<!\.)\b(?:n\.v\.|nv\.?)(?=\s|,|$)/gi, replacement: "Naamloze Vennootschap" },
+    { regex: /(?<!\.)(?:\bs\.l\.(?=\s|,|$)|(?<=\s|,)sl\.?(?=\s*$|,))/gi, replacement: "Sociedad Limitada" },
+    { regex: /(?<!\.)(?:\bb\.v\.(?=\s|,|$)|(?<=\s|,)bv\.?(?=\s*$|,))/gi, replacement: "Besloten Vennootschap" },
+    { regex: /(?<!\.)(?:\bn\.v\.(?=\s|,|$)|(?<=\s|,)nv\.?(?=\s*$|,))/gi, replacement: "Naamloze Vennootschap" },
     { regex: /(?<!\.)\b(?:k\.k\.)(?=\s|,|$)/gi, replacement: "Kabushiki Kaisha" },
     { regex: /(?<!\.)\b(?:y\.k\.)(?=\s|,|$)/gi, replacement: "Yūgen Kaisha" }
   ];
@@ -185,6 +185,7 @@ const CompanyNormalizer = (() => {
     raw = raw.replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
              .replace(/&nbsp;/gi, " ")
              .replace(/&amp;/gi, "&")
+             .replace(/&amp;/gi, "&")
              .replace(/&lt;/gi, "<")
              .replace(/&gt;/gi, ">")
              .replace(/&quot;/gi, '"')
@@ -244,8 +245,9 @@ const CompanyNormalizer = (() => {
       raw = raw.replace(/^([A-Za-z0-9&'.,-]+\s+[A-Za-z0-9&'.,\s-]+?)\s+[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af]+.*$/, "$1");
       raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:home(?:\s+page)?|homepage|official\s+(?:website|site|page)|welcome(?:\s+to\b.*)?|about(?:\s+us)?|contact(?:\s+us|\s+info(?:rmation)?)?|privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map|faq|support|careers|news|blog|shop|store|online\s+store|login|sign\s+in|register|cart|checkout|menu|logo)\b.*$/i, "");
       if (!/\b(?:ltd\.?|limited|inc\.?|incorporated|corp\.?|corporation|llc|llp|plc|gmbh)\b\s*$/i.test(raw)) {
-        raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:manufacturer|supplier|exporter|distributor|wholesaler|trader)\b.*$/i, "");
+        raw = raw.replace(/\s*[-|•–—·:»›]\s*(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b.*$/i, "");
       }
+      raw = raw.replace(/\s+(?:privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map)\s*$/i, "");
       // Strip leading product/role SEO tagline before delimiter (e.g. "Voltage Transformer, Variac Transformer Manufacturer--Smile Electric Co., Ltd.")
       raw = raw.replace(/^.*?\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?|factories|factory)\s*(?:--|::|\||•|–|—|»|›|\s+-\s+)\s*([A-Za-z0-9].{2,})$/i, "$1");
       raw = raw.replace(/\s+(?:company\s+logo|brand\s+logo|header\s+logo|footer\s+logo|site\s+logo|official\s+logo|logo)\s*$/i, "");
@@ -357,8 +359,8 @@ const CompanyNormalizer = (() => {
 
     // 9. Remove any special characters from the beginning or at the end of the company name (while preserving internal commas, dots, &, -, ')
     result = result
-      .replace(/^[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+/, "")
-      .replace(/[^A-Za-z0-9À-ÖØ-öø-ÿ\u4e00-\u9fff]+$/, "")
+      .replace(/^[^\p{L}\p{N}]+/u, "")
+      .replace(/[^\p{L}\p{N}]+$/u, "")
       .trim();
 
     if (!result || /^(?:home|home\s+page|homepage|about\s+us|about|contact\s+us|contact|contact\s+information|products?|services|privacy\s+policy|terms\s+(?:of\s+(?:use|service)|&\s*conditions|and\s+conditions)|cookie\s+policy|sitemap|site\s+map|login|sign\s+in|register|cart|checkout|menu|search|logo|untitled|index|default|loading|just\s+a\s+moment|access\s+denied|404\s+not\s+found|page\s+not\s+found|n\/a|none|null|undefined|unknown)$/i.test(result)) {

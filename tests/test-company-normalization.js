@@ -399,6 +399,55 @@ test("Strip unwanted items: copyright ranges, trademarks, logos, HTML tags, URLs
   });
   assert.strictEqual(res7.data.companyName, "Met-Tech Incorporated");
 
+  // 10h. Fix stray dot after Co., Ltd. / Pvt. Ltd. when followed by comma/country/brackets, and preserve leading SA/AG/SL brand initials
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme (Taiwan) Co., Ltd."),
+    "Acme Taiwan Company, Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Apex Pvt. Ltd., India"),
+    "Apex Private Limited, India"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("SA Precision Tools"),
+    "SA Precision Tools"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("AG Industries Inc."),
+    "AG Industries Incorporated"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme Precision | Manufacturers of Industrial Valves"),
+    "Acme Precision"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme Ltd Privacy Policy"),
+    "Acme Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Acme &amp;amp; Sons Ltd."),
+    "Acme & Sons Limited"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Salda Uždaroji Akcinė Bendrovė"),
+    "Salda Uždaroji Akcinė Bendrovė"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Unidez Spółka Z Ograniczoną Odpowiedzialnością"),
+    "Unidez Spółka Z Ograniczoną Odpowiedzialnością"
+  );
+  assert.strictEqual(
+    CompanyNormalizer.normalizeCompanyName("Metalka Majur Društvo Sa Ograničenom Odgovornošću"),
+    "Metalka Majur Društvo Sa Ograničenom Odgovornošću"
+  );
+
+  // 10i. Heuristic fallback handles "All Rights Reserved" before company name in copyright and uses og:site_name / contact page recovery
+  const res8 = await CrawlerEngine.crawlAndExtractUrl("https://www.apex-tools.com/", {
+    apiKey: "",
+    fetchFn: async (u) => makeHtml(`<html><head><title>Home</title><meta property="og:site_name" content="Apex Tools"></head><body><h1>Apex Tools</h1><p>We manufacture precision cutting tools. Address: 500 Main Street, Detroit, MI 48201.</p><footer>© 2025. All Rights Reserved. Apex Tools Co., Ltd.</footer></body></html>`, u)
+  });
+  assert.strictEqual(res8.data.companyName, "Apex Tools Company, Limited");
+
   console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
   console.log("==========================================================");
   console.log(`  COMPANY NAME RESULTS: ${passed + 1} PASSED, ${total - passed} FAILED (TOTAL ${total + 1})`);

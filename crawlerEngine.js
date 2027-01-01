@@ -4516,7 +4516,7 @@ ${context.crawledText}
         if (candidate) return candidate;
       }
 
-      return findFirstTextMatch(sources.contactText) || (() => {
+      return findFirstTextMatch(sources.contactText) || findFirstTextMatch(sources.footerText) || (() => {
         // If base has no legal suffix and looks like an SEO product/country/role tagline
         // (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer"), recover the real legal entity name from footer, JSON-LD, or contactText.
         const looksLikeSeoRoleTagline = !hasTerminalSuffix &&
@@ -4675,6 +4675,7 @@ ${context.crawledText}
         const cpMatch = mainFooter.match(/(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,100})/i);
         if (cpMatch && cpMatch[1]) {
           const cpCand = cpMatch[1]
+            .replace(/^(?:all\s+rights?\s+reserved|all\s+right\s+reserved)[.,\s-]*/i, "")
             .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
             .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
             .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
@@ -4705,15 +4706,23 @@ ${context.crawledText}
         compName = footerCopyrightCand;
       }
       if (!compName && mainMeta && Array.isArray(mainMeta.jsonLd)) {
-        const ldAny = mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
+        const isOrgType = (t) => /(organization|localbusiness|corporation|store|manufacturer|company)/i.test(String(t || ""));
+        const ldOrg = mainMeta.jsonLd.find(n => n && isOrgType(n.type) && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
+        const ldAny = ldOrg || mainMeta.jsonLd.find(n => n && n.name && String(n.name).trim().length > 2 && String(n.name).trim().length < 90 && !isHeadingNoise(n.name));
         if (ldAny && ldAny.name) {
           compName = String(ldAny.name).trim();
         }
       }
+      const isSeoTagline = (s) => !TERMINAL_LEGAL_SUFFIX_RE.test(String(s || "").trim()) &&
+        /\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b/i.test(String(s || "")) &&
+        (/,/.test(String(s || "")) || /\b(?:malaysia|china|taiwan|india|singapore|thailand|indonesia|vietnam|usa|uk|canada|australia)\b/i.test(String(s || "")));
+      if (!compName && mainMeta?.ogSiteName) {
+        const ogCand = String(mainMeta.ogSiteName).trim();
+        if (ogCand.length > 2 && ogCand.length < 90 && !isHeadingNoise(ogCand) && !isSeoTagline(ogCand)) {
+          compName = ogCand;
+        }
+      }
       if (!compName && htmlSource) {
-        const isSeoTagline = (s) => !TERMINAL_LEGAL_SUFFIX_RE.test(String(s || "").trim()) &&
-          /\b(?:manufacturers?|suppliers?|exporters?|distributors?|wholesalers?|traders?)\b/i.test(String(s || "")) &&
-          (/,/.test(String(s || "")) || /\b(?:malaysia|china|taiwan|india|singapore|thailand|indonesia|vietnam|usa|uk|canada|australia)\b/i.test(String(s || "")));
         const titleMatch = htmlSource.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
         if (titleMatch && titleMatch[1]) {
           let t = cleanHtmlToText(titleMatch[1]).trim();
@@ -4732,10 +4741,15 @@ ${context.crawledText}
         const mainPart = domainParts[0] || "Company";
         compName = mainPart.charAt(0).toUpperCase() + mainPart.slice(1);
       }
+      const heuristicContactText = (pagesList || [])
+        .filter(p => p && p.category === "contact")
+        .map(p => p.fullText || p.textSnippet || "")
+        .join("\n");
       compName = recoverFullCompanyName(compName, {
         crawledText: ctx?.crawledText || "",
         footerText: mainFooter || "",
-        jsonLd: mainMeta?.jsonLd || []
+        jsonLd: mainMeta?.jsonLd || [],
+        contactText: heuristicContactText
       });
       if (companyNorm && companyNorm.normalizeCompanyName) {
         compName = companyNorm.normalizeCompanyName(compName);
