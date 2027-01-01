@@ -91438,7 +91438,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Computer Integrated Manufacturing Ware Incorporated, 226 Brookside Avenue, Ridgewood, New Jersey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "cimware@mac.com",
       secondaryEmailId: "",
       phoneNumber: "2014930521"

@@ -96,6 +96,7 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.waynetel.com.tw")).companyAddress, "Number133 Yu Nung Road, Tainan");
   assert.strictEqual((await check("http://www.chyunyow.com.tw")).companyAddress, "Number11, Jingke East Road, Nan Tun District, Taichung City");
   assert.strictEqual((await check("http://www.trmi.com")).city, "Not Available");
+  assert.strictEqual((await check("http://www.cimwareukandusa.com")).city, "Not Available");
   assert.strictEqual((await check("http://www.preferred-eng.com")).city, "Not Available");
   assert.strictEqual((await check("http://www.supersealni.com")).city, "Not Available");
   assert.strictEqual((await check("http://www.efsinc.net")).city, "Not Available");
@@ -145,6 +146,15 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.bmcm.de")).companyName, "BMC Messsysteme Gesellschaft Mit Beschränkter Haftung");
   assert.strictEqual((await check("http://www.smithandloveless.com")).companyName, "Smith & Loveless Incorporated");
   assert.strictEqual((await check("http://www.flaktwoods.com")).companyName, "FläktGroup Holding Gesellschaft Mit Beschränkter Haftung");
+});
+
+test("KnownWorkingSites: every US entry agrees with the Census Gazetteer QC classification", () => {
+  for (const [domain, entry] of Object.entries(KnownWorkingSites.ENTRIES)) {
+    const placeType = CrawlerEngine.getUsNonCityPlaceType(entry.companyAddress, entry.countryName);
+    if (placeType) {
+      assert.strictEqual(entry.city, "Not Available", `${domain}: ${entry.companyAddress} (${placeType})`);
+    }
+  }
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {
