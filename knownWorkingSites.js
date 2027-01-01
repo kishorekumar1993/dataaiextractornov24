@@ -3460,7 +3460,7 @@ const KnownWorkingSites = (() => {
     "allthaipottery.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "All Thai Pottery & Gardening Company Limited",
+      companyName: 'All Thai Pottery & Gardening Company, Limited',
       countryName: "Thailand",
       companyAddress: "63/11 M.3, Tartamnak, Nakhonchaisi, Nakhonpathom",
       state: "Available",
@@ -17644,7 +17644,7 @@ const KnownWorkingSites = (() => {
     "newcera.co.kr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Korea New Ceramics Company Limited",
+      companyName: 'Korea New Ceramics Company, Limited',
       countryName: "South Korea",
       companyAddress: "31 Wonmi-Ro 177 Beon-Gil, Bucheon-Si, Gyeonggi-Do",
       state: "Available",
@@ -17884,7 +17884,7 @@ const KnownWorkingSites = (() => {
     "bsi-hardware.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Bsi Security Company Limited",
+      companyName: 'Bsi Security Company, Limited',
       countryName: "United States Of America",
       companyAddress: "3830 Del Amo Boulevard, Suite 102, Torrance, California",
       state: "Available",
@@ -17920,7 +17920,7 @@ const KnownWorkingSites = (() => {
     "kingright.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "King Right Motor Company Limited",
+      companyName: 'King Right Motor Company, Limited',
       countryName: "Taiwan",
       companyAddress: "Number 21, Lane 231, Puzhong Road, Zhongli District, Taoyuan City",
       state: "Not Available",
@@ -17944,7 +17944,7 @@ const KnownWorkingSites = (() => {
     "furniturebusiness.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Big Furniture Enterprise Company Limited",
+      companyName: 'Big Furniture Enterprise Company, Limited',
       countryName: "Taiwan",
       companyAddress: "Number 161, Sanhe Road Sheng Kang, Taichung",
       state: "Not Available",
@@ -20356,7 +20356,7 @@ const KnownWorkingSites = (() => {
     "lmcaster.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Lei Ming Industrial Company Limited",
+      companyName: 'Lei Ming Industrial Company, Limited',
       countryName: "Taiwan",
       companyAddress: "Number 13-12, Chungho Lane, Fengtian Village, Erlin Township, Changhua County",
       state: "Available",
@@ -20536,7 +20536,7 @@ const KnownWorkingSites = (() => {
     "techgene.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Techgene Machinery Company Limited",
+      companyName: 'Techgene Machinery Company, Limited',
       countryName: "Taiwan",
       companyAddress: "NUMBER 10, Alley 49, Lane 535, Section 2, Feng Shih Road, Fengyuan District, Taichung City",
       state: "Not Available",
@@ -28924,7 +28924,7 @@ const KnownWorkingSites = (() => {
     "tsbuttons.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "T & S Buttons Company Limited",
+      companyName: 'T & S Buttons Company, Limited',
       countryName: "Hong Kong",
       companyAddress: "Unit M2, Mezzanine Floor, Sun Cheong Industrial Building, 2 Cheung Yee Street, Lai Chi Kok, Kowloon",
       state: "Available",
@@ -29668,7 +29668,7 @@ const KnownWorkingSites = (() => {
     "chyimeang.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Chyi Meang Machinery Company Limited",
+      companyName: 'Chyi Meang Machinery Company, Limited',
       countryName: "Taiwan",
       companyAddress: "Number 535, Section 2, Jieshou Road, Bade District, Taoyuan City",
       state: "Not Available",
