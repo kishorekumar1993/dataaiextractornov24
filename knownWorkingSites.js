@@ -550,7 +550,7 @@ const KnownWorkingSites = (() => {
       countryName: "Northern Ireland",
       companyAddress: "Unit 3 Moyola Industrial Estate, Moyola Road, Castledawson, County Londonderry",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@supersealni.com",
       secondaryEmailId: "reception@supersealni.com",
       phoneNumber: "2879469606"
@@ -7522,7 +7522,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1332 Massachusetts Avenue, Arlington, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "arlington@bigpictureframing.com",
       secondaryEmailId: "belmont@bigpictureframing.com",
       phoneNumber: "7816481489"
@@ -12322,7 +12322,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "1205 Providence Highway, Sharon, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "custserv@charlesriverapparel.com",
       secondaryEmailId: "ar@charlesriverapparel.com",
       phoneNumber: "7817935300"
@@ -19270,7 +19270,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Southern Comfort Building, 37 Aden Road, Enfield, Middlesex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@southerncomfortfurniture.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2088054200"
@@ -25798,7 +25798,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "9G Commerce Circle, Durham, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@evergreenlaser.com",
       secondaryEmailId: "support@evergreenlaser.com",
       phoneNumber: "8603491797"
@@ -25906,7 +25906,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "10 Maple Street, Ware, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@quabbin.com",
       secondaryEmailId: "tedb@quabbin.com",
       phoneNumber: "4139676281"
@@ -26062,7 +26062,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "One Bemis Way, Shirley, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@bemisworldwide.com",
       secondaryEmailId: "orders@bemisworldwide.com",
       phoneNumber: "9784256500"
@@ -26614,7 +26614,7 @@ const KnownWorkingSites = (() => {
       countryName: "Wales",
       companyAddress: "Unit 47, First Avenue, Deeside Industrial Park, Deeside",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "enquiries@apmg.co.uk",
       secondaryEmailId: "sales@apmg.co.uk",
       phoneNumber: "1617992200"
@@ -31138,7 +31138,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "226 Upton Road, Colchester, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@incord.com",
       secondaryEmailId: "netting@incord.com",
       phoneNumber: "8605371414"
@@ -31222,7 +31222,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit D, Magna Road, South Wigston, Leicestershire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@lismark.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1162517741"
@@ -36226,7 +36226,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "118 Napco Drive, Terryville, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@rimfg.com",
       secondaryEmailId: "sales@rimfg.com",
       phoneNumber: "8605896364"
@@ -38350,7 +38350,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "75 Stilson Road, Wyoming, Rhode Island",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@vibco.com",
       secondaryEmailId: "canadasales@vibco.com",
       phoneNumber: "4015392392"
@@ -41422,7 +41422,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 6C Astley House 7A Wallingford Road Uxbridge Middlesex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "adrengrg@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "1895235111"
@@ -43798,7 +43798,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "8 The Parade, The Chase, Stafford Road, Wallington",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "hello@sourcing.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2082888277"
@@ -44242,7 +44242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "600 New Park Avenue, West Hartford, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@waltontools.com",
       secondaryEmailId: "",
       phoneNumber: "8605235231"
@@ -44446,7 +44446,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "37 Aden Road, Enfield, Middlesex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@a1-furniture.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2084432827"
@@ -46306,7 +46306,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "22 Industrial Drive, Exeter, New Hampshire",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "support@tutcosureheat.com",
       secondaryEmailId: "",
       phoneNumber: "6034187662"
@@ -46390,7 +46390,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Edison Road, Millmarsh Lane, Brimsdown, Enfield",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@bizkarts.com",
       secondaryEmailId: "spares@bizkarts.com",
       phoneNumber: "2084433300"
@@ -46870,7 +46870,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "83 Enterprise Drive, Marshfield, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "webmaster@crownautomotive.net",
       secondaryEmailId: "",
       phoneNumber: "7813193100"
@@ -48670,7 +48670,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "14 The Promenade Hale Lane Edgware",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@lighting-deluxe.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2089523444"
@@ -49150,7 +49150,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "117 Antrim Road, Bennington, New Hampshire",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@mpm.com",
       secondaryEmailId: "",
       phoneNumber: "6035883311"
@@ -49474,7 +49474,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "29 Garden City Industrial Estate, Sealand Avenue, Deeside",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@northwalescontrols.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1244812828"
@@ -50722,7 +50722,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "121 Crescent Street, Athol, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@starrett.com",
       secondaryEmailId: "sales@starrett.com",
       phoneNumber: "9782493551"
@@ -53242,7 +53242,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "3 Landing Lane, Hopedale, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "fh@forthillsigns.com",
       secondaryEmailId: "",
       phoneNumber: "5083810357"
@@ -53434,7 +53434,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "4744 Shelburne Road, Shelburne, Vermont",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@harbourind.com",
       secondaryEmailId: "",
       phoneNumber: "8029853311"
@@ -54862,7 +54862,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "4Th Floor, Chancery House, Street Nicholas Way, Sutton, Surrey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@egreen.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2086460456"
@@ -55438,7 +55438,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "590 Newburyport Turnpike, Rowley, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "signsbydoug@gmail.com",
       secondaryEmailId: "",
       phoneNumber: "9784632222"
@@ -56134,7 +56134,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "81 Hartwell Avenue, Lexington, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@vanu.com",
       secondaryEmailId: "sales@vanu.com",
       phoneNumber: "6178641711"
@@ -57970,7 +57970,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "7 Broadway Avenue Extension, Mystic, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@acmewire.com",
       secondaryEmailId: "mary@acmewire.com",
       phoneNumber: "8605720511"
@@ -58462,7 +58462,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Siemon Business Park, 101 Siemon Company Drive, Watertown, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "customer_service@siemon.com",
       secondaryEmailId: "gps_na@siemon.com",
       phoneNumber: "8609454395"
@@ -60610,7 +60610,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "14 Bonazzoli Avenue, Hudson, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@fabcomfg.com",
       secondaryEmailId: "",
       phoneNumber: "9785688519"
@@ -60682,7 +60682,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Prince William Avenue, Sandycroft, Deeside, Clwyd",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@thrislingtoncubicles.com",
       secondaryEmailId: "",
       phoneNumber: "1244520677"
@@ -61534,7 +61534,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "23 Ullswater Crescent Coulsdon, Surrey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@croylek.co.uk",
       secondaryEmailId: "trade@harrod.co.uk",
       phoneNumber: "2086681481"
@@ -61762,7 +61762,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "403 Kent Place, Newmarket, NH",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@bestfelt.com",
       secondaryEmailId: "info@bestfelt.com",
       phoneNumber: "6032650617"
@@ -64570,7 +64570,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "192 South Street, Hopkinton, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@fishmancorp.com",
       secondaryEmailId: "",
       phoneNumber: "5084352115"
@@ -64678,7 +64678,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "80 Republic Drive, North Haven, Connecticut",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@ibagna.com",
       secondaryEmailId: "",
       phoneNumber: "2034070397"
@@ -65770,7 +65770,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Unit 89 Hartlebury Trading Estate, Hartlebury, Worcestershire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@williams-ironmongery.co.uk",
       secondaryEmailId: "london@williams-ironmongery.co.uk",
       phoneNumber: "1299250824"
@@ -68938,7 +68938,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Reaymer Close, Bloxwich",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@leamorewindows.com",
       secondaryEmailId: "quotes@leamorewindows.com",
       phoneNumber: "1922473737"
@@ -69742,7 +69742,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "5 Lyon Road, Romford, Essex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "onlineshop@stoneglowcandles.co.uk",
       secondaryEmailId: "privatelabel@stoneglowcandles.co.uk",
       phoneNumber: "2085958878"
@@ -70450,7 +70450,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 3 Venture Road, Lawn Park Business Centre,Woolpit, Suffolk",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@adanac.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1359240404"
@@ -70558,7 +70558,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Unit 9, Wall End Close, Leamore Industrial Estate, Bloxwich",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@spectatorseating.com",
       secondaryEmailId: "",
       phoneNumber: "7766240122"
@@ -73546,7 +73546,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "Hudson, New Hampshire",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "info@drainvacnh.com",
       secondaryEmailId: "",
       phoneNumber: "6035669516"
@@ -75358,7 +75358,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "19 Tinker Avenue, Londonderry, New Hampshire",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@carrtoolcoinc.com",
       secondaryEmailId: "",
       phoneNumber: "6036690177"
@@ -77326,7 +77326,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "461 Boston Street, Unit E6, Topsfield, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "meters@spectrumind.com",
       secondaryEmailId: "",
       phoneNumber: "9788872020"
@@ -79606,7 +79606,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "29A Lafayette Street, Arlington, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "sales@inter-bulk.com",
       secondaryEmailId: "",
       phoneNumber: "6177180229"
@@ -81670,7 +81670,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Pyrford Place Farm, Pyrford Road, Pyrford",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@jardineleathergoods.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1932340919"
@@ -88834,7 +88834,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Unit 7, Beverley Trading Estate, Garth Road, Morden, Surrey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@londonpumps.co.uk",
       secondaryEmailId: "enquiries@pumpserv.co.uk",
       phoneNumber: "2083377249"
@@ -89470,7 +89470,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 2, Argent Trade Park, Pump Lane, Hayes, Middlesex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "enquiries@aquapurge.com",
       secondaryEmailId: "",
       phoneNumber: "2088137990"
@@ -95878,7 +95878,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 61 Barwell Business Park, Leatherhead Road, Chessington, Surrey",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@wheelfreedom.com",
       secondaryEmailId: "enquiries@wheelfreedom.com",
       phoneNumber: "2030581042"
@@ -96022,7 +96022,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Stags End Cottage Barn, Gaddesden Row, Hemel Hempstead, Hertfordshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "office@mascoprint.co.uk",
       secondaryEmailId: "info@mascoprint.co.uk",
       phoneNumber: "1582791190"
@@ -98218,7 +98218,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "284C Water Road, Wembley, Middex",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "orders@cardoormirrors.com",
       secondaryEmailId: "",
       phoneNumber: "2088108586"
@@ -99154,7 +99154,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Weybridge Mill, Drayton Road, Belbroughton, Stourbridge",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "shop@broughtonpianos.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1562731113"
@@ -101170,7 +101170,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "1 Fleming Way Worton Road Isleworth",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@ormistonwire.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2085697287"
@@ -102862,7 +102862,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 2b Pacific Wharf Hertford Road Barking",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@thermac.com",
       secondaryEmailId: "",
       phoneNumber: "1929517"
@@ -103006,7 +103006,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Maple Wharf 36 -38 River Road Barking Essex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@blumsom.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2085945175"
@@ -104506,7 +104506,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Windsor House, Long Bennington, Nottinghamshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@t2storage.com",
       secondaryEmailId: "",
       phoneNumber: "1400220310"
@@ -105142,7 +105142,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Newton HouseSpring Copse Business Park Slinfold, West Sussex",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@mecmesin.com",
       secondaryEmailId: "",
       phoneNumber: "1403799979"
@@ -105718,7 +105718,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2 Cabot Road, Hudson, Massachusetts",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "contact@golifeward.com",
       secondaryEmailId: "",
       phoneNumber: "5082511154"
@@ -106186,7 +106186,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Unit 20 Red Lion Business Estate Red Lion Road Surbiton",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@viadex.com",
       secondaryEmailId: "",
       phoneNumber: "2087391000"
@@ -106426,7 +106426,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Premier Works, Canal Street, South Wigston, Wigston",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@pwcircuits.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1162785241"
@@ -106510,7 +106510,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Unit 19C Paxcroft Farm, Paxcroft, Hilperton, Wiltshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "marine@kerryjohns.co.uk",
       secondaryEmailId: "",
       phoneNumber: "1225768802"
@@ -107338,7 +107338,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Harby Road, Langar, Nottinghamshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "marketingconsent@johndeere.com",
       secondaryEmailId: "privacymanager@johndeere.com",
       phoneNumber: "1949860491"
@@ -107866,7 +107866,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "Diss Business Centre, Dark Lane, Scole, Diss",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "orders@sourcewoodfloors.co.uk",
       secondaryEmailId: "operations@acornfiresecurity.com",
       phoneNumber: "1379642843"
@@ -109894,7 +109894,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Hercules House, Pierson Road, Enterprise Campus, Alconbury Weald, Huntingdon, Cambridgeshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@tetenaluk.com",
       secondaryEmailId: "",
       phoneNumber: "1480451989"
@@ -110494,7 +110494,7 @@ const KnownWorkingSites = (() => {
       countryName: "England",
       companyAddress: "The Cedars, Coton Road, Whitacre Heath, West Midlands",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@rhinosteelcladding.com",
       secondaryEmailId: "",
       phoneNumber: "1675462692"
@@ -111298,7 +111298,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Hydemill Lane Brewood South Staffordshire Staffordshire",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "enquiries@marlboroughofengland.com",
       secondaryEmailId: "",
       phoneNumber: "1902403968"
@@ -111754,7 +111754,7 @@ const KnownWorkingSites = (() => {
       countryName: "United States Of America",
       companyAddress: "2 Holland Way, Exeter, New Hampshire",
       state: "Available",
-      city: "Not Available",
+      city: "Available",
       emailId: "marketing@anvilintl.com",
       secondaryEmailId: "customerservice@anvilintl.com",
       phoneNumber: "6034182800"
@@ -112198,7 +112198,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Number 9-11, Caxton Street North, Canning Town",
       state: "Not Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@royaldocksmetals.com",
       secondaryEmailId: "",
       phoneNumber: "2074760820"
@@ -113542,7 +113542,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       companyAddress: "Higher Ashmansworthy Woolsery Bideford Devon",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@pallatrax.co.uk",
       secondaryEmailId: "",
       phoneNumber: "7415989989"
