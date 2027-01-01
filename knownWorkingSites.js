@@ -7936,7 +7936,7 @@ const KnownWorkingSites = (() => {
     "cps-generators.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Constant Power Solutions",
+      companyName: 'Constant Power Solutions Limited',
       countryName: "United Kingdom",
       companyAddress: "Unit C, Vivars Way, Selby, North Yorkshire",
       state: "Available",
@@ -11848,7 +11848,7 @@ const KnownWorkingSites = (() => {
     "rke.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "R-K Electronics",
+      companyName: 'R-K Electronics, Incorporated',
       countryName: "United States Of America",
       companyAddress: '7405 Industrial Row Road Mason, Ohio',
       state: 'Available',
@@ -12040,7 +12040,7 @@ const KnownWorkingSites = (() => {
     "akebonobrakes.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Akebono",
+      companyName: 'Akebono Brake Corporation',
       countryName: "Japan",
       companyAddress: "5Floor PMO Nihonbashi Muromachi 1 13 7 Nihonbashi Muromachi Chuo Ku Tokyo",
       state: "Available",
@@ -13048,7 +13048,7 @@ const KnownWorkingSites = (() => {
     "nanosonics.com.au": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Nanosonics",
+      companyName: 'Nanosonics Limited',
       countryName: "Australia",
       companyAddress: '7-11 Talavera Road, Macquarie Park, Sydney New South Wales',
       state: "Available",
@@ -13912,7 +13912,7 @@ const KnownWorkingSites = (() => {
     "mascot.no": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Mascot",
+      companyName: 'Mascot Power Supplies Ningbo Company Limited',
       countryName: "Norway",
       companyAddress: "Mosseveien 109, Gressvik, Fredrikstad",
       state: "Not Available",
@@ -14020,7 +14020,7 @@ const KnownWorkingSites = (() => {
     "lockwoodproducts.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Lockwood Products",
+      companyName: 'Lockwood Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "3010 Spring Industrial Drive, Powder Springs, Georgia",
       state: "Available",
@@ -14212,7 +14212,7 @@ const KnownWorkingSites = (() => {
     "cdsmachines.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "CDS",
+      companyName: 'CDS Incorporated',
       countryName: "Canada",
       companyAddress: "1930, 52Nd Avenue Montreal Lachine Quebec",
       state: "Available",
@@ -18820,7 +18820,7 @@ const KnownWorkingSites = (() => {
     "cis-streetfurniture.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "CIS Street Furniture",
+      companyName: 'CIS Street Furniture Limited',
       countryName: "England",
       companyAddress: "Post Office Box 1507 Guildford",
       state: "Not Available",
@@ -20003,7 +20003,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "ccerne@giantoiltools.com",
       secondaryEmailId: "sinverarity@giantoiltools.com",
-      phoneNumber: "18337815157"
+      phoneNumber: '4032792015'
     }),
     "hongyueng.com": makeEntry({
       businessType: "Manufacturer",
@@ -27232,7 +27232,7 @@ const KnownWorkingSites = (() => {
     "megacon.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Megacon",
+      companyName: 'Megacon Controls Limited',
       countryName: "United Kingdom",
       companyAddress: "Unit 4A Falmouth Business Park Bickland Water Road Falmouth",
       state: "Available",
@@ -29063,7 +29063,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@duravalve.com",
       secondaryEmailId: "",
-      phoneNumber: "8007761260"
+      phoneNumber: '8474377000'
     }),
     "etgpl.com": makeEntry({
       businessType: "Manufacturer",
@@ -31216,7 +31216,7 @@ const KnownWorkingSites = (() => {
     "hagens.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hagens",
+      companyName: 'Hagens Spring Manufacturing Company Limited',
       countryName: "Denmark",
       companyAddress: "Hagensvej 13 Støvring",
       state: "Available",
@@ -32572,7 +32572,7 @@ const KnownWorkingSites = (() => {
     "setterplay.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Setter Play",
+      companyName: 'Setter Play Limited',
       countryName: "United Kingdom",
       companyAddress: "Unit 57 Wrest Park, Silsoe, Bedfordshire",
       state: "Available",
@@ -35140,7 +35140,7 @@ const KnownWorkingSites = (() => {
     "cherokeechildcaskets.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cherokee Child Caskets",
+      companyName: 'Cherokee Child Caskets, Incorporated',
       countryName: "United States Of America",
       companyAddress: "930 Harlow Avenue, Griffin, Georgia",
       state: "Available",
@@ -36412,7 +36412,7 @@ const KnownWorkingSites = (() => {
     "rivera.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Rivera Amplification",
+      companyName: 'Rivera Amplification Incorporated',
       countryName: "United States Of America",
       companyAddress: "10153 1/2 Riverside Drive Suite 241 Toluca Lake, California",
       state: "Available",
@@ -36628,7 +36628,7 @@ const KnownWorkingSites = (() => {
     "valleyirrigation.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Valley Irrigation",
+      companyName: 'Valley Irrigation Of Southern Africa Proprietary Limited',
       countryName: "United States Of America",
       companyAddress: "28800 Ida Street, Valley, Nebraska",
       state: "Available",
@@ -36947,7 +36947,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@beltservice.com",
       secondaryEmailId: "sales@beltservice.com",
-      phoneNumber: "8007272358"
+      phoneNumber: '3143448500'
     }),
     "blondal.net": makeEntry({
       businessType: "Manufacturer",
@@ -37252,7 +37252,7 @@ const KnownWorkingSites = (() => {
     "doorsdepot.com.au": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Doors Depot",
+      companyName: 'Doors Depot Proprietary Limited',
       countryName: "Australia",
       companyAddress: "7 Sammut Street, Smithfield, New South Wales",
       state: "Available",
@@ -37799,7 +37799,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@kellerfilters.com",
       secondaryEmailId: "",
-      phoneNumber: "8003528422"
+      phoneNumber: '9782640221'
     }),
     "keyprecision.com": makeEntry({
       businessType: "Manufacturer",
@@ -40168,7 +40168,7 @@ const KnownWorkingSites = (() => {
     "hyva.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hyva",
+      companyName: 'Hyva Southern Africa Proprietary Limited',
       countryName: "Netherlands",
       companyAddress: "Antonie Van Leeuwenhoekweg 37 Alphen Aan Den Rijn",
       state: "Available",
@@ -42052,7 +42052,7 @@ const KnownWorkingSites = (() => {
     "cansan.com.tr": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cansan Aluminium",
+      companyName: 'Cansan Aluminium Gesellschaft Mit Beschränkter Haftung',
       countryName: "Türkiye",
       companyAddress: "Hasanağa Organize Sanayi Bölgesi Mahallesi 12. Cadde Numara 4, Bursa",
       state: "Available",
@@ -42263,7 +42263,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@colonyrug.com",
       secondaryEmailId: "michael@colonyrug.com",
-      phoneNumber: "8004584445"
+      phoneNumber: '7818265166'
     }),
     "comec.it": makeEntry({
       businessType: "Manufacturer",
@@ -43511,7 +43511,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "molok@molokna.com",
       secondaryEmailId: "",
-      phoneNumber: "8775585576"
+      phoneNumber: '5193239909'
     }),
     "motorex.com": makeEntry({
       businessType: "Manufacturer",
@@ -44920,7 +44920,7 @@ const KnownWorkingSites = (() => {
     "capeconcrete.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Not Available",
-      companyName: "CAPE CONCRETE",
+      companyName: 'Cape Concrete Works Proprietary Limited',
       countryName: "South Africa",
       companyAddress: "Wimbledon Road, Blackheath, Cape Town",
       state: "Not Available",
@@ -51340,7 +51340,7 @@ const KnownWorkingSites = (() => {
     "teraspan.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Teraspan Networks",
+      companyName: 'TeraSpan Networks Incorporated',
       countryName: "Canada",
       companyAddress: "6870 Palm Avenue, Burnaby, British Columbia",
       state: "Available",
@@ -51868,7 +51868,7 @@ const KnownWorkingSites = (() => {
     "waveformplastics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Waveform Plastics",
+      companyName: 'Waveform Plastics Technologies Limited',
       countryName: "Canada",
       companyAddress: "15 Pickerel & Jack Lake Road, Burk's Falls, Ontario",
       state: "Available",
@@ -53152,7 +53152,7 @@ const KnownWorkingSites = (() => {
     "cromar.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cromar",
+      companyName: 'Cromar Metal Products Limited',
       countryName: 'United Kingdom',
       companyAddress: "Locksley Works, Armytage Road Industrial Estate, Brighouse, West Yorkshire",
       state: "Available",
@@ -55012,7 +55012,7 @@ const KnownWorkingSites = (() => {
     "nior-holdings.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Not Available",
-      companyName: "Nior Holdings",
+      companyName: 'Nior Holdings Limited',
       countryName: "Israel",
       companyAddress: '41 Hayozma Street Northern Industrial Zone Ashdod',
       state: "Not Available",
@@ -57052,7 +57052,7 @@ const KnownWorkingSites = (() => {
     "wilsonglobalcommunications.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "WILSON GLOBAL",
+      companyName: 'Wilson Global Communications SA Limited',
       countryName: "United States Of America",
       companyAddress: '1701 Pennsylvania Avenue Northwest, Suite 200, Washington, District Of Columbia',
       state: "Available",
@@ -57983,7 +57983,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sales@jwdonchin.com',
       secondaryEmailId: '',
-      phoneNumber: '8882343494',
+      phoneNumber: '7732612182',
     }),
     'dieselpowersupply.com': makeEntry({
       businessType: 'Manufacturer',
@@ -59500,7 +59500,7 @@ const KnownWorkingSites = (() => {
     'wakefieldmetals.co.nz': makeEntry({
       businessType: 'Distributer',
       companyProfile: 'Available',
-      companyName: 'Wakefield Metals',
+      companyName: 'Wakefield Metals Limited',
       countryName: 'New Zealand',
       companyAddress: '314B Neilson Street, Onehunga, Auckland',
       state: 'Not Available',
@@ -59704,7 +59704,7 @@ const KnownWorkingSites = (() => {
     'craigandrose.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Craig & Rose',
+      companyName: 'Craig & Rose Limited',
       countryName: 'United Kingdom',
       companyAddress: 'Ground Floor Collins House, Rutland Square, Edinburgh',
       state: 'Available',
@@ -59800,7 +59800,7 @@ const KnownWorkingSites = (() => {
     'drader.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Drader',
+      companyName: 'Drader Manufacturing Industries, Limited',
       countryName: 'Canada',
       companyAddress: '5750 - 50 Street North West, Edmonton, Alberta',
       state: 'Available',
