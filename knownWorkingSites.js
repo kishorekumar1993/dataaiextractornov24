@@ -6101,7 +6101,7 @@ const KnownWorkingSites = (() => {
     }),
     "mptool.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "MP Tool & Engineering",
       countryName: "United States Of America",
       companyAddress: "15850 Common Road Roseville, Michigan",
@@ -6833,7 +6833,7 @@ const KnownWorkingSites = (() => {
     }),
     "decsasrl.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Decsa Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Cappelletta 1, Voghera, Pavia",
@@ -6926,18 +6926,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@sillertreppen.com",
       secondaryEmailId: "ny@sillertreppen.com",
       phoneNumber: "473490096"
-    }),
-    "usiitalia.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Not Available",
-      companyName: "USI Italia Società A Responsabilità Limitata",
-      countryName: "Italy",
-      companyAddress: "Number 14, Via Della Metallurgia, Verona, Veneto",
-      state: "Available",
-      city: "Available",
-      emailId: "contacts@usiitalia.it",
-      secondaryEmailId: "",
-      phoneNumber: "458510388"
     }),
     "wirautama.com": makeEntry({
       businessType: "Manufacturer",
@@ -7490,18 +7478,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@bettabalustrades.com.au",
       secondaryEmailId: "",
       phoneNumber: "243242091"
-    }),
-    "bibuttons.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Not Available",
-      companyName: "Buttons International Limited",
-      countryName: "China",
-      companyAddress: "Room Number 08 8Th Floor Metro Loft 38 Building Street Number Kwai Hei Street Kwai Chung New Territories",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@bibuttons.com",
-      secondaryEmailId: "",
-      phoneNumber: "5224010838"
     }),
     "bigpictureframing.com": makeEntry({
       businessType: "Manufacturer",
@@ -8057,7 +8033,7 @@ const KnownWorkingSites = (() => {
     }),
     "diamondmfg.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Diamond Manufacturing Incprporated",
       countryName: "United States Of America",
       companyAddress: "2330 Burlington Street, Kansas City Missouri",
@@ -9149,7 +9125,7 @@ const KnownWorkingSites = (() => {
     }),
     "kmtwaterjet.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "KMT Waterjet Systems",
       countryName: "United States Of America",
       companyAddress: "635 West 12Th Street Baxter Springs, Kansas",
@@ -9557,7 +9533,7 @@ const KnownWorkingSites = (() => {
     }),
     "multiserve.com.tw": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Multiserve Technology Company Limited",
       countryName: "Taiwan",
       companyAddress: "18, Lane 134, Shou Shan Road, Tai Shan District New Taipei City",
@@ -10157,7 +10133,7 @@ const KnownWorkingSites = (() => {
     }),
     "sercomm.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Sercomm Corporation",
       countryName: "Taiwan",
       companyAddress: "8Floor Number 3 1 Yuanqu Street Nankang Software Park Taipei",
@@ -11045,7 +11021,7 @@ const KnownWorkingSites = (() => {
     }),
     "vsptech.com.my": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "VSP Technology M Sendirian Berhad",
       countryName: "Malaysia",
       companyAddress: "PLO 122, Jalan Cyber 5, Kawasan Perindustrian Senai Fasa 3, Senai, Johor",
@@ -11390,18 +11366,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@vzmsprockets.com",
       secondaryEmailId: "hr@vzmsprockets.com",
       phoneNumber: "9207886326"
-    }),
-    "acemetal.com": makeEntry({
-      businessType: "Industrial Services",
-      companyProfile: "Available",
-      companyName: "Ace Metal Crafts Company",
-      countryName: "United States Of America",
-      companyAddress: "484 Thomas Drive, Bensenville, Illinois",
-      state: "Available",
-      city: "Not Available",
-      emailId: "info@acemetal.com",
-      secondaryEmailId: "",
-      phoneNumber: "Not Available"
     }),
     "adityainfo.co.in": makeEntry({
       businessType: "Industrial Services",
@@ -12771,18 +12735,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "94144903"
     }),
-    "kordadesign.com.au": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Korda Design",
-      countryName: "Australia",
-      companyAddress: "90-96 Bourke Road, Alexandria, New South Wales",
-      state: "Available",
-      city: "Not Available",
-      emailId: "info@kordadesign.com.au",
-      secondaryEmailId: "",
-      phoneNumber: "Not Available"
-    }),
     "landroverusa.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -13457,7 +13409,7 @@ const KnownWorkingSites = (() => {
     }),
     "uniquesleep.ca": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Uniquesleep",
       countryName: "Canada",
       companyAddress: "2921 Highway 11 North At Line 7 Oro Ontario",
@@ -32367,18 +32319,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "1462817538"
     }),
-    "shawspencer.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Shaw Spencer",
-      countryName: "United Kingdom",
-      companyAddress: "Vantage Point 23 Mark Road Hemel Hempstead Hertfordshire",
-      state: "Available",
-      city: "Available",
-      emailId: "info@shawspencergroup.com",
-      secondaryEmailId: "",
-      phoneNumber: "Not Available"
-    }),
     "solenoid.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -44489,7 +44429,7 @@ const KnownWorkingSites = (() => {
     }),
     "capeconcrete.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Cape Concrete Works Proprietary Limited",
       countryName: "South Africa",
       companyAddress: "Wimbledon Road, Blackheath, Cape Town",
@@ -53739,18 +53679,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "8111022222"
     }),
-    "kanomax-usa.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Not Available",
-      companyName: "Kanomax USA, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "219 US Highway 206, Andover, New Jersey",
-      state: "Available",
-      city: "Not Available",
-      emailId: "sales@kanomax-usa.com",
-      secondaryEmailId: "",
-      phoneNumber: "9737866386"
-    }),
     "karnikaseth.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -54245,7 +54173,7 @@ const KnownWorkingSites = (() => {
     }),
     "nior-holdings.com": makeEntry({
       businessType: "Manufacturer",
-      companyProfile: "Not Available",
+      companyProfile: "Available",
       companyName: "Nior Holdings Limited",
       countryName: "Israel",
       companyAddress: "41 Hayozma Street Northern Industrial Zone Ashdod",
@@ -60770,18 +60698,6 @@ const KnownWorkingSites = (() => {
       emailId: "tari@wisanka.com",
       secondaryEmailId: "",
       phoneNumber: "8122688307"
-    }),
-    "edmundoptics.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Not Available",
-      companyName: "Edmund Optics Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "101 East Gloucester Pike, Barrington, New Jersey",
-      state: "Available",
-      city: "Not Available",
-      emailId: "sales@edmundoptics.com",
-      secondaryEmailId: "techsup@edmundoptics.com",
-      phoneNumber: "8565473488"
     }),
     "abcpackaging.co.uk": makeEntry({
       businessType: "Manufacturer",
@@ -75515,7 +75431,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "16640 Stagg Street, Van Nuys California",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "sales@cgrnenergy.com",
       secondaryEmailId: "",
       phoneNumber: "8187345300"
     }),
@@ -76610,18 +76526,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@albionmanufacturing.com",
       secondaryEmailId: "",
       phoneNumber: "1953605983"
-    }),
-    "aismalibar.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Aismalibar",
-      countryName: "Spain",
-      companyAddress: "La FerrerÃa Avenue 76-78, La FerrerÃa Industrial Estate, Montcada i Reixac, Barcelona",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "935650160"
     }),
     "aisinusa.com": makeEntry({
       businessType: "Manufacturer",
@@ -81830,18 +81734,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@fzfh.com",
       secondaryEmailId: "",
       phoneNumber: "59187899142"
-    }),
-    "abbeyextrusions.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Abbey Extrusions Limited",
-      countryName: "England",
-      companyAddress: "Unit 2, Ivanhoe Industrial Estate, Tournament Way, Ashby-de-la-Zouch, Leicestershire",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "1530416177"
     }),
     "ptctimber.com": makeEntry({
       businessType: "Manufacturer",
@@ -89444,9 +89336,9 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Gantry Cranes Australia",
       countryName: "Australia",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
+      companyAddress: "138 Derrimut Drive, Derrimut, Victoria",
+      state: "Available",
+      city: "Available",
       emailId: "sales@modularcranes.com.au",
       secondaryEmailId: "info@modularcranes.com.au",
       phoneNumber: "13006638527"
@@ -93899,7 +93791,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Richard Byrd Street 4 6a Cologne",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "info@yazaki-europe.com",
       secondaryEmailId: "",
       phoneNumber: "221597990"
     }),
@@ -95655,18 +95547,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "679162730"
     }),
-    "ecotech-usa.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Ecotech Machine Tool",
-      countryName: "United States Of America",
-      companyAddress: "335 Sharon Industrial Way, Suwanee",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "7702792001"
-    }),
     "mascoprint.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -95966,18 +95846,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@capro.it",
       secondaryEmailId: "sales@capro.it",
       phoneNumber: "498731911"
-    }),
-    "baumann-springs.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Baumann Springs Limited",
-      countryName: "Switzerland",
-      companyAddress: "Fabrikstrasse 1 Ermenswil",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "552868111"
     }),
     "wolfgroupweb.com": makeEntry({
       businessType: "Manufacturer",
@@ -96386,18 +96254,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@micro-matics.com",
       secondaryEmailId: "",
       phoneNumber: "7637802700"
-    }),
-    "farmasia.com.my": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Farmasia Advance Care Today",
-      countryName: "Malaysia",
-      companyAddress: "B2-2 Ribosom Block UKM-MTDC Technology Centre Bandar Baru Bangi Selangor Darul Ehsan",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "389251888"
     }),
     "batefurniture.com": makeEntry({
       businessType: "Manufacturer",
@@ -97062,12 +96918,12 @@ const KnownWorkingSites = (() => {
     "wecocanada.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "WECO Canada",
+      companyName: "WECO Elevator Products Limited",
       countryName: "Canada",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "Not Available",
+      companyAddress: "6033 Shawson Drive, Unit 26, Mississauga, Ontario",
+      state: "Available",
+      city: "Available",
+      emailId: "contact@wecocanada.com",
       secondaryEmailId: "",
       phoneNumber: "2892322088"
     }),
@@ -97487,7 +97343,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "7440 State Highway 121 McKinney Texas",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "al.dechene@srsbuildingproducts.com",
       secondaryEmailId: "",
       phoneNumber: "2144914149"
     }),
@@ -99759,18 +99615,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "9515829386"
     }),
-    "stamfordscientific.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "SSI Aeration Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "4 Tucker Drive Poughkeepsie New York",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "8454548171"
-    }),
     "computex.biz": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -100895,7 +100739,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Public Road Providence East Bank Demerara",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "publicrelations@sterlingguyana.com",
       secondaryEmailId: "",
       phoneNumber: "2657403"
     }),
@@ -101738,18 +101582,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@kenton.co.uk",
       secondaryEmailId: "",
       phoneNumber: "2085449200"
-    }),
-    "pikespeakrv.com": makeEntry({
-      businessType: "Trader",
-      companyProfile: "Available",
-      companyName: "Pikes Peak RV",
-      countryName: "United States Of America",
-      companyAddress: "4815 East Platte Avenue, Colorado Springs, Colorado",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "7197493163"
     }),
     "magnafabrics.com": makeEntry({
       businessType: "Exporter",
@@ -105363,18 +105195,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "55223110"
     }),
-    "vulcanequipment.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Vulcan Equipment",
-      countryName: "United States Of America",
-      companyAddress: "3600 North Point Boulevard, Baltimore, Maryland",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "5027782791"
-    }),
     "asporing.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -105494,18 +105314,6 @@ const KnownWorkingSites = (() => {
       emailId: "tridentjute@intekom.co.za",
       secondaryEmailId: "tridentgeotex@telkomsa.net",
       phoneNumber: "399761818"
-    }),
-    "interface.co.th": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Interface Solutions Company Limited",
-      countryName: "Thailand",
-      companyAddress: "Sriracha District,Chonburi",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "383402425"
     }),
     "bennysframeshop.com": makeEntry({
       businessType: "Manufacturer",
@@ -110816,9 +110624,9 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Personal Computer Care Technologies Private Limited",
       countryName: "India",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
+      companyAddress: "470, Hargovind Puram, Patel Nagar, Gwalior, Madhya Pradesh",
+      state: "Available",
+      city: "Available",
       emailId: "info@pccareonline.in",
       secondaryEmailId: "wecare@pccareonline.in",
       phoneNumber: "7512458205"
@@ -112163,7 +111971,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Unit F4 Beauchamp Business ParkWistow RoadKibworth HarcourtLeicester, LE8 0YEUnited Kingdom",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "sales@cjbpe.co.uk",
       secondaryEmailId: "",
       phoneNumber: "7932372781"
     }),
@@ -112202,18 +112010,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@vikingairtech.com",
       secondaryEmailId: "",
       phoneNumber: "66019500"
-    }),
-    "delarosamfg.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "De La Rosa",
-      countryName: "United States Of America",
-      companyAddress: "10636 Forest StreetSanta Fe Springs, CA",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "5629447611"
     }),
     "bumbleride.com": makeEntry({
       businessType: "Distributer",
@@ -113391,30 +113187,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "66811686"
     }),
-    "richpen.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Fuso Seiki Company Limited",
-      countryName: "Japan",
-      companyAddress: "12-17, Honkomagome 6 Chome, Bunkyo-ku, Tokyo",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "339471331"
-    }),
-    "haglofsweden.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Haglöf Sweden Aktiebolag",
-      countryName: "Sweden",
-      companyAddress: "Klockargatan 8, Långsele",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "62025580"
-    }),
     "ecrecon.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -113423,7 +113195,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "46 Pennsgrove Pedricktown Road Pedricktown, New Jersey",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "sales@ecrecon.com",
       secondaryEmailId: "",
       phoneNumber: "8562994500"
     }),
@@ -113435,21 +113207,9 @@ const KnownWorkingSites = (() => {
       companyAddress: "50 Cabot Boulevard East Langhorne",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "john.cimino@metalsusa.com",
       secondaryEmailId: "",
       phoneNumber: "8472912400"
-    }),
-    "labconco.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Labconco Corporation",
-      countryName: "United States Of America",
-      companyAddress: "8811 Prospect Avenue Kansas City, Missouri",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "8163338811"
     }),
     "minpack.com": makeEntry({
       businessType: "Manufacturer",
@@ -113463,18 +113223,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "3206298200"
     }),
-    "macanmanufacturing.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Macan Genesis Manufacturing Limited Liability Company",
-      countryName: "United States Of America",
-      companyAddress: "200 North Main Street, Elmwood, Wisconsin",
-      state: "Available",
-      city: "Not Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "3026458068"
-    }),
     "kwindustries.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -113483,7 +113231,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "909 Industrial Blvd. Sugar Land, Texas",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "andy.pettigrew@kwindustries.com",
       secondaryEmailId: "",
       phoneNumber: "2812400909"
     }),
@@ -113504,10 +113252,10 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Neelgiri Electricals Private Limited",
       countryName: "India",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "Not Available",
+      companyAddress: "Plot Number 21 & 22, Sector-8A, IIE, Industrial Area, Sidcul, Haridwar, Uttarakhand",
+      state: "Available",
+      city: "Available",
+      emailId: "info@girishswitches.com",
       secondaryEmailId: "",
       phoneNumber: "7838272727"
     }),
@@ -113531,7 +113279,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "5940 HIGHWAY 109 NORTH LEBANON, TENNESSEE",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "engineeringstaff@wshu.org",
       secondaryEmailId: "",
       phoneNumber: "2033656604"
     }),
@@ -113543,7 +113291,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Pinewood Dr Grand Prairie",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "sales@megasigninc.com",
       secondaryEmailId: "",
       phoneNumber: "8179349880"
     }),
@@ -113559,42 +113307,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "6521606"
     }),
-    "thefeatherfactory.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Feather Factory",
-      countryName: "United Kingdom",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "info@thefeatherfactory.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "7423137419"
-    }),
-    "unified-ind.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Columbus McKinnon Corporation",
-      countryName: "United States Of America",
-      companyAddress: "Ballantyne Corporate PlaceCharlotte",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "7166895400"
-    }),
-    "smgprojects.in": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "S. M. Infrastructure Private Limited",
-      countryName: "India",
-      companyAddress: "No 109 The Horizon Above E - Mall Nath Mandir Road, No 11 / 5 South Tukoganj Indore - 452001 Madhya Pradesh",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "8047664623"
-    }),
     "shanettesheds.ie": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -113603,54 +113315,18 @@ const KnownWorkingSites = (() => {
       companyAddress: "Kilbeggan Show Area N91",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "sales@shanette.ie",
       secondaryEmailId: "",
       phoneNumber: "9332294"
-    }),
-    "apo-tokyo.org": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Asian Productivity Organization",
-      countryName: "Japan",
-      companyAddress: "1 24 1 Hongo Bunkyo kuTokyo 113",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "338300411"
-    }),
-    "fasken.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Fasken",
-      countryName: "Canada",
-      companyAddress: "First Canadian Centre350 7th Avenue SW, Suite 3400, Calgary, AB",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "4032615350"
-    }),
-    "sweeniemanufacturing.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Sweenie Manufacturing",
-      countryName: "United States Of America",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "diane@sweeniemanufacturing.com",
-      secondaryEmailId: "",
-      phoneNumber: "6468255027"
     }),
     "ecologicbrands.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
       companyName: "Ecologic Brands",
       countryName: "United States Of America",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
+      companyAddress: "1018 Corporate Park Drive, Mebane, North Carolina",
+      state: "Available",
+      city: "Available",
       emailId: "ecologic@jabil.com",
       secondaryEmailId: "ecologicbrands@jabil.com",
       phoneNumber: "8472521800"
@@ -113663,69 +113339,9 @@ const KnownWorkingSites = (() => {
       companyAddress: "ZIL SCI PTE LTD 629 Aljunied Road 05-17 Cititech Industrial Building, Singapore",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "enquiry@zilsci.com",
       secondaryEmailId: "",
       phoneNumber: "67672929"
-    }),
-    "vda.pt": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Vieira DE Almeida",
-      countryName: "Portugal",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "vieiradealmeida@vda.pt",
-      secondaryEmailId: "",
-      phoneNumber: "213113400"
-    }),
-    "cosm.com.au": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Cosmetic Manufacturers",
-      countryName: "Australia",
-      companyAddress: "14 Kingston Drive Helensvale Gold Coast",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "755738144"
-    }),
-    "parentingnation.in": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Plesk",
-      countryName: "Switzerland",
-      companyAddress: "Vordergasse 598200 Schaffhausen",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "525391000"
-    }),
-    "saxcarpet.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Sax Carpet",
-      countryName: "United States Of America",
-      companyAddress: "W Atlantic Avenue B13Delray Beach FL",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "5612766774"
-    }),
-    "fast-vac.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Fast Vac",
-      countryName: "United States Of America",
-      companyAddress: "21115 Radius Bend Union Grove Wisconsin",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "2628780756"
     }),
     "engelglobal.com": makeEntry({
       businessType: "Manufacturer",
@@ -113735,7 +113351,7 @@ const KnownWorkingSites = (() => {
       companyAddress: "Apollo WayTachbrook ParkWarwick CV34 6RWUnited Kingdom",
       state: "Not Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "info@engel.at",
       secondaryEmailId: "",
       phoneNumber: "1926335000"
     }),
@@ -113747,129 +113363,9 @@ const KnownWorkingSites = (() => {
       companyAddress: "Marburger Str 3 Berlin",
       state: "Available",
       city: "Available",
-      emailId: "Not Available",
+      emailId: "info@corporate-energies.com",
       secondaryEmailId: "",
       phoneNumber: "863902819"
-    }),
-    "bianchifurniture.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Bianchi Furniture Limited",
-      countryName: "United Kingdom",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "sales@bianchifurniture.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "1462433130"
-    }),
-    "skiphirenetwork.org": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Skip Hire Network",
-      countryName: "United Kingdom",
-      companyAddress: "Recycling Lives CentreEssex Street Preston PR1 QE",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "3301751111"
-    }),
-    "housebox-kw.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "The House Box",
-      countryName: "Kuwait",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "sales@housebox-kw.com",
-      secondaryEmailId: "",
-      phoneNumber: "25730418"
-    }),
-    "ampa.com.tw": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "AMPA",
-      countryName: "Taiwan",
-      companyAddress: "No 8 Keji 3rd Rd Annan Dist Tainan City 709",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "8663840666"
-    }),
-    "solid-scape.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Solidscape Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "316 Daniel Webster HwyMerrimack NH",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "6034299700"
-    }),
-    "jacksonkayak.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Jackson",
-      countryName: "United States Of America",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "info@jacksonkayak.com",
-      secondaryEmailId: "",
-      phoneNumber: "9317384800"
-    }),
-    "thermal-lube.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Thermal LUBE Incorporated",
-      countryName: "Canada",
-      companyAddress: "Avenue LabrossePointe Claire Quebec",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "5146945823"
-    }),
-    "seal-once.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "U C Coatings",
-      countryName: "United States Of America",
-      companyAddress: "Fillmore Avenue Buffalo NY",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "7168339366"
-    }),
-    "unitedparts.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "United Parts Limited",
-      countryName: "United Kingdom",
-      companyAddress: "Not Available",
-      state: "Not Available",
-      city: "Not Available",
-      emailId: "sales@unitedparts.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "1652648931"
-    }),
-    "flotron.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Flotron",
-      countryName: "United States Of America",
-      companyAddress: "Progress StreetVista CA",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "7607272700"
     }),
     "vf-transformer.com": makeEntry({
       businessType: "Manufacturer",
@@ -113882,18 +113378,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@ermco-eci.com",
       secondaryEmailId: "",
       phoneNumber: "9312434717"
-    }),
-    "coatsindustrial.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Coats",
-      countryName: "United Kingdom",
-      companyAddress: "4th Floor,14 Aldermanbury Square,London",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "2082105010"
     }),
     "brewersgroup.com": makeEntry({
       businessType: "Distributer",
@@ -113919,42 +113403,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "2084293727"
     }),
-    "snmfg.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "S And N Manufacturing, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "455 Stevens StreetGeneva, Illinois",
-      state: "Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "6302320275"
-    }),
-    "sspinc.co.kr": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Ssp",
-      countryName: "South Korea",
-      companyAddress: "53, Getbeol-ro, Yeonsu-gu, Incheon SSL Co Ltd TEL",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "328220886"
-    }),
-    "daido-electronics.co.jp": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Daido Electronics Company Limited",
-      countryName: "Japan",
-      companyAddress: "1642144 Nasubigawa Nakatsugawa Gifu",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "573686177"
-    }),
     "hirehere.ie": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -113978,18 +113426,6 @@ const KnownWorkingSites = (() => {
       emailId: "information@finium.ca",
       secondaryEmailId: "",
       phoneNumber: "4184792950"
-    }),
-    "alanprefab.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Alan Pre-Fab Building Corporation",
-      countryName: "United States Of America",
-      companyAddress: "17817 Evelyn AveGardena",
-      state: "Not Available",
-      city: "Available",
-      emailId: "Not Available",
-      secondaryEmailId: "",
-      phoneNumber: "3105380333"
     })
   };
   function lookup(url) {

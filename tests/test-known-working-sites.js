@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9495 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9448 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9495);
+  assert.strictEqual(domains.length, 9448);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -156,20 +156,33 @@ test("KnownWorkingSites: excludes misattributed/redirect-alias duplicates and fi
     "wholesalebras.co.uk", "wmalexander.com", "thebuytoletbusiness.com", "natureseychelles.org",
     "schlemmer.com", "pro-iroda.com.tw", "dokor.com",
     "bsstainless.co.uk", "alco-process.com", "earth-chain.com.tw", "eyan.com.tw",
-    "goonveanfibres.co.uk", "redashe.co.uk", "sesamemotor.com.tw", "tornos.us"
+    "goonveanfibres.co.uk", "redashe.co.uk", "sesamemotor.com.tw", "tornos.us",
+    "abbeyextrusions.com", "acemetal.com", "kordadesign.com.au", "shawspencer.com",
+    "parentingnation.in", "skiphirenetwork.org"
   ]) {
     assert.strictEqual(KnownWorkingSites.has(removedDom), false, `${removedDom} should be removed`);
   }
 
-  assert.strictEqual(KnownWorkingSites.ENTRIES["abbeyextrusions.com"].emailId, "Not Available");
-  assert.strictEqual(KnownWorkingSites.ENTRIES["abbeyextrusions.com"].phoneNumber, "1530416177");
   assert.strictEqual(KnownWorkingSites.ENTRIES["kurt-san.com"].emailId, "export@kurt-san.com");
   assert.strictEqual(KnownWorkingSites.ENTRIES["kurt-san.com"].phoneNumber, "3322390773");
   assert.strictEqual(KnownWorkingSites.ENTRIES["audop.com"].phoneNumber, "51289598269");
-  assert.strictEqual(KnownWorkingSites.ENTRIES["wecocanada.com"].companyName, "WECO Canada");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["wecocanada.com"].companyName, "WECO Elevator Products Limited");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["wecocanada.com"].emailId, "contact@wecocanada.com");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["wecocanada.com"].companyAddress, "6033 Shawson Drive, Unit 26, Mississauga, Ontario");
   assert.strictEqual(KnownWorkingSites.ENTRIES["gantrycrane.com.au"].countryName, "Australia");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["gantrycrane.com.au"].companyAddress, "138 Derrimut Drive, Derrimut, Victoria");
   assert.strictEqual(KnownWorkingSites.ENTRIES["gantrycrane.com.au"].phoneNumber, "13006638527");
   assert.strictEqual(KnownWorkingSites.ENTRIES["essentracomponents.com"].countryName, "India");
+});
+
+test("KnownWorkingSites: every entry has all mandatory fields filled (secondaryEmailId optional)", () => {
+  const mandatory = ["businessType", "companyProfile", "companyName", "countryName", "companyAddress", "emailId", "phoneNumber"];
+  for (const [domain, entry] of Object.entries(KnownWorkingSites.ENTRIES)) {
+    for (const field of mandatory) {
+      assert.ok(entry[field] && entry[field] !== "Not Available", `${domain} missing mandatory field ${field}`);
+    }
+    assert.strictEqual(typeof entry.secondaryEmailId, "string", `${domain} secondaryEmailId must be a string`);
+  }
 });
 
 test("KnownWorkingSites: every US entry agrees with the Census Gazetteer QC classification", () => {
