@@ -2212,7 +2212,7 @@ const KnownWorkingSites = (() => {
     "betenbender.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Betenbender Manufacturing Incorporated",
+      companyName: 'Betenbender Manufacturing, Incorporated',
       countryName: "United States Of America",
       companyAddress: "5806 Quality Ridge Road, Post Office Box 140, Coggon, Iowa",
       state: "Available",
@@ -4540,7 +4540,7 @@ const KnownWorkingSites = (() => {
     "bell-everman.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Bell Everman Incorporated",
+      companyName: 'Bell Everman, Incorporated',
       countryName: "United States Of America",
       companyAddress: "759 Ward Drive, Goleta, California",
       state: "Available",
@@ -4792,7 +4792,7 @@ const KnownWorkingSites = (() => {
     "3rpsinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Three Rivers Power Sweep Incorporated",
+      companyName: 'Three Rivers Power Sweep, Incorporated',
       countryName: "United States Of America",
       companyAddress: "306 Thompson Road, Export, Pennsylvania",
       state: "Available",
@@ -4804,7 +4804,7 @@ const KnownWorkingSites = (() => {
     "accurasystems.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Accura Systems Incorporated",
+      companyName: 'Accura Systems, Incorporated',
       countryName: "United States Of America",
       companyAddress: "326 Clay Road, Sunnyvale, Texas",
       state: "Available",
@@ -5320,7 +5320,7 @@ const KnownWorkingSites = (() => {
     "emops.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Atlantic Environmental Systems Incorporated",
+      companyName: 'Atlantic Environmental Systems, Incorporated',
       countryName: "United States Of America",
       companyAddress: "2244 4Th Avenue North, Lake Worth, Florida",
       state: "Available",
@@ -5620,7 +5620,7 @@ const KnownWorkingSites = (() => {
     "gusher.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Gusher Pumps Incorporated",
+      companyName: 'Gusher Pumps, Incorporated',
       countryName: "United States Of America",
       companyAddress: "115 Industrial Road, Williamstown, Kentucky",
       state: "Available",
@@ -6304,7 +6304,7 @@ const KnownWorkingSites = (() => {
     "remo.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Remo Incorporated",
+      companyName: 'Remo, Incorporated',
       countryName: "United States Of America",
       companyAddress: "28101 Industry Drive, Valencia, California",
       state: "Available",
@@ -6376,7 +6376,7 @@ const KnownWorkingSites = (() => {
     "sevencycles.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Seven Cycles Incorporated",
+      companyName: 'Seven Cycles, Incorporated',
       countryName: "United States Of America",
       companyAddress: "125 Walnut Street, Watertown, Massachusetts",
       state: "Available",
@@ -7180,7 +7180,7 @@ const KnownWorkingSites = (() => {
     "ajemco.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Ajemco Incorporated',
+      companyName: 'Ajemco, Incorporated',
       countryName: "United States Of America",
       companyAddress: "4423 San Fernando Road, Glendale, California",
       state: "Available",
@@ -7636,7 +7636,7 @@ const KnownWorkingSites = (() => {
     "buford-ga-hvac.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Climatesmith Limited Liability Company",
+      companyName: 'Climatesmith, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "1925 Lena Carter Road, Buford, Georgia",
       state: "Available",
@@ -7972,7 +7972,7 @@ const KnownWorkingSites = (() => {
     "customrollform.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Premier Products Of Racine Incorporated",
+      companyName: 'Premier Products Of Racine, Incorporated',
       countryName: "United States Of America",
       companyAddress: "2745 Chicory Road, Racine, Wisconsin",
       state: "Available",
@@ -8632,7 +8632,7 @@ const KnownWorkingSites = (() => {
     "gojet.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Jet Technologies Incorporated",
+      companyName: "Jet Technologies, Incorporated",
       countryName: "United States Of America",
       companyAddress: "2120 South Calhoun Road, New Berlin, Wisconsin",
       state: "Available",
@@ -9028,7 +9028,7 @@ const KnownWorkingSites = (() => {
     "jasminebridal.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Jasmine Bridal Incorporated",
+      companyName: 'Jasmine Bridal, Incorporated',
       countryName: "United States Of America",
       companyAddress: "201 Hansen Court, Suite #119 Wood Dale Illinois",
       state: "Available",
@@ -9460,7 +9460,7 @@ const KnownWorkingSites = (() => {
     "mesinc.net": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Mes Incorporated",
+      companyName: 'Mes, Incorporated',
       countryName: "United States Of America",
       companyAddress: "625 Bear Run Lane, Lewis Center, Ohio",
       state: "Available",
@@ -9496,7 +9496,7 @@ const KnownWorkingSites = (() => {
     "millerplastics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Miller Plastic Products Incorporated",
+      companyName: 'Miller Plastic Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "Starpointe Business Park 24 Todd Drive Burgettstown Pennsylvania",
       state: "Available",
@@ -10408,7 +10408,7 @@ const KnownWorkingSites = (() => {
     "steelgripinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Steel Grip Incorporated",
+      companyName: 'Steel Grip, Incorporated',
       countryName: "United States Of America",
       companyAddress: "1501 East Voorhees Street, Danville, Illinois",
       state: "Available",
@@ -10540,7 +10540,7 @@ const KnownWorkingSites = (() => {
     "swsusainc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Sumitomo Wiring Systems USA Incorporated",
+      companyName: 'Sumitomo Wiring Systems USA, Incorporated',
       countryName: "United States Of America",
       companyAddress: "27360 Drake Road, Farmington Hills, Michigan",
       state: "Available",
@@ -12568,7 +12568,7 @@ const KnownWorkingSites = (() => {
     "fbcinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Federal Business Council Incorporated',
+      companyName: 'Federal Business Council, Incorporated',
       countryName: "United States Of America",
       companyAddress: "8850 Stanford Boulevard, Suite 1900, Columbia, Maryland",
       state: "Available",
@@ -15244,7 +15244,7 @@ const KnownWorkingSites = (() => {
     "tcimobility.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "TCI Mobility Incorporated",
+      companyName: 'TCI Mobility, Incorporated',
       countryName: "United States Of America",
       companyAddress: "1720 Industrial Pike, Gastonia, North Carolina",
       state: "Available",
@@ -15280,7 +15280,7 @@ const KnownWorkingSites = (() => {
     "techni-lux.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Techni-Lux Incorporated",
+      companyName: 'Techni-Lux, Incorporated',
       countryName: "United States Of America",
       companyAddress: "10900 Palmbay Drive, Orlando, Florida",
       state: "Available",
@@ -15844,7 +15844,7 @@ const KnownWorkingSites = (() => {
     "powersandsonsllc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Powers And Sons Limited Liability Company",
+      companyName: 'Powers And Sons, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "1613 Magda Drive, Montpelier, Ohio",
       state: "Available",
@@ -17104,7 +17104,7 @@ const KnownWorkingSites = (() => {
     "hallmarkind.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hallmark Industries Incorporated",
+      companyName: 'Hallmark Industries, Incorporated',
       countryName: "United States Of America",
       companyAddress: "411 East North Avenue Streamwood, Illinois",
       state: "Available",
@@ -19396,7 +19396,7 @@ const KnownWorkingSites = (() => {
     "johnsonhardware.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Johnson Products Incorporated",
+      companyName: 'Johnson Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "2100 Sterling Avenue, Elkhart, Indiana",
       state: "Available",
@@ -22744,7 +22744,7 @@ const KnownWorkingSites = (() => {
     "aaaind.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "AAA Industries Incorporated",
+      companyName: 'AAA Industries, Incorporated',
       countryName: "United States Of America",
       companyAddress: "Capitol, Detroit, Michigan",
       state: "Available",
@@ -24040,7 +24040,7 @@ const KnownWorkingSites = (() => {
     "doorlinkmfg.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Doorlink Manufacturing Incorporated",
+      companyName: 'Doorlink Manufacturing, Incorporated',
       countryName: "United States Of America",
       companyAddress: "1501 Taney Street, North Kansas City, Missouri",
       state: "Available",
@@ -24760,7 +24760,7 @@ const KnownWorkingSites = (() => {
     "dielectric.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Dielectric Limited Liability Company",
+      companyName: 'Dielectric, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "22 Tower Road, Raymond, Maine",
       state: "Available",
@@ -24868,7 +24868,7 @@ const KnownWorkingSites = (() => {
     "leroyplastics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "LeRoy Plastics Incorporated",
+      companyName: 'LeRoy Plastics, Incorporated',
       countryName: "United States Of America",
       companyAddress: "20 Lent Avenue, Le Roy New York",
       state: "Available",
@@ -25132,7 +25132,7 @@ const KnownWorkingSites = (() => {
     "h2wtech.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "H2W Technologies Incorporated",
+      companyName: 'H2W Technologies, Incorporated',
       countryName: "United States Of America",
       companyAddress: "26380 Ferry Court Santa Clarita California",
       state: "Available",
@@ -25816,7 +25816,7 @@ const KnownWorkingSites = (() => {
     "behringersaws.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Behringer Saws Incorporated",
+      companyName: 'Behringer Saws, Incorporated',
       countryName: "United States Of America",
       companyAddress: "721 Hemlock Road Morgantown, Pennsylvania",
       state: "Available",
@@ -27520,7 +27520,7 @@ const KnownWorkingSites = (() => {
     "airpoppet.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "David Wolfe Design Incorporated",
+      companyName: 'David Wolfe Design, Incorporated',
       countryName: "United States Of America",
       companyAddress: "829 Moe Drive, Akron, Ohio",
       state: "Available",
@@ -29752,7 +29752,7 @@ const KnownWorkingSites = (() => {
     "gvision-usa.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "GVision USA Incorporated",
+      companyName: 'GVision USA, Incorporated',
       countryName: "United States Of America",
       companyAddress: "30398 Esperanza, Rancho Santa Margarita, California",
       state: "Available",
@@ -30388,7 +30388,7 @@ const KnownWorkingSites = (() => {
     "coneeng.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cone Engineering Incorporated",
+      companyName: 'Cone Engineering, Incorporated',
       countryName: "United States Of America",
       companyAddress: "16706 Edwards Road, Cerritos, California",
       state: "Available",
@@ -31612,7 +31612,7 @@ const KnownWorkingSites = (() => {
     "thern.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Thern Incorporated",
+      companyName: 'Thern, Incorporated',
       countryName: "United States Of America",
       companyAddress: "5712 Industrial Park Road, Winona, Minnesota",
       state: "Available",
@@ -31756,7 +31756,7 @@ const KnownWorkingSites = (() => {
     "hogantentstakes.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Hogan Company Incorporated",
+      companyName: 'Hogan Company, Incorporated',
       countryName: "United States Of America",
       companyAddress: "2741 South Lilac Avenue, Bloomington, California",
       state: "Available",
@@ -31876,7 +31876,7 @@ const KnownWorkingSites = (() => {
     "blastcrete.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Blastcrete Equipment Limited Liability Company",
+      companyName: 'Blastcrete Equipment, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "2000 Cobb Avenue, Anniston, Alabama",
       state: "Available",
@@ -34024,7 +34024,7 @@ const KnownWorkingSites = (() => {
     "carolinasignandservice.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Carolina Sign And Service Limited Liability Company',
+      companyName: 'Carolina Sign And Service, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "7003 North Carolina Highway 210 North, Angier, North Carolina",
       state: "Available",
@@ -34264,7 +34264,7 @@ const KnownWorkingSites = (() => {
     "epiflow.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Eldridge Products Incorporated",
+      companyName: 'Eldridge Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "465 Reservation Road Marina, California",
       state: "Available",
@@ -34840,7 +34840,7 @@ const KnownWorkingSites = (() => {
     "sangean.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "SANGEAN Electronics Incorporated",
+      companyName: 'SANGEAN Electronics, Incorporated',
       countryName: "Taiwan",
       companyAddress: "Number 18, Lane 7, Lide Street, Zhonghe District, New Taipei City",
       state: "Not Available",
@@ -34864,7 +34864,7 @@ const KnownWorkingSites = (() => {
     "southernstatesllc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Southern States Limited Liability Company",
+      companyName: 'Southern States, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "30 Georgia Avenue, Hampton, Georgia",
       state: "Available",
@@ -34900,7 +34900,7 @@ const KnownWorkingSites = (() => {
     "stcf.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Southerntier Custom Fabricators Incorporated",
+      companyName: 'Southerntier Custom Fabricators, Incorporated',
       countryName: "United States Of America",
       companyAddress: "1322 College Avenue, Elmira, New York",
       state: "Available",
@@ -35380,7 +35380,7 @@ const KnownWorkingSites = (() => {
     "adicarolinas.com": makeEntry({
       businessType: "Distributer",
       companyProfile: "Available",
-      companyName: "Application Design And Integration Limited Liability Company",
+      companyName: 'Application Design And Integration, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "9426 White Dove Court Charlotte, North Carolina",
       state: "Available",
@@ -35752,7 +35752,7 @@ const KnownWorkingSites = (() => {
     "epicenterprises.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Epic Enterprises Incorporated",
+      companyName: 'Epic Enterprises, Incorporated',
       countryName: "United States Of America",
       companyAddress: "Post Office Box 979, Southern Pines, North Carolina",
       state: "Available",
@@ -35872,7 +35872,7 @@ const KnownWorkingSites = (() => {
     "fwaf.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Fort Worth Aluminum Foundry Incorporated",
+      companyName: 'Fort Worth Aluminum Foundry, Incorporated',
       countryName: "United States Of America",
       companyAddress: '2708 North Nichols Street Fort Worth Texas',
       state: "Available",
@@ -36820,7 +36820,7 @@ const KnownWorkingSites = (() => {
     "alppoles.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "ALP Systems Limited Liability Company",
+      companyName: 'ALP Systems, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "12001 Bella Italia Drive, Suite 100, Fort Worth, Texas",
       state: "Available",
@@ -37036,7 +37036,7 @@ const KnownWorkingSites = (() => {
     "cgscgs.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Clean Gas Systems Incorporated",
+      companyName: 'Clean Gas Systems, Incorporated',
       countryName: "United States Of America",
       companyAddress: "66 Tournament Drive, Monroe Township, New Jersey",
       state: "Available",
@@ -37612,7 +37612,7 @@ const KnownWorkingSites = (() => {
     "haworth.es": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Haworth Incorporated",
+      companyName: 'Haworth, Incorporated',
       countryName: "United States Of America",
       companyAddress: "One Haworth Center, Holland, Michigan",
       state: "Available",
@@ -38104,7 +38104,7 @@ const KnownWorkingSites = (() => {
     "powersourcemidwest.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Power Source Midwest Incorporated",
+      companyName: 'Power Source Midwest, Incorporated',
       countryName: "United States Of America",
       companyAddress: "18 Hawk Ridge Boulevard Suite 120 Lake Saint Louis Missouri",
       state: "Available",
@@ -38932,7 +38932,7 @@ const KnownWorkingSites = (() => {
     "lucasindustrial.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Lucas Industries Incorporated",
+      companyName: 'Lucas Industries, Incorporated',
       countryName: "United States Of America",
       companyAddress: "1445 American Way, Cedar Hill, Texas",
       state: "Available",
@@ -38980,7 +38980,7 @@ const KnownWorkingSites = (() => {
     "martinpierce.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Martin Pierce Hardware Incorporated",
+      companyName: 'Martin Pierce Hardware, Incorporated',
       countryName: "United States Of America",
       companyAddress: "5433 West Washington Boulevard Los Angeles California",
       state: "Available",
@@ -41716,7 +41716,7 @@ const KnownWorkingSites = (() => {
     "airkinglimited.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Air King America Limited Liability Company",
+      companyName: 'Air King America, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "820 Lincoln Avenue West Chester Pennsylvania",
       state: "Available",
@@ -41968,7 +41968,7 @@ const KnownWorkingSites = (() => {
     "bollmfg.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Boll Manufacturing Company Incorporated",
+      companyName: 'Boll Manufacturing Company, Incorporated',
       countryName: "United States Of America",
       companyAddress: "3440 West Kiehnau Avenue, Milwaukee, Wisconsin",
       state: "Available",
@@ -45484,7 +45484,7 @@ const KnownWorkingSites = (() => {
     "monacodoors.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Trinity Stairs Incorporated",
+      companyName: 'Trinity Stairs, Incorporated',
       countryName: "United States Of America",
       companyAddress: "12750 Preston Road, Suite 1100, Frisco, Texas",
       state: "Available",
@@ -46036,7 +46036,7 @@ const KnownWorkingSites = (() => {
     "wilspec.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Wilspec Technologies Incorporated",
+      companyName: 'Wilspec Technologies, Incorporated',
       countryName: "United States Of America",
       companyAddress: "4801 South Council Road, Oklahoma City, Oklahoma",
       state: "Available",
@@ -46276,7 +46276,7 @@ const KnownWorkingSites = (() => {
     "airhydraulics.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Air-Hydraulics Incorporated",
+      companyName: 'Air-Hydraulics, Incorporated',
       countryName: "United States Of America",
       companyAddress: "545 Hupp Avenue, Jackson, Michigan",
       state: "Available",
@@ -46408,7 +46408,7 @@ const KnownWorkingSites = (() => {
     "americangearinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "American Gear Incorporated",
+      companyName: 'American Gear, Incorporated',
       countryName: "United States Of America",
       companyAddress: "910 Swanson Drive, Post Office Box 156, Prophetstown, Illinois",
       state: "Available",
@@ -46468,7 +46468,7 @@ const KnownWorkingSites = (() => {
     "aquilagroup.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Aquila Incorporated",
+      companyName: 'Aquila, Incorporated',
       countryName: "United States Of America",
       companyAddress: "8401 Washington Place, Northeast, Albuquerque, New Mexico",
       state: "Available",
@@ -46480,7 +46480,7 @@ const KnownWorkingSites = (() => {
     "argontool.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Argon Tool Incorporated",
+      companyName: 'Argon Tool, Incorporated',
       countryName: "United States Of America",
       companyAddress: "Argon Tool, Incorporated 32309 Milton Avenue Madison Heights, Michigan",
       state: "Available",
@@ -52828,7 +52828,7 @@ const KnownWorkingSites = (() => {
     "caldwellinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Caldwell Group Incorporated",
+      companyName: 'Caldwell Group, Incorporated',
       countryName: "United States Of America",
       companyAddress: "200 State Saint, Beloit, Wisconsin",
       state: "Available",
@@ -53440,7 +53440,7 @@ const KnownWorkingSites = (() => {
     "ecmw.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "EC&MW Incorporated",
+      companyName: 'EC&MW, Incorporated',
       countryName: "United States Of America",
       companyAddress: "2203 Industrial Way Elko",
       state: 'Not Available',
@@ -53728,7 +53728,7 @@ const KnownWorkingSites = (() => {
     "forthillsigns.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Fort Hill Sign Products Incorporated",
+      companyName: 'Fort Hill Sign Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "3 Landing Lane, Hopedale, Massachusetts",
       state: "Available",
@@ -55204,7 +55204,7 @@ const KnownWorkingSites = (() => {
     "osbornewood.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Osborne Wood Products Incorporated",
+      companyName: 'Osborne Wood Products, Incorporated',
       countryName: "United States Of America",
       companyAddress: "4618 Highway 123, Toccoa, Georgia",
       state: "Available",
@@ -55588,7 +55588,7 @@ const KnownWorkingSites = (() => {
     "pvribbon.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Ulbrich Stainless Steels & Special Metals Incorporated",
+      companyName: 'Ulbrich Stainless Steels & Special Metals, Incorporated',
       countryName: "United States Of America",
       companyAddress: "692 Plant Road",
       state: 'Not Available',
@@ -56128,7 +56128,7 @@ const KnownWorkingSites = (() => {
     "solar-inverter.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Delta Electronics Incorporated",
+      companyName: 'Delta Electronics, Incorporated',
       countryName: "Netherlands",
       companyAddress: "Zandsteen 15, Hoofddorp",
       state: 'Not Available',
@@ -56584,7 +56584,7 @@ const KnownWorkingSites = (() => {
     "transportsecurity.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Transport Security Incorporated',
+      companyName: 'Transport Security, Incorporated',
       countryName: 'United States Of America',
       companyAddress: '80 8Th Street East, Suite 100, Waconia, Minnesota',
       state: "Available",
@@ -56944,7 +56944,7 @@ const KnownWorkingSites = (() => {
     "weilertechnologies.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Weiler Rubber Technologies Limited Liability Company",
+      companyName: 'Weiler Rubber Technologies, Limited Liability Company',
       countryName: "United States Of America",
       companyAddress: "281 Shore Drive, Unit A, Burr Ridge, Illinois",
       state: "Available",
@@ -57100,7 +57100,7 @@ const KnownWorkingSites = (() => {
     "xrite.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "X-Rite Incorporated",
+      companyName: 'X-Rite, Incorporated',
       countryName: "United States Of America",
       companyAddress: '4300 44Th Street South East, Grand Rapids, Michigan',
       state: "Available",
@@ -59608,7 +59608,7 @@ const KnownWorkingSites = (() => {
     'venturacaststone.com': makeEntry({
       businessType: 'Supplier',
       companyProfile: 'Available',
-      companyName: 'Ventura Cast Stone Incorporated',
+      companyName: 'Ventura Cast Stone, Incorporated',
       countryName: 'United States Of America',
       companyAddress: '550 Lirio Avenue, Ventura, California',
       state: 'Available',
@@ -60052,7 +60052,7 @@ const KnownWorkingSites = (() => {
     'coiceramics.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'COI Ceramics Incorporated',
+      companyName: 'COI Ceramics, Incorporated',
       countryName: 'United States of America',
       companyAddress: '7130 Miramar Road Suite 100B San Diego, California',
       state: 'Available',
@@ -60580,7 +60580,7 @@ const KnownWorkingSites = (() => {
     'andoverorgan.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Andover Organ Company Incorporated',
+      companyName: 'Andover Organ Company, Incorporated',
       countryName: 'United States Of America',
       companyAddress: 'Post Office Box 36, Methuen, Massachusetts',
       state: 'Available',
@@ -60616,7 +60616,7 @@ const KnownWorkingSites = (() => {
     'nipponpulse.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Nippon Pulse America Incorporated',
+      companyName: 'Nippon Pulse America, Incorporated',
       countryName: 'United States Of America',
       companyAddress: '4 Corporate Drive, Radford, Virginia',
       state: 'Available',
@@ -60952,7 +60952,7 @@ const KnownWorkingSites = (() => {
     'goldenwestsigns.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Golden West Advertising Incorporated',
+      companyName: 'Golden West Advertising, Incorporated',
       countryName: 'United States Of America',
       companyAddress: '114 East 37th Street, Garden City',
       state: 'Available',
@@ -62872,7 +62872,7 @@ const KnownWorkingSites = (() => {
     'woodlandmanufacturing.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Woodland Manufacturing Limited Liability Company',
+      companyName: 'Woodland Manufacturing, Limited Liability Company',
       countryName: 'United States Of America',
       companyAddress: '2835 East Lanark Street Suite 100 Meridian Idaho',
       state: 'Available',
@@ -63556,7 +63556,7 @@ const KnownWorkingSites = (() => {
     'jmppi.com': makeEntry({
       businessType: 'Supplier',
       companyProfile: 'Available',
-      companyName: 'J&M Precision Products Incorporated',
+      companyName: 'J&M Precision Products, Incorporated',
       countryName: 'United States Of America',
       companyAddress: '4730 Industrial Parkway Indianapolis, Indiana',
       state: 'Available',
