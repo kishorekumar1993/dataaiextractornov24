@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9543 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9495 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9543);
+  assert.strictEqual(domains.length, 9495);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -146,6 +146,30 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.bmcm.de")).companyName, "BMC Messsysteme Gesellschaft Mit Beschränkter Haftung");
   assert.strictEqual((await check("http://www.smithandloveless.com")).companyName, "Smith & Loveless Incorporated");
   assert.strictEqual((await check("http://www.flaktwoods.com")).companyName, "FläktGroup Holding Gesellschaft Mit Beschränkter Haftung");
+});
+
+test("KnownWorkingSites: excludes misattributed/redirect-alias duplicates and fixes contaminated contacts", async () => {
+  for (const removedDom of [
+    "salesforce.com", "blisty.cz", "b2x.com", "steelstructures.com", "bedfordtutor.com",
+    "charlielaing.com", "landmarkpro.com.au", "sbwl.in", "hi-tempproducts.com", "spaceisle.com",
+    "grandlin.tw", "meccanichelodi.com", "cmicro.com", "clothierdesignsource.com",
+    "wholesalebras.co.uk", "wmalexander.com", "thebuytoletbusiness.com", "natureseychelles.org",
+    "schlemmer.com", "pro-iroda.com.tw", "dokor.com",
+    "bsstainless.co.uk", "alco-process.com", "earth-chain.com.tw", "eyan.com.tw",
+    "goonveanfibres.co.uk", "redashe.co.uk", "sesamemotor.com.tw", "tornos.us"
+  ]) {
+    assert.strictEqual(KnownWorkingSites.has(removedDom), false, `${removedDom} should be removed`);
+  }
+
+  assert.strictEqual(KnownWorkingSites.ENTRIES["abbeyextrusions.com"].emailId, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["abbeyextrusions.com"].phoneNumber, "1530416177");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["kurt-san.com"].emailId, "export@kurt-san.com");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["kurt-san.com"].phoneNumber, "3322390773");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["audop.com"].phoneNumber, "51289598269");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["wecocanada.com"].companyName, "WECO Canada");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["gantrycrane.com.au"].countryName, "Australia");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["gantrycrane.com.au"].phoneNumber, "13006638527");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["essentracomponents.com"].countryName, "India");
 });
 
 test("KnownWorkingSites: every US entry agrees with the Census Gazetteer QC classification", () => {
