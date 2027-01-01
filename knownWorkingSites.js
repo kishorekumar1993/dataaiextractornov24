@@ -47247,18 +47247,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "448472747"
     }),
-    "duerkopp-adler.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: 'Dürkopp Adler Gesellschaft Mit Beschränkter Haftung',
-      countryName: "Germany",
-      companyAddress: "Potsdamer Straße 190, Bielefeld",
-      state: "Not Available",
-      city: "Available",
-      emailId: "service@duerkopp-adler.com",
-      secondaryEmailId: "",
-      phoneNumber: "1805383756"
-    }),
     "e-make.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -71459,7 +71447,7 @@ const KnownWorkingSites = (() => {
       companyName: "Pferd Tools Service",
       countryName: "Germany",
       emailId: "info@pferd.com",
-      phoneNumber: "226490",
+      phoneNumber: "49226490",
       address: "Hauptstrasse 13, Marienheide",
     }),
     "broiltech.com": makeEntry({
@@ -72508,7 +72496,7 @@ const KnownWorkingSites = (() => {
       companyName: "Eastburn Pine Limited",
       countryName: "United Kingdom",
       emailId: "mail@eastburn.co.uk",
-      phoneNumber: "656297",
+      phoneNumber: "1535656297",
       address: "Unit 6 Eastburn Mills Main Road Eastburn, Keighley West Yorkshire",
     }),
     "mfjenterprises.com": makeEntry({
@@ -73415,7 +73403,7 @@ const KnownWorkingSites = (() => {
       companyName: "Potterycrafts & Tiranti",
       countryName: "United Kingdom",
       emailId: "sales@potterycrafts.co.uk",
-      phoneNumber: "745000",
+      phoneNumber: "1782745000",
       address: "Campbell Road, Stoke-On-Trent, Staffordshire",
     }),
     "hstc.com.tw": makeEntry({
@@ -73529,7 +73517,7 @@ const KnownWorkingSites = (() => {
       companyName: "Aspire Electronics Limited",
       countryName: "United Kingdom",
       emailId: "mct@aspire-electronics.co.uk",
-      phoneNumber: "513897",
+      phoneNumber: "1243513897",
       address: "Saint Johns House, Saint Johns Street, Chichester, West Sussex",
     }),
     "venusengineers.com": makeEntry({
@@ -74047,7 +74035,7 @@ const KnownWorkingSites = (() => {
       companyName: "Golden Box Limited",
       countryName: "United Kingdom",
       emailId: "info@golden-box.co.uk",
-      phoneNumber: "645500",
+      phoneNumber: "2476645500",
       address: "Unit 21, Henley Industrial Park, Coventry",
     }),
     "superiorgearbox.com": makeEntry({
@@ -74795,7 +74783,7 @@ const KnownWorkingSites = (() => {
       companyName: "Copely Developments Limited",
       countryName: "United Kingdom",
       emailId: "sales@copely.com",
-      phoneNumber: "504517",
+      phoneNumber: "1162401500",
       address: "Thurmaston Lane",
     }),
     "croybilt.com": makeEntry({
@@ -75278,16 +75266,6 @@ const KnownWorkingSites = (() => {
       phoneNumber: "894109500",
       address: "1/10 Renewable Chase, Bibra Lake, Western",
     }),
-    "caroma.com.au": makeEntry({
-      domain: "caroma.com.au",
-      url: "http://www.caroma.com.au",
-      businessType: "Manufacturer",
-      companyName: "Caroma Industries Limited",
-      countryName: "Australia",
-      emailId: "adelaide@gwagroup.com",
-      phoneNumber: "131416",
-      address: "49 The Parade, Norwood, South",
-    }),
     "cewheelsinc.com": makeEntry({
       domain: "cewheelsinc.com",
       url: "http://www.cewheelsinc.com",
@@ -75715,7 +75693,7 @@ const KnownWorkingSites = (() => {
       companyName: "CA Models Limited",
       countryName: "United Kingdom",
       emailId: "sales@camodels.co.uk",
-      phoneNumber: "464434",
+      phoneNumber: "1786464434",
       address: "Borrowmeadow Road Springkerse Industrial Estate Stirling",
     }),
     "broadbandpropagation.com": makeEntry({
@@ -77170,7 +77148,7 @@ const KnownWorkingSites = (() => {
       companyName: "MyMazda",
       countryName: "Cyprus",
       emailId: "mazdaleads@gpa.com.cy",
-      phoneNumber: "581111",
+      phoneNumber: "22581111",
       address: "Spyrou Kyprianou Avenue 18 Nicosia Nicosia District",
     }),
     "tigerstop.com": makeEntry({
@@ -77934,7 +77912,7 @@ const KnownWorkingSites = (() => {
       companyName: "Cavendish Equipment Limited",
       countryName: "United Kingdom",
       emailId: "sales@cavendishequipment.co.uk",
-      phoneNumber: "767105",
+      phoneNumber: "1992767105",
       address: "Monro Industrial Estate Station Approach Waltham Cross Hertfordshire",
     }),
     "precisioncuttingdies.com": makeEntry({
@@ -78102,16 +78080,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@essentracomponents.co.za",
       phoneNumber: "113148750",
       address: "Langford Locks, Kidlington, Oxfordshire",
-    }),
-    "preciouspackaging.co.uk": makeEntry({
-      domain: "preciouspackaging.co.uk",
-      url: "http://www.preciouspackaging.co.uk",
-      businessType: "Supplier",
-      companyName: "Precious Packaging Limited",
-      countryName: "United Kingdom",
-      emailId: "info@preciouspackaging.co.uk",
-      phoneNumber: "8453381741",
-      address: "13 Brankins Island Road Craigavon",
     }),
     "gannproducts.com": makeEntry({
       domain: "gannproducts.com",
@@ -78360,7 +78328,7 @@ const KnownWorkingSites = (() => {
       companyName: "Omni Group",
       countryName: "Australia",
       emailId: "online@omnigroup.com.au",
-      phoneNumber: "764963",
+      phoneNumber: "37609971717",
       address: "82 Taryn Drive Epping Victoria",
     }),
     "tdsi.co.uk": makeEntry({
@@ -82713,7 +82681,7 @@ const KnownWorkingSites = (() => {
       countryName: "Spain",
       emailId: "bcn@ermec.com",
       secondaryEmailId: "madrid@ermec.com",
-      phoneNumber: "501600",
+      phoneNumber: "61068151",
       address: "Avda de Arraona, 85, Nave 4, Barberà del Vallès Barcelona",
     }),
     "plastirey.com": makeEntry({
@@ -83515,7 +83483,7 @@ const KnownWorkingSites = (() => {
       companyName: "Pipelife",
       countryName: "United Kingdom",
       emailId: "info@pipelife.com",
-      phoneNumber: "8452419490",
+      phoneNumber: "7515955305",
       address: "13 Saxon Way East, Corby, Northants",
     }),
     "fletcocarpets.com": makeEntry({
@@ -83910,16 +83878,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@betterengineering.com",
       phoneNumber: "4109310000",
       address: "1802 Fashion Court",
-    }),
-    "flaktwoods.co.uk": makeEntry({
-      domain: "flaktwoods.co.uk",
-      url: "http://www.flaktwoods.co.uk",
-      businessType: "Manufacturer",
-      companyName: "FläktGroup",
-      countryName: "United Kingdom",
-      emailId: "siteservices.uk@flaktgroup.com",
-      phoneNumber: "8456084449",
-      address: "Dolphin House, Moreton Business Park",
     }),
     "mcilhattons.com": makeEntry({
       domain: "mcilhattons.com",
@@ -85306,7 +85264,7 @@ const KnownWorkingSites = (() => {
       companyName: "Walker Tex Limited",
       countryName: "United Kingdom",
       emailId: "info@walkertex.co.uk",
-      phoneNumber: "838111",
+      phoneNumber: "1282838111",
       address: "Marlborough Street Healey Wood Ind Estate Burnley, Lancashire",
     }),
     "cycloneglobal.com": makeEntry({
@@ -86513,7 +86471,7 @@ const KnownWorkingSites = (() => {
       companyName: "Prysmian Società Per Azioni",
       countryName: "Italy",
       emailId: "media@prysmian.com",
-      phoneNumber: "264491",
+      phoneNumber: "2020055009",
       address: "Via Chiese 6, Milano, Provincia Di Milano",
     }),
     "bandoindonesia.com": makeEntry({
@@ -86709,7 +86667,7 @@ const KnownWorkingSites = (() => {
       companyName: "Barton Fabrications Limited",
       countryName: "United Kingdom",
       emailId: "sales@bartonfabs.co.uk",
-      phoneNumber: "845901",
+      phoneNumber: "1275845901",
       address: "Harbour Road Trading Estate, Portishead, Bristol",
     }),
     "arteez.net": makeEntry({
@@ -90362,7 +90320,7 @@ const KnownWorkingSites = (() => {
       companyName: "KayHew Limited",
       countryName: "United Kingdom",
       emailId: "mail@club-cleo.com",
-      phoneNumber: "8712211340",
+      phoneNumber: "1134601812",
       address: "Unit 2 Chartists Way, Morley, Leeds, West Yorkshire",
     }),
     "ultipac.co.uk": makeEntry({
@@ -93951,7 +93909,7 @@ const KnownWorkingSites = (() => {
       countryName: "United Kingdom",
       emailId: "sales@essentracomponents.co.uk",
       secondaryEmailId: "investorrelations@essentra.com",
-      phoneNumber: "345528",
+      phoneNumber: "3455280474",
       address: "Langford Locks, Kidlington, Oxford",
     }),
     "metrotruckbody.com": makeEntry({
@@ -98673,7 +98631,7 @@ const KnownWorkingSites = (() => {
       companyName: "JOST Australia Proprietary, Limited",
       countryName: "Australia",
       emailId: "sales@jostaustralia.com.au",
-      phoneNumber: "811487",
+      phoneNumber: "800567869",
       address: "Unit 1, 127 Cherry Lane, Laverton North, Victoria",
     }),
     "boltandnut.com": makeEntry({
@@ -100204,16 +100162,6 @@ const KnownWorkingSites = (() => {
       phoneNumber: "8123806203",
       address: "Lyubotinsky Avenue, Building Number 8A, Saint Petersburg",
     }),
-    "suntrenz.co.nz": makeEntry({
-      domain: "suntrenz.co.nz",
-      url: "http://www.suntrenz.co.nz",
-      businessType: "Manufacturer",
-      companyName: "Suntrenz Skylights Limited",
-      countryName: "New Zealand",
-      emailId: "sales@suntrenz.co.nz",
-      phoneNumber: "508777222",
-      address: "Unit 11, Number 4, Aerodrome Road, Mount Maunganui",
-    }),
     "jameseagen.com": makeEntry({
       domain: "jameseagen.com",
       url: "http://www.jameseagen.com",
@@ -100565,7 +100513,7 @@ const KnownWorkingSites = (() => {
       companyName: "Fabbri Group",
       countryName: "Italy",
       emailId: "info@fabbrigroup.com",
-      phoneNumber: "805452",
+      phoneNumber: "425805452",
       address: "Calto Rovigo",
     }),
     "yamato.com.tr": makeEntry({
@@ -101988,16 +101936,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@viadex.com",
       phoneNumber: "2087391000",
       address: "Unit 20 Red Lion Business Estate Red Lion Road Surbiton",
-    }),
-    "hmdistribution.co.uk": makeEntry({
-      domain: "hmdistribution.co.uk",
-      url: "http://www.hmdistribution.co.uk",
-      businessType: "Distributer",
-      companyName: "H&M Distribution Limited Company",
-      countryName: "United Kingdom",
-      emailId: "sales@hmdistribution.co.uk",
-      phoneNumber: "8450177666",
-      address: "Junction Lane Sankey Valley Industrial Estate Newton Le Willows",
     }),
     "genesis-consulting.net": makeEntry({
       domain: "genesis-consulting.net",
@@ -103987,7 +103925,7 @@ const KnownWorkingSites = (() => {
       companyName: "Aseco Joint Stock Company",
       countryName: "Vietnam",
       emailId: "congtycp32@gmail.com",
-      phoneNumber: "679832",
+      phoneNumber: "902383787",
       address: "Number 1113 Phan Van Tri Street, Ward 10, Go Vap District, Ho Chi Minh City",
     }),
     "takex-elec.co.jp": makeEntry({
@@ -104309,7 +104247,7 @@ const KnownWorkingSites = (() => {
       companyName: "Cepelec",
       countryName: "France",
       emailId: "cepelec@cepelec.com",
-      phoneNumber: "476490",
+      phoneNumber: "476490037",
       address: "14 rue des Platanes38120 Saint EgrÃ¨veIsÃ¨re â€“",
     }),
     "barmacdoors.com": makeEntry({
@@ -104506,16 +104444,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "info.se@sg-wire.com",
       phoneNumber: "19295100",
       address: "Bruksvagen 3, Garphyttan",
-    }),
-    "semta.org.uk": makeEntry({
-      domain: "semta.org.uk",
-      url: "http://www.semta.org.uk",
-      businessType: "Manufacturer",
-      companyName: "Enginuity",
-      countryName: "England",
-      emailId: "customer.services@enginuity.org",
-      phoneNumber: "8456439001",
-      address: "Lytchett House 13 Freeland Park Wareham Road Poole Dorset",
     }),
     "woodenwindowscompany.co.uk": makeEntry({
       domain: "woodenwindowscompany.co.uk",
@@ -107010,7 +106938,7 @@ const KnownWorkingSites = (() => {
       companyName: "United Kingdom Timber Limited",
       countryName: "United Kingdom",
       emailId: "sales@uk-timber.co.uk",
-      phoneNumber: "267107",
+      phoneNumber: "1536267107",
       address: "The Gas Depot Weldon Road Corby",
     }),
     "kifencing.co.uk": makeEntry({
@@ -107484,7 +107412,7 @@ const KnownWorkingSites = (() => {
       companyName: "Garage Doors South West Proprietary Limited",
       countryName: "Australia",
       emailId: "admin@garagedoorssouthwest.com.au",
-      phoneNumber: "924431",
+      phoneNumber: "897924431",
       address: "24 Denning Road Bunbury Western",
     }),
     "kirbymorgan.com": makeEntry({
