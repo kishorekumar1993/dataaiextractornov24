@@ -67,6 +67,7 @@ var StateNormalizer = (typeof globalThis !== "undefined" && globalThis.StateNorm
     if (/^(?:japan|jp)$/.test(c)) return "JP";
     if (/^(?:china|cn)$/.test(c)) return "CN";
     if (/^(?:new zealand|nz)$/.test(c)) return "NZ";
+    if (/^(?:taiwan|tw)$/.test(c)) return "TW";
     return c.toUpperCase();
   }
 
@@ -177,6 +178,17 @@ var StateNormalizer = (typeof globalThis !== "undefined" && globalThis.StateNorm
 
     if (countryKey === "GB" && /\blondon\b/i.test(trimmed)) {
       return "England";
+    }
+
+    if (countryKey === "TW") {
+      if (/\btaipei\b/i.test(trimmed) && !/\bnew\s+taipei\b/i.test(trimmed)) {
+        return "Taipei";
+      }
+      const twCountyMatch = trimmed.match(/\b(Changhua|Chiayi(?!\s+City)|Hsinchu(?!\s+City)|Hualien|Kinmen|Lienchiang|Miaoli|Nantou|Penghu|Pingtung|Taitung|Yilan|Yunlin)(?:\s+(?:County|Hsien))?\b/i);
+      if (twCountyMatch && !/\bTaoyuan\b/i.test(trimmed)) {
+        const base = twCountyMatch[1].charAt(0).toUpperCase() + twCountyMatch[1].slice(1).toLowerCase();
+        return `${base} County`;
+      }
     }
 
     return "Not Available";
