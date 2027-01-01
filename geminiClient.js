@@ -1174,11 +1174,14 @@
       phone = phone.slice(matchedCountry.code.length).replace(/^0+/, "");
     }
 
-    // Final toll-free check on cleaned digits (catches +44 800..., +49 800..., +1 800..., 0808..., 0500..., 400..., +61 1800..., +81 0120...)
+    // Final toll-free check on cleaned digits (catches +44 800..., +49 800..., +1 800..., 0808..., 0500..., 400..., +61 1800/1300..., +64 0508..., +81 0120...)
     if (
       /^(?:800|888|877|866|855|844|833)\d{5,8}$/.test(phone) ||
       /^(?:808|500)\d{5,7}$/.test(phone) ||
-      /^(?:400|1800|1850|1890|1860|120)\d{5,}$/.test(phone)
+      /^(?:400|1800|1850|1890|1860|120)\d{5,}$/.test(phone) ||
+      (normCountry === "Australia" && (/^1300\d{6}$/.test(phone) || /^13\d{4}$/.test(phone) || /^800\d{6}$/.test(phone))) ||
+      (normCountry === "New Zealand" && /^508\d{6}$/.test(phone)) ||
+      ((normCountry === "United Kingdom" || normCountry === "England" || normCountry === "Scotland" || normCountry === "Wales" || normCountry === "Northern Ireland") && /^(?:845|844|870|871)\d{6,7}$/.test(phone))
     ) {
       return "";
     }
