@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9448 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9446 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9448);
+  assert.strictEqual(domains.length, 9446);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -182,7 +182,15 @@ test("KnownWorkingSites: every entry has all mandatory fields filled (secondaryE
       assert.ok(entry[field] && entry[field] !== "Not Available", `${domain} missing mandatory field ${field}`);
     }
     assert.strictEqual(typeof entry.secondaryEmailId, "string", `${domain} secondaryEmailId must be a string`);
+    assert.strictEqual(/[()[\]{}]/.test(entry.companyAddress), false, `${domain} address has brackets: ${entry.companyAddress}`);
+    assert.strictEqual(/[^\p{L}\p{N}]$/u.test(entry.companyAddress), false, `${domain} address has trailing special char: ${entry.companyAddress}`);
   }
+  assert.strictEqual(KnownWorkingSites.has("chinaruihai.com"), false);
+  assert.strictEqual(KnownWorkingSites.has("cmzd.com"), false);
+  assert.strictEqual(KnownWorkingSites.ENTRIES["everunison.com"].companyAddress, "Number 2, Rixin Road, Economic And Technological Development Zone, Xuancheng City, Anhui Province");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["china-hibin.com"].companyAddress, "North Changyuan Road, Economic Development Area, Yuyao, Ningbo, Zhejiang");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["elprommotors.com"].companyAddress, "14 Asen Yordanov Boulevard, Sofia");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["cnelson.com"].companyAddress, "North Lake Winds Parkway, Oak Harbor, Ohio");
 });
 
 test("KnownWorkingSites: every US entry agrees with the Census Gazetteer QC classification", () => {
