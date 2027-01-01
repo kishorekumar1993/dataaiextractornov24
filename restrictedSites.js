@@ -216,7 +216,12 @@ const RestrictedSites = (() => {
     "https://www.hcv.co.nz/",
     "http://www.arterrubber.com",
     "http://www.kaltmfg.com",
-    "https://www.mclennan.co.uk/"
+    "https://www.mclennan.co.uk/",
+    "https://www.nanosonics.com.au/",
+    "https://www.interacoustics.com/",
+    "https://www.aquariums4life.co.uk/",
+    "https://www.hwsensor.com/",
+    "https://www.emergencygears.com/"
 
 
 

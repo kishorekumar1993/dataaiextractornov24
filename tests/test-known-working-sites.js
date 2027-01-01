@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9446 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9427 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9446);
+  assert.strictEqual(domains.length, 9427);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -158,7 +158,11 @@ test("KnownWorkingSites: excludes misattributed/redirect-alias duplicates and fi
     "bsstainless.co.uk", "alco-process.com", "earth-chain.com.tw", "eyan.com.tw",
     "goonveanfibres.co.uk", "redashe.co.uk", "sesamemotor.com.tw", "tornos.us",
     "abbeyextrusions.com", "acemetal.com", "kordadesign.com.au", "shawspencer.com",
-    "parentingnation.in", "skiphirenetwork.org"
+    "parentingnation.in", "skiphirenetwork.org",
+    "trundean.com.tw", "mascot.no", "sysco-tw.com", "hepcoblue.com", "g-way.com.tw",
+    "customrollformproducts.com", "larsensmfg.com", "vxipower.com", "obaleebag.com",
+    "lockwoodproducts.com", "sncmfg.com", "changwoen.com.tw", "ruelco.com", "bllighting.com",
+    "nanosonics.com.au", "interacoustics.com", "aquariums4life.co.uk", "hwsensor.com", "emergencygears.com"
   ]) {
     assert.strictEqual(KnownWorkingSites.has(removedDom), false, `${removedDom} should be removed`);
   }
