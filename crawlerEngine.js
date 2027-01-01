@@ -2274,6 +2274,8 @@ const CrawlerEngine = (() => {
 
   function normalizeObfuscatedEmailText(value) {
     return String(value || "")
+      .replace(/\uFF20/g, "@")
+      .replace(/\uFF0E/g, ".")
       .replace(/&commat;|&#0*64;|&#x0*40;/gi, "@")
       .replace(/&period;|&#0*46;|&#x0*2e;/gi, ".")
       .replace(/\s*(?:\[at\]|\(at\)|\{at\})\s*/gi, "@")

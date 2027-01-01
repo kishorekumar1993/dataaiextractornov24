@@ -27,6 +27,7 @@ const CompanyNormalizer = (() => {
     { regex: /\b(?:pty\.|pty)(?=\s|,|$)/gi, replacement: "Proprietary" },
     { regex: /\b(?:pvt\.|pvt|pte\.|pte)(?=\s|,|$)/gi, replacement: "Private" },
     { regex: /\b(?:inc\.|inc)(?=\s|,|$)/gi, replacement: "Incorporated" },
+    { regex: /(?<=\s|,)(?:incorporation)(?=\s*$|,)/gi, replacement: "Incorporated" },
     { regex: /\b(?:corp\.|corp)(?=\s|,|$)/gi, replacement: "Corporation" },
     { regex: /\b(?:p\.l\.l\.c\.|pllc\.?)(?=\s|,|$)/gi, replacement: "Professional Limited Liability Company" },
     { regex: /\b(?:l\.l\.c\.|llc\.?)(?=\s|,|$)/gi, replacement: "Limited Liability Company" },
