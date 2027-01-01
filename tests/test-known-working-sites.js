@@ -182,6 +182,8 @@ test("KnownWorkingSites: every entry has all mandatory fields filled (secondaryE
       assert.ok(entry[field] && entry[field] !== "Not Available", `${domain} missing mandatory field ${field}`);
     }
     assert.strictEqual(typeof entry.secondaryEmailId, "string", `${domain} secondaryEmailId must be a string`);
+    assert.strictEqual(/[()[\]{}]/.test(entry.companyName), false, `${domain} companyName has brackets: ${entry.companyName}`);
+    assert.strictEqual(/[^\p{L}\p{N}]$/u.test(entry.companyName), false, `${domain} companyName has trailing special char: ${entry.companyName}`);
     assert.strictEqual(/[()[\]{}]/.test(entry.companyAddress), false, `${domain} address has brackets: ${entry.companyAddress}`);
     assert.strictEqual(/[^\p{L}\p{N}]$/u.test(entry.companyAddress), false, `${domain} address has trailing special char: ${entry.companyAddress}`);
   }

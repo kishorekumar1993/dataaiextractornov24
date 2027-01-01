@@ -8034,7 +8034,7 @@ const KnownWorkingSites = (() => {
     "diamondmfg.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Diamond Manufacturing Incprporated",
+      companyName: "Diamond Manufacturing Incorporated",
       countryName: "United States Of America",
       companyAddress: "2330 Burlington Street, Kansas City Missouri",
       state: "Available",
