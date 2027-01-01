@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 5504 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 5916 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 5504);
+  assert.strictEqual(domains.length, 5916);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -61,6 +61,14 @@ test("KnownWorkingSites: contains 5504 deduplicated verified working domains and
     assert.strictEqual(res.data.numberOfProductDescriptions, "3");
   }
   assert.strictEqual(fetchCalled, 0);
+});
+
+test("KnownWorkingSites: expands standalone company-name abbreviations", () => {
+  assert.strictEqual(KnownWorkingSites.ENTRIES["autosprings.co.nz"].companyName, "Archers Automotive Springs");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["medvalves.com"].companyName, "Zhejiang Medical Valves Company, Limited");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["altwelltech.com"].companyName, "Altwell Technology Incorporated");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["labsystemsfurniture.com"].companyName, "Laboratory Furniture Systems Private Limited");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["jmcmachines.com"].companyName, "JMC Paper Technology Private Limited");
 });
 
 test("KnownWorkingSites: includes all corrected fields from sheet audit notes and excludes restricted sites", async () => {
