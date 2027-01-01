@@ -370,7 +370,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "75 Rowntree Dairy Road, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@preferred-eng.com",
       secondaryEmailId: "",
       phoneNumber: "9052650325"
@@ -682,7 +682,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "27 Kenhar Drive, North York, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "jbaxter@verticut.com",
       secondaryEmailId: "mbaxter@verticut.com",
       phoneNumber: "4167417100"
@@ -1042,7 +1042,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "71 Railside Road North York, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@trendpak.com",
       secondaryEmailId: "",
       phoneNumber: "4165103129"
@@ -4342,7 +4342,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2-10 Kenmore Avenue, Stoney Creek, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@sefortek.com",
       secondaryEmailId: "info@sefortek.com",
       phoneNumber: "9055723999"
@@ -5470,7 +5470,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2651 Markham Road, Scarborough, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fibacanning.com",
       secondaryEmailId: "",
       phoneNumber: "4162991142"
@@ -6058,7 +6058,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "411 Four Valley Drive, Unit 34, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@melfitechnologies.com",
       secondaryEmailId: "",
       phoneNumber: "9057609080"
@@ -15022,7 +15022,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "40 Edilcan Drive, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "concordsales@nationalfire.com",
       secondaryEmailId: "marketing@nationalfire.com",
       phoneNumber: "9057616355"
@@ -16174,7 +16174,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "155 Turbine Drive, Weston, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@fnkmfg.com",
       secondaryEmailId: "gspinola@fnkmfg.com",
       phoneNumber: "4167493980"
@@ -18982,7 +18982,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "110 Vulcan Street Etobicoke, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@galaxybedding.ca",
       secondaryEmailId: "galaxyfurniture@bellnet.ca",
       phoneNumber: "4167989696"
@@ -21058,7 +21058,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "400 Zenway Boulevard Unit 1, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vhmetal.com",
       secondaryEmailId: "nick@vhmetal.com",
       phoneNumber: "9058511211"
@@ -21070,7 +21070,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "150 Parr Boulevard, Bolton, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@wanderosa.com",
       secondaryEmailId: "tony.cellucci@wanderosa.com",
       phoneNumber: "9058576227"
@@ -21754,7 +21754,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "151 Aviva Park Drive, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@sanremolighting.com",
       secondaryEmailId: "admin@sanremolighting.com",
       phoneNumber: "9056691230"
@@ -23110,7 +23110,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "411 Four Valley Drive Unit 38 Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sita@sitachairs.com",
       secondaryEmailId: "sitachairs2019@gmail.com",
       phoneNumber: "9057608264"
@@ -26050,7 +26050,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "8831 Keele Street, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@anfieldsensors.com",
       secondaryEmailId: "info@anfieldind.com",
       phoneNumber: "9053038700"
@@ -28978,7 +28978,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "5111 Fountain Street, North Breslau Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@filtervac.com",
       secondaryEmailId: "",
       phoneNumber: "5196536464"
@@ -31546,7 +31546,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "625 Zenway Boulevard Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@vinylguard.com",
       secondaryEmailId: "",
       phoneNumber: "9052651123"
@@ -32866,7 +32866,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "4885 Rue Bourg, Saint-Laurent, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "lili@court-1.com",
       secondaryEmailId: "info@court-1.com",
       phoneNumber: "5147127290"
@@ -36106,7 +36106,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "400 Mcneilly Road, Stoney Creek, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@norstarwindows.com",
       secondaryEmailId: "hr@norstarwindows.com",
       phoneNumber: "9056439333"
@@ -36634,7 +36634,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1310 Osprey Drive, Unit 3, Ancaster, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@alectronic.com",
       secondaryEmailId: "",
       phoneNumber: "9056480990"
@@ -38146,7 +38146,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2102 6Th Street Nisku, Alberta",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "kenkennedy@tekocranes.ca",
       secondaryEmailId: "brycekennedy@tekocranes.ca",
       phoneNumber: "7809559330"
@@ -40462,7 +40462,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "605-18 Avenue Nisku, Alberta",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "inquiry@norwoodfoundry.com",
       secondaryEmailId: "fdornan@norwoodfoundry.com",
       phoneNumber: "7809558844"
@@ -41266,7 +41266,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "777 Tapscott Road, Scarborough, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@williams-brothers.com",
       secondaryEmailId: "kwasley@williams-brothers.com",
       phoneNumber: "4162997767"
@@ -42034,7 +42034,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "200 Spinnaker Way, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "engineering@corsteel.com",
       secondaryEmailId: "",
       phoneNumber: "9057383682"
@@ -42358,7 +42358,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "411 Chrislea Road Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@extrudex.com",
       secondaryEmailId: "info@extrudexquebec.com",
       phoneNumber: "4167454444"
@@ -46474,7 +46474,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "7-910 Rowntree Dairy Road, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@canadacarbide.com",
       secondaryEmailId: "",
       phoneNumber: "9058565780"
@@ -47482,7 +47482,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "9 Browning Court, Unit 1, Bolton, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@forumathletic.ca",
       secondaryEmailId: "",
       phoneNumber: "9054051222"
@@ -47602,7 +47602,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "4200 Midland Avenue, Scarborough, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@gengroup.ca",
       secondaryEmailId: "careers@gengroup.ca",
       phoneNumber: "4162934103"
@@ -48058,7 +48058,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2325 52Nd Avenue, Lachine, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hubschercorp.com",
       secondaryEmailId: "",
       phoneNumber: "5146366610"
@@ -49102,7 +49102,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "3537 Ashby Street, Saint-Laurent, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@mtlstencil.com",
       secondaryEmailId: "",
       phoneNumber: "5148664721"
@@ -49690,7 +49690,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "20 Cope Drive, Kanata, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@ccrcanada.com",
       secondaryEmailId: "",
       phoneNumber: "6135910044"
@@ -56554,7 +56554,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "7213 Cordner Street, LaSalle, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@supremex.com",
       secondaryEmailId: "",
       phoneNumber: "5145950555"
@@ -57190,7 +57190,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1204 8 Street, Nisku, Alberta",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "mklein@fabutech.ca",
       secondaryEmailId: "dkerestes@fabutech.ca",
       phoneNumber: "7809553999"
@@ -57682,7 +57682,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1 Caldari Road, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@bmp-group.com",
       secondaryEmailId: "sales@bmp-group.com",
       phoneNumber: "9057389267"
@@ -57814,7 +57814,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "4227 Dundas Street West Etobicoke, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@bellavistawindows.ca",
       secondaryEmailId: "",
       phoneNumber: "4162349494"
@@ -60094,7 +60094,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "135 Milvan Drive, North York, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@elrosesteel.com",
       secondaryEmailId: "",
       phoneNumber: "4167412086"
@@ -61042,7 +61042,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "101 Innovation Drive Unit 8 Woodbridge Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@rotatorproducts.com",
       secondaryEmailId: "",
       phoneNumber: "9058562653"
@@ -61894,7 +61894,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "130 Zenway Boulevard, Woodbridge, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@dixie-electric.com",
       secondaryEmailId: "customerservicemn@dixie-electric.com",
       phoneNumber: "9058790533"
@@ -63514,7 +63514,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "46 Williams Avenue, Dartmouth, Nova Scotia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "reception@novadoorsandwindows.com",
       secondaryEmailId: "info@novadoorsandwindows.com",
       phoneNumber: "9024683850"
@@ -63538,7 +63538,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2239 Pemberton Way Churchill Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@jdgrandt.com",
       secondaryEmailId: "",
       phoneNumber: "7052900887"
@@ -63706,7 +63706,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "43 Baywood Road, Etobicoke Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@identifab.com",
       secondaryEmailId: "",
       phoneNumber: "4167437343"
@@ -64366,7 +64366,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "7 Moore Road, Dartmouth Nova Scotia",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@progressivecabinets.ca",
       secondaryEmailId: "",
       phoneNumber: "9024810059"
@@ -64558,7 +64558,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "50 Doctor Kay Drive, Unit B-13, Schomberg, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@nphheaters.com",
       secondaryEmailId: "",
       phoneNumber: "9058598225"
@@ -70462,7 +70462,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "101 Ashbridge Circle Woodbridge Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "weborders.flemingbaron@assaabloy.com",
       secondaryEmailId: "orders@flemingbaron.com",
       phoneNumber: "4167492111"
@@ -72466,7 +72466,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "14 Connie Crescent, Unit 16, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@windowtech.ca",
       secondaryEmailId: "contact@windowtechcanada.ca",
       phoneNumber: "9057612070"
@@ -73030,7 +73030,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "730 Hardwick Road Bolton, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@lithoweb.ca",
       secondaryEmailId: "sales@lithoweb.ca",
       phoneNumber: "9058579111"
@@ -75694,7 +75694,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "111 Westmore Drive, Unit B, Etobicoke, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "orders@fenzi-na.com",
       secondaryEmailId: "",
       phoneNumber: "4166743831"
@@ -75826,7 +75826,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "200 Viceroy Road, Unit 1 Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@canadianpaper.com",
       secondaryEmailId: "info@canadianpaper.com",
       phoneNumber: "9056692222"
@@ -81106,7 +81106,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "665 Tradewind Drive, Unit 6&7, Ancaster, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "iandlprecision@bellnet.ca",
       secondaryEmailId: "",
       phoneNumber: "9056486766"
@@ -83890,7 +83890,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "3-1136 Centre Street, Suite 124, Thornhill, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@mtzequipment.com",
       secondaryEmailId: "azevin@mtzequipment.com",
       phoneNumber: "4165057139"
@@ -87610,7 +87610,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "7200 Saint-Patrick Street, Lasalle, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "req@robco.com",
       secondaryEmailId: "ar@robco.com",
       phoneNumber: "5143672252"
@@ -89386,7 +89386,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "Post Office Box 26, Bragg Creek, Alberta",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@moosemountain.com",
       secondaryEmailId: "",
       phoneNumber: "4039323992"
@@ -90466,7 +90466,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "19 Newgale Gate, Scarborough, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@gruven.com",
       secondaryEmailId: "",
       phoneNumber: "4162927331"
@@ -91690,7 +91690,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1060 Tapscott Road, Scarborough, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "calstone@calstone.ca",
       secondaryEmailId: "",
       phoneNumber: "4162989137"
@@ -91702,7 +91702,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "50 Snidercroft Road, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@accuraglass.com",
       secondaryEmailId: "",
       phoneNumber: "9057618561"
@@ -102910,7 +102910,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "311 Connie Crescent Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@macrodynepress.com",
       secondaryEmailId: "service@macrodynepress.com",
       phoneNumber: "9056692253"
@@ -105502,7 +105502,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "2901 Steeles Avenue West, Unit #19 North York, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "support@ridolfishirts.com",
       secondaryEmailId: "",
       phoneNumber: "4166670028"
@@ -106318,7 +106318,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1600 King Street North, Post Office Box 602, Saint Jacobs, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "sales@manuauto.com",
       secondaryEmailId: "",
       phoneNumber: "5196643300"
@@ -106954,7 +106954,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1724 Avenue Road, 2nd Floor, North York, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "artworldprinting@rogers.com",
       secondaryEmailId: "",
       phoneNumber: "4167849254"
@@ -108886,7 +108886,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "270 Millway Avenue, Unit 1, Concord, Ontario",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@barmacdoors.com",
       secondaryEmailId: "",
       phoneNumber: "4166615151"
@@ -109534,7 +109534,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1170 50ieme Avenue, Lachine, Quebec",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "contact@plasticor.com",
       secondaryEmailId: "",
       phoneNumber: "5146369630"
@@ -109702,7 +109702,7 @@ const KnownWorkingSites = (() => {
       countryName: "Canada",
       companyAddress: "1825 Markham Road Suite 211 Scarborough Ontario M1B",
       state: "Available",
-      city: "Available",
+      city: "Not Available",
       emailId: "info@hmacanada.org",
       secondaryEmailId: "",
       phoneNumber: "4167312247"

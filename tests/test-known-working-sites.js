@@ -96,7 +96,7 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.waynetel.com.tw")).companyAddress, "Number133 Yu Nung Road, Tainan");
   assert.strictEqual((await check("http://www.chyunyow.com.tw")).companyAddress, "Number11, Jingke East Road, Nan Tun District, Taichung City");
   assert.strictEqual((await check("http://www.trmi.com")).city, "Not Available");
-  assert.strictEqual((await check("http://www.preferred-eng.com")).city, "Available");
+  assert.strictEqual((await check("http://www.preferred-eng.com")).city, "Not Available");
   assert.strictEqual((await check("http://www.supersealni.com")).city, "Available");
   assert.strictEqual((await check("http://www.efsinc.net")).city, "Not Available");
   assert.strictEqual((await check("http://www.gtype.com.tw")).companyAddress, "Number77, Lane 370, Section 4, Yatan Road, Daya District, Taichung City");
