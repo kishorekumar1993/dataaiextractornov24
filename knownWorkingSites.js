@@ -7816,7 +7816,7 @@ const KnownWorkingSites = (() => {
     "burco-molding.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Burco Molding Is A Plastic Injection Molding",
+      companyName: "Burco Molding Incorporated",
       countryName: "United States Of America",
       companyAddress: "15015 Herriman Boulevard, Noblesville, Indiana",
       state: "Available",
@@ -8188,7 +8188,7 @@ const KnownWorkingSites = (() => {
     "cu.co.th": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Computer Cu Union",
+      companyName: "Computer Union Company, Limited",
       countryName: "Thailand",
       companyAddress: "Saha Union Building, 1828 Sukhumvit Road, Phrakhanongtai, Phrakhanong, Bangkok",
       state: "Not Available",
@@ -9208,7 +9208,7 @@ const KnownWorkingSites = (() => {
     "icmanitoba.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Limigrant Centre",
+      companyName: "Immigrant Centre Manitoba Incorporated",
       countryName: "Canada",
       companyAddress: "100 Adelaide Street, Winnipeg, Manitoba",
       state: "Available",
@@ -10996,7 +10996,7 @@ const KnownWorkingSites = (() => {
     "thwaites-reed.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Thwaites Reed",
+      companyName: "Thwaites & Reed Engineering Limited",
       countryName: "United Kingdom",
       companyAddress: "Post Office Box 51, Rottingdean, Brighton",
       state: "Available",
@@ -12227,7 +12227,7 @@ const KnownWorkingSites = (() => {
       city: "Not Available",
       emailId: "info@sawtrax.com",
       secondaryEmailId: "",
-      phoneNumber: "7709740021888"
+      phoneNumber: "7709740021"
     }),
     "signs2uboise.com": makeEntry({
       businessType: "Manufacturer",
@@ -12347,7 +12347,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "webinfo_fl@afi.cc",
       secondaryEmailId: "webinfo_ga@afi.cc",
-      phoneNumber: "327034632800"
+      phoneNumber: "Not Available"
     }),
     "aglinc.com": makeEntry({
       businessType: "Manufacturer",
@@ -12832,7 +12832,7 @@ const KnownWorkingSites = (() => {
     "cuttervac.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cutter Vac And Home Center",
+      companyName: "Cutter Vac & Home Center, Limited Liability Company",
       countryName: "Australia",
       companyAddress: "32 North Main Street, Fond Du Lac, Wisconsin",
       state: "Available",
@@ -13127,7 +13127,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@hobbsmedical.com",
       secondaryEmailId: "",
-      phoneNumber: "8606845875800"
+      phoneNumber: "8606845875"
     }),
     "hwtrek.com": makeEntry({
       businessType: "Supplier",
@@ -13492,7 +13492,7 @@ const KnownWorkingSites = (() => {
     "mitex-intl.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Mitex Internationax Limited",
+      companyName: "Mitex International Hong Kong Limited",
       countryName: "China",
       companyAddress: "25/Floor, Goodman Dynamic Centre, 188 Yeung Uk Road, Tsuen Wan",
       state: "Available",
@@ -13535,7 +13535,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@ncdtechnologies.com",
       secondaryEmailId: "patrick@ncdtechnologies.com",
-      phoneNumber: "6086227996510"
+      phoneNumber: "6086227996"
     }),
     "nelsonpine.co.nz": makeEntry({
       businessType: "Manufacturer",
@@ -13847,7 +13847,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "silkytex@silkytex.com",
       secondaryEmailId: "info@mysite.com",
-      phoneNumber: "1398216421785"
+      phoneNumber: "232823898"
     }),
     "silveragegroup.com": makeEntry({
       businessType: "Supplier",
