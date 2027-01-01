@@ -8584,7 +8584,7 @@ const KnownWorkingSites = (() => {
     "germanbelt.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "GermanBelt Systems Gesellschaft Mit Beschrankter Haftung",
+      companyName: "GermanBelt Systems Gesellschaft Mit Beschränkter Haftung",
       countryName: "Germany",
       companyAddress: "8 Carl Vollrath Street, Bad Blankenburg, Thuringia",
       state: "Available",
@@ -9232,7 +9232,7 @@ const KnownWorkingSites = (() => {
     "labelitaly.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Label Italy Societa A Responsabilita Limitata",
+      companyName: "Label Italy Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Salvador Allende, 59, Modena",
       state: "Available",
@@ -9568,7 +9568,7 @@ const KnownWorkingSites = (() => {
     "motormanautoparts.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Ningbo Motor Industrial Comapny, Limited",
+      companyName: "Ningbo Motor Industrial Company, Limited",
       countryName: "United States Of America",
       companyAddress: "2225 Sycamore Street #5002 Harrisburg, Pennsylvania",
       state: "Available",
@@ -11992,7 +11992,7 @@ const KnownWorkingSites = (() => {
     "aeroflow-rootsblower.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Heywel Mechanical Comapny Limited",
+      companyName: "Heywel Mechanical Company Limited",
       countryName: "Taiwan",
       companyAddress: "Number 9, Hou-T' So Tsun, Tayuan Hsiang, Taoyuan",
       state: "Not Available",
@@ -15112,7 +15112,7 @@ const KnownWorkingSites = (() => {
     "cgm-srl.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Cavazzuti Grilli Mariani Societa A Responsabilita Limitata",
+      companyName: "Cavazzuti Grilli Mariani Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "87/2 De' Brozzi Avenue, Lugo, Ravenna",
       state: "Available",
@@ -33388,7 +33388,7 @@ const KnownWorkingSites = (() => {
     "lcd-modules.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Sunlike Display Tech. Corporation",
+      companyName: "Sunlike Display Technology Corporation",
       countryName: "Taiwan",
       companyAddress: "11-2 Chien-Kuo Road, Taichung Export Processing Zone, Taichung City",
       state: "Not Available",
@@ -36088,7 +36088,7 @@ const KnownWorkingSites = (() => {
     "kuli.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Helmut Kempkes Gesellschaft Mit Beschrankter Haftung",
+      companyName: "Helmut Kempkes Gesellschaft Mit Beschränkter Haftung",
       countryName: "Germany",
       companyAddress: "BismarckstraBe 59, Remscheid, North Rhine-Westphalia",
       state: "Available",
@@ -42592,7 +42592,7 @@ const KnownWorkingSites = (() => {
     "esaservice.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "ESA Service Societa A Responsabilita Limitata",
+      companyName: "ESA Service Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Rossaro 13, Treviglio, Bergamo, Lombardy",
       state: "Available",
@@ -44344,7 +44344,7 @@ const KnownWorkingSites = (() => {
     "tonellidesign.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Tonelli Design Societa A Responsabilita Limitata",
+      companyName: "Tonelli Design Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "40/42 Antonio Casali Street, Pesaro, Province Of Pesaro And Urbino",
       state: "Available",
@@ -47692,7 +47692,7 @@ const KnownWorkingSites = (() => {
     "falc.eu": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Falc Societa A Responsabilita Limitata",
+      companyName: "Falc Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Proventa N. 41, Faenza, Ravenna",
       state: "Available",
@@ -48724,7 +48724,7 @@ const KnownWorkingSites = (() => {
     "jasco-europe.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "JASCO EUROPE Societa A Responsabilita Limitata",
+      companyName: "JASCO EUROPE Società A Responsabilità Limitata",
       countryName: "Italy",
       companyAddress: "Via Luigi Cadorna, 1, Cremella, Lecco",
       state: "Available",
@@ -53212,7 +53212,7 @@ const KnownWorkingSites = (() => {
     "damasko.de": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Damasko Gesellschaft Mit Beschrankter Haftung",
+      companyName: "Damasko Gesellschaft Mit Beschränkter Haftung",
       countryName: "Germany",
       companyAddress: "Unterheising 17C Barbing",
       state: 'Not Available',
@@ -54136,7 +54136,7 @@ const KnownWorkingSites = (() => {
     "ideal-ake.at": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "IDEAL Kaltetechnik Gesellschaft Mit Beschrankter Haftung",
+      companyName: "IDEAL Kaltetechnik Gesellschaft Mit Beschränkter Haftung",
       countryName: "Austria",
       companyAddress: 'In Der Schorihub 28, Gmunden, Oberosterreich',
       state: "Available",
@@ -63136,7 +63136,7 @@ const KnownWorkingSites = (() => {
     'greensolar.tw': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Green Solar Tech. Company, Limited',
+      companyName: 'Green Solar Technology Company, Limited',
       countryName: 'Taiwan',
       companyAddress: '3E02, 3rd Floor, Section 5, 5 Xinyi Road, Xinyi District, Taipei City',
       state: 'Available',
