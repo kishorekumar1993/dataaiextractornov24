@@ -4457,7 +4457,12 @@ ${context.crawledText}
 
       const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[ \\t]+");
       const middleToken = `(?:,[ \\t]*|[ \\t]*\\([^)]{1,30}\\)|[ \\t]+(?:&|and|of|[A-Z][A-Za-z0-9&'.-]{0,24}))`;
-      const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})\\b`, "gi");
+      const fullNameRe = new RegExp(`\\b(${escapedStem}${middleToken}{0,5}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})(?=\\s|,|;|:|$|[()\\[\\]•|–—-])`, "gi");
+      const stemWords = stem.split(/\s+/).filter(Boolean);
+      const flexStemPattern = stemWords.length >= 2
+        ? stemWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(?:[ \\t]+[A-Z][A-Za-z0-9&'.-]{0,20}){0,2}[ \\t]+")
+        : escapedStem;
+      const prefixedLegalRe = new RegExp(`\\b((?:[A-Z][A-Za-z0-9&'.-]{1,20}[ \\t]+){0,2}${flexStemPattern}${middleToken}{0,5}[ \\t]*,?[ \\t]*${LEGAL_SUFFIX_CAPTURE_GROUP})(?=\\s|,|;|:|$|[()\\[\\]•|–—-])`, "g");
       const stopwordRe = /\b(?:is|are|was|were|has|have|had|will|can|the|for|with|from|that|this|which|your|our|we|you|they|all|rights|reserved|copyright|welcome|visit|contact|about|home|page|site|website|leading|premier|best|founded|established|located|accepts|head\s+office|branch\s+office|corporate\s+office|main\s+office|sales\s+office|registered\s+office|address|phone|tel|telephone|fax|email|e-mail|hours|location|directions|privacy|terms|conditions|policy|menu|search|login|register|cart|checkout|shipping|payment|powered|designed|developed|created|hosted|logo|cookie|cookies|sitemap|faq|careers|blog|news|newsletter|subscribe|follow|facebook|linkedin|twitter|instagram|youtube|whatsapp)\b/i;
       const validCandidate = candidate => {
         const name = String(candidate || "").replace(/\s+/g, " ").trim();
@@ -4492,21 +4497,26 @@ ${context.crawledText}
         if (!name || name.length > 120 || !TERMINAL_LEGAL_SUFFIX_RE.test(name) || /[@]|https?:\/\//i.test(name)) {
           return "";
         }
-        if (!new RegExp(`\\b${escapedStem}\\b`, "i").test(name)) return "";
+        const hasAllStemWords = stemWords.every(w => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
+        if (!new RegExp(`\\b${escapedStem}\\b`, "i").test(name) && !hasAllStemWords) return "";
         if (stopwordRe.test(name.replace(new RegExp(`${LEGAL_SUFFIX_CAPTURE_GROUP}\\s*$`, "i"), ""))) return "";
         return name;
       };
 
-      const copyrightRe = /(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,120})/gi;
-      let copyrightMatch;
-      while ((copyrightMatch = copyrightRe.exec(String(sources.footerText || ""))) !== null) {
-        const line = copyrightMatch[1]
-          .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
-          .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
-          .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
-          .trim();
-        const valid = validCandidate(line) || isFullLegalMatchContainingStem(line) || findFirstTextMatch(line);
-        if (valid) return valid;
+      const copyrightSources = [sources.footerText, sources.crawledText].filter(Boolean);
+      for (const cpSrc of copyrightSources) {
+        const copyrightRe = /(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,120})/gi;
+        let copyrightMatch;
+        while ((copyrightMatch = copyrightRe.exec(String(cpSrc))) !== null) {
+          const line = copyrightMatch[1]
+            .replace(/^(?:all\s+rights?\s+reserved|all\s+right\s+reserved)[.,\s-]*/i, "")
+            .replace(/\s*(?:all\s+rights?\s+reserved|all\s+right\s+reserved).*$/i, "")
+            .replace(/\s*(?:powered|website|site|designed|developed|created|built|hosted)\s+by\b.*$/i, "")
+            .replace(/\s*(?:[–—|•·]|\s+-\s+).*$/, "")
+            .trim();
+          const valid = validCandidate(line) || isFullLegalMatchContainingStem(line) || findFirstTextMatch(line);
+          if (valid) return valid;
+        }
       }
 
       const jsonLdList = Array.isArray(sources.jsonLd) ? sources.jsonLd : [];
@@ -4516,7 +4526,23 @@ ${context.crawledText}
         if (candidate) return candidate;
       }
 
-      return findFirstTextMatch(sources.contactText) || findFirstTextMatch(sources.footerText) || (() => {
+      const findPrefixedTextMatch = text => {
+        const matcher = new RegExp(prefixedLegalRe.source, prefixedLegalRe.flags);
+        let match;
+        while ((match = matcher.exec(String(text || ""))) !== null) {
+          const valid = isFullLegalMatchContainingStem(match[1]);
+          if (valid) return valid;
+        }
+        return "";
+      };
+
+      return findFirstTextMatch(sources.contactText)
+        || findFirstTextMatch(sources.footerText)
+        || findFirstTextMatch(sources.crawledText)
+        || findPrefixedTextMatch(sources.contactText)
+        || findPrefixedTextMatch(sources.footerText)
+        || findPrefixedTextMatch(sources.crawledText)
+        || (() => {
         // If base has no legal suffix and looks like an SEO product/country/role tagline
         // (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer"), recover the real legal entity name from footer, JSON-LD, or contactText.
         const looksLikeSeoRoleTagline = !hasTerminalSuffix &&

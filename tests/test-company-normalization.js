@@ -448,6 +448,34 @@ test("Strip unwanted items: copyright ranges, trademarks, logos, HTML tags, URLs
   });
   assert.strictEqual(res8.data.companyName, "Apex Tools Company, Limited");
 
+  // 10j. Recovers full prefixed legal name from About/body crawledText when AI returns only short brand name
+  const res9 = await CrawlerEngine.crawlAndExtractUrl("https://www.acmevalves.com/", {
+    apiKey: "test",
+    fetchFn: async (u) => makeHtml(`<html><head><title>Acme Valves</title></head><body><h1>Acme Valves</h1><p>About Us: Zhejiang Acme Precision Valves Co., Ltd. is a leading manufacturer of industrial valves. 100 Industrial Road, Ningbo, Zhejiang.</p></body></html>`, u),
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Acme Valves",
+          countryName: "China",
+          companyAddress: "100 Industrial Road, Ningbo, Zhejiang",
+          state: "Available",
+          city: "Available",
+          emailId: "sales@acmevalves.com",
+          secondaryEmailId: "",
+          phoneNumber: "57488889999",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res9.data.companyName, "Zhejiang Acme Precision Valves Company, Limited");
+
   console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
   console.log("==========================================================");
   console.log(`  COMPANY NAME RESULTS: ${passed + 1} PASSED, ${total - passed} FAILED (TOTAL ${total + 1})`);
