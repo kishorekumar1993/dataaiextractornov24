@@ -2600,6 +2600,8 @@ FIELD RULES:
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
 4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
     - WEBSITE CONTENT ONLY (NO SEO): Extract "companyName" ONLY from visible website content (header/logo, About Us, Contact Us, Footer copyright) or JSON-LD Organization legalName. NEVER use SEO page titles, meta descriptions, meta keywords, or marketing/product taglines (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer").
+    - NO GROUP NAME (10.a): Do NOT enter the parent/Group Name (e.g. "... Group") unless the specific company name is unavailable on the website.
+    - MULTIPLE BRANCHES (10.a): If a company operates multiple branches, enter the selected branch name unless the full company name is required.
     - NO TRANSLATION (STRICT): NEVER translate any word in "companyName" (e.g., never translate foreign words like "Maschinenfabrik", "Technik", "Kogyo", "Seiki", "Industrie", "Sdn. Bhd." into English). Keep the exact source words as written on the site and only expand abbreviations in their own language.
    - BRACKETS & COUNTRY IN NAME (STRICT): Remove all brackets/parentheses/square brackets from the company name while keeping the words inside (e.g. "Manufacturing Group (China) Limited" -> "Manufacturing Group China Limited"). If a country name or country code (e.g. China, Taiwan, India, USA, U.S.A., UK, U.K., America, Canada, Singapore, Japan, etc.) is mentioned anywhere in the company name, ALWAYS KEEP IT AS IT IS—NEVER remove it from "companyName" (only strip country names from "companyAddress") and NEVER rewrite or expand it (e.g. keep "UK" as "UK" NEVER "United Kingdom", keep "USA" as "USA"/"Usa" NEVER "United States Of America", keep "America" as "America", "U.S.A." as "U.S.A.").
    - CAPITALIZATION & BOUNDARY CLEANUP: Capitalize the first letter of every word (Title Case, including alphanumeric words like "a1" -> "A1", "1a" -> "1A", "3d" -> "3D", "1st" -> "1St", "2nd" -> "2Nd", "4th" -> "4Th"), and remove ANY special characters from the beginning or at the end of the name (including symbols like ®, ™, ©, -, •, |, ,, .).
@@ -2616,13 +2618,14 @@ FIELD RULES:
    - EXPLICIT COUNTRY PRIORITY: If the website, Contact page, Facebook, or LinkedIn explicitly mentions a country name, ALWAYS use that mentioned country name.
    - UK COUNTRY RULE: If both "England" (or "Scotland"/"Wales"/"Northern Ireland") and "United Kingdom" are mentioned on the site/Contact/social page, use "England" (or the constituent country). If ONLY "United Kingdom" or "UK" is mentioned, use "United Kingdom". Only infer England/Scotland/Wales/Northern Ireland from the physical address if NO country name is mentioned anywhere on the site, Contact page, Facebook, or LinkedIn.
 
-6. "companyAddress" — HEADQUARTERS (HQ) ABSOLUTE PRIORITY & Source Selection:
-   - HEADQUARTERS IS ALWAYS TOP PRIORITY: The physical HQ (Headquarters) address is always first priority over any Factory, Plant, Works, Manufacturing Facility, Workshop, Warehouse, Distribution Center, Branch Office, Regional Office, Sales Office, Service Center, Showroom, or Registered Office.
-   - When multiple locations or addresses appear anywhere across the website (Contact Page, Footer, About Us, Locations):
-     * ALWAYS select the address explicitly designated as "Headquarters", "Corporate Headquarters", "Global Headquarters", "Head Office", "Corporate Office", "Main Office", or "HQ".
-     * If the Contact Page only shows a Branch Office, Regional Office, or Factory/Plant, but the Footer or About Us lists the Corporate Office / Headquarters / Head Office, YOU MUST SELECT THE CORPORATE OFFICE / HEADQUARTERS ADDRESS.
-     * NEVER select a Branch, Factory, Plant, Works, Warehouse, Sales Office, or Registered Office if a Headquarters / Head Office / Corporate Office / Main Office address is available anywhere on the website.
-     * The "phoneNumber" field MUST also be the phone number corresponding to the selected HQ address.
+6. "companyAddress" — HEADQUARTERS (HQ) PRIORITY & COMPLETE-BRANCH FALLBACK (NOTE 4 & 10.c):
+   - HEADQUARTERS IS FIRST PRIORITY WHEN COMPLETE: The physical HQ (Headquarters) address is first priority over any Factory, Plant, Works, Manufacturing Facility, Workshop, Warehouse, Distribution Center, Branch Office, Regional Office, Sales Office, Service Center, Showroom, or Registered Office—provided the HQ entry has all required fields (address, email, and phone).
+   - COMPLETE-BRANCH FALLBACK (NOTE 4): If a company has multiple branches and the HQ/main office is missing required details (e.g., no street address, no email, or no phone number), check other branches and ALWAYS prioritize the branch that provides all required fields and verifiable details. Ensure "companyName" (if branch-specific), "countryName", and "phoneNumber" all match that selected branch.
+   - When multiple complete locations or addresses appear anywhere across the website (Contact Page, Footer, About Us, Locations):
+     * ALWAYS select the address explicitly designated as "Headquarters", "Corporate Headquarters", "Global Headquarters", "Head Office", "Corporate Office", "Main Office", or "HQ" if it has complete required details.
+     * If the Contact Page only shows a Branch Office, Regional Office, or Factory/Plant, but the Footer or About Us lists a complete Corporate Office / Headquarters / Head Office (with phone/email), SELECT THE CORPORATE OFFICE / HEADQUARTERS ADDRESS.
+     * NEVER select a Branch, Factory, Plant, Works, Warehouse, Sales Office, or Registered Office if a complete Headquarters / Head Office / Corporate Office / Main Office address is available anywhere on the website.
+     * The "phoneNumber" field MUST also be the phone number corresponding to the selected address (HQ or complete fallback branch).
    - STRICT PRIORITY ORDER: (1) Visible Contact Page – Primary Source + Embedded Map – Additional Address Verification Source (ABSOLUTE HIGHEST PRIORITY); (2) Visible Website Footer – Secondary Source (ONLY use Footer if Contact Page + Map have NO address, or if Footer explicitly has Corporate Office/HQ while Contact Page only lists a Registered/Branch Office); (3) A Facebook or LinkedIn company page linked directly from the company website is a corroboration source only. If its address clearly matches the website address, use it to verify/correct address component order and comma placement, and add only missing details that agree with the same location. Never let Facebook or LinkedIn override a conflicting website HQ address or introduce a branch address; (4) Hidden JSON-LD / Schema metadata is ONLY a fallback — if visible Contact Page or Footer shows a different address, ALWAYS use the visible Contact Page / Footer address (JSON-LD often holds stale/outdated addresses).
    - Current Active Address Priority (CRITICAL): NEVER select former, historical, or previous addresses ("prior to", "formerly located at", "relocated from").
    - Contact Page, Footer and Map Address Comparison:
@@ -5397,13 +5400,19 @@ ${context.crawledText}
         const expandCmp = s => normNoSpace(String(s || "").replace(/\bRd\.?\b/gi, "Road").replace(/\bSt\.?\b/gi, "Street").replace(/\bCt\.?\b/gi, "Court").replace(/\bAve\.?\b/gi, "Avenue").replace(/\bDr\.?\b/gi, "Drive").replace(/\bLn\.?\b/gi, "Lane").replace(/\bBlvd\.?\b/gi, "Boulevard"));
         const curAddrDiffersFromHq = curAddr && !expandCmp(curAddr).includes(expandCmp(explicitHq.address.slice(0, 20))) && !expandCmp(explicitHq.address).includes(expandCmp(curAddr.slice(0, 20)));
 
-        const addressWasOverriddenToHq = (isCurAddrMissing || isCurAddrNonHqFacility || (curAddrDiffersFromHq && curAddrHasNoHqLabel));
+        const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
+        const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
+        const curEmail = String(aiResult.data.emailId || "").trim();
+        const hasCompleteCurBranch = !isCurAddrMissing && !isCurPhMissingOrTollFree && Boolean(curEmail) && curEmail !== "Not Available";
+        const hqHasPhone = Boolean(explicitHq.phone && explicitHq.phone.replace(/[^0-9]/g, ""));
+        const shouldOverrideToHq = (isCurAddrMissing || isCurAddrNonHqFacility || (curAddrDiffersFromHq && curAddrHasNoHqLabel)) &&
+          (!hasCompleteCurBranch || hqHasPhone);
+
+        const addressWasOverriddenToHq = shouldOverrideToHq;
         if (addressWasOverriddenToHq) {
           aiResult.data.companyAddress = explicitHq.address;
         }
         if (explicitHq.phone) {
-          const curPh = String(aiResult.data.phoneNumber || "").replace(/[^0-9]/g, "");
-          const isCurPhMissingOrTollFree = !curPh || /^(?:1?8(?:00|88|77|66|55|44|33)|400|0?800|0?808|0?500|00800|1850|1890|1860|0?120)/.test(curPh);
           if (addressWasOverriddenToHq || isCurPhMissingOrTollFree) {
             const cleanHqPh = (gemini && gemini.sanitizePhoneNumber)
               ? gemini.sanitizePhoneNumber(explicitHq.phone, aiResult.data.countryName)

@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9427 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9419 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9427);
+  assert.strictEqual(domains.length, 9419);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -162,7 +162,9 @@ test("KnownWorkingSites: excludes misattributed/redirect-alias duplicates and fi
     "trundean.com.tw", "mascot.no", "sysco-tw.com", "hepcoblue.com", "g-way.com.tw",
     "customrollformproducts.com", "larsensmfg.com", "vxipower.com", "obaleebag.com",
     "lockwoodproducts.com", "sncmfg.com", "changwoen.com.tw", "ruelco.com", "bllighting.com",
-    "nanosonics.com.au", "interacoustics.com", "aquariums4life.co.uk", "hwsensor.com", "emergencygears.com"
+    "nanosonics.com.au", "interacoustics.com", "aquariums4life.co.uk", "hwsensor.com", "emergencygears.com",
+    "amtek-co.com.tw", "cabinetdoorsg.com", "cdsmachines.com", "everplast.com.tw",
+    "harpertrucks.com", "hobut.co.uk", "macroleague.com.tw", "mylestool.com"
   ]) {
     assert.strictEqual(KnownWorkingSites.has(removedDom), false, `${removedDom} should be removed`);
   }
@@ -225,4 +227,11 @@ test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async (
   });
   assert.ok(fetchCalled >= 1);
   assert.ok(!res.meta || !res.meta.usedKnownWorkingCache);
+});
+
+test("CrawlerEngine.buildSystemInstruction: includes No Group Name, Multiple Branches, and NOTE 4 complete-branch fallback rules", () => {
+  const sysPrompt = CrawlerEngine.buildSystemInstruction();
+  assert.match(sysPrompt, /NO GROUP NAME/i);
+  assert.match(sysPrompt, /MULTIPLE BRANCHES/i);
+  assert.match(sysPrompt, /COMPLETE-BRANCH FALLBACK \(NOTE 4\)/i);
 });

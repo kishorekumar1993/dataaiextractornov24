@@ -13551,18 +13551,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "2476555690"
     }),
-    "everplast.com.tw": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Everplast Machinery Company, Limited",
-      countryName: "Taiwan",
-      companyAddress: "11 Floor, Number 106, Yongle Street, Luzhou District, New Taipei City",
-      state: "Not Available",
-      city: "Available",
-      emailId: "everstar@mail.everplast.net",
-      secondaryEmailId: "e-plast@mail.e-plast.com.tw",
-      phoneNumber: "222897271"
-    }),
     "iteklock.com.tw": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -13574,18 +13562,6 @@ const KnownWorkingSites = (() => {
       emailId: "sd@iteklock.com.tw",
       secondaryEmailId: "sd.klacci@gmail.com",
       phoneNumber: "63840722"
-    }),
-    "hobut.co.uk": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Howard Butler Limited",
-      countryName: "England",
-      companyAddress: "Crown Works, Lincoln Road, Walsall, West Midlands",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@hobut.co.uk",
-      secondaryEmailId: "info@hobut.co.uk",
-      phoneNumber: "1922640003"
     }),
     "hsupen.com.tw": makeEntry({
       businessType: "Manufacturer",
@@ -13719,18 +13695,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "yh.ong@binaplast.com",
       phoneNumber: "389612211"
     }),
-    "harpertrucks.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Harper Trucks, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "1522 South Florence Street, Wichita, Kansas",
-      state: "Available",
-      city: "Available",
-      emailId: "sales@harpertrucks.com",
-      secondaryEmailId: "ap@harpertrucks.com",
-      phoneNumber: "3169421381"
-    }),
     "stonestamcor.co.za": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -13755,18 +13719,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "enquiries@scamont.co.za",
       phoneNumber: "114740114"
     }),
-    "macroleague.com.tw": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Macroleague Enterprise Company Limited",
-      countryName: "Taiwan",
-      companyAddress: "Number 146, Fenggu Road, Wu Fong District, Taichung City",
-      state: "Not Available",
-      city: "Available",
-      emailId: "mlexp@macroleague.com.tw",
-      secondaryEmailId: "ml@macroleague.com.tw",
-      phoneNumber: "423338360"
-    }),
     "pulsarmicrowave.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -13778,18 +13730,6 @@ const KnownWorkingSites = (() => {
       emailId: "sales@pulsarmicrowave.com",
       secondaryEmailId: "",
       phoneNumber: "9737796262"
-    }),
-    "mylestool.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Myles Tool Company, Incorporated",
-      countryName: "United States Of America",
-      companyAddress: "6300 Inducon Corporation Drive Sanborn, New York",
-      state: "Available",
-      city: "Available",
-      emailId: "toolsales@mylestool.com",
-      secondaryEmailId: "kevin@mylestool.com",
-      phoneNumber: "7167311300"
     }),
     "doucetinc.com": makeEntry({
       businessType: "Manufacturer",
@@ -13838,42 +13778,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@bestchoicedoors.com",
       secondaryEmailId: "david@bestchoicedoors.com",
       phoneNumber: "2867751110"
-    }),
-    "cdsmachines.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "CDS Incorporated",
-      countryName: "Canada",
-      companyAddress: "1930, 52Nd Avenue Montreal Lachine Quebec",
-      state: "Available",
-      city: "Available",
-      emailId: "info@cdsmachines.com",
-      secondaryEmailId: "service@cdsmachines.com",
-      phoneNumber: "5146335933"
-    }),
-    "cabinetdoorsg.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Saint-Georges Doors, Incorporated",
-      countryName: "Canada",
-      companyAddress: "2, Rue Des Cerisiers, Sainte-Aurélie, Québec",
-      state: "Available",
-      city: "Available",
-      emailId: "info@cabinetdoorsg.com",
-      secondaryEmailId: "junior@portessg.com",
-      phoneNumber: "4185933784"
-    }),
-    "amtek-co.com.tw": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Amtek Technology Company Limited",
-      countryName: "Taiwan",
-      companyAddress: "Number 3, Lane 33, Rixin Street, Tucheng District, New Taipei City",
-      state: "Not Available",
-      city: "Available",
-      emailId: "web@amtek-co.com.tw",
-      secondaryEmailId: "sale21@amtek-co.com.tw",
-      phoneNumber: "222606878"
     }),
     "venturo.com": makeEntry({
       businessType: "Manufacturer",
