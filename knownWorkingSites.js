@@ -4331,7 +4331,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@sefortek.com",
       secondaryEmailId: "info@sefortek.com",
-      phoneNumber: "19055723999"
+      phoneNumber: '9055723999'
     }),
     "shadowmotor.com.tw": makeEntry({
       businessType: "Manufacturer",
@@ -7139,7 +7139,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@agruamerica.com",
       secondaryEmailId: "ceichelberger@agruamerica.com",
-      phoneNumber: "18435460600"
+      phoneNumber: '8435460600'
     }),
     "ail.ca": makeEntry({
       businessType: "Manufacturer",
@@ -7487,7 +7487,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@behlman.com",
       secondaryEmailId: "",
-      phoneNumber: "16314350410"
+      phoneNumber: '6314350410'
     }),
     "bettabalustrades.com.au": makeEntry({
       businessType: "Industrial Services",
@@ -7679,7 +7679,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@camcables.com",
       secondaryEmailId: "nw@camcables.com",
-      phoneNumber: "14085072997"
+      phoneNumber: '4085072997'
     }),
     "camelotfurniture.co.uk": makeEntry({
       businessType: "Manufacturer",
@@ -9983,7 +9983,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "radcal.sales@iba-group.com",
       secondaryEmailId: "service-usa@iba-group.com",
-      phoneNumber: "16263577921"
+      phoneNumber: '6263577921'
     }),
     "rasco.hr": makeEntry({
       businessType: "Manufacturer",
@@ -10871,7 +10871,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@ttxinc.com",
       secondaryEmailId: "ttxservice@ttxinc.com",
-      phoneNumber: "19207436568"
+      phoneNumber: '9207436568'
     }),
     "tunatek.com": makeEntry({
       businessType: "Manufacturer",
@@ -11891,7 +11891,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@sawtrax.com",
       secondaryEmailId: "",
-      phoneNumber: "7709740021888"
+      phoneNumber: '7709740021'
     }),
     "signs2uboise.com": makeEntry({
       businessType: "Manufacturer",
@@ -13067,7 +13067,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@ncdtechnologies.com",
       secondaryEmailId: "patrick@ncdtechnologies.com",
-      phoneNumber: "6086227996510"
+      phoneNumber: '6086227996'
     }),
     "nelsonpine.co.nz": makeEntry({
       businessType: "Manufacturer",
@@ -13176,18 +13176,6 @@ const KnownWorkingSites = (() => {
       emailId: "marketing@proteksa.co.za",
       secondaryEmailId: "",
       phoneNumber: "118129800"
-    }),
-    "ptks.pl": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Kontakt",
-      countryName: "Poland",
-      companyAddress: "Ul Głęboka 45, Lublin",
-      state: "Available",
-      city: "Available",
-      emailId: "office@ptks.pl",
-      secondaryEmailId: "",
-      phoneNumber: "74144011560000"
     }),
     "relex-process.com": makeEntry({
       businessType: "Supplier",
@@ -13912,7 +13900,7 @@ const KnownWorkingSites = (() => {
     "mascot.no": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: 'Mascot Power Supplies Ningbo Company Limited',
+      companyName: 'Mascot',
       countryName: "Norway",
       companyAddress: "Mosseveien 109, Gressvik, Fredrikstad",
       state: "Not Available",
@@ -23411,7 +23399,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "yu.yuan888@msa.hinet.net",
       secondaryEmailId: "",
-      phoneNumber: "88653694299"
+      phoneNumber: '53694299'
     }),
     "achonedtube.co.za": makeEntry({
       businessType: "Manufacturer",
@@ -23447,7 +23435,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "admin@bdpvcflooring.com",
       secondaryEmailId: "sale1@bdpvcflooring.com",
-      phoneNumber: "4007808070"
+      phoneNumber: '31188502191'
     }),
     "bestboard.co.za": makeEntry({
       businessType: "Manufacturer",
@@ -23987,7 +23975,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@williamsandwhite.com",
       secondaryEmailId: "",
-      phoneNumber: "2932268"
+      phoneNumber: '6042932268'
     }),
     "yukiwa-usa.com": makeEntry({
       businessType: "Manufacturer",
@@ -26807,7 +26795,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@enetdnc.com",
       secondaryEmailId: "luke@enetdnc.com",
-      phoneNumber: "8177070"
+      phoneNumber: '4148177070'
     }),
     "engine-parts.com.tw": makeEntry({
       businessType: "Manufacturer",
@@ -31187,7 +31175,7 @@ const KnownWorkingSites = (() => {
       city: "Not Available",
       emailId: "Michael@ExactBuilt.com",
       secondaryEmailId: "",
-      phoneNumber: "18028991147"
+      phoneNumber: '8028991147'
     }),
     "faac.co.uk": makeEntry({
       businessType: "Manufacturer",
@@ -33227,7 +33215,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@gnninternational.com",
       secondaryEmailId: "",
-      phoneNumber: "17206719900"
+      phoneNumber: '7206719900'
     }),
     "goscovalves.com": makeEntry({
       businessType: "Manufacturer",
@@ -36911,7 +36899,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "sales@autogrip.com.tw",
       secondaryEmailId: "",
-      phoneNumber: "88648228719"
+      phoneNumber: '48228719'
     }),
     "axeequipment.com": makeEntry({
       businessType: "Manufacturer",
@@ -38519,7 +38507,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@tungmao.com",
       secondaryEmailId: "",
-      phoneNumber: "88647686827"
+      phoneNumber: '47686827'
     }),
     "turfmachineryengineering.co.uk": makeEntry({
       businessType: "Supplier",
@@ -58487,7 +58475,7 @@ const KnownWorkingSites = (() => {
       city: 'Not Available',
       emailId: 'bomac@bomac.com.au',
       secondaryEmailId: 'admin@bomac.com.au',
-      phoneNumber: '61397965300',
+      phoneNumber: '397965300',
     }),
     'deltascrewco.com': makeEntry({
       businessType: 'Manufacturer',
@@ -61271,7 +61259,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'chennian@everunison.com',
       secondaryEmailId: '',
-      phoneNumber: '8651257033666',
+      phoneNumber: '51257033666',
     }),
     'hbsensors.com': makeEntry({
       businessType: 'Manufacturer',
@@ -61307,7 +61295,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'samuel_chee@hotmail.com',
       secondaryEmailId: '',
-      phoneNumber: '8651985155071',
+      phoneNumber: '51985155071',
     }),
     'wte-ltd.co.uk': makeEntry({
       businessType: 'Manufacturer',
@@ -61331,7 +61319,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'info@thrislingtoncubicles.com',
       secondaryEmailId: '',
-      phoneNumber: '441244520677',
+      phoneNumber: '1244520677',
     }),
     'sikabel.com': makeEntry({
       businessType: 'Manufacturer',
@@ -61559,7 +61547,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sqcqiang@qiangrongtools.com',
       secondaryEmailId: '',
-      phoneNumber: '8652781886278',
+      phoneNumber: '52781886278',
     }),
     'heidenhain.us': makeEntry({
       businessType: 'Industrial Services',
@@ -61631,7 +61619,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sales@milling.com.tw',
       secondaryEmailId: '',
-      phoneNumber: '886424915529',
+      phoneNumber: '424915529',
     }),
     'octasound.com': makeEntry({
       businessType: 'Manufacturer',
@@ -63556,7 +63544,7 @@ const KnownWorkingSites = (() => {
     'chafon.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'SHENZHEN CHAFON TECHNOLOGY COMPANY,LIMITED',
+      companyName: 'Shenzhen Chafon Technology Company, Limited',
       countryName: 'China',
       companyAddress: '4th Floor, Building 2, Jiayiyuan Science Park, Huaning Road, Xinshi Community, Dalang Subdistrict, Longhua District, Shenzhen',
       state: 'Not Available',
