@@ -8650,7 +8650,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "hello@exportise.ie",
-      secondaryEmailId: "shaleen@exportise.ie",
+      secondaryEmailId: "",
       phoneNumber: "14433901"
     }),
     "famco.com.au": makeEntry({
@@ -9442,7 +9442,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "callcentre@kra.go.ke",
-      secondaryEmailId: "website@kra.go.ke",
+      secondaryEmailId: "",
       phoneNumber: "204999999"
     }),
     "krygierdesign.com": makeEntry({
@@ -10282,7 +10282,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "rasco@rasco.hr",
-      secondaryEmailId: "mipavisa@rasco.hr",
+      secondaryEmailId: "",
       phoneNumber: "48883112"
     }),
     "reeltec.com": makeEntry({
@@ -12634,7 +12634,7 @@ const KnownWorkingSites = (() => {
       state: "Available",
       city: "Available",
       emailId: "info@caseinlegnocg.com",
-      secondaryEmailId: "info@casedilegnocg.com",
+      secondaryEmailId: "",
       phoneNumber: "3286835475"
     }),
     "caspauto.com": makeEntry({
