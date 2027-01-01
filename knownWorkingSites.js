@@ -29202,7 +29202,7 @@ const KnownWorkingSites = (() => {
     "hgmetal.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "HG Group",
+      companyName: "HG Metal Manufacturing Limited",
       countryName: "Singapore",
       companyAddress: "28 Jalan Buroh, Singapore",
       state: "Available",
@@ -33330,7 +33330,7 @@ const KnownWorkingSites = (() => {
     "600ct.co.za": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "600CT Group",
+      companyName: "600CT Manufacturing",
       countryName: "South Africa",
       companyAddress: "16 Nourse Avenue Epping 2, Post Box 292, Elsies River",
       state: "Available",
@@ -91290,7 +91290,7 @@ const KnownWorkingSites = (() => {
     "grasscanada.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Grass Group",
+      companyName: "GRASS Canada",
       countryName: "Austria",
       companyAddress: "Grass Square 1, Hoechst",
       state: "Not Available",
@@ -94098,13 +94098,13 @@ const KnownWorkingSites = (() => {
     "waterstoragetanksinc.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Paradigm Imaging Group",
+      companyName: "Water Storage Tanks, Incorporated",
       countryName: "United States Of America",
-      companyAddress: "1080 North Batavia Avenue, Suite M, Orange, California",
+      companyAddress: "10608 Highway 290 West, Austin, Texas",
       state: "Available",
       city: "Available",
       emailId: "info@waterstoragetanksinc.com",
-      secondaryEmailId: "info@paradigmimaging.com",
+      secondaryEmailId: "",
       phoneNumber: "5123011817"
     }),
     "wire-wire.com": makeEntry({
@@ -94182,7 +94182,7 @@ const KnownWorkingSites = (() => {
     "lbalum.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Lee Bis Aluminium Group",
+      companyName: "LB Aluminium Berhad",
       countryName: "Malaysia",
       companyAddress: "Lot 11, Jalan Perusahaan 1, Kawasan Perusahaan Beranang, Beranang, Semenyih, Selangor Darul Ehsan",
       state: "Available",
@@ -98310,7 +98310,7 @@ const KnownWorkingSites = (() => {
     "founds.com.tw": makeEntry({
       businessType: "Exporter",
       companyProfile: "Available",
-      companyName: "The Founds Group Incorporated Global Technology OEM Incorporated",
+      companyName: "Global Technology OEM Incorporated",
       countryName: "Taiwan",
       companyAddress: "4 Floor-1, 248 Ta-Sheng Street, Nan-Tun District, Tai-Chung",
       state: "Not Available",
@@ -104838,7 +104838,7 @@ const KnownWorkingSites = (() => {
     "piller.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Piller Group",
+      companyName: "Piller Power Systems",
       countryName: "Germany",
       companyAddress: "Abgunst 24, Osterode",
       state: "Not Available",
@@ -111546,7 +111546,7 @@ const KnownWorkingSites = (() => {
     "quaser.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Quaser Group",
+      companyName: "Quaser Machine Tools Incorporated",
       countryName: "Taiwan",
       companyAddress: "Number 3, Gong 6th Road., Youshih Industrial Park, Dajia District, Taichung City",
       state: "Not Available",
@@ -112362,7 +112362,7 @@ const KnownWorkingSites = (() => {
     "fleibel.ee": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
-      companyName: "Fleibel Group Oàœ",
+      companyName: "Fleibel Group Osaühing",
       countryName: "Estonia",
       companyAddress: "Peterburi Road 94a, Tallinn",
       state: "Available",
