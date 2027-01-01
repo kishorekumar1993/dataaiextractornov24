@@ -8466,7 +8466,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "EFS Incorporated",
       countryName: "United States Of America",
-      companyAddress: "2450 Pleasantdale Road",
+      companyAddress: "6770 Buford Highway Northeast, Atlanta, Georgia",
       state: "Available",
       city: "Available",
       emailId: "sales@efsinc.net",
@@ -12678,7 +12678,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "Ceramica Elias Sociedad Anónima",
       countryName: "Spain",
-      companyAddress: "Afores Sin, Tin El Barcelona",
+      companyAddress: "Afores S/N, El Bruc, Barcelona",
       state: "Available",
       city: "Available",
       emailId: "comercial@ceramicaelias.com",
@@ -13703,7 +13703,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "office@ptks.pl",
       secondaryEmailId: "",
-      phoneNumber: "74144011560000"
+      phoneNumber: "Not Available"
     }),
     "relex-process.com": makeEntry({
       businessType: "Supplier",
@@ -13986,7 +13986,7 @@ const KnownWorkingSites = (() => {
       companyProfile: "Available",
       companyName: "TLS Enterprises",
       countryName: "Canada",
-      companyAddress: "235 Oakwood Avenue, Winnipeg, Manitoba",
+      companyAddress: "678 Fisher Street, Winnipeg, Manitoba",
       state: "Available",
       city: "Available",
       emailId: "info@tlsenterprises.ca",
