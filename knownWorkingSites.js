@@ -37261,18 +37261,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "doorsdepotvic@gmail.com",
       phoneNumber: "297254025"
     }),
-    "durantiron.com": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Durant Iron & Metal Corporation",
-      countryName: "United States Of America",
-      companyAddress: "2226 Highway 927 West, Durant, Iowa",
-      state: "Available",
-      city: "Available",
-      emailId: "dimco@iowatelecom.net",
-      secondaryEmailId: "",
-      phoneNumber: "8005662084"
-    }),
     "durher.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -52993,18 +52981,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "338236272"
     }),
-    "cleanerproducts.co.uk": makeEntry({
-      businessType: "Service Provider",
-      companyProfile: "Available",
-      companyName: "Cleaner Products Limited",
-      countryName: "United Kingdom",
-      companyAddress: "Unit 2, Court Lodge Farm, Warren Road, Orpington, Kent",
-      state: 'Available',
-      city: "Available",
-      emailId: "info@cleanerproducts.co.uk",
-      secondaryEmailId: "",
-      phoneNumber: "1689861984"
-    }),
     "cloos.cn": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -57255,7 +57231,7 @@ const KnownWorkingSites = (() => {
     }),
     'stream-tek.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.stream-tek.com',
+      companyProfile: 'Available',
       companyName: 'Streamtek TradeMark',
       countryName: 'United States Of America',
       companyAddress: '8345 Northwest 66Th Street, Unit 3240, Miami, Florida',
@@ -57267,7 +57243,7 @@ const KnownWorkingSites = (() => {
     }),
     'monroe.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.monroe.com',
+      companyProfile: 'Available',
       companyName: 'Monroe',
       countryName: 'United States Of America',
       companyAddress: 'International Drive, Monroe',
@@ -57279,7 +57255,7 @@ const KnownWorkingSites = (() => {
     }),
     'mrcglobal.com': makeEntry({
       businessType: 'Distributer',
-      companyProfile: 'http://www.mrcglobal.com',
+      companyProfile: 'Available',
       companyName: 'MRC Global Incorporated',
       countryName: 'United States Of America',
       companyAddress: '7402 North Eldridge Parkway, Houston, Texas',
@@ -57291,7 +57267,7 @@ const KnownWorkingSites = (() => {
     }),
     'compressedairtools.com.au': makeEntry({
       businessType: 'Distributer',
-      companyProfile: 'http://www.compressedairtools.com.au',
+      companyProfile: 'Available',
       companyName: 'Industrial Air Tools',
       countryName: 'Australia',
       companyAddress: '22-24 Altair Place, Jamisontown, New South Wales',
@@ -57303,7 +57279,7 @@ const KnownWorkingSites = (() => {
     }),
     'midlandplastics.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.midlandplastics.com',
+      companyProfile: 'Available',
       companyName: 'Midland Plastics Incorporated',
       countryName: 'United States Of America',
       companyAddress: '5405 South Westridge Court',
@@ -57315,7 +57291,7 @@ const KnownWorkingSites = (() => {
     }),
     'radiciusa.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.radiciusa.com',
+      companyProfile: 'Available',
       companyName: 'Radici USA',
       countryName: 'United States Of America',
       companyAddress: 'Post Office Box 3143, 400 Herald Journal Boulevard, Spartanburg, South Carolina',
@@ -57327,7 +57303,7 @@ const KnownWorkingSites = (() => {
     }),
     'bio-hisure.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.bio-hisure.com',
+      companyProfile: 'Available',
       companyName: 'Jinhua Hisure Scientific Company Limited',
       countryName: 'China',
       companyAddress: 'Room 402, Building 17, Number 1099 Xianhua South Street, Wucheng District, Jinhua City, Zhejiang',
@@ -57339,7 +57315,7 @@ const KnownWorkingSites = (() => {
     }),
     'bud-pak.com.au': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.bud-pak.com.au',
+      companyProfile: 'Available',
       companyName: 'Diverseco Proprietary Limited',
       countryName: 'Australia',
       companyAddress: '7 Endeavour Drive, Port Adelaide, South Australia',
@@ -57351,7 +57327,7 @@ const KnownWorkingSites = (() => {
     }),
     'ist.org.uk': makeEntry({
       businessType: 'Industrial Services',
-      companyProfile: 'http://www.ist.org.uk',
+      companyProfile: 'Available',
       companyName: 'Institute Of Spring Technology',
       countryName: 'United Kingdom',
       companyAddress: 'Henry Street, Sheffield, South Yorkshire',
@@ -57363,7 +57339,7 @@ const KnownWorkingSites = (() => {
     }),
     'safetyunlimited.co.uk': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.safetyunlimited.co.uk',
+      companyProfile: 'Available',
       companyName: 'Safety Unlimited',
       countryName: 'United Kingdom',
       companyAddress: 'Unit 2, 40 Comet Way, Eastwoodbury Lane, Southend, Essex',
@@ -57375,7 +57351,7 @@ const KnownWorkingSites = (() => {
     }),
     'tcservice.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.tcservice.com',
+      companyProfile: 'Available',
       companyName: 'Top Cat Air Tools',
       countryName: 'United States Of America',
       companyAddress: '38285 Pelton Road, Willoughby, Ohio',
@@ -57387,7 +57363,7 @@ const KnownWorkingSites = (() => {
     }),
     'vermontprecisiontools.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.vermontprecisiontools.com',
+      companyProfile: 'Available',
       companyName: 'Vermont Precision Tools Incorporated',
       countryName: 'United States Of America',
       companyAddress: 'Post Office Box 182, 10 Precision Lane, Swanton, Vermont',
@@ -57399,7 +57375,7 @@ const KnownWorkingSites = (() => {
     }),
     'addis.co.uk': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.addis.co.uk',
+      companyProfile: 'Available',
       companyName: 'Addis Housewares Limited',
       countryName: 'United Kingdom',
       companyAddress: 'Zone 3, Waterton Point, Brocastle Avenue, Waterton Industrial Estate, Bridgend',
@@ -57411,7 +57387,7 @@ const KnownWorkingSites = (() => {
     }),
     'adlibsoftware.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.adlibsoftware.com',
+      companyProfile: 'Available',
       companyName: 'Adlib Support',
       countryName: 'United States Of America',
       companyAddress: '2451 West Grapevine Mills Circle, Unit 27, Grapevine, Texas',
@@ -57423,7 +57399,7 @@ const KnownWorkingSites = (() => {
     }),
     'atkinsandpearce.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.atkinsandpearce.com',
+      companyProfile: 'Available',
       companyName: 'Atkins & Pearce Incorporated',
       countryName: 'United States Of America',
       companyAddress: 'One Braid Way',
@@ -57435,7 +57411,7 @@ const KnownWorkingSites = (() => {
     }),
     'coronatoolsusa.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.coronatoolsusa.com',
+      companyProfile: 'Available',
       companyName: 'Corona Clipper Incorporated',
       countryName: 'United States Of America',
       companyAddress: '22440 Temescal Canyon Road, Corona, California',
@@ -57447,7 +57423,7 @@ const KnownWorkingSites = (() => {
     }),
     'fidelitycommunications.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.fidelitycommunications.com',
+      companyProfile: 'Available',
       companyName: 'Cable One, Incorporation',
       countryName: 'United States Of America',
       companyAddress: '210 East Earll Drive, Phoenix, Arizona',
@@ -57459,7 +57435,7 @@ const KnownWorkingSites = (() => {
     }),
     'lifespanclosets.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.lifespanclosets.com',
+      companyProfile: 'Available',
       companyName: 'Lifespan Closets',
       countryName: 'United States Of America',
       companyAddress: '215 South 37Th Avenue West, Duluth, Minnesota',
@@ -57471,7 +57447,7 @@ const KnownWorkingSites = (() => {
     }),
     'pdglobal.co.uk': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.pdglobal.co.uk',
+      companyProfile: 'Available',
       companyName: 'Artisan Furniture UK',
       countryName: 'United Kingdom',
       companyAddress: 'Monck Street, London',
@@ -57483,7 +57459,7 @@ const KnownWorkingSites = (() => {
     }),
     'redbrand.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.redbrand.com',
+      companyProfile: 'Available',
       companyName: 'Red Brand',
       countryName: 'United States Of America',
       companyAddress: 'South West Adams Street, Peoria, Illinois',
@@ -57495,7 +57471,7 @@ const KnownWorkingSites = (() => {
     }),
     'reids.co.nz': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.reids.co.nz',
+      companyProfile: 'Available',
       companyName: 'Reid',
       countryName: 'New Zealand',
       companyAddress: '9 Poland Road, Wairau Valley, Auckland',
@@ -57507,7 +57483,7 @@ const KnownWorkingSites = (() => {
     }),
     'ixiacom.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.ixiacom.com',
+      companyProfile: 'Available',
       companyName: 'Keysight Technologies, Incorporation',
       countryName: 'United States Of America',
       companyAddress: '1400 Fountaingrove Parkway, Santa Rosa, California',
@@ -57519,7 +57495,7 @@ const KnownWorkingSites = (() => {
     }),
     'essexbrownell.com': makeEntry({
       businessType: 'Distributer',
-      companyProfile: 'http://www.essexbrownell.com',
+      companyProfile: 'Available',
       companyName: 'Essex Brownell Incorporated',
       countryName: 'United States Of America',
       companyAddress: '1601 Wall Street, Fort Wayne, Indiana',
@@ -57531,7 +57507,7 @@ const KnownWorkingSites = (() => {
     }),
     'fanquip.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.fanquip.com',
+      companyProfile: 'Available',
       companyName: 'Fanquip Operations Proprietary Limited',
       countryName: 'Australia',
       companyAddress: '1/1 Civic Avenue, Singleton, New South Wales',
@@ -57543,7 +57519,7 @@ const KnownWorkingSites = (() => {
     }),
     'iccore.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.iccore.com',
+      companyProfile: 'Available',
       companyName: 'Killeen Security Products',
       countryName: 'United States Of America',
       companyAddress: '43 Sword Street, Auburn, Massachusetts',
@@ -57555,7 +57531,7 @@ const KnownWorkingSites = (() => {
     }),
     'awitrust.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.awitrust.com',
+      companyProfile: 'Available',
       companyName: 'AWI Licensing Limited Liability Company',
       countryName: 'United States Of America',
       companyAddress: '2500 Columbia Avenue, Lancaster, Pennsylvania',
@@ -57567,7 +57543,7 @@ const KnownWorkingSites = (() => {
     }),
     'metrex.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.metrex.com',
+      companyProfile: 'Available',
       companyName: 'Metrex Research, Limited Liability Company',
       countryName: 'United States Of America',
       companyAddress: '28210 Wick Road, Romulus, Michigan',
@@ -57579,7 +57555,7 @@ const KnownWorkingSites = (() => {
     }),
     'pace-edwards.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.pace-edwards.com',
+      companyProfile: 'Available',
       companyName: 'Pace Edwards Company',
       countryName: 'United States Of America',
       companyAddress: 'South Adams Road, Rochester Hills, Michigan',
@@ -57591,7 +57567,7 @@ const KnownWorkingSites = (() => {
     }),
     'starmarkcabinetry.com': makeEntry({
       businessType: 'Manufacturer',
-      companyProfile: 'http://www.starmarkcabinetry.com',
+      companyProfile: 'Available',
       companyName: 'The Starmark Cabinetry',
       countryName: 'United States Of America',
       companyAddress: '600 East 48Th Street North, Sioux Falls, South Dakota',
@@ -58001,8 +57977,8 @@ const KnownWorkingSites = (() => {
       businessType: 'Industrial Services',
       companyProfile: 'Available',
       companyName: 'J.W. Donchin Company',
-      countryName: 'America',
-      companyAddress: '4841 W. Chicago Ave. Chicago, Illinois 60651-3224',
+      countryName: 'United States Of America',
+      companyAddress: '4841 West Chicago Avenue Chicago, Illinois',
       state: 'Available',
       city: 'Available',
       emailId: 'sales@jwdonchin.com',
@@ -59572,7 +59548,7 @@ const KnownWorkingSites = (() => {
     'smithandloveless.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'Smith & Loveless incorporation',
+      companyName: 'Smith & Loveless Incorporated',
       countryName: 'United States Of America',
       companyAddress: '14040 Santa Fe Trail Drive Lenexa Kansas',
       state: 'Available',
@@ -59760,18 +59736,6 @@ const KnownWorkingSites = (() => {
       emailId: 'info@navigramplanner.nl',
       secondaryEmailId: '',
       phoneNumber: '30305728',
-    }),
-    'brandhk.com': makeEntry({
-      businessType: 'Service Provider',
-      companyProfile: 'Available',
-      companyName: 'BrandHK',
-      countryName: 'China',
-      companyAddress: '9D Central House, 270-276 Queens Road Central, Hong Kong',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'sales@brandhk.com',
-      secondaryEmailId: '',
-      phoneNumber: '25167944',
     }),
     'xmlwjx.com': makeEntry({
       businessType: 'Manufacturer',
@@ -60312,18 +60276,6 @@ const KnownWorkingSites = (() => {
       emailId: 'sharesutcl@adityabirla.com',
       secondaryEmailId: 'ultratech.communication@adityabirla.com',
       phoneNumber: '2266917800',
-    }),
-    'promarkmfg.ca': makeEntry({
-      businessType: 'Manufacturer',
-      companyProfile: 'Available',
-      companyName: 'Promark Tool & Manufacturing Incorporated',
-      countryName: 'Canada',
-      companyAddress: '107 Howden Road, Scarborough, Ontario',
-      state: 'Available',
-      city: 'Available',
-      emailId: 'info@promarkmfg.ca',
-      secondaryEmailId: '',
-      phoneNumber: '4167552234',
     }),
     'ljtopwood.com': makeEntry({
       businessType: 'Manufacturer',
@@ -61062,7 +61014,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'KAHN STEEL COMPANY INCORPORATED',
       countryName: 'United States of America',
-      companyAddress: '1710 Southern Rd, Kansas City, Missouri 64120',
+      companyAddress: '1710 Southern Road, Kansas City, Missouri',
       state: 'Available',
       city: 'Available',
       emailId: 'curtis@kahnsteel.com',
@@ -61074,7 +61026,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'Vicon Machinery Limited Liability Company',
       countryName: 'United States of America',
-      companyAddress: '1801 Arctic Ave., Bohemia, New York 11716',
+      companyAddress: '1801 Arctic Avenue, Bohemia, New York',
       state: 'Available',
       city: 'Available',
       emailId: 'sales@viconmachinery.com',
@@ -61576,7 +61528,7 @@ const KnownWorkingSites = (() => {
     'flaktwoods.com': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'FläktGroup Holding Gesellschaft Mit beschränkter, Haftung',
+      companyName: 'FläktGroup Holding Gesellschaft Mit Beschränkter Haftung',
       countryName: 'Germany',
       companyAddress: 'Neue Höfe Herne, Bahnhofstraße 65-71, Herne, North Rhine-Westphalia',
       state: 'Available',
@@ -61650,7 +61602,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'SIGNS NOW - WINTER PARK',
       countryName: 'United States Of America',
-      companyAddress: '1158 Solana Ave., Winter Park, Florida',
+      companyAddress: '1158 Solana Avenue, Winter Park, Florida',
       state: 'Available',
       city: 'Available',
       emailId: 'sales@signsnowwp.com',
@@ -61662,7 +61614,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'RANCO REFRIGERATION & AIR CONDITIONING LIMITED',
       countryName: 'Kenya',
-      companyAddress: 'Duruma Rd, Nairobi',
+      companyAddress: 'Duruma Road, Nairobi',
       state: 'Not Available',
       city: 'Available',
       emailId: 'info@rancorefrigeration.com',
@@ -61674,7 +61626,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'Avemax Industrial Company, Limited',
       countryName: 'Taiwan',
-      companyAddress: 'No 17, Zili 3rd Rd, Nantou city, Nantou County 540',
+      companyAddress: 'Number 17, Zili 3Rd Road, Nantou City, Nantou County',
       state: 'Not Available',
       city: 'Available',
       emailId: 'sales@milling.com.tw',
@@ -61686,7 +61638,7 @@ const KnownWorkingSites = (() => {
       companyProfile: 'Available',
       companyName: 'KDM Electronics Incorporated',
       countryName: 'Canada',
-      companyAddress: '55 Mills Rd. Unit #3 Ajax, Ontario',
+      companyAddress: '55 Mills Road Unit #3 Ajax, Ontario',
       state: 'Available',
       city: 'Available',
       emailId: 'info@octasound.com',
@@ -62128,7 +62080,7 @@ const KnownWorkingSites = (() => {
     'bmcm.de': makeEntry({
       businessType: 'Manufacturer',
       companyProfile: 'Available',
-      companyName: 'BMC Messsysteme GmbH',
+      companyName: 'BMC Messsysteme Gesellschaft Mit Beschränkter Haftung',
       countryName: 'Germany',
       companyAddress: 'Emmy-Noether-Straße 20, Maisach',
       state: 'Not Available',
