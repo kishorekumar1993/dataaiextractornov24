@@ -12013,7 +12013,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "webinfo_fl@afi.cc",
       secondaryEmailId: "webinfo_ga@afi.cc",
-      phoneNumber: "327034632800"
+      phoneNumber: "7034632800"
     }),
     "aglinc.com": makeEntry({
       businessType: "Manufacturer",
@@ -13310,18 +13310,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@silicol.co.il",
       secondaryEmailId: "orders@silicol.co.il",
       phoneNumber: "36886555"
-    }),
-    "silkytex.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Korea Silkroad Company Limited",
-      countryName: "South Korea",
-      companyAddress: "Room 202, E-Space, Digital-Ro 27-Gil 36, Guro-Gu, Seoul",
-      state: "Available",
-      city: "Available",
-      emailId: "silkytex@silkytex.com",
-      secondaryEmailId: "",
-      phoneNumber: "1398216421785"
     }),
     "silveragegroup.com": makeEntry({
       businessType: "Supplier",
@@ -37095,18 +37083,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "1203113847"
     }),
-    "darepanel.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Dare Wood Based Panels Group Company, Limited",
-      countryName: "China",
-      companyAddress: "601, Rongchao Building, Haixiu Road, Baoan Center, Shenzhen",
-      state: "Available",
-      city: "Available",
-      emailId: "darepanel@163.com",
-      secondaryEmailId: "",
-      phoneNumber: "4006868466"
-    }),
     "deerfos.com": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -47317,7 +47293,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "service@ecen.com.tw",
       secondaryEmailId: "",
-      phoneNumber: "424223369107"
+      phoneNumber: "86621324"
     }),
     "ecfibreglasssupplies.co.uk": makeEntry({
       businessType: "Manufacturer",
@@ -54555,18 +54531,6 @@ const KnownWorkingSites = (() => {
       secondaryEmailId: "",
       phoneNumber: "5398591207"
     }),
-    "mailelani-samoa.com": makeEntry({
-      businessType: "Manufacturer",
-      companyProfile: "Available",
-      companyName: "Mailelani Samoa Body Care",
-      countryName: "Samoa",
-      companyAddress: "Papauta, Cross Island Road, Post Office Box 2713, Apia",
-      state: "Available",
-      city: "Available",
-      emailId: "info@mailelani-samoa.com",
-      secondaryEmailId: "",
-      phoneNumber: "221117522111"
-    }),
     "makingthedifference.co.uk": makeEntry({
       businessType: "Manufacturer",
       companyProfile: "Available",
@@ -56677,7 +56641,7 @@ const KnownWorkingSites = (() => {
       city: "Available",
       emailId: "info@wasco.co.ls",
       secondaryEmailId: "",
-      phoneNumber: "80022011"
+      phoneNumber: "26652002000"
     }),
     "watercare.co.uk": makeEntry({
       businessType: "Manufacturer",
@@ -61333,7 +61297,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'alexandra.ashikhmina@flaktgroup.com',
       secondaryEmailId: 'recruitmentuk@flaktgroup.com',
-      phoneNumber: '492323623600',
+      phoneNumber: "2323623600",
     }),
     'worldcommoditytraders.com': makeEntry({
       businessType: 'Industrial Services',
@@ -61369,7 +61333,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'internationalsales@heidenhain.de',
       secondaryEmailId: '',
-      phoneNumber: '498669313142',
+      phoneNumber: "8474901191",
     }),
     'sanmargroup.com': makeEntry({
       businessType: 'Manufacturer',
@@ -61453,7 +61417,7 @@ const KnownWorkingSites = (() => {
       city: 'Not Available',
       emailId: 'tari@wisanka.com',
       secondaryEmailId: '',
-      phoneNumber: '628122688307',
+      phoneNumber: "8122688307",
     }),
     'edmundoptics.com': makeEntry({
       businessType: 'Manufacturer',
@@ -64273,7 +64237,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'info@hungfathangers.com',
       secondaryEmailId: '',
-      phoneNumber: '85223053599'
+      phoneNumber: "23053599"
     }),
     'yac.com.sg': makeEntry({
       businessType: 'Manufacturer',
@@ -65293,7 +65257,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sales@hickoryhardware.com',
       secondaryEmailId: 'marketing@keelerbrassco.com',
-      phoneNumber: '8002359484'
+      phoneNumber: "6162474000"
     }),
     'chinaaudio-tech.com': makeEntry({
       businessType: 'Manufacturer',
@@ -66013,7 +65977,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'hello@playco.com.au',
       secondaryEmailId: '',
-      phoneNumber: '1800655041'
+      phoneNumber: "894721788"
     }),
     'usbottlers.com': makeEntry({
       businessType: 'Manufacturer',
@@ -69589,7 +69553,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sales@kaiwakaclothing.co.nz',
       secondaryEmailId: '',
-      phoneNumber: '6494312187'
+      phoneNumber: "94312187"
     }),
     'flexicon.co.nz': makeEntry({
       businessType: 'Manufacturer',
@@ -70009,7 +69973,7 @@ const KnownWorkingSites = (() => {
       city: 'Available',
       emailId: 'sales@furphyfoundry.com.au',
       secondaryEmailId: '',
-      phoneNumber: '1300768230'
+      phoneNumber: "29082694880"
     }),
     'kecol.co.uk': makeEntry({
       businessType: 'Manufacturer',
@@ -74444,16 +74408,6 @@ const KnownWorkingSites = (() => {
       emailId: "info@clark-metal.com",
       phoneNumber: "7244597550",
       address: "100 Serell Drive Blairsville, Pennsylvania",
-    }),
-    "cofltd.co.uk": makeEntry({
-      domain: "cofltd.co.uk",
-      url: "http://www.cofltd.co.uk",
-      businessType: "Manufacturer",
-      companyName: "Corporate Office Furniture Limited",
-      countryName: "England",
-      emailId: "sales@cofltd.co.uk",
-      phoneNumber: "800202888790",
-      address: "363 Kirkstall Road Burley, Leeds",
     }),
     "kretzlumber.com": makeEntry({
       domain: "kretzlumber.com",
@@ -80775,7 +80729,7 @@ const KnownWorkingSites = (() => {
       companyName: "Kerui",
       countryName: "China",
       emailId: "sales@keruiglobal.com",
-      phoneNumber: "4009262966",
+      phoneNumber: "2023021311",
       address: "Number 267, South Second Road, Dongying District, Dongying City",
     }),
     "yamaichi.com.sg": makeEntry({
@@ -90492,7 +90446,7 @@ const KnownWorkingSites = (() => {
       companyName: "Maiprosoft Private Limited",
       countryName: "India",
       emailId: "sales@exerterp.com",
-      phoneNumber: "966537697424",
+      phoneNumber: "537697424",
       address: "603b-5th floor, Vasavi Mpm Grand, Ameerpet",
     }),
     "lamarplastics.com": makeEntry({
@@ -96224,16 +96178,6 @@ const KnownWorkingSites = (() => {
       phoneNumber: "333956911",
       address: "Moses Mabhida Road Post Box 74 Pietermaritzburg",
     }),
-    "wbo2.com": makeEntry({
-      domain: "wbo2.com",
-      url: "http://www.wbo2.com",
-      businessType: "Manufacturer",
-      companyName: "Technology Edge",
-      countryName: "Australia",
-      emailId: "peter.techedge@gmail.com",
-      phoneNumber: "40057140137",
-      address: "37 Wentworth Avenue, Coffs Harbour, New South Wales",
-    }),
     "thermo-rite.com": makeEntry({
       domain: "thermo-rite.com",
       url: "http://www.thermo-rite.com",
@@ -101257,16 +101201,6 @@ const KnownWorkingSites = (() => {
       phoneNumber: "8607741559",
       address: "40 Louisa Viens Drive ⬢ Dayville, Connecticut",
     }),
-    "bfchk.com": makeEntry({
-      domain: "bfchk.com",
-      url: "http://www.bfchk.com",
-      businessType: "Industrial Services",
-      companyName: "Huanjin Catering Equipment Company Limited",
-      countryName: "China",
-      emailId: "szadmin@bfchk.cn",
-      phoneNumber: "4006093655",
-      address: "Units 1501-1502, 15th Floor, Yongjie Peak Office Building, Yongjie Life Plaza, Xicheng District, Suzhou",
-    }),
     "easygrass.net": makeEntry({
       domain: "easygrass.net",
       url: "http://easygrass.net/",
@@ -104033,7 +103967,7 @@ const KnownWorkingSites = (() => {
       companyName: "Drawer Box Specialties Drawers",
       countryName: "United States Of America",
       emailId: "info@dbsdrawers.com",
-      phoneNumber: "1231234567",
+      phoneNumber: "1105620437",
       address: "1482 North Batavia Streey, Orange, California",
     }),
     "dasyc.gr": makeEntry({
@@ -106131,7 +106065,7 @@ const KnownWorkingSites = (() => {
       companyName: "Spritzer",
       countryName: "Malaysia",
       emailId: "info@spritzer.com.my",
-      phoneNumber: "197701001996",
+      phoneNumber: "351918889",
       address: "Lot 898 Jalan Reservoir Off Jalan Air Kuning Taiping",
     }),
     "lukssan.com": makeEntry({
@@ -107478,7 +107412,7 @@ const KnownWorkingSites = (() => {
       companyName: "XL Africa Group",
       countryName: "Nigeria",
       emailId: "info@xlafricagroup.com",
-      phoneNumber: "23414616877",
+      phoneNumber: "14616877",
       address: "Plot 883 Samuel Manuwa Street Victoria Island Lagos",
     }),
     "eastofmaui.com": makeEntry({
@@ -107989,7 +107923,7 @@ const KnownWorkingSites = (() => {
       companyName: "Taiwan Dihshiang Enterprise Company Limited",
       countryName: "China",
       emailId: "sales@dihshiang.com.tw",
-      phoneNumber: "886425611921",
+      phoneNumber: "425611921",
       address: "Number 92 Minsheng Road Shengang Taichung",
     }),
     "tayplay.com": makeEntry({
