@@ -5344,7 +5344,10 @@ ${context.crawledText}
           if (inferredCountry && (!isMisclassifiedUk || inferredCountry === "United States Of America")) {
             aiResult.data.countryName = inferredCountry;
           } else if (isMissingCountry) {
-            const ccCountry = detectCountryFromHostname(cleanUrl, true);
+            const ccCountry = detectCountryFromHostname(cleanUrl, true) ||
+              (aiResult.data.emailId && aiResult.data.emailId.includes("@")
+                ? detectCountryFromHostname("https://" + aiResult.data.emailId.split("@")[1], true)
+                : "");
             if (ccCountry) aiResult.data.countryName = ccCountry;
           }
         }

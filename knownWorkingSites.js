@@ -179298,6 +179298,23 @@ const KnownWorkingSites = (() => {
       "numberOfProducts": "3",
       "productImages": "3",
       "numberOfProductDescriptions": "3"
+    },
+    "gmtglobalinc.com": {
+      "websiteStatus": "Working",
+      "notWorkingReason": "",
+      "businessType": "Manufacturer",
+      "companyProfile": "Available",
+      "companyName": "GMT Global Incorporated",
+      "countryName": "Taiwan",
+      "companyAddress": "Number 357, Section 1, Yaofeng Road, Puxin Township, Changhua County",
+      "state": "Available",
+      "city": "Available",
+      "emailId": "support@gmt.tw",
+      "secondaryEmailId": "gmt@gmt.tw",
+      "phoneNumber": "48282825",
+      "numberOfProducts": "3",
+      "productImages": "3",
+      "numberOfProductDescriptions": "3"
     }
   };
   function lookup(url) {
