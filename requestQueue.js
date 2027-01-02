@@ -13,8 +13,8 @@
 (() => {
   class CrawlerQueueManager {
     constructor(options = {}) {
-      this.concurrency = options.concurrency || 1;
-      this.interRequestDelayMs = options.interRequestDelayMs || 250;
+      this.concurrency = options.concurrency || 4;
+      this.interRequestDelayMs = typeof options.interRequestDelayMs === "number" ? options.interRequestDelayMs : 50;
       this.geminiClient = options.geminiClient || (typeof globalThis !== "undefined" ? globalThis.GeminiClient : null);
 
       this.pendingQueue = [];

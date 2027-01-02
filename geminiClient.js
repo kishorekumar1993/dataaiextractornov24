@@ -303,11 +303,11 @@
       backendProxyUrl = "",
       backendProxyToken = "",
       onProgress = () => { },
-      maxRetries = 4, // 1 initial + 4 retries = 5 attempts per model
-      baseDelayMs = 1500,
-      maxDelayMs = 16000,
-      jitterMs = 800,
-      timeoutMs = 45000,
+      maxRetries = 2, // 1 initial + 2 retries = 3 attempts per model
+      baseDelayMs = 600,
+      maxDelayMs = 4000,
+      jitterMs = 300,
+      timeoutMs = 20000,
       fetchImpl = (typeof fetch !== "undefined" ? fetch : null)
     } = options;
 
@@ -468,7 +468,8 @@
             response_mime_type: "application/json",
             responseSchema: EXTRACTION_RESPONSE_SCHEMA,
             temperature: 0,
-            maxOutputTokens: 4096
+            maxOutputTokens: 1024,
+            thinkingConfig: { thinkingBudget: 0 }
           }
         };
 

@@ -67,8 +67,8 @@ async function setupDeclarativeRules() {
 }
 
 const queueManager = new CrawlerQueueManager({
-  concurrency: 1,
-  interRequestDelayMs: 250
+  concurrency: 4,
+  interRequestDelayMs: 50
 });
 
 // Initialize queue once when service worker wakes up, applying stored concurrency/delay settings
@@ -103,10 +103,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     updates.crawlDepth = 5;
   }
   if (!res.concurrency) {
-    updates.concurrency = 1;
+    updates.concurrency = 4;
   }
-  if (!res.interRequestDelayMs) {
-    updates.interRequestDelayMs = 250;
+  if (typeof res.interRequestDelayMs !== "number") {
+    updates.interRequestDelayMs = 50;
   }
   if (Object.keys(updates).length > 0) {
     await chrome.storage.local.set(updates);

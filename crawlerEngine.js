@@ -3564,7 +3564,7 @@ ${context.crawledText}
       };
     }
 
-    const totalCrawlBudgetMs = typeof options.totalCrawlBudgetMs === "number" && options.totalCrawlBudgetMs > 0 ? options.totalCrawlBudgetMs : 45000;
+    const totalCrawlBudgetMs = typeof options.totalCrawlBudgetMs === "number" && options.totalCrawlBudgetMs > 0 ? options.totalCrawlBudgetMs : 20000;
     const crawlDeadlineMs = Date.now() + totalCrawlBudgetMs;
     const remainingCrawlMs = () => Math.max(0, crawlDeadlineMs - Date.now());
     const readWithTimeout = (p, ms = 5000) => Promise.race([
@@ -3747,7 +3747,7 @@ ${context.crawledText}
     addProductImgUrls(mainContacts.productImageUrls, cleanUrl);
     const allEmails = new Set(mainContacts.emails);
     const allPhones = new Set(mainContacts.phones);
-    const subpageTimeoutMs = options.subpageTimeoutMs || 4500;
+    const subpageTimeoutMs = options.subpageTimeoutMs || 3500;
     const SUBPAGE_CONCURRENCY = 8;
 
     for (let i = 0; i < priorityLinks.length; i += SUBPAGE_CONCURRENCY) {
@@ -3952,11 +3952,12 @@ ${context.crawledText}
       }
       const isHighPriEmailUrl = (u) => /sales|support|service|export|order|enquir|inquir|team|staff|branch|location|imprint|about|contact|faq|legal|terms|privacy/i.test(String(u || ""));
       const EXTRA_CONCURRENCY = 12;
-      const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : 24;
-      const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : 12000;
+      const maxExtraPages = typeof options.maxExtraPages === "number" && options.maxExtraPages > 0 ? options.maxExtraPages : 8;
+      const extraCrawlBudgetMs = typeof options.extraCrawlBudgetMs === "number" && options.extraCrawlBudgetMs > 0 ? options.extraCrawlBudgetMs : 5000;
+      const hasCoreContacts = allEmails.size > 0 && allPhones.size > 0 && crawledPages.some(p => p.category === "contact");
       const extraStartMs = Date.now();
       let extraPagesCrawled = 0;
-      while (discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs && remainingCrawlMs() >= 1500) {
+      while (!hasCoreContacts && discoveredLinksMap.size > 0 && extraPagesCrawled < maxExtraPages && (Date.now() - extraStartMs) < extraCrawlBudgetMs && remainingCrawlMs() >= 1500) {
         const remainingSlots = Number.isFinite(maxExtraPages) ? Math.max(1, maxExtraPages - extraPagesCrawled) : EXTRA_CONCURRENCY;
         const extraCandidates = Array.from(discoveredLinksMap.values())
           .sort((a, b) => (isHighPriEmailUrl(a.url) ? 0 : 1) - (isHighPriEmailUrl(b.url) ? 0 : 1))
@@ -5193,8 +5194,8 @@ ${context.crawledText}
         fallbackModel: options.fallbackModel || "gemini-3.1-flash-lite",
         backendProxyUrl: options.backendProxyUrl || "",
         backendProxyToken: options.backendProxyToken || "",
-        maxRetries: typeof options.geminiMaxRetries === "number" ? options.geminiMaxRetries : 4,
-        timeoutMs: typeof options.geminiTimeoutMs === "number" ? options.geminiTimeoutMs : 45000,
+        maxRetries: typeof options.geminiMaxRetries === "number" ? options.geminiMaxRetries : 2,
+        timeoutMs: typeof options.geminiTimeoutMs === "number" ? options.geminiTimeoutMs : 20000,
         fetchImpl: fetchFn
       });
     } catch (aiErr) {
