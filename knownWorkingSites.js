@@ -17003,7 +17003,7 @@ const KnownWorkingSites = (() => {
     "baliclothingexporter.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Exporter",
       "companyProfile": "Available",
       "companyName": "Bali Clothing Exporter",
       "countryName": "Indonesia",
@@ -31555,7 +31555,7 @@ const KnownWorkingSites = (() => {
     "faiauto.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Automotive Distribution Centre Limited",
       "countryName": "United Kingdom",
@@ -34836,7 +34836,7 @@ const KnownWorkingSites = (() => {
     "iklim.com.my": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Iklim Hardware And Machinery Sendirian Berhad",
       "countryName": "Malaysia",
@@ -48351,7 +48351,7 @@ const KnownWorkingSites = (() => {
     "sanby.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Trader",
       "companyProfile": "Available",
       "companyName": "Sanby Trading Company Limited",
       "countryName": "China",
@@ -56171,7 +56171,7 @@ const KnownWorkingSites = (() => {
     "machweld.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Machinery & Welder Corporation",
       "countryName": "United States Of America",
@@ -59996,7 +59996,7 @@ const KnownWorkingSites = (() => {
     "kingswoodos.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Kingswood Office Supplies Limited",
       "countryName": "England",
@@ -78373,7 +78373,7 @@ const KnownWorkingSites = (() => {
     "vanguarduae.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Trader",
       "companyProfile": "Available",
       "companyName": "Vanguard General Trading FZC",
       "countryName": "United Arab Emirates",
@@ -82011,7 +82011,7 @@ const KnownWorkingSites = (() => {
     "amcodistributors.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Amco Distributors Incorporated",
       "countryName": "Canada",
@@ -86091,7 +86091,7 @@ const KnownWorkingSites = (() => {
     "watsontoolhire.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Industrial Services",
       "companyProfile": "Available",
       "companyName": "Watson Tool Hire",
       "countryName": "United Kingdom",
@@ -88794,7 +88794,7 @@ const KnownWorkingSites = (() => {
     "jdgrandt.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "J. D. Grandt Piano Supply Company",
       "countryName": "Canada",
@@ -90001,7 +90001,7 @@ const KnownWorkingSites = (() => {
     "multipower.com.sg": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Multipower Distribution Private Limited",
       "countryName": "Singapore",
@@ -94285,7 +94285,7 @@ const KnownWorkingSites = (() => {
     "jrfchimneys.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "JRF Chimney Specialists & Heating Distributors Limited",
       "countryName": "United Kingdom",
@@ -95900,7 +95900,7 @@ const KnownWorkingSites = (() => {
     "fournierrubber.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Fournier Rubber And Supply Company",
       "countryName": "United States Of America",
@@ -97838,7 +97838,7 @@ const KnownWorkingSites = (() => {
     "daltco.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Daltco Electric And Supply Limited",
       "countryName": "Canada",
@@ -100388,7 +100388,7 @@ const KnownWorkingSites = (() => {
     "master-machines.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Trader",
       "companyProfile": "Available",
       "companyName": "Machine Tool Traders",
       "countryName": "India",
@@ -104332,7 +104332,7 @@ const KnownWorkingSites = (() => {
     "cclchina.cn": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "CCL Supply Chain Company Limited",
       "countryName": "China",
@@ -104383,7 +104383,7 @@ const KnownWorkingSites = (() => {
     "olmarsupply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Olmar Supply Incorporated",
       "countryName": "United States Of America",
@@ -116011,7 +116011,7 @@ const KnownWorkingSites = (() => {
     "esfwholesalefurniture.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Wholesaler",
       "companyProfile": "Available",
       "companyName": "ESF Wholesale Furniture",
       "countryName": "United States Of America",
@@ -117643,7 +117643,7 @@ const KnownWorkingSites = (() => {
     "swissprecision-ind.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Swiss Precision Industries Private Limited",
       "countryName": "Singapore",
@@ -119309,7 +119309,7 @@ const KnownWorkingSites = (() => {
     "bandmupholsterysupply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "B & M Upholstery Supply, Limited Liability Company",
       "countryName": "United States Of America",
@@ -125582,7 +125582,7 @@ const KnownWorkingSites = (() => {
     "independenttradingco.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Wholesaler",
       "companyProfile": "Available",
       "companyName": "Independent Trading Company",
       "countryName": "United States Of America",
@@ -129186,7 +129186,7 @@ const KnownWorkingSites = (() => {
     "wholesalewood.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Wholesaler",
       "companyProfile": "Available",
       "companyName": "Wholesale Wood UK",
       "countryName": "United Kingdom",
@@ -129339,7 +129339,7 @@ const KnownWorkingSites = (() => {
     "nikki.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Nikki Distributors Proprietary Limited",
       "countryName": "South Africa",
@@ -129543,7 +129543,7 @@ const KnownWorkingSites = (() => {
     "pipettesupplies.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Pipette Supplies Incorporated",
       "countryName": "United States Of America",
@@ -135119,7 +135119,7 @@ const KnownWorkingSites = (() => {
     "gammatecsa.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "GammaTec NDT Supplies State Owned Corporation Limited",
       "countryName": "South Africa",
@@ -140083,7 +140083,7 @@ const KnownWorkingSites = (() => {
     "ucs-supply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "UCS Supply",
       "countryName": "United States Of America",
@@ -142599,7 +142599,7 @@ const KnownWorkingSites = (() => {
     "moroneybody.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Moroney Body Works Incorporated",
       "countryName": "United States Of America",
@@ -146747,7 +146747,7 @@ const KnownWorkingSites = (() => {
     "affordablefast.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Affordable Fastener Supply Company",
       "countryName": "United States Of America",
@@ -146985,7 +146985,7 @@ const KnownWorkingSites = (() => {
     "carolinawholesalefloors.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Wholesaler",
       "companyProfile": "Available",
       "companyName": "Carolina Wholesale Floors",
       "countryName": "United States Of America",
@@ -147801,7 +147801,7 @@ const KnownWorkingSites = (() => {
     "motorworks.co.nz": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Motor Works",
       "countryName": "New Zealand",
@@ -155111,7 +155111,7 @@ const KnownWorkingSites = (() => {
     "window-cleaning-supply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "ABC Window Cleaning Supply",
       "countryName": "United States Of America",
@@ -156063,7 +156063,7 @@ const KnownWorkingSites = (() => {
     "cylinderheadsupplies.co.nz": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Cylinder Head Supplies Limited",
       "countryName": "New Zealand",
@@ -157032,7 +157032,7 @@ const KnownWorkingSites = (() => {
     "nstrading.sg": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "NS Trading Singapore Private Limited",
       "countryName": "Singapore",
@@ -159361,7 +159361,7 @@ const KnownWorkingSites = (() => {
     "abrahamdist.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "Abraham Distributors Limited",
       "countryName": "Trinidad And Tobago",
@@ -159803,7 +159803,7 @@ const KnownWorkingSites = (() => {
     "basingstokewelding.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Supplier",
       "companyProfile": "Available",
       "companyName": "Basingstoke Welding Supplies",
       "countryName": "United Kingdom",
@@ -175256,7 +175256,7 @@ const KnownWorkingSites = (() => {
     "pgsupply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Manufacturer",
+      "businessType": "Distributer",
       "companyProfile": "Available",
       "companyName": "PG Supply, Incorporated",
       "countryName": "United States Of America",
