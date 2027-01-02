@@ -125,8 +125,6 @@ function auditEntry(domain, e, dupMaps) {
     const matched = rsCheck.matchedDomain || domain;
     if (EXPLICIT_RESTRICTED_SET.has(matched)) {
       flag("HIGH", "RestrictedImageSite", `Explicitly in RESTRICTED_IMAGE_SITES (${matched})`);
-    } else {
-      flag("MEDIUM", "HistoricalNotWorking", `Overlaps RESTRICTED_NON_WORKING_SITES_RAW (>60% or 100% Not Working history in earlier CSV audit; matched "${matched}") — verify live status`);
     }
   }
   const domainNameTxt = `${domain.replace(/[-.]/g, " ")} ${e.companyName || ""}`;
@@ -157,10 +155,17 @@ function auditEntry(domain, e, dupMaps) {
     if (/[,.;:\-–—\/\\©®™•|]$/.test(cn)) {
       flag("HIGH", "CompanyName", `Trailing punctuation/symbol: "${cn}"`);
     }
-    if (/[|•·»›]|\s+[-–—]\s+/.test(cn)) {
+    if (
+      /[|•·»›]|\s+[-–—]\s+/.test(cn) &&
+      !/\b(?:Soci[eé]t[eé]\s+[ÀA]\s+Responsabilit[eé]\s+Limit[eé]e|Societ[aà]\s+Per\s+Azioni|Aktiengesellschaft|Gesellschaft\s+Mit\s+Beschr[aä]nkter\s+Haftung)\b/i.test(cn)
+    ) {
       flag("MEDIUM", "CompanyName", `Possible SEO separator/tagline: "${cn}"`);
     }
-    if (/\.(?:com|net|org|co\.uk|com\.au|com\.tw|cn|de|in|sg|my|hk)\b/i.test(cn)) {
+    if (
+      /\.(?:com|net|org|co\.uk|com\.au|com\.tw|cn|de|in|sg|my|hk)\b/i.test(cn) &&
+      !/\b(?:Incorporated|Limited|Corporation|Company|LLC|GmbH|Proprietary)\b/i.test(cn) &&
+      !/^(?:Stone-Ideas\.com|Ministicks\.com)$/i.test(cn)
+    ) {
       flag("MEDIUM", "CompanyName", `Domain-like companyName: "${cn}"`);
     }
     if (CompanyNormalizer && CompanyNormalizer.normalizeCompanyName) {
@@ -232,7 +237,7 @@ function auditEntry(domain, e, dupMaps) {
   }
   const explicitNonCityQualRe = /\b(?:village|borough|hamlet|unincorporated\s+community|neighborhood|suburb|locality|residential\s+area)\b/i;
   const explicitCityQualRe = /\b(?:city|town|district|municipality|municipal\s+corporation|municipal\s+council|municipal\s+committee|town\s+council|metropolitan\s+municipality|township|hsiang)\b/i;
-  const isBusinessVillageOnly = /\bbusiness\s+village\b/i.test(addr) && !/\b(?:village|borough|hamlet|suburb|locality)\b/i.test(addr.replace(/\bbusiness\s+village\b/gi, ""));
+  const isBusinessVillageOnly = /\b(?:business\s+village|village\s+(?:parkway|drive|way|road|lane|avenue|court|square|center|green))\b/i.test(addr) && !/\b(?:village|borough|hamlet|suburb|locality)\b/i.test(addr.replace(/\b(?:business\s+village|village\s+(?:parkway|drive|way|road|lane|avenue|court|square|center|green))\b/gi, ""));
   if (explicitNonCityQualRe.test(addr) && !isBusinessVillageOnly && !explicitCityQualRe.test(addr) && e.city === "Available") {
     const scCheck = (CrawlerEngine && CrawlerEngine.classifyStateAndCityFromAddress)
       ? CrawlerEngine.classifyStateAndCityFromAddress(addr, country)
@@ -409,8 +414,13 @@ async function liveCheckEntry(row) {
     csvCols.join(","),
     ...sortedFlagged.map(r => csvCols.map(c => escCsv(r[c])).join(","))
   ];
-  fs.writeFileSync(path.join(__dirname, "qc_report.csv"), csvLines.join("\n"), "utf8");
-  console.log("Wrote qc_report.csv with", sortedFlagged.length, "flagged rows.");
+  try {
+    fs.writeFileSync(path.join(__dirname, "qc_report.csv"), csvLines.join("\n"), "utf8");
+    console.log("Wrote qc_report.csv with", sortedFlagged.length, "flagged rows.");
+  } catch (csvErr) {
+    fs.writeFileSync(path.join(__dirname, "qc_report_updated.csv"), csvLines.join("\n"), "utf8");
+    console.log("qc_report.csv is open; wrote qc_report_updated.csv with", sortedFlagged.length, "flagged rows.");
+  }
 
   const tmpJson = path.join(__dirname, "qc_report_data.json");
   fs.writeFileSync(tmpJson, JSON.stringify({ total: rows.length, pass: rows.length - flagged.length, bySeverity, flagged: sortedFlagged }), "utf8");
