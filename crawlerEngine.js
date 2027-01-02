@@ -2656,7 +2656,7 @@ FIELD RULES:
 8. "city": Strictly "Available" or "Not Available". If the city name is given in "companyAddress", select "Available"; if not, select "Not Available".
    - Note: (Town, District, Municipality) should be considered as City.
    - Country Capitals (CRITICAL UNIVERSAL RULE): If a country's capital is mentioned in the address, then both City and State are considered "Available".
-   - Do not count Borough (e.g. Bridgeville, Pennsylvania), Suburb, Hamlet (e.g. Chappaqua, Ashville), Village (e.g. Castledawson), Unincorporated Community, Census-Designated Place (CDP), or Industrial Estate/Park alone as City, and disregard City/Town/District words in Street Lines (e.g. "City Line Road", "Town Street").
+   - Do not count Borough (e.g. Bridgeville, Pennsylvania), Suburb (even when the word "Suburb" is omitted, e.g. Nugegoda in Sri Lanka, Derrimut or Rocklea in Australia, Andheri East in India, Puchong in Malaysia, Sandton or Isando in South Africa), Hamlet (e.g. Chappaqua, Ashville), Village (e.g. Castledawson, Oak Harbor), Unincorporated Community, Census-Designated Place (CDP), Neighborhood, Locality, or Industrial Estate/Park alone as City, and disregard City/Town/District words in Street Lines (e.g. "City Line Road", "Town Street").
 9. "emailId" / "secondaryEmailId": Real business emails explicitly present in crawled text OR on linked on-site Facebook/LinkedIn profiles; never fabricate. Return "" if none. Priority for "emailId" (Primary): Contact Page top/main company or sales email > Footer/Header email. Put the second distinct business email (from Contact Page, Footer, other pages, or linked Facebook/LinkedIn) in "secondaryEmailId".
 10. "phoneNumber": Complete digits-only phone number matching the selected HQ address. Remove country code (+1, +44, +61, +91, +86, +886, etc.), special characters, spaces, and extensions. Do NOT take toll-free numbers (1800, 800, 888, 877, 866, 855, 844, 833, 0800, 0808, 400; note Australian 1300 is local-rate and valid). Do NOT output numbers starting with 0 (strip leading zeros). Prefer the main Office/Tel landline and pick the secondary direct/local phone if main is toll-free.
 11. "numberOfProducts" / "productImages" / "numberOfProductDescriptions": Set default to "3" for all three fields on eligible working websites. Never output "0" for productImages if valid product images are present.
@@ -2806,15 +2806,36 @@ ${context.crawledText}
     const nonCityQualifierRe = /\b(?:Hamlet|Village|Borough|Suburb|Exurb|Unincorporated(?:\s+Community)?|Census-Designated\s+Place|CDP|Neighborhood|Neighbourhood|Locality|Residential\s+Area|Community|Metropolitan\s+Area|Urban\s+Area|Rural\s+Settlement)\b/i;
 
     const myCitiesRe = /\b(?:Kuala\s+Lumpur|Putrajaya|George\s+Town|Georgetown|Ipoh|Johor\s+Bahru|Shah\s+Alam|Petaling\s+Jaya|Subang\s+Jaya|Klang|Kajang|Seremban|Melaka|Malacca\s+City|Alor\s+Setar|Sungai\s+Petani|Kota\s+Bharu|Kuala\s+Terengganu|Kuantan|Kuching|Miri|Kota\s+Kinabalu|Sandakan|Tawau|Bintulu|Sibu|Iskandar\s+Puteri|Pasir\s+Gudang|Seberang\s+Perai|Taiping|Teluk\s+Intan|Kangar|Kulim|Batu\s+Pahat|Muar|Kluang|Segamat|Temerloh|Bentong|Port\s+Dickson|Nilai|Sepang)\b/i;
-    const mySuburbsRe = /\b(?:Kota\s+Damansara|Mutiara\s+Damansara|Ara\s+Damansara|Damansara|Bandar\s+Utama|Bandar\s+Sunway|Sunway|USJ|Puchong|Seri\s+Kembangan|Balakong|Cheras|Kepong|Setapak|Wangsa\s+Maju|Taman\s+Tun\s+Dr\s+Ismail|TTDI|Mont\s+Kiara|Sri\s+Hartamas|Bangsar|Brickfields|Sentul|Segambut|Jinjang|Bukit\s+Jalil|Sri\s+Petaling|OUG|Desa\s+ParkCity|Rawang|Semenyih|Bandar\s+Baru\s+Bangi|Bangi|Cyberjaya|Puncak\s+Alam|Setia\s+Alam|Glenmarie|Kelana\s+Jaya|Bayan\s+Lepas|Bayan\s+Baru|Gelugor|Air\s+Itam|Tanjung\s+Bungah|Batu\s+Ferringhi|Perai|Prai|Butterworth|Bukit\s+Mertajam|Nibong\s+Tebal|Skudai|Tebrau|Senai|Kulai|Ulu\s+Tiram|Masai|Permas\s+Jaya|Mount\s+Austin|Taman\s+Perindustrian|Kawasan\s+Perindustrian)\b/i;
+    const mySuburbsRe = /\b(?:Kota\s+Damansara|Mutiara\s+Damansara|Ara\s+Damansara|Damansara|Bandar\s+Utama|Bandar\s+Sunway|Sunway|USJ|Puchong|Seri\s+Kembangan|Balakong|Cheras|Kepong|Setapak|Wangsa\s+Maju|Taman\s+Tun\s+Dr\s+Ismail|TTDI|Mont\s+Kiara|Sri\s+Hartamas|Bangsar|Brickfields|Sentul|Segambut|Jinjang|Bukit\s+Jalil|Sri\s+Petaling|OUG|Desa\s+ParkCity|Rawang|Semenyih|Bandar\s+Baru\s+Bangi|Bangi|Cyberjaya|Puncak\s+Alam|Setia\s+Alam|Glenmarie|Kelana\s+Jaya|Bayan\s+Lepas|Bayan\s+Baru|Gelugor|Air\s+Itam|Tanjung\s+Bungah|Batu\s+Ferringhi|Perai|Prai|Butterworth|Bukit\s+Mertajam|Nibong\s+Tebal|Skudai|Tebrau|Senai|Kulai|Ulu\s+Tiram|Masai|Permas\s+Jaya|Mount\s+Austin|Sungai\s+Buloh|Kampung\s+Baru|Beranang|Olak\s+Lempit|Taman\s+Perindustrian|Kawasan\s+Perindustrian)\b/i;
     const isMalaysia = /^malaysia$/i.test(String(countryName || "").trim()) || myStatesRe.test(addrNonStreet);
     const hasMySuburbOnly = isMalaysia && mySuburbsRe.test(addrNonStreet) && !myCitiesRe.test(addrNonStreet) && !isCapital;
+
+    const cTrim = String(countryName || "").trim();
+    const isAustralianAddress = /^australia$/i.test(cTrim) || auStatesRe.test(addrNonStreet);
+    const auCitiesRe = /\b(?:Sydney|Melbourne|Brisbane|Perth|Adelaide|Gold\s+Coast|Newcastle|Wollongong|Canberra|Hobart|Darwin|Geelong|Townsville|Cairns|Toowoomba|Ballarat|Bendigo|Albury|Launceston|Mackay|Rockhampton|Bunbury|Bundaberg|Hervey\s+Bay|Wagga\s+Wagga|Mildura|Shepparton|Gladstone|Tamworth|Traralgon|Orange|Dubbo|Bathurst|Warrnambool|Kalgoorlie|Geraldton|Port\s+Macquarie|Coffs\s+Harbour|Lismore|Nowra|Queanbeyan|Armidale|Goulburn|Broken\s+Hill|Alice\s+Springs|Devonport|Burnie|Mandurah|Busselton|Albany|Mount\s+Gambier|Port\s+Adelaide|Mount\s+Barker|Pakenham|Emerald|Gympie|Maryborough|Wangaratta|Wodonga|Echuca|Horsham|Sale|Bairnsdale|Gawler|Murray\s+Bridge|Victor\s+Harbor|Port\s+Pirie|Port\s+Augusta|Port\s+Lincoln|Whyalla|Nambour|Caboolture|Warwick|Dalby|Mount\s+Isa|Esperance|Broome|Karratha|Port\s+Hedland|Katherine|Ulverstone)\b/i;
+    const auSuburbCompoundRe = /\b(?:Port\s+Melbourne|South\s+Melbourne|North\s+Melbourne|East\s+Melbourne|West\s+Melbourne|North\s+Sydney|East\s+Brisbane|South\s+Brisbane|East\s+Albury|Queanbeyan\s+East|Sydney\s+Corporate\s+Park|Brisbane\s+Technology\s+Park)\b/i;
+    const addrForAuCity = addrNonStreet.replace(auSuburbCompoundRe, " ");
+
+    const isSriLanka = /^sri\s+lanka$/i.test(cTrim);
+    const lkCitiesRe = /\b(?:Colombo|Sri\s+Jayawardenepura\s+Kotte|Kandy|Galle|Jaffna|Negombo|Anuradhapura|Polonnaruwa|Ratnapura|Badulla|Kurunegala|Matara|Trincomalee|Batticaloa|Kalutara|Gampaha|Kegalle|Matale|Nuwara\s+Eliya|Hambantota|Vavuniya|Moratuwa|Dambulla|Panadura|Horana|Avissawella|Gampola|Bandarawela)\b/i;
+    const lkSuburbsRe = /\b(?:Nugegoda|Pepiliyana|Rajagiriya|Pitakotte|Battaramulla|Nawala|Maharagama|Kottawa|Pannipitiya|Thalawathugoda|Malabe|Kaduwela|Wattala|Mabola|Kelaniya|Peliyagoda|Ja-?Ela|Ragama|Kadawatha|Kiribathgoda|Homagama|Boralesgamuwa|Dehiwala|Mount\s+Lavinia|Biyagama|Seeduwa|Katunayake)\b/i;
+    const hasLkSuburbOnly = isSriLanka && lkSuburbsRe.test(addrNonStreet) && !lkCitiesRe.test(addrNonStreet) && !explicitMuniRe.test(addrNonStreet) && !isCapital;
+
+    const isIndia = /^india$/i.test(cTrim) || inStatesRe.test(addrNonStreet);
+    const inSuburbsRe = /\b(?:Andheri(?:\s+(?:East|West))?|Kanjurmarg(?:\s+(?:East|West))?|Wadala|Powai|Goregaon|Malad|Kandivali|Borivali|Mulund|Bhandup|Vikhroli|Ghatkopar|Chembur|Kurla|Bandra|Dadar|Lower\s+Parel|Worli|Nariman\s+Point|Rajendra\s+Place|New\s+Panvel(?:\s+(?:East|West))?)\b/i;
+    const hasInSuburbOnly = isIndia && inSuburbsRe.test(addrNonStreet) && !majorCitiesRe.test(addrNonStreet) && !explicitMuniRe.test(addrNonStreet) && !isCapital;
+
+    const isSouthAfrica = /^south\s+africa$/i.test(cTrim) || zaProvincesRe.test(addrNonStreet);
+    const zaSuburbsRe = /\b(?:Elandsfontein|Isando|Jet\s+Park|Alrode|Wadeville|Spartan|Longdale|Industria|Robertville|Diep\s*river|Epping(?:\s+\d+)?|Montague\s+Gardens|Paarden\s+Eiland|Stikland|Elsies\s+River|Maitland|Sandown|Sandton|Ladine|Droste\s+Park|New\s+Germany|Westmead|Mobeni)\b/i;
+    const hasZaSuburbOnly = isSouthAfrica && zaSuburbsRe.test(addrNonStreet) && !majorCitiesRe.test(addrNonStreet) && !/\b(?:Johannesburg|Cape\s+Town|Durban|Pretoria|Tshwane|Port\s+Elizabeth|Gqeberha|Bloemfontein|East\s+London|Pietermaritzburg|Germiston|Kempton\s+Park|Roodepoort|Boksburg|Edenvale|Midrand|Brits)\b/i.test(addrNonStreet) && !explicitMuniRe.test(addrNonStreet) && !isCapital;
+
+    const hasKnownSuburbOnly = hasMySuburbOnly || hasLkSuburbOnly || hasInSuburbOnly || hasZaSuburbOnly;
 
     let hasGenericCommaCity = false;
     const commaParts = addrNonStreet.split(",").map(part => part.trim()).filter(Boolean);
     const isCanadianLondonNamesake = /^canada$/i.test(String(countryName || "").trim()) &&
       /\bLondon,\s*Ontario\b/i.test(addrNonStreet);
-    if (commaParts.length >= 2 && !isCanadianLondonNamesake) {
+    if (commaParts.length >= 2 && !isCanadianLondonNamesake && !isAustralianAddress) {
       for (let i = commaParts.length - 1; i >= 0; i--) {
         const part = commaParts[i];
         if (/^(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|Pobox)\b/i.test(part) ||
@@ -2826,7 +2847,7 @@ ${context.crawledText}
           if (candidate &&
               !/\b(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|County\s+Road|State\s+Route|Highway)\b/i.test(candidate) &&
               !/^\d+(?:[-\s]|$)/.test(candidate) &&
-              !/^(?:Plot|Suite|Unit|Building|Block)\b/i.test(candidate) &&
+              !/^(?:Plot|Suite|Unit|Building|Block|Level|Floor|Room|Flat|Apartment|Apt|No\.?|Number)\b/i.test(candidate) &&
               !/^(?:District|Province|Prefecture|County|State)\b/i.test(candidate) &&
               !usStatesRe.test(candidate) && !caProvincesRe.test(candidate) &&
               !auStatesRe.test(candidate) && !inStatesRe.test(candidate) &&
@@ -2843,30 +2864,11 @@ ${context.crawledText}
     }
 
     let hasGenericNoCommaCity = false;
-    const isAustralianAddress = /^australia$/i.test(String(countryName || "").trim()) || auStatesRe.test(addrNonStreet);
-    if (commaParts.length < 2 && isAustralianAddress && !/\b(?:Hamlet|Village|Suburb|Exurb|Census-Designated Place|CDP)\b/i.test(addrNonStreet)) {
-      let remainder = addrNonStreet
-        .replace(streetStripRe, " ")
-        .replace(usStatesRe, " ")
-        .replace(caProvincesRe, " ")
-        .replace(auStatesRe, " ")
-        .replace(inStatesRe, " ")
-        .replace(zaProvincesRe, " ")
-        .replace(myStatesRe, " ")
-        .replace(ukCountiesRe, " ")
-        .replace(cnProvincesRe, " ")
-        .replace(thProvincesRe, " ")
-        .replace(/^(?:Unit|Suite|Lot|Building|Block)\b/i, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-      hasGenericNoCommaCity = Boolean(remainder) &&
-        !/^(?:Post\s+Office\s+Box|P\.?\s*O\.?\s*Box|Industrial Estate|Kawasan Perindustrian)\b/i.test(remainder) &&
-        !/^\d+(?:[-\s]|$)/.test(remainder);
-    }
 
     const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
-      ((!hasMySuburbOnly &&
-        (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) ||
+      ((!hasKnownSuburbOnly &&
+        (explicitMuniRe.test(addrNonStreet) ||
+         (isAustralianAddress ? auCitiesRe.test(addrForAuCity) : majorCitiesRe.test(addrNonStreet)) ||
          ((hasGenericCommaCity || hasGenericNoCommaCity || (isMalaysia && myCitiesRe.test(addrNonStreet))) && !nonCityQualifierRe.test(addrNonStreet)))) &&
       !/\b(?:Hamlet)\b/i.test(addrNonStreet));
 
@@ -2884,8 +2886,15 @@ ${context.crawledText}
 
     const address = String(rawAddress || "");
     const stateName = StateNormalizer.extractStateFromAddress(address, "United States Of America");
-    const stateEntry = Object.entries(StateNormalizer.US_STATES)
+    let stateEntry = Object.entries(StateNormalizer.US_STATES)
       .find(([, name]) => name.toLowerCase() === String(stateName || "").toLowerCase());
+    if (!stateEntry) {
+      const cleanAddr = address.replace(/\b\d{5}(?:-\d{4})?\b/g, "").trim();
+      stateEntry = Object.entries(StateNormalizer.US_STATES).find(([code, name]) => {
+        const escName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(?:^|\\s|,)(?:${escName}|${code})\\s*$`, "i").test(cleanAddr);
+      });
+    }
     if (!stateEntry) return "";
     const [stateCode, fullStateName] = stateEntry;
     const parts = address.split(",").map(part => part.trim()).filter(Boolean);
@@ -2903,7 +2912,16 @@ ${context.crawledText}
         .replace(/\b\d{5}(?:-\d{4})?\b/g, "")
         .trim();
     }
-    const placeType = USNonCityPlaceTypes[`${stateCode}|${String(locality || "").toLowerCase()}`] || "";
+    let placeType = USNonCityPlaceTypes[`${stateCode}|${String(locality || "").toLowerCase()}`] || "";
+    if (!placeType && locality) {
+      const strippedLocality = locality
+        .replace(/^.*\b(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way|Terrace|Turnpike|Route)\b\.?\s*/i, "")
+        .replace(/^(?:Suite|Ste|Unit|Building|Bldg|Floor|Fl|Room|Rm|Box)\s+[A-Za-z0-9#-]+\s+/i, "")
+        .trim();
+      if (strippedLocality && strippedLocality.toLowerCase() !== locality.toLowerCase()) {
+        placeType = USNonCityPlaceTypes[`${stateCode}|${strippedLocality.toLowerCase()}`] || "";
+      }
+    }
     // In New England (CT, MA, ME, NH, RI, VT), Census CDPs often share the name of an incorporated Town.
     if (placeType === "cdp" && /^(?:CT|MA|ME|NH|RI|VT)$/i.test(stateCode)) {
       return "";
@@ -6912,16 +6930,17 @@ ${context.crawledText}
         }
         if (aiResult.data.city === "Available") {
           const cTrimAi = String(aiResult.data.countryName || "").trim();
-          const isMalaysiaAi = /^malaysia$/i.test(cTrimAi);
+          const isSuburbCountryAi = /^(?:malaysia|australia|sri\s+lanka)$/i.test(cTrimAi);
           const aiAddrNonStreet = String(aiResult.data.companyAddress || "")
             .replace(/\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi, " ")
             .replace(/\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality|Village|Borough|Hamlet|Suburb|Neighborhood|Neighbourhood|Locality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi, " ");
           const nonCityAddrMatch = aiAddrNonStreet.match(/\b(Hamlet|Borough|Neighborhood|Neighbourhood|Locality|Residential\s+Area|Unincorporated(?:\s+Community)?|Census-Designated\s+Place|CDP|Village|Suburb|Exurb)\b/i);
-          if (isMalaysiaAi && aiGeoCheck.city === "Not Available") {
-            const addrPartsMy = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
-            const myLoc = addrPartsMy.length >= 2 ? addrPartsMy[addrPartsMy.length - 2] : (addrPartsMy[0] || "");
+          const knownSuburbFallbackRe = /\b(?:Andheri(?:\s+(?:East|West))?|Kanjurmarg(?:\s+(?:East|West))?|Wadala|Rajendra\s+Place|New\s+Panvel(?:\s+(?:East|West))?|Elandsfontein|Isando|Jet\s+Park|Alrode|Wadeville|Spartan|Longdale|Industria|Robertville|Diep\s*river|Epping(?:\s+\d+)?|Montague\s+Gardens|Paarden\s+Eiland|Stikland|Elsies\s+River|Maitland|Sandown|Sandton|Ladine|Droste\s+Park|New\s+Germany)\b/i;
+          if ((isSuburbCountryAi || knownSuburbFallbackRe.test(aiAddrNonStreet)) && aiGeoCheck.city === "Not Available") {
+            const addrPartsSub = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
+            const subLoc = addrPartsSub.length >= 2 ? addrPartsSub[addrPartsSub.length - 2] : (addrPartsSub[0] || "");
             aiResult.data.city = "Not Available";
-            aiCityReason = myLoc ? `${myLoc} (Suburb -> Not Available)` : "Suburb in Malaysia (Not official City/Town)";
+            aiCityReason = subLoc ? `${subLoc} (Suburb -> Not Available)` : `Suburb in ${cTrimAi} (Not official City/Town)`;
           } else if (aiGeoCheck.city === "Not Available" && nonCityAddrMatch) {
             const addrPartsLoc = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
             const locName = addrPartsLoc.length >= 2 ? addrPartsLoc[addrPartsLoc.length - 2] : (addrPartsLoc[0] || "");

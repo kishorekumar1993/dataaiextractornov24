@@ -251,6 +251,44 @@ test("Town, District, Municipality, Township and Capital override mark City Avai
   });
 });
 
+test("Unnamed-type suburbs (Sri Lanka, Australia, India, South Africa) and no-comma US Gazetteer places return City Not Available", () => {
+  assert.deepStrictEqual(classify("Number 4, Jambugasmulla Road, Nugegoda", "Sri Lanka"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("138 Derrimut Drive, Derrimut, Victoria", "Australia"), {
+    state: "Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("1937 Ipswich Road, Rocklea, Queensland", "Australia"), {
+    state: "Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("B Wing, Sahar Road, Andheri East", "India"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Tripswitch Drive Elandsfontein Isando", "South Africa"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("80 Cabot Court Hauppauge New York", "United States Of America"), "cdp");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("350 Country Club Drive Bensenville, Illinois", "United States Of America"), "village");
+  assert.strictEqual(CrawlerEngine.getUsNonCityPlaceType("119 West Pine Street Grove City, Pennsylvania", "United States Of America"), "borough");
+  assert.deepStrictEqual(classify("Number 77, Level 1, Park Street", "Sri Lanka"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Unit 2, 19 Light Crescent, Mount Barker, South Australia", "Australia"), {
+    state: "Available",
+    city: "Available"
+  });
+  assert.deepStrictEqual(classify("Lilla Nygatan 1, Box 2299, Stockholm", "Sweden"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
 console.log("\n==============================================");
 console.log(" STATE & CITY CLASSIFICATION TEST RESULTS");
 console.log("==============================================");
