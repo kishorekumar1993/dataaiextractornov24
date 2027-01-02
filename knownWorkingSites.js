@@ -3386,7 +3386,7 @@ const KnownWorkingSites = (() => {
     "kensingtonsecuritydoorsandwindows.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Kensington Security Doors Limited",
       "countryName": "United Kingdom",
@@ -3709,7 +3709,7 @@ const KnownWorkingSites = (() => {
     "candoordoc.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Canadian Door Doctor And Construction Company Limited",
       "countryName": "Canada",
@@ -3845,7 +3845,7 @@ const KnownWorkingSites = (() => {
     "honfe.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Honfe Supplier Company Limited",
       "countryName": "China",
@@ -4950,7 +4950,7 @@ const KnownWorkingSites = (() => {
     "arnes.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Arne's Welding Limited",
       "countryName": "Canada",
@@ -5273,7 +5273,7 @@ const KnownWorkingSites = (() => {
     "cuttingedges.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Cutting Edges",
       "countryName": "Australia",
@@ -5409,7 +5409,7 @@ const KnownWorkingSites = (() => {
     "exeuae.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Express Engineering",
       "countryName": "United Arab Emirates",
@@ -5477,7 +5477,7 @@ const KnownWorkingSites = (() => {
     "germatech.eu": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Germatech Eu",
       "countryName": "Germany",
@@ -6106,7 +6106,7 @@ const KnownWorkingSites = (() => {
     "sefortek.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sefortek Incorporated",
       "countryName": "Canada",
@@ -7415,7 +7415,7 @@ const KnownWorkingSites = (() => {
     "duziautocolour.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Duzi Automotive Colour",
       "countryName": "South Africa",
@@ -7772,7 +7772,7 @@ const KnownWorkingSites = (() => {
     "fullbrooksystems.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Fullbrook Systems Limited",
       "countryName": "United Kingdom",
@@ -8741,7 +8741,7 @@ const KnownWorkingSites = (() => {
     "oxair.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Oxair Limited",
       "countryName": "United States Of America",
@@ -9506,7 +9506,7 @@ const KnownWorkingSites = (() => {
     "woodersonpackaging.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Wooderson Packaging Limited",
       "countryName": "United Kingdom",
@@ -10526,7 +10526,7 @@ const KnownWorkingSites = (() => {
     "bettabalustrades.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Betta Balustrade",
       "countryName": "Australia",
@@ -11206,7 +11206,7 @@ const KnownWorkingSites = (() => {
     "customtruckaccessories.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Custom Truck Accessories",
       "countryName": "United States Of America",
@@ -11903,7 +11903,7 @@ const KnownWorkingSites = (() => {
     "fmbsteel.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "FMB, Incorporated",
       "countryName": "United States Of America",
@@ -12889,7 +12889,7 @@ const KnownWorkingSites = (() => {
     "kumho.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Kumho Tyre Australia Proprietary Limited",
       "countryName": "Australia",
@@ -13195,7 +13195,7 @@ const KnownWorkingSites = (() => {
     "mdaturbines.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Mechanical Dynamics & Analysis",
       "countryName": "United States Of America",
@@ -13654,7 +13654,7 @@ const KnownWorkingSites = (() => {
     "pchintl.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "PCH",
       "countryName": "United States Of America",
@@ -14045,7 +14045,7 @@ const KnownWorkingSites = (() => {
     "rhfreeman.co.nz": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "RH Freeman",
       "countryName": "New Zealand",
@@ -14640,7 +14640,7 @@ const KnownWorkingSites = (() => {
     "stonemtg.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Stone Initiatives Private Limited",
       "countryName": "Australia",
@@ -15677,7 +15677,7 @@ const KnownWorkingSites = (() => {
     "wholesale-laptop-screen.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Shenzhen Mildtrans Industrial Company, Limited",
       "countryName": "China",
@@ -17819,7 +17819,7 @@ const KnownWorkingSites = (() => {
     "hwtrek.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hardware Trek Company",
       "countryName": "Taiwan",
@@ -20709,7 +20709,7 @@ const KnownWorkingSites = (() => {
     "hiwot.co.ke": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hiwot Enterprises",
       "countryName": "Kenya",
@@ -22613,7 +22613,7 @@ const KnownWorkingSites = (() => {
     "flowline.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Flowline Systems Limited",
       "countryName": "United Kingdom",
@@ -24908,7 +24908,7 @@ const KnownWorkingSites = (() => {
     "bbcpump.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "BBC Pump And Equipment Company, Incorporated",
       "countryName": "United States Of America",
@@ -27237,7 +27237,7 @@ const KnownWorkingSites = (() => {
     "elsteel.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "ELSTEEL Private Limited",
       "countryName": "Denmark",
@@ -27305,7 +27305,7 @@ const KnownWorkingSites = (() => {
     "kymaster.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Changzhou Kymaster Trading Company, Limited",
       "countryName": "China",
@@ -29158,7 +29158,7 @@ const KnownWorkingSites = (() => {
     "wanderosa.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Wanderosa Wood Products",
       "countryName": "Canada",
@@ -31725,7 +31725,7 @@ const KnownWorkingSites = (() => {
     "quinnbuildingsupplies.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Quinn Building Supplies Limited",
       "countryName": "United Kingdom",
@@ -34581,7 +34581,7 @@ const KnownWorkingSites = (() => {
     "thedesignnet.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "The Design Net Limited",
       "countryName": "England",
@@ -34836,7 +34836,7 @@ const KnownWorkingSites = (() => {
     "iklim.com.my": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Iklim Hardware And Machinery Sendirian Berhad",
       "countryName": "Malaysia",
@@ -35822,7 +35822,7 @@ const KnownWorkingSites = (() => {
     "elsta.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Elsta Mosdorfer Gesellschaft Mit Beschränkter Haftung",
       "countryName": "Austria",
@@ -36179,7 +36179,7 @@ const KnownWorkingSites = (() => {
     "amafhha.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Amafhha Traders",
       "countryName": "Pakistan",
@@ -36383,7 +36383,7 @@ const KnownWorkingSites = (() => {
     "ees-services.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Ees Global Services Limited",
       "countryName": "Nigeria",
@@ -36587,7 +36587,7 @@ const KnownWorkingSites = (() => {
     "isuzutruck.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Isuzu Truck UK Limited",
       "countryName": "United Kingdom",
@@ -36655,7 +36655,7 @@ const KnownWorkingSites = (() => {
     "leadercnc.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Leader CNC Technologies Limited",
       "countryName": "United Kingdom",
@@ -39494,7 +39494,7 @@ const KnownWorkingSites = (() => {
     "artecengineering.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Artec Engineering",
       "countryName": "United Kingdom",
@@ -42792,7 +42792,7 @@ const KnownWorkingSites = (() => {
     "ukwoodworkingmachinery.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "J & C O'Meara Woodworking Machinery Limited",
       "countryName": "United Kingdom",
@@ -42826,7 +42826,7 @@ const KnownWorkingSites = (() => {
     "westpakusa.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Trader",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Westpak USA Incorporated",
       "countryName": "United States Of America",
@@ -45767,7 +45767,7 @@ const KnownWorkingSites = (() => {
     "conwayindustrial.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Conway Industrial Supply",
       "countryName": "United States Of America",
@@ -46821,7 +46821,7 @@ const KnownWorkingSites = (() => {
     "tlbhardwood.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Produits Forestiers T.l.b. Incorporated",
       "countryName": "Canada",
@@ -46838,7 +46838,7 @@ const KnownWorkingSites = (() => {
     "torgy.no": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Torgy Mekanisk Industri Aksjeselskap",
       "countryName": "Norway",
@@ -47382,7 +47382,7 @@ const KnownWorkingSites = (() => {
     "cornermotorsales.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Corner Motor Sales Limited",
       "countryName": "Canada",
@@ -53230,7 +53230,7 @@ const KnownWorkingSites = (() => {
     "techni3.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Techni3 Limited",
       "countryName": "United Kingdom",
@@ -58279,7 +58279,7 @@ const KnownWorkingSites = (() => {
     "bsstainless.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "BS Stainless Limited",
       "countryName": "United Kingdom",
@@ -59401,7 +59401,7 @@ const KnownWorkingSites = (() => {
     "generalrollleaf.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "General Roll Leaf",
       "countryName": "United States Of America",
@@ -59996,7 +59996,7 @@ const KnownWorkingSites = (() => {
     "kingswoodos.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Kingswood Office Supplies Limited",
       "countryName": "England",
@@ -60370,7 +60370,7 @@ const KnownWorkingSites = (() => {
     "mptgroup.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "MPT Group Limited",
       "countryName": "United Kingdom",
@@ -60846,7 +60846,7 @@ const KnownWorkingSites = (() => {
     "rohner-usa.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rohner",
       "countryName": "United States Of America",
@@ -62597,7 +62597,7 @@ const KnownWorkingSites = (() => {
     "euroventilatori-int.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Euroventilatori International Società A Responsabilità Limitata",
       "countryName": "Italy",
@@ -63566,7 +63566,7 @@ const KnownWorkingSites = (() => {
     "stardistributing.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Alliance Laundry Systems Limited Liability Company",
       "countryName": "United States Of America",
@@ -64722,7 +64722,7 @@ const KnownWorkingSites = (() => {
     "bensonmachines.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Benson Machines Proprietary Limited",
       "countryName": "Australia",
@@ -66116,7 +66116,7 @@ const KnownWorkingSites = (() => {
     "exceliteplas.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Excelite Plastics",
       "countryName": "China",
@@ -66218,7 +66218,7 @@ const KnownWorkingSites = (() => {
     "fillcrete.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Fillcrete Limited",
       "countryName": "England",
@@ -67476,7 +67476,7 @@ const KnownWorkingSites = (() => {
     "iranplast.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "IranPlast Company",
       "countryName": "Iran",
@@ -67646,7 +67646,7 @@ const KnownWorkingSites = (() => {
     "jmp.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "John Moffat Prolock Proprietary Limited",
       "countryName": "South Africa",
@@ -69295,7 +69295,7 @@ const KnownWorkingSites = (() => {
     "olympicmas.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Olympic Sports & Fitness Sendirian Berhad",
       "countryName": "Malaysia",
@@ -69873,7 +69873,7 @@ const KnownWorkingSites = (() => {
     "purchasepoint.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Purchase Point Australia",
       "countryName": "Australia",
@@ -71420,7 +71420,7 @@ const KnownWorkingSites = (() => {
     "transxl.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Trans Extra Large International Limited",
       "countryName": "England",
@@ -71522,7 +71522,7 @@ const KnownWorkingSites = (() => {
     "ude.ie": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Underground Detection Equipment Limited",
       "countryName": "Ireland",
@@ -71556,7 +71556,7 @@ const KnownWorkingSites = (() => {
     "ukindustrialpallets.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "UK Industrial Pallets Southern Limited",
       "countryName": "United Kingdom",
@@ -71981,7 +71981,7 @@ const KnownWorkingSites = (() => {
     "whitevilla.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Whitevilla Limited",
       "countryName": "England",
@@ -76809,7 +76809,7 @@ const KnownWorkingSites = (() => {
     "premech.ie": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Premech Engineering",
       "countryName": "Ireland",
@@ -77081,7 +77081,7 @@ const KnownWorkingSites = (() => {
     "ritetech.com.tw": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rite Tech Industrial Company Limited",
       "countryName": "Taiwan",
@@ -82249,7 +82249,7 @@ const KnownWorkingSites = (() => {
     "swiftelectricalsupplies.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Swift Electrical Supplies Bury Limited",
       "countryName": "United Kingdom",
@@ -82402,7 +82402,7 @@ const KnownWorkingSites = (() => {
     "venturacaststone.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Ventura Cast Stone, Incorporated",
       "countryName": "United States Of America",
@@ -84136,7 +84136,7 @@ const KnownWorkingSites = (() => {
     "hilltrident.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hill Trident",
       "countryName": "United Kingdom",
@@ -85020,7 +85020,7 @@ const KnownWorkingSites = (() => {
     "carolinamachinerysales.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Carolina Machinery Sales, Incorporated",
       "countryName": "United States Of America",
@@ -85139,7 +85139,7 @@ const KnownWorkingSites = (() => {
     "heidenhain.us": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Heidenhain Corporation",
       "countryName": "United States Of America",
@@ -85258,7 +85258,7 @@ const KnownWorkingSites = (() => {
     "furniture4hotel.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Exporter",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Wirasindo Santakarya",
       "countryName": "Indonesia",
@@ -85836,7 +85836,7 @@ const KnownWorkingSites = (() => {
     "rose-plastic.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rose Plastic UK Limited",
       "countryName": "United Kingdom",
@@ -88947,7 +88947,7 @@ const KnownWorkingSites = (() => {
     "internationalconfigurations.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "International Configurations, Incorporated",
       "countryName": "United States Of America",
@@ -89338,7 +89338,7 @@ const KnownWorkingSites = (() => {
     "benaghengineering.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Benagh Engineering",
       "countryName": "Northern Ireland",
@@ -90664,7 +90664,7 @@ const KnownWorkingSites = (() => {
     "asiakendy.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Asia Kendy Company Limited",
       "countryName": "Thailand",
@@ -91055,7 +91055,7 @@ const KnownWorkingSites = (() => {
     "aceengineering.ie": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Ace Engineering",
       "countryName": "Ireland",
@@ -92942,7 +92942,7 @@ const KnownWorkingSites = (() => {
     "bizchip.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bizchip Sendirian Berhad",
       "countryName": "Malaysia",
@@ -93010,7 +93010,7 @@ const KnownWorkingSites = (() => {
     "cranwoodindustries.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Cranwood Industries",
       "countryName": "Northern Ireland",
@@ -93588,7 +93588,7 @@ const KnownWorkingSites = (() => {
     "gearpumps.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Gear Pump Distributors UK Limited",
       "countryName": "England",
@@ -93809,7 +93809,7 @@ const KnownWorkingSites = (() => {
     "pronomic.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Advanced Handling Limited",
       "countryName": "United Kingdom",
@@ -94353,7 +94353,7 @@ const KnownWorkingSites = (() => {
     "rubbertech2000.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rubbertech 2000 Limited",
       "countryName": "United Kingdom",
@@ -94404,7 +94404,7 @@ const KnownWorkingSites = (() => {
     "krbmetaldetectors.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Krb Metal Detectors",
       "countryName": "India",
@@ -95662,7 +95662,7 @@ const KnownWorkingSites = (() => {
     "sogoplastic.com.my": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sogo Plastic M Sendirian Berhad",
       "countryName": "Malaysia",
@@ -95832,7 +95832,7 @@ const KnownWorkingSites = (() => {
     "infinitytools.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Infinity Tools",
       "countryName": "United Kingdom",
@@ -95900,7 +95900,7 @@ const KnownWorkingSites = (() => {
     "fournierrubber.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Fournier Rubber And Supply Company",
       "countryName": "United States Of America",
@@ -98416,7 +98416,7 @@ const KnownWorkingSites = (() => {
     "hmtmachinery.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "HMT Machine Tools, Incorporated",
       "countryName": "United States Of America",
@@ -99708,7 +99708,7 @@ const KnownWorkingSites = (() => {
     "tanks-direct.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Kingspan Water And Energy Limited",
       "countryName": "United Kingdom",
@@ -99759,7 +99759,7 @@ const KnownWorkingSites = (() => {
     "pnbtruck.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "P & B Truck Accessories",
       "countryName": "United States Of America",
@@ -99878,7 +99878,7 @@ const KnownWorkingSites = (() => {
     "darleyaluminium.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Darley Aluminium Trading Proprietary Limited",
       "countryName": "Australia",
@@ -100116,7 +100116,7 @@ const KnownWorkingSites = (() => {
     "proable.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Pro-Able Doors & Systems Incorporated",
       "countryName": "Canada",
@@ -100609,7 +100609,7 @@ const KnownWorkingSites = (() => {
     "aluminium-lighting.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Aluminium Lighting Company",
       "countryName": "United Kingdom",
@@ -100796,7 +100796,7 @@ const KnownWorkingSites = (() => {
     "smartbags.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Smartbags Limited",
       "countryName": "United Kingdom",
@@ -101170,7 +101170,7 @@ const KnownWorkingSites = (() => {
     "florenceleathermarket.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Florence Leather Market Società A Responsabilità Limitata Unipersonale",
       "countryName": "Italy",
@@ -102088,7 +102088,7 @@ const KnownWorkingSites = (() => {
     "contromatic.co.id": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Contromatic Prima Mandiri, Perseroan Terbatas",
       "countryName": "Indonesia",
@@ -103652,7 +103652,7 @@ const KnownWorkingSites = (() => {
     "rack.com.sg": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "D-Nexus",
       "countryName": "Singapore",
@@ -104009,7 +104009,7 @@ const KnownWorkingSites = (() => {
     "veckfasteners.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Veck Composite Fasteners Limited",
       "countryName": "United Kingdom",
@@ -105709,7 +105709,7 @@ const KnownWorkingSites = (() => {
     "capitalequipment.net.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Capital Equipment Machinery Sales",
       "countryName": "Australia",
@@ -105930,7 +105930,7 @@ const KnownWorkingSites = (() => {
     "carvalhocustom.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Westfield Technologies Limitada",
       "countryName": "Portugal",
@@ -105998,7 +105998,7 @@ const KnownWorkingSites = (() => {
     "schkriz.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Trader",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Schkriz Metal Linkers Gesellschaft Mit Beschränkter Haftung",
       "countryName": "Germany",
@@ -106236,7 +106236,7 @@ const KnownWorkingSites = (() => {
     "almamary.ae": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Al-Mamary Skylights",
       "countryName": "United Arab Emirates",
@@ -107035,7 +107035,7 @@ const KnownWorkingSites = (() => {
     "hearnehardwoods.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hearne Hardwoods Incorporated",
       "countryName": "United States Of America",
@@ -107528,7 +107528,7 @@ const KnownWorkingSites = (() => {
     "akhurst.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Akhurst Machinery Limited",
       "countryName": "Canada",
@@ -107715,7 +107715,7 @@ const KnownWorkingSites = (() => {
     "aikah.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Aikah Establishment",
       "countryName": "United Arab Emirates",
@@ -109126,7 +109126,7 @@ const KnownWorkingSites = (() => {
     "yps-valves.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Yorkshire Pipeline Supplies Valves Limited",
       "countryName": "England",
@@ -109228,7 +109228,7 @@ const KnownWorkingSites = (() => {
     "space-id.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Space ID",
       "countryName": "South Africa",
@@ -109500,7 +109500,7 @@ const KnownWorkingSites = (() => {
     "tamworthsteel.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Tamworth Steel Stockholders Limited",
       "countryName": "England",
@@ -112458,7 +112458,7 @@ const KnownWorkingSites = (() => {
     "worldspares.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "World Spares",
       "countryName": "South Africa",
@@ -112628,7 +112628,7 @@ const KnownWorkingSites = (() => {
     "simlandtrading.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Simland Trading Limited",
       "countryName": "Mauritius",
@@ -115552,7 +115552,7 @@ const KnownWorkingSites = (() => {
     "pearson-hyds.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Pearson Hydraulics Limited",
       "countryName": "United Kingdom",
@@ -116487,7 +116487,7 @@ const KnownWorkingSites = (() => {
     "numaxsteels.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Numax Steels",
       "countryName": "India",
@@ -116606,7 +116606,7 @@ const KnownWorkingSites = (() => {
     "exedy.co.nz": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Exedy New Zealand",
       "countryName": "New Zealand",
@@ -117116,7 +117116,7 @@ const KnownWorkingSites = (() => {
     "valvedistributors.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Valve Distributors Proprietary Limited",
       "countryName": "Australia",
@@ -117320,7 +117320,7 @@ const KnownWorkingSites = (() => {
     "hublet.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hublet Société Anonyme",
       "countryName": "Belgium",
@@ -117524,7 +117524,7 @@ const KnownWorkingSites = (() => {
     "prmetals.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "P&R Metals, Incorporated",
       "countryName": "United States Of America",
@@ -118408,7 +118408,7 @@ const KnownWorkingSites = (() => {
     "englishcolor.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "English Color And Supply",
       "countryName": "United States Of America",
@@ -121128,7 +121128,7 @@ const KnownWorkingSites = (() => {
     "blueturtles.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Blue Turtles Proprietary Limited",
       "countryName": "Australia",
@@ -121332,7 +121332,7 @@ const KnownWorkingSites = (() => {
     "hartmachinetool.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "HART Machine Tool",
       "countryName": "United States Of America",
@@ -121383,7 +121383,7 @@ const KnownWorkingSites = (() => {
     "directdoors.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Direct Doors Limited",
       "countryName": "Scotland",
@@ -121502,7 +121502,7 @@ const KnownWorkingSites = (() => {
     "unictron.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Unictron Technologies Corporation",
       "countryName": "Taiwan",
@@ -121995,7 +121995,7 @@ const KnownWorkingSites = (() => {
     "mtesolutionsinc.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "MTE Solutions",
       "countryName": "United States Of America",
@@ -122080,7 +122080,7 @@ const KnownWorkingSites = (() => {
     "simmonsgroupltd.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Simmons Group, Limited",
       "countryName": "United States Of America",
@@ -123576,7 +123576,7 @@ const KnownWorkingSites = (() => {
     "anasia.info": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Anasia",
       "countryName": "Indonesia",
@@ -125055,7 +125055,7 @@ const KnownWorkingSites = (() => {
     "rankinautomation.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rankin Automation Company, Limited Liability Company",
       "countryName": "United States Of America",
@@ -127163,7 +127163,7 @@ const KnownWorkingSites = (() => {
     "omniamarble.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Omnia Marble",
       "countryName": "Italy",
@@ -127503,7 +127503,7 @@ const KnownWorkingSites = (() => {
     "chartersteel.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Charter Steel",
       "countryName": "United States Of America",
@@ -128268,7 +128268,7 @@ const KnownWorkingSites = (() => {
     "bata.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bata India Limited",
       "countryName": "India",
@@ -129628,7 +129628,7 @@ const KnownWorkingSites = (() => {
     "eisparts.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "EIS Parts, Incorporated",
       "countryName": "United States Of America",
@@ -130444,7 +130444,7 @@ const KnownWorkingSites = (() => {
     "malag-soltau.de": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Malag & Soltau Private Limited Liability Company",
       "countryName": "Germany",
@@ -130580,7 +130580,7 @@ const KnownWorkingSites = (() => {
     "bmw.com.bd": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Executive Motors Limited",
       "countryName": "Bangladesh",
@@ -130597,7 +130597,7 @@ const KnownWorkingSites = (() => {
     "gsi.uk.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "General Semiconductor Industries Limited",
       "countryName": "England",
@@ -131073,7 +131073,7 @@ const KnownWorkingSites = (() => {
     "lotron.com.tw": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Millennium Components Corporation",
       "countryName": "Taiwan",
@@ -131226,7 +131226,7 @@ const KnownWorkingSites = (() => {
     "charnwood-fireplaces.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Charnwood Fireplaces Limited",
       "countryName": "England",
@@ -131736,7 +131736,7 @@ const KnownWorkingSites = (() => {
     "windwave.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Windwave",
       "countryName": "United Kingdom",
@@ -131855,7 +131855,7 @@ const KnownWorkingSites = (() => {
     "bareessentials.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bare Essentials Proprietary Limited",
       "countryName": "South Africa",
@@ -132025,7 +132025,7 @@ const KnownWorkingSites = (() => {
     "phoenix-sports.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Phoenix Sports",
       "countryName": "United States Of America",
@@ -132144,7 +132144,7 @@ const KnownWorkingSites = (() => {
     "dtsuk.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "DTS UK Limited",
       "countryName": "United Kingdom",
@@ -132212,7 +132212,7 @@ const KnownWorkingSites = (() => {
     "ukwhitegoods.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "UK Whitegoods Limited",
       "countryName": "England",
@@ -132722,7 +132722,7 @@ const KnownWorkingSites = (() => {
     "tuskdirect.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Tusk Direct, Incorporated",
       "countryName": "United States Of America",
@@ -132790,7 +132790,7 @@ const KnownWorkingSites = (() => {
     "dieselgenerators.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Diesel Generators GB Limited",
       "countryName": "England",
@@ -133742,7 +133742,7 @@ const KnownWorkingSites = (() => {
     "spexcel.com.my": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "SPE Excel Sendirian Berhad",
       "countryName": "Malaysia",
@@ -135068,7 +135068,7 @@ const KnownWorkingSites = (() => {
     "swanmachinetools.net": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Swan Machine Tools Private Limited",
       "countryName": "India",
@@ -135510,7 +135510,7 @@ const KnownWorkingSites = (() => {
     "satoeurope.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "SATO Europe Gesellschaft Mit Beschränkter Haftung",
       "countryName": "United Kingdom",
@@ -136207,7 +136207,7 @@ const KnownWorkingSites = (() => {
     "allthingsrecreation.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "All Things Recreation Limited Liability Company",
       "countryName": "United States Of America",
@@ -137890,7 +137890,7 @@ const KnownWorkingSites = (() => {
     "matrix-plastics.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Matrix Plastics Limited",
       "countryName": "United Kingdom",
@@ -137907,7 +137907,7 @@ const KnownWorkingSites = (() => {
     "sabs.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "South African Bureau Of Standards",
       "countryName": "South Africa",
@@ -139862,7 +139862,7 @@ const KnownWorkingSites = (() => {
     "usaofficemachines.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "USA Office Machines Limited Liability Company",
       "countryName": "United States Of America",
@@ -140032,7 +140032,7 @@ const KnownWorkingSites = (() => {
     "malcorp.net": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Malcorp",
       "countryName": "Malaysia",
@@ -142616,7 +142616,7 @@ const KnownWorkingSites = (() => {
     "moderntools.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Modern Tools Proprietary Limited",
       "countryName": "Australia",
@@ -143891,7 +143891,7 @@ const KnownWorkingSites = (() => {
     "superbrightengg.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Exporter",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Super Bright Engineering Company",
       "countryName": "India",
@@ -144214,7 +144214,7 @@ const KnownWorkingSites = (() => {
     "3d-labs.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "3D-LABS",
       "countryName": "India",
@@ -144656,7 +144656,7 @@ const KnownWorkingSites = (() => {
     "amspvtltd.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Analytical Measuring Systems Private Limited",
       "countryName": "Pakistan",
@@ -146424,7 +146424,7 @@ const KnownWorkingSites = (() => {
     "irishwholesaleflags.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Irish Wholesale Flags",
       "countryName": "Ireland",
@@ -146526,7 +146526,7 @@ const KnownWorkingSites = (() => {
     "gearboxcentre.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Gearbox Centre",
       "countryName": "South Africa",
@@ -146934,7 +146934,7 @@ const KnownWorkingSites = (() => {
     "sasken.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sasken Technologies Limited",
       "countryName": "India",
@@ -147002,7 +147002,7 @@ const KnownWorkingSites = (() => {
     "romanoff.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Romanoff International Supply Corporation",
       "countryName": "United States Of America",
@@ -147342,7 +147342,7 @@ const KnownWorkingSites = (() => {
     "cmclb.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Construction Material Company",
       "countryName": "Lebanon",
@@ -148413,7 +148413,7 @@ const KnownWorkingSites = (() => {
     "enginepartners.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Engine Partners Holland Besloten Vennootschap",
       "countryName": "Netherlands",
@@ -148617,7 +148617,7 @@ const KnownWorkingSites = (() => {
     "shimadzu.com.my": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Shimadzu Malaysia Sendirian Berhad",
       "countryName": "Malaysia",
@@ -149535,7 +149535,7 @@ const KnownWorkingSites = (() => {
     "sbmtx.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Surplus Building Materials",
       "countryName": "United States Of America",
@@ -149977,7 +149977,7 @@ const KnownWorkingSites = (() => {
     "quicksilveraudio.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Quicksilver Audio",
       "countryName": "United States Of America",
@@ -149994,7 +149994,7 @@ const KnownWorkingSites = (() => {
     "geodesictechniques.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Geodesic Techniques Private Limited",
       "countryName": "India",
@@ -150980,7 +150980,7 @@ const KnownWorkingSites = (() => {
     "tikzn.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Tikzn",
       "countryName": "South Africa",
@@ -152221,7 +152221,7 @@ const KnownWorkingSites = (() => {
     "langcourt.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Langcourt Limited",
       "countryName": "United Kingdom",
@@ -152816,7 +152816,7 @@ const KnownWorkingSites = (() => {
     "impactequipment.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Impact Equipment Company",
       "countryName": "United States Of America",
@@ -153547,7 +153547,7 @@ const KnownWorkingSites = (() => {
     "sealermachines.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sealer Sales Incorporated",
       "countryName": "United States Of America",
@@ -154091,7 +154091,7 @@ const KnownWorkingSites = (() => {
     "instrumart.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Instrumart Limited Liability Company",
       "countryName": "United States Of America",
@@ -154465,7 +154465,7 @@ const KnownWorkingSites = (() => {
     "rrpackaging.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "R Plus R Packaging Gesellschaft Mit Beschrankter Haftung",
       "countryName": "United Kingdom",
@@ -155111,7 +155111,7 @@ const KnownWorkingSites = (() => {
     "window-cleaning-supply.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "ABC Window Cleaning Supply",
       "countryName": "United States Of America",
@@ -156131,7 +156131,7 @@ const KnownWorkingSites = (() => {
     "gantron.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Gantron Wire Rope Hoists Distributors",
       "countryName": "Canada",
@@ -156420,7 +156420,7 @@ const KnownWorkingSites = (() => {
     "gfienterprises.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "GFI Enterprises Limited",
       "countryName": "Scotland",
@@ -157593,7 +157593,7 @@ const KnownWorkingSites = (() => {
     "bumbleride.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bumbleride",
       "countryName": "Poland",
@@ -158188,7 +158188,7 @@ const KnownWorkingSites = (() => {
     "global-sales.us": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Global Sales",
       "countryName": "United States Of America",
@@ -158392,7 +158392,7 @@ const KnownWorkingSites = (() => {
     "korin.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Korin Incorporated",
       "countryName": "United States Of America",
@@ -158817,7 +158817,7 @@ const KnownWorkingSites = (() => {
     "mymml.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Hafary Trading Sendirian Berhad",
       "countryName": "Malaysia",
@@ -161503,7 +161503,7 @@ const KnownWorkingSites = (() => {
     "modernsourcing.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Modern Sourcing Viet Nam Company Limited",
       "countryName": "Vietnam",
@@ -161656,7 +161656,7 @@ const KnownWorkingSites = (() => {
     "cmcnickelplating.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Compound Metal Coatings Incorporated",
       "countryName": "United States of America",
@@ -163271,7 +163271,7 @@ const KnownWorkingSites = (() => {
     "armcon.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Armcon Limited",
       "countryName": "United Kingdom",
@@ -166178,7 +166178,7 @@ const KnownWorkingSites = (() => {
     "rowe.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Rowe Scientific Proprietary Limited",
       "countryName": "Australia",
@@ -167487,7 +167487,7 @@ const KnownWorkingSites = (() => {
     "techna.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Techna International Limited",
       "countryName": "United Kingdom",
@@ -167555,7 +167555,7 @@ const KnownWorkingSites = (() => {
     "mrprint.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "M&R Printing Equipment, Incorporated",
       "countryName": "United States Of America",
@@ -169442,7 +169442,7 @@ const KnownWorkingSites = (() => {
     "vacuumservices.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Vacuum Services",
       "countryName": "South Africa",
@@ -172179,7 +172179,7 @@ const KnownWorkingSites = (() => {
     "machineelectrical.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "MECI Incorporated",
       "countryName": "United States Of America",
@@ -173063,7 +173063,7 @@ const KnownWorkingSites = (() => {
     "thakurautomation.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Thakur Automation Systems",
       "countryName": "India",
@@ -173403,7 +173403,7 @@ const KnownWorkingSites = (() => {
     "hpclaser.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "High Performance Computing Laser Limited",
       "countryName": "England",
@@ -173437,7 +173437,7 @@ const KnownWorkingSites = (() => {
     "uk-water-softeners.co.uk": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "UK Water Softeners Limited",
       "countryName": "England",
@@ -173760,7 +173760,7 @@ const KnownWorkingSites = (() => {
     "jtcfurnituregroup.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Joinery And Timber Creations Limited",
       "countryName": "United Kingdom",
@@ -174253,7 +174253,7 @@ const KnownWorkingSites = (() => {
     "bentwoodchairs.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bentwood Chairs Australia",
       "countryName": "Australia",
@@ -175171,7 +175171,7 @@ const KnownWorkingSites = (() => {
     "champaksteel.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Champak Steel & Engineering Company",
       "countryName": "India",
@@ -176157,7 +176157,7 @@ const KnownWorkingSites = (() => {
     "chainanddrives.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Chain And Drives Australia Proprietary Limited",
       "countryName": "Australia",
@@ -176701,7 +176701,7 @@ const KnownWorkingSites = (() => {
     "aditmicrosys.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Adit Microsys Private Limited",
       "countryName": "India",
@@ -176990,7 +176990,7 @@ const KnownWorkingSites = (() => {
     "jjdavies.com.au": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "John Davies & Sons Proprietary Limited",
       "countryName": "Australia",
@@ -177160,7 +177160,7 @@ const KnownWorkingSites = (() => {
     "oshkoshdoor.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Distributer",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Oshkosh Door Company",
       "countryName": "United States Of America",
@@ -177415,7 +177415,7 @@ const KnownWorkingSites = (() => {
     "turbodiesel.com.sg": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sealand Turbo-Diesel Asia Private Limited",
       "countryName": "Singapore",
@@ -177687,7 +177687,7 @@ const KnownWorkingSites = (() => {
     "bascale.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Bascale Company Incorporation Group",
       "countryName": "United States Of America",
@@ -177840,7 +177840,7 @@ const KnownWorkingSites = (() => {
     "capesewing.co.za": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Cape Sewing",
       "countryName": "South Africa",
@@ -179013,7 +179013,7 @@ const KnownWorkingSites = (() => {
     "qianjiangbioch.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Zhejiang Qianjiang Biochemical Company Limited",
       "countryName": "China",
@@ -179132,7 +179132,7 @@ const KnownWorkingSites = (() => {
     "rtacabinetstore.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Wholesaler",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Ready To Assemble Cabinet Store, Limited Liability Company",
       "countryName": "United States Of America",
@@ -179285,7 +179285,7 @@ const KnownWorkingSites = (() => {
     "sollatek.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sollatek UK Limited",
       "countryName": "United Kingdom",
