@@ -267,15 +267,6 @@ function auditEntry(domain, e, dupMaps) {
       }
     }
   }
-  if (dupMaps.companyName.get(cn.toLowerCase()) > 1) {
-    flag("LOW", "DuplicateCompany", `companyName shared across ${dupMaps.companyName.get(cn.toLowerCase())} domains`);
-  }
-  if (em && dupMaps.emailId.get(em.toLowerCase()) > 1) {
-    flag("LOW", "DuplicateEmail", `emailId shared across ${dupMaps.emailId.get(em.toLowerCase())} domains`);
-  }
-  if (ph && dupMaps.phoneNumber.get(ph) > 1) {
-    flag("LOW", "DuplicatePhone", `phoneNumber shared across ${dupMaps.phoneNumber.get(ph)} domains`);
-  }
 
   const maxSeverity = severities.includes("HIGH")
     ? "HIGH"
