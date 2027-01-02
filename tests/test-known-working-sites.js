@@ -39,9 +39,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 9416 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 9394 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 9416);
+  assert.strictEqual(domains.length, 9394);
 
   let fetchCalled = 0;
   for (const domain of domains) {
@@ -128,7 +128,12 @@ test("KnownWorkingSites: includes all corrected fields from sheet audit notes an
   assert.strictEqual((await check("http://www.northernmfg.com")).phoneNumber, "4198982821");
   assert.strictEqual((await check("http://www.scierie-vuitton.com")).countryName, "France");
   assert.strictEqual((await check("http://www.speedlineathletic.com")).countryName, "United States Of America");
-  assert.strictEqual((await check("http://www.treasuryoflives.org")).emailId, "contact@treasuryoflives.org");
+  assert.strictEqual(KnownWorkingSites.has("http://www.treasuryoflives.org"), false);
+  assert.strictEqual(KnownWorkingSites.has("https://kra.go.ke"), false);
+  assert.strictEqual(KnownWorkingSites.has("https://harrispye.com"), false);
+  assert.strictEqual((await check("https://ox2.com")).emailId, "info@ox2.com");
+  assert.strictEqual((await check("https://doorsdirect.co.uk")).countryName, "United Kingdom");
+  assert.strictEqual((await check("https://dihshiang.com.tw")).countryName, "Taiwan");
   assert.strictEqual((await check("http://www.northwalescontrols.co.uk")).secondaryEmailId, "");
   assert.strictEqual((await check("http://www.smfspecialty.com")).secondaryEmailId, "");
   assert.strictEqual((await check("http://www.tri-alta.com")).companyName, "Tri-Alta Oilfield Industries Limited");
