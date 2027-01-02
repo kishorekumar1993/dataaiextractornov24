@@ -221,7 +221,11 @@ const RestrictedSites = (() => {
     "https://www.interacoustics.com/",
     "https://www.aquariums4life.co.uk/",
     "https://www.hwsensor.com/",
-    "https://www.emergencygears.com/"
+    "https://www.emergencygears.com/",
+    "https://www.uscooler.com/",
+    "https://www.someflu.com/",
+    "https://www.ukindmed.com/",
+    "https://www.aircraftfoundry.com/"
 
 
 

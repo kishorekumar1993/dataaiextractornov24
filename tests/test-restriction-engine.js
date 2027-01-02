@@ -718,6 +718,11 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(res.data.websiteStatus, "Not Working");
     assert.strictEqual(res.data.productImages, "0");
     assert(/Chemicals/i.test(res.data.notWorkingReason));
+
+    // Also verify curated restricted website URLs in RestrictedSites
+    for (const u of ["https://www.uscooler.com/", "https://www.someflu.com/", "https://www.ukindmed.com/", "https://www.aircraftfoundry.com/"]) {
+      assert.strictEqual(RestrictedSites.isRestrictedImageSite(u).restricted, true, `Expected ${u} to be in RestrictedSites`);
+    }
   });
 
   await test("HTML entities and Unicode NFKC normalization are decoded before matching", () => {
