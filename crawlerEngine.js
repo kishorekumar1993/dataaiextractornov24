@@ -1553,8 +1553,8 @@ const CrawlerEngine = (() => {
             .replace(/\\r\\n|\\n|\\r/g, " ")
             .replace(/\\t/g, " ")
             .replace(/\\(['"\\/])/g, "$1")
-            // A source line break (<br>) separates address parts, so keep it as a comma
-            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, ", ")
+            // Join HTML line breaks with a space to preserve only source-present commas
+            .replace(/<br\s*\/?>|<\/(?:p|div|li|tr|h[1-6])>/gi, " ")
             .replace(/<[^>]+>/g, " ")
             .replace(/&amp;/gi, "&")
             .replace(/&nbsp;/gi, " ")
@@ -2649,7 +2649,7 @@ FIELD RULES:
      * Floor Designations: Expand any floor abbreviation while preserving "/" if present ("7/F." -> "7/Floor", "12/F." -> "12/Floor", "1F" -> "1Floor", "3f.-6" -> "3Floor - 6", "1st F"/"1st Fl." -> "1St Floor"). NEVER remove "/" from "7/F." or "12/F."!
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" preserving exact source spacing and NO dot — if NO space was given in source, do NOT add a space ("No.1" -> "Number1", "No.2" -> "Number2"); if a space WAS given in source, keep the space ("No. 1" -> "Number 1", "No. 10" -> "Number 10"); NEVER output "Number.1" or "Number.2". ONLY expand if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
      * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words, and capitalize the first letter of ordinal suffixes ("1st" -> "1St", "2nd" -> "2Nd", "3rd" -> "3Rd", "4th" -> "4Th", "10th" -> "10Th", NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
-     * If the address is split across lines, join the parts with ', '.
+     * If the address is split across lines, join lines with a single space unless a comma already exists at the end of a line (preserve source commas only).
      * Commas: Preserve source commas exactly as written on the website; do NOT insert artificial commas when joining multi-line or HTML <br>-separated address lines (join lines with a single space unless a comma already exists at the end of a line, or between State/Province components), and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
@@ -3470,8 +3470,11 @@ ${context.crawledText}
       if (addrLines.length === 1 && /^(?:[A-Z]{1,2}\d[A-Z0-9]?\s*[0-9O][A-Z]{2}|[A-Z]\d[A-Z]\s*\d[A-Z]\d|\d{4,6}(?:-\d{4})?)$/i.test(addrLines[0].trim())) {
         continue;
       }
-      const hasAnyComma = addrLines.some(l => /,/.test(l));
-      const joinedHqAddr = addrLines.map(l => l.replace(/,\s*$/, "")).join(hasAnyComma ? ", " : " ");
+      const joinedHqAddr = addrLines
+        .map(l => l.trim())
+        .filter(Boolean)
+        .reduce((acc, l) => (!acc ? l : (acc.endsWith(",") ? `${acc} ${l}` : `${acc} ${l}`)), "")
+        .replace(/,\s*$/, "");
       if (/\b(?:street\s+name|your\s+street|lorem\s+ipsum|sample\s+address|example\s+street|12345\s+street)\b/i.test(joinedHqAddr)) {
         continue;
       }
@@ -6087,7 +6090,8 @@ ${context.crawledText}
                   const w1Esc = toSrcTokPat(w1Clean);
                   const w2Esc = toSrcTokPat(w2Clean);
                   const hasCommaBetween = new RegExp(`\\b${w1Esc}\\s*,\\s*${w2Esc}\\b`, "i").test(expandedCompareSrc);
-                  if (hasCommaBetween) {
+                  const hasNoCommaBetween = new RegExp(`\\b${w1Esc}[ \\t]+${w2Esc}\\b`, "i").test(expandedCompareSrc);
+                  if (hasCommaBetween && !hasNoCommaBetween) {
                     out += ", " + w2;
                     tokenCommaChanged = true;
                     continue;
