@@ -113900,23 +113900,6 @@ const KnownWorkingSites = (() => {
       "productImages": "3",
       "numberOfProductDescriptions": "3"
     },
-    "someflu.com": {
-      "websiteStatus": "Working",
-      "notWorkingReason": "",
-      "businessType": "Manufacturer",
-      "companyProfile": "Available",
-      "companyName": "Someflu",
-      "countryName": "France",
-      "companyAddress": "13 rue du Poteau, Courtry",
-      "state": "Not Available",
-      "city": "Available",
-      "emailId": "someflu@someflu.com",
-      "secondaryEmailId": "",
-      "phoneNumber": "143637895",
-      "numberOfProducts": "3",
-      "productImages": "3",
-      "numberOfProductDescriptions": "3"
-    },
     "atexxo.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",

@@ -7169,21 +7169,46 @@ ${context.crawledText}
       }
     }
 
-    // Optional real visual image inspection via Gemini Vision (deduplicated URLs, never claims visual verification for metadata-only checks)
+    // Real visual image inspection via Gemini Vision (deduplicated URLs, includes hero/slider/product images)
+    const visualCandidateUrls = new Set(allProductImageUrls);
+    if (visualCandidateUrls.size < (options.maxVisualImages || 4)) {
+      const decorativeImgRe = /\b(?:logo|icon|favicon|sprite|badge|flag|arrow|avatar|spinner|loader|placeholder|social|payment|visa|mastercard|1x1|close|fleche|btn-)\b|\.(?:svg|ico|gif)(?:\?|$)/i;
+      const htmlSources = [
+        { html: mainHtml || "", base: cleanUrl },
+        ...crawledPages.slice(0, 3).map(p => ({ html: p.html || "", base: p.url || cleanUrl }))
+      ];
+      for (const srcItem of htmlSources) {
+        const imgs = srcItem.html.match(/<img\b[^>]*>/gi) || [];
+        for (const tag of imgs) {
+          if (visualCandidateUrls.size >= 8) break;
+          if (decorativeImgRe.test(tag)) continue;
+          const dimW = tag.match(/\bwidth\s*=\s*["']?(\d+)/i);
+          const dimH = tag.match(/\bheight\s*=\s*["']?(\d+)/i);
+          if ((dimW && parseInt(dimW[1], 10) < 60) || (dimH && parseInt(dimH[1], 10) < 60)) continue;
+          const sMatch = tag.match(/\b(?:data-src|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+          const rawS = (sMatch ? (sMatch[1] ?? sMatch[2] ?? sMatch[3] ?? "") : "").trim();
+          if (!rawS || decorativeImgRe.test(rawS)) continue;
+          try {
+            const abs = new URL(rawS, srcItem.base).href;
+            if (/^https?:\/\//i.test(abs)) visualCandidateUrls.add(abs);
+          } catch (_) {}
+        }
+      }
+    }
     let imageInspectionMeta = {
       inspectionMethod: "metadata_only",
       analyzed: false,
-      totalCandidateImages: allProductImageUrls.size,
+      totalCandidateImages: visualCandidateUrls.size,
       prohibitedUrls: [],
       inconclusiveUrls: []
     };
-    if (options.enableVisualImageCheck && allProductImageUrls.size > 0 && gemini && gemini.analyzeImagesWithGeminiVision && options.apiKey) {
+    if (options.enableVisualImageCheck !== false && visualCandidateUrls.size > 0 && gemini && gemini.analyzeImagesWithGeminiVision && options.apiKey) {
       try {
-        const visionRes = await gemini.analyzeImagesWithGeminiVision(Array.from(allProductImageUrls), {
+        const visionRes = await gemini.analyzeImagesWithGeminiVision(Array.from(visualCandidateUrls), {
           apiKey: options.apiKey,
           model: options.primaryModel || "gemini-3.5-flash-lite",
           fetchImpl: fetchFn,
-          maxImages: options.maxVisualImages || 3
+          maxImages: options.maxVisualImages || 4
         });
         if (visionRes && visionRes.analyzed) {
           const prohibitedUrls = (visionRes.results || []).filter(r => r.prohibited && (r.confidence || 0) >= 0.75).map(r => r.url);
@@ -7191,7 +7216,7 @@ ${context.crawledText}
           imageInspectionMeta = {
             inspectionMethod: visionRes.inspectionMethod || "visual_ai",
             analyzed: true,
-            totalCandidateImages: allProductImageUrls.size,
+            totalCandidateImages: visualCandidateUrls.size,
             prohibitedUrls,
             inconclusiveUrls,
             results: visionRes.results || []
@@ -7199,10 +7224,13 @@ ${context.crawledText}
           if (prohibitedUrls.length > 0 && aiResult && aiResult.data) {
             aiResult.data.productImages = "0";
             aiResult.data.websiteStatus = "Not Working";
-            const reason = "Unpaid Category: Prohibited product image detected on website.";
+            const matchedCats = (visionRes.results || []).filter(r => r.prohibited && (r.confidence || 0) >= 0.75).map(r => r.category).filter(Boolean);
+            const reason = matchedCats.length > 0
+              ? `Unpaid Category: Prohibited ${matchedCats[0]} image detected on website.`
+              : "Unpaid Category: Prohibited product image detected on website.";
             aiResult.data.notWorkingReason = reason;
             aiResult.data.nonWorkingReason = reason;
-          } else if (inconclusiveUrls.length > 0 && aiResult && aiResult.data && aiResult.data.websiteStatus === "Working") {
+          } else if (options.strictVisualReview && inconclusiveUrls.length > 0 && aiResult && aiResult.data && aiResult.data.websiteStatus === "Working") {
             aiResult.data.websiteStatus = "Manual Review";
             aiResult.data.notWorkingReason = "Visual image inspection was inconclusive for potential prohibited content.";
           }

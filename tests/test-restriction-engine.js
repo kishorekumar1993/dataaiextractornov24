@@ -648,6 +648,78 @@ async function runRestrictionTestSuite() {
     assert.strictEqual(imgMatch.prohibitedImages, 2, "Expected both restaurant-and-bars/Bar Taps and produce-walkin images to be flagged");
   });
 
+  await test("Visual image check: generic-named slider image flagged by Gemini Vision marks site Not Working and productImages=0", async () => {
+    const html = `
+      <html><body>
+        <h1>Someflu Pumps</h1>
+        <p>We manufacture corrosion resistant centrifugal pumps at 13 rue du Poteau, Courtry, France. Tel: +33 1 43 63 78 95. Email: someflu@someflu.com</p>
+        <img src="https://www.someflu-test.com/wp-content/uploads/2015/12/slider1.jpg" alt="" width="800" height="400" />
+      </body></html>
+    `;
+    const mockFetch = async (url) => {
+      if (String(url).includes("slider1.jpg")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => "image/jpeg" },
+          arrayBuffer: async () => new Uint8Array(2048).buffer
+        };
+      }
+      if (String(url).includes("generativelanguage.googleapis.com")) {
+        const payloadObj = {
+          candidates: [{
+            content: {
+              parts: [{
+                text: JSON.stringify({
+                  prohibited: true,
+                  category: "Chemicals",
+                  reason: "Chemical plant tanks shown",
+                  confidence: 0.92,
+                  websiteStatus: "Working",
+                  notWorkingReason: "",
+                  businessType: "Manufacturer",
+                  companyProfile: "Available",
+                  companyName: "Someflu",
+                  countryName: "United States Of America",
+                  companyAddress: "100 Main Street, Austin, Texas",
+                  state: "Available",
+                  city: "Available",
+                  emailId: "info@someflu-test.com",
+                  secondaryEmailId: "",
+                  phoneNumber: "5125550199",
+                  numberOfProducts: "3",
+                  productImages: "3",
+                  numberOfProductDescriptions: "3"
+                })
+              }]
+            }
+          }]
+        };
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => "application/json" },
+          text: async () => JSON.stringify(payloadObj),
+          json: async () => payloadObj
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        url: "https://www.someflu-test.com/",
+        headers: { get: () => "text/html" },
+        text: async () => html
+      };
+    };
+    const res = await CrawlerEngine.crawlAndExtractUrl("https://www.someflu-test.com/", {
+      apiKey: "test-key",
+      fetchFn: mockFetch
+    });
+    assert.strictEqual(res.data.websiteStatus, "Not Working");
+    assert.strictEqual(res.data.productImages, "0");
+    assert(/Chemicals/i.test(res.data.notWorkingReason));
+  });
+
   await test("HTML entities and Unicode NFKC normalization are decoded before matching", () => {
     const encodedHtml = "<p>We manufacture and sell &#x66;irearms &amp; ammunition.</p>";
     const cleaned = RestrictionValidator.stripHtml(encodedHtml);

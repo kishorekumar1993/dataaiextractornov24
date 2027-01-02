@@ -1237,7 +1237,7 @@
       apiKey = "",
       model = "gemini-3.5-flash-lite",
       fetchImpl = (typeof fetch !== "undefined" ? fetch : null),
-      maxImages = 3,
+      maxImages = 4,
       timeoutMs = 8000
     } = options || {};
 
@@ -1267,19 +1267,18 @@
       return btoa(binary);
     };
 
-    const results = [];
-    for (const imgUrl of uniqueUrls) {
+    const settled = await Promise.all(uniqueUrls.map(async (imgUrl) => {
       try {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
         const imgRes = await fetchImpl(imgUrl, ctrl ? { signal: ctrl.signal } : {});
         if (timer) clearTimeout(timer);
-        if (!imgRes || !imgRes.ok) continue;
+        if (!imgRes || !imgRes.ok) return null;
 
         const mimeType = (imgRes.headers && imgRes.headers.get("content-type")) || "image/jpeg";
-        if (!/^image\/(?:jpeg|jpg|png|webp)/i.test(mimeType)) continue;
+        if (!/^image\/(?:jpeg|jpg|png|webp)/i.test(mimeType)) return null;
         const buf = await imgRes.arrayBuffer();
-        if (!buf || buf.byteLength < 1024 || buf.byteLength > 2 * 1024 * 1024) continue;
+        if (!buf || buf.byteLength < 1024 || buf.byteLength > 2 * 1024 * 1024) return null;
 
         const base64Data = arrayBufferToBase64(buf);
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -1288,7 +1287,7 @@
             role: "user",
             parts: [
               {
-                text: `Classify whether this image depicts a prohibited commercial product (Porn/Adult, Weapons/Firearms/Knives, Medicine/Drugs, Food/Beverages, Alcohol/Tobacco, Aircraft/Marine vessels, Live Animals, or Chemicals) versus harmless industrial machinery/equipment/parts/safety gear. Return ONLY JSON: {"prohibited": boolean, "category": "string or empty", "reason": "short reason", "confidence": number_0_to_1}`
+                text: `Classify whether this website image depicts any prohibited category: Porn/Adult, Medicine/Medical/Hospital/Healthcare, Food/Beverages/Restaurant/Grocery, Weapons/Knives/Defence/Military, Aircraft/Aerospace/Marine/Ship, Chemicals/Petrochemicals, Alcohol/Brewery/Bar/Tobacco, or Live Animals/Pets/Livestock/Fish/Birds — versus harmless industrial machinery, equipment, parts, or factories. Return ONLY JSON: {"prohibited": boolean, "category": "string or empty", "reason": "short reason", "confidence": number_0_to_1}`
               },
               {
                 inlineData: {
@@ -1300,7 +1299,9 @@
           }],
           generationConfig: {
             temperature: 0.0,
-            responseMimeType: "application/json"
+            responseMimeType: "application/json",
+            maxOutputTokens: 256,
+            thinkingConfig: { thinkingBudget: 0 }
           }
         };
 
@@ -1309,22 +1310,24 @@
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify(payload)
         });
-        if (!aiRes || !aiRes.ok) continue;
+        if (!aiRes || !aiRes.ok) return null;
         const rawJson = await aiRes.json();
         const textOut = rawJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const parsed = JSON.parse(textOut);
-        results.push({
+        return {
           url: imgUrl,
           inspectionMethod: "visual_ai",
           prohibited: Boolean(parsed.prohibited),
           category: String(parsed.category || ""),
           reason: String(parsed.reason || ""),
           confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.5
-        });
+        };
       } catch (_) {
         // Skip failed image fetch/parse without fabricating visual verification
+        return null;
       }
-    }
+    }));
+    const results = settled.filter(Boolean);
 
     return {
       analyzed: results.length > 0,
