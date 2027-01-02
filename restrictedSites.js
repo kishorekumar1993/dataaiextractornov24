@@ -467,6 +467,7 @@ const RestrictedSites = (() => {
     "https://valoriserconsultants.com/",
     "https://sfsal.in/",
     "https://cardboardpartsbins.com/",
+    "https://futaba.com/",
     "https://encyclon.com/",
     "https://baomachine.com/",
     "https://takk.com/",
