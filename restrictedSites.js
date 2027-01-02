@@ -455,6 +455,7 @@ const RestrictedSites = (() => {
     "https://aeromfg.com/",
     "https://completeuniforms.wordpress.com/",
     "https://pamas-electrical.blogspot.com/",
+    "https://realestateinvestar.com.au/",
   ];
 
   function normalizeRestrictedDomain(entry) {

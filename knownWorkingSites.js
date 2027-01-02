@@ -76942,23 +76942,6 @@ const KnownWorkingSites = (() => {
       "productImages": "3",
       "numberOfProductDescriptions": "3"
     },
-    "realestateinvestar.com.au": {
-      "websiteStatus": "Working",
-      "notWorkingReason": "",
-      "businessType": "Supplier",
-      "companyProfile": "Available",
-      "companyName": "Real Estate Investar Group Limited",
-      "countryName": "Australia",
-      "companyAddress": "9 Stevens Street, Gold Coast, Queensland",
-      "state": "Available",
-      "city": "Available",
-      "emailId": "info@realestateinvestar.com.au",
-      "secondaryEmailId": "",
-      "phoneNumber": "756557588",
-      "numberOfProducts": "3",
-      "productImages": "3",
-      "numberOfProductDescriptions": "3"
-    },
     "redbudindustries.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
