@@ -476,6 +476,42 @@ test("Strip unwanted items: copyright ranges, trademarks, logos, HTML tags, URLs
   });
   assert.strictEqual(res9.data.companyName, "Zhejiang Acme Precision Valves Company, Limited");
 
+  // 10k. Always crawls Privacy Policy / Terms & Conditions even when address already has a street number, recovering full legal companyName
+  const res10 = await CrawlerEngine.crawlAndExtractUrl("https://www.zenithpumps.com/", {
+    apiKey: "test",
+    fetchFn: async (u) => {
+      if (u.includes("privacy-policy")) {
+        return makeHtml(`<html><head><title>Privacy Policy</title></head><body><h1>Privacy Policy</h1><p>This website is operated by Zenith Industrial Pumps Pvt. Ltd., registered in Pune, Maharashtra.</p></body></html>`, u);
+      }
+      if (u.includes("contact")) {
+        return makeHtml(`<html><head><title>Contact Us</title></head><body><h1>Contact Us</h1><p>Zenith Pumps</p><p>123 MIDC Road, Bhosari, Pune, Maharashtra 411026</p><p>Email: info@zenithpumps.com | Tel: +91 20 2712 3456</p></body></html>`, u);
+      }
+      return makeHtml(`<html><head><title>Zenith Pumps</title></head><body><h1>Zenith Pumps</h1><p>We manufacture industrial centrifugal pumps.</p><nav><a href="/contact">Contact Us</a><a href="/privacy-policy">Privacy Policy</a></nav></body></html>`, u);
+    },
+    geminiClient: {
+      callGeminiWithRetryAndFallback: async () => ({
+        data: {
+          websiteStatus: "Working",
+          notWorkingReason: "",
+          businessType: "Manufacturer",
+          companyProfile: "Available",
+          companyName: "Zenith Pumps",
+          countryName: "India",
+          companyAddress: "123 MIDC Road, Bhosari, Pune, Maharashtra",
+          state: "Available",
+          city: "Available",
+          emailId: "info@zenithpumps.com",
+          secondaryEmailId: "",
+          phoneNumber: "2027123456",
+          numberOfProducts: "3",
+          productImages: "3",
+          numberOfProductDescriptions: "3"
+        }
+      })
+    }
+  });
+  assert.strictEqual(res10.data.companyName, "Zenith Industrial Pumps Private Limited");
+
   console.log("• Test: End-to-end full company name recovery (AI + JSON-LD + copyright + heuristic fallback) ... PASSED");
   console.log("==========================================================");
   console.log(`  COMPANY NAME RESULTS: ${passed + 1} PASSED, ${total - passed} FAILED (TOTAL ${total + 1})`);

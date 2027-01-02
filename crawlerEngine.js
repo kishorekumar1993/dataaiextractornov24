@@ -2184,6 +2184,33 @@ const CrawlerEngine = (() => {
   }
 
   /**
+   * Extracts concise company-name / legal-entity bearing lines from legal/privacy/terms pages.
+   */
+  function extractLegalCompanyLines(text) {
+    if (!text) return [];
+    const lines = String(text).split(/[\r\n]+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    const legalEntityRe = /(?:©|\(c\)|copyright\b|\b(?:operated\s+by|owned\s+by|managed\s+by|published\s+by|trading\s+as|registered\s+(?:office|company|in|name)|company\s+(?:name|registration|no\.?|number)|legal\s+(?:name|entity)|data\s+controller)\b|\b(?:pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|pty\.?\s*ltd\.?|sdn\.?\s*bhd\.?|co\.?\s*,?\s*ltd\.?|limited|incorporated|corporation|llc|llp|plc|gmbh|s\.?p\.?a\.?|s\.?r\.?l\.?|b\.?v\.?|n\.?v\.?|k\.?k\.?|ltda\.?)\b)/i;
+    for (const line of lines) {
+      if (line.length < 6 || line.length > 1200) continue;
+      const m = line.match(legalEntityRe);
+      if (!m) continue;
+      let snippet = line;
+      if (line.length > 320) {
+        const idx = Math.max(0, (m.index || 0) - 100);
+        snippet = line.slice(idx, idx + 300).trim();
+      }
+      if (!seen.has(snippet)) {
+        seen.add(snippet);
+        out.push(snippet);
+        if (out.length >= 6) break;
+      }
+    }
+    return out;
+  }
+
+  /**
    * Safely decodes Hivelogic / Hiveware Enkoder `<script>` blocks without eval/new Function.
    */
   function decodeHivewareEnkoderScript(scriptBody) {
@@ -2605,8 +2632,8 @@ FIELD RULES:
 1. "websiteStatus": "Working" ONLY if the site loaded AND "businessType" is eligible ("Manufacturer" to "Wholesaler": Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler). Otherwise mark "Not Working" (or "Non English", "Redirect Site", "Flash", "Manual Review") and explain in "notWorkingReason".
 2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". MANUFACTURER PRIORITY (HIGHEST RULE): If the company manufactures or produces products (even if it ALSO distributes, supplies, exports, wholesales, trades, sells online, or provides services), you MUST ALWAYS select "Manufacturer" ONLY. Only if the company does NOT manufacture products: if a business has multiple business types and includes "Service Provider", classify it as "Service Provider" (which marks it "Not Working"). Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
-4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
-    - WEBSITE CONTENT ONLY (NO SEO): Extract "companyName" ONLY from visible website content (header/logo, About Us, Contact Us, Footer copyright) or JSON-LD Organization legalName. NEVER use SEO page titles, meta descriptions, meta keywords, or marketing/product taglines (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer").
+4. "companyName": You must take the complete company name in full form (check ALL pages including Footer copyright/imprint, Privacy Policy, Terms & Conditions, Legal notice, About Us, Contact header, and Logo/Title).
+    - WEBSITE CONTENT ONLY (NO SEO): Extract "companyName" ONLY from visible website content (header/logo, About Us, Contact Us, Privacy Policy, Terms & Conditions, Legal/Imprint, Footer copyright) or JSON-LD Organization legalName. NEVER use SEO page titles, meta descriptions, meta keywords, or marketing/product taglines (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer").
     - NO GROUP NAME (10.a): Do NOT enter the parent/Group Name (e.g. "... Group") unless the specific company name is unavailable on the website.
     - MULTIPLE BRANCHES (10.a): If a company operates multiple branches, enter the selected branch name unless the full company name is required.
     - NO TRANSLATION (STRICT): NEVER translate any word in "companyName" (e.g., never translate foreign words like "Maschinenfabrik", "Technik", "Kogyo", "Seiki", "Industrie", "Sdn. Bhd." into English). Keep the exact source words as written on the site and only expand abbreviations in their own language.
@@ -3051,6 +3078,33 @@ ${context.crawledText}
           out.push(line);
         }
         if (out.length >= 5) break;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Extracts concise company-name / legal-entity bearing lines from legal/privacy/terms pages.
+   */
+  function extractLegalCompanyLines(text) {
+    if (!text) return [];
+    const lines = String(text).split(/[\r\n]+/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    const legalEntityRe = /(?:©|\(c\)|copyright\b|\b(?:operated\s+by|owned\s+by|managed\s+by|published\s+by|trading\s+as|registered\s+(?:office|company|in|name)|company\s+(?:name|registration|no\.?|number)|legal\s+(?:name|entity)|data\s+controller)\b|\b(?:pvt\.?\s*ltd\.?|pte\.?\s*ltd\.?|pty\.?\s*ltd\.?|sdn\.?\s*bhd\.?|co\.?\s*,?\s*ltd\.?|limited|incorporated|corporation|llc|llp|plc|gmbh|s\.?p\.?a\.?|s\.?r\.?l\.?|b\.?v\.?|n\.?v\.?|k\.?k\.?|ltda\.?)\b)/i;
+    for (const line of lines) {
+      if (line.length < 6 || line.length > 1200) continue;
+      const m = line.match(legalEntityRe);
+      if (!m) continue;
+      let snippet = line;
+      if (line.length > 320) {
+        const idx = Math.max(0, (m.index || 0) - 100);
+        snippet = line.slice(idx, idx + 300).trim();
+      }
+      if (!seen.has(snippet)) {
+        seen.add(snippet);
+        out.push(snippet);
+        if (out.length >= 6) break;
       }
     }
     return out;
@@ -3909,6 +3963,10 @@ ${context.crawledText}
     for (const p of crawledPages) {
       if (p && p.html) collectPdfs(p.html, p.url || cleanUrl);
     }
+    const allSiteLinksMap = new Map();
+    for (const l of (mainLinks || [])) {
+      if (l && l.url && !allSiteLinksMap.has(l.url)) allSiteLinksMap.set(l.url, l);
+    }
     {
       const stripProtoSlash = (u) => String(u || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
       const alreadyCrawled = new Set([
@@ -3919,6 +3977,7 @@ ${context.crawledText}
       const isAuthOrCartUrl = (u) => /(?:login|signin|sign-in|logout|register|forgot|oauth|facebook_login|google_login|linelogin|cart|checkout|wishlist|favorite)(?:\.|\/|\?|$)/i.test(String(u || ""));
       const addDiscovered = (linksArr) => {
         for (const l of (linksArr || [])) {
+          if (l && l.url && !allSiteLinksMap.has(l.url)) allSiteLinksMap.set(l.url, l);
           if (!l || !l.url) continue;
           if (!areSameRegisteredDomain(l.url, cleanUrl)) continue;
           if (isAuthOrCartUrl(l.url)) continue;
@@ -4020,53 +4079,51 @@ ${context.crawledText}
       }
     }
 
-    // 4c. If primary contact/footer/map address lacks a leading unit/building/street number, check up to 2 legal/privacy/terms pages
+    // 4c. Always check up to 2 uncrawled legal/privacy/terms pages for full legal companyName (and missing address unit/number)
     const legalPageUrlRe = /\/(?:privacy(?:-policy)?|terms(?:-and-conditions|-of-use|-of-service)?|legal|imprint|impressum|gdpr)\b/i;
     const hasCrawledLegalPage = crawledPages.some(p => legalPageUrlRe.test(p.url || ""));
-    if (!hasCrawledLegalPage && mainLinks.length > 0) {
-      const addrCheckSources = [
-        ...crawledPages.filter(p => p.category === "contact").flatMap(p => [p.textSnippet, p.footerText, ...(p.mapAddresses || [])]),
-        extractFooterText(mainHtml),
-        ...extractMapAddresses(mainHtml, { googleIframeOnly: true })
-      ];
-      if (needsLeadingUnitOrNumberCheck(addrCheckSources) && remainingCrawlMs() >= 1500) {
-        const crawledUrlSet = new Set([cleanUrl, cleanUrl + "/", ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))]);
-        const legalCandidates = mainLinks
-          .filter(l => {
-            const normU = (l.url || "").replace(/\/+$/, "");
-            return !crawledUrlSet.has(normU) && !crawledUrlSet.has(l.url) &&
-              !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url) &&
-              (legalPageUrlRe.test(l.url || "") || /\b(?:privacy\s*policy|terms\s*(?:&|and)?\s*conditions|legal\s*notice|imprint|impressum)\b/i.test(l.text || ""));
-          })
-          .sort((a, b) => {
-            const rank = (x) => (/privacy/i.test(x.url) ? 0 : (/terms/i.test(x.url) ? 1 : 2));
-            return rank(a) - rank(b);
-          })
-          .slice(0, 2);
-        if (legalCandidates.length > 0) {
-          const legalResults = await Promise.all(legalCandidates.map(async (link) => {
-            try {
-              const resp = await fetchWithTimeout(fetchFn, link.url, Math.min(4500, Math.max(1000, remainingCrawlMs())));
-              if (!resp || !resp.ok) return null;
-              const subHtml = await readWithTimeout(resp.text(), Math.min(4500, Math.max(1000, remainingCrawlMs())));
-              const subText = cleanHtmlToText(subHtml);
-              const addrLines = extractLegalAddressLines(subText);
-              if (addrLines.length === 0) return null;
-              return {
-                url: link.url,
-                category: link.category,
-                sourceType: "LEGAL_ADDRESS_REF",
-                textSnippet: addrLines.join("\n"),
-                fullText: subText,
-                html: subHtml,
-                mapAddresses: [],
-                footerText: ""
-              };
-            } catch (_) { return null; }
-          }));
-          for (const lr of legalResults) {
-            if (lr) crawledPages.push(lr);
-          }
+    const allCandidateLinks = allSiteLinksMap.size > 0 ? [...allSiteLinksMap.values()] : mainLinks;
+    if (!hasCrawledLegalPage && allCandidateLinks.length > 0 && remainingCrawlMs() >= 1200) {
+      const crawledUrlSet = new Set([cleanUrl, cleanUrl + "/", ...crawledPages.map(p => (p.url || "").replace(/\/+$/, ""))]);
+      const legalCandidates = allCandidateLinks
+        .filter(l => {
+          const normU = (l.url || "").replace(/\/+$/, "");
+          return !crawledUrlSet.has(normU) && !crawledUrlSet.has(l.url) &&
+            !/\.(?:pdf|jpg|jpeg|png|gif|zip|mp4)$/i.test(l.url) &&
+            (legalPageUrlRe.test(l.url || "") || /\b(?:privacy\s*policy|terms\s*(?:&|and)?\s*conditions|terms\s+of\s+(?:use|service)|legal\s*notice|imprint|impressum)\b/i.test(l.text || ""));
+        })
+        .sort((a, b) => {
+          const rank = (x) => (/privacy/i.test(x.url) ? 0 : (/terms/i.test(x.url) ? 1 : 2));
+          return rank(a) - rank(b);
+        })
+        .slice(0, 2);
+      if (legalCandidates.length > 0) {
+        const legalResults = await Promise.all(legalCandidates.map(async (link) => {
+          try {
+            const resp = await fetchWithTimeout(fetchFn, link.url, Math.min(4500, Math.max(1000, remainingCrawlMs())));
+            if (!resp || !resp.ok) return null;
+            const subHtml = await readWithTimeout(resp.text(), Math.min(4500, Math.max(1000, remainingCrawlMs())));
+            const subText = cleanHtmlToText(subHtml);
+            const subFooter = extractFooterText(subHtml);
+            const addrLines = extractLegalAddressLines(subText);
+            const compLines = extractLegalCompanyLines(subText);
+            const combinedLines = [...new Set([...compLines, ...addrLines])];
+            const snippetText = combinedLines.length > 0 ? combinedLines.join("\n") : subText.slice(0, 1200);
+            if (!snippetText && !subFooter) return null;
+            return {
+              url: link.url,
+              category: link.category,
+              sourceType: "LEGAL_ADDRESS_REF",
+              textSnippet: snippetText.slice(0, 1500),
+              fullText: subText,
+              html: subHtml,
+              mapAddresses: [],
+              footerText: subFooter || ""
+            };
+          } catch (_) { return null; }
+        }));
+        for (const lr of legalResults) {
+          if (lr) crawledPages.push(lr);
         }
       }
     }
@@ -4378,7 +4435,7 @@ ${context.crawledText}
       ...crawledPages
         .filter(p => p.sourceType !== "LEGAL_ADDRESS_REF" && legalPageUrlRe.test(p.url || "") && p.fullText)
         .map(p => {
-          const lines = extractLegalAddressLines(p.fullText);
+          const lines = [...new Set([...extractLegalCompanyLines(p.fullText), ...extractLegalAddressLines(p.fullText)])];
           return lines.length > 0 ? { url: p.url, textSnippet: lines.join("\n") } : null;
         })
         .filter(Boolean)
@@ -4543,7 +4600,7 @@ ${context.crawledText}
         return name;
       };
 
-      const copyrightSources = [sources.footerText, sources.crawledText].filter(Boolean);
+      const copyrightSources = [sources.footerText, sources.legalText, sources.crawledText].filter(Boolean);
       for (const cpSrc of copyrightSources) {
         const copyrightRe = /(?:(?:©|\(c\)|copyright)\s*)+(?:\d{4}(?:\s*[-–—\/]\s*\d{2,4})?\s*)?(?:,|\.)?\s*(?:by\s+)?([^\r\n|•]{4,120})/gi;
         let copyrightMatch;
@@ -4577,9 +4634,11 @@ ${context.crawledText}
       };
 
       return findFirstTextMatch(sources.contactText)
+        || findFirstTextMatch(sources.legalText)
         || findFirstTextMatch(sources.footerText)
         || findFirstTextMatch(sources.crawledText)
         || findPrefixedTextMatch(sources.contactText)
+        || findPrefixedTextMatch(sources.legalText)
         || findPrefixedTextMatch(sources.footerText)
         || findPrefixedTextMatch(sources.crawledText)
         || (() => {
@@ -4811,11 +4870,16 @@ ${context.crawledText}
         .filter(p => p && p.category === "contact")
         .map(p => p.fullText || p.textSnippet || "")
         .join("\n");
+      const heuristicLegalText = (pagesList || [])
+        .filter(p => p && (p.sourceType === "LEGAL_ADDRESS_REF" || legalPageUrlRe.test(p.url || "")))
+        .map(p => p.fullText || p.textSnippet || "")
+        .join("\n");
       compName = recoverFullCompanyName(compName, {
         crawledText: ctx?.crawledText || "",
-        footerText: mainFooter || "",
+        footerText: [mainFooter, ...(pagesList || []).map(p => p?.footerText || "")].filter(Boolean).join("\n"),
         jsonLd: mainMeta?.jsonLd || [],
-        contactText: heuristicContactText
+        contactText: heuristicContactText,
+        legalText: heuristicLegalText
       });
       if (companyNorm && companyNorm.normalizeCompanyName) {
         compName = companyNorm.normalizeCompanyName(compName);
@@ -5356,12 +5420,17 @@ ${context.crawledText}
           }
         }
         // Global legal suffix & full-name recovery: if AI returned a short/brand name or partial Co./Company
-        // without a terminal legal suffix, recover the complete legal name from JSON-LD, copyright/footer, or crawledText.
+        // without a terminal legal suffix, recover the complete legal name from JSON-LD, copyright/footer, Privacy/Terms, or crawledText.
+        const legalPagesText = crawledPages
+          .filter(p => p && (p.sourceType === "LEGAL_ADDRESS_REF" || legalPageUrlRe.test(p.url || "")))
+          .map(p => p.fullText || p.textSnippet || "")
+          .join("\n");
         compNameClean = recoverFullCompanyName(compNameClean, {
           crawledText: context?.crawledText || "",
-          footerText: mainFooter || "",
+          footerText: [mainFooter, ...crawledPages.map(p => p?.footerText || "")].filter(Boolean).join("\n"),
           jsonLd: mainMeta?.jsonLd || [],
-          contactText: contactPages.map(page => page.fullText || page.textSnippet || "").join("\n")
+          contactText: contactPages.map(page => page.fullText || page.textSnippet || "").join("\n"),
+          legalText: legalPagesText
         });
         if (CompanyNormalizer && CompanyNormalizer.normalizeCompanyName) {
           compNameClean = CompanyNormalizer.normalizeCompanyName(compNameClean);
@@ -7685,6 +7754,8 @@ ${context.crawledText}
     getUsNonCityPlaceType,
     ukNation,
     cleanAddressCountryAndPostal,
+    extractLegalAddressLines,
+    extractLegalCompanyLines,
     needsLeadingUnitOrNumberCheck,
     completeLeadingUnitOrNumberFromTexts,
     stripMixedPostalBoxIfPhysicalPresent,
