@@ -943,7 +943,17 @@ const CrawlerEngine = (() => {
     if (exact) return exact;
     if (str === "distributor") return "Distributer";
 
-    // 1b. If multiple business types include Service Provider (e.g. "Supplier and Service Provider"), mark as Service Provider (Not Working)
+    // 1a. Manufacturer Priority: if Manufacturer is present (even alongside Distributor/Supplier/Wholesaler/Exporter/Trader/Service Provider/Retailer),
+    // always return "Manufacturer" ONLY, unless explicitly negated or referring to third-party manufacturers.
+    const isNegatedOrThirdPartyMfg = /\b(?:non[\s-]?manufacturer|not\s+a\s+manufacturer|(?:distributor|distributer|dealer|supplier|reseller|agent|partner|stockist)s?\s+(?:for|of|to)\s+(?:[a-z]+\s+){0,2}manufacturers?|serving\s+(?:the\s+)?manufactur(?:ing|ers?))\b/i.test(str);
+    if (
+      !isNegatedOrThirdPartyMfg &&
+      /\b(?:manufacturer|manufacturing|mfg|product manufacturer|factory owner|fabrication workshop|oem\s*\/?\s*odm|odm\s*\/?\s*oem)\b/i.test(str)
+    ) {
+      return "Manufacturer";
+    }
+
+    // 1b. If multiple business types include Service Provider (e.g. "Supplier and Service Provider") without Manufacturer, mark as Service Provider (Not Working)
     if (/\bservice\s*providers?\b/i.test(str)) {
       return "Service Provider";
     }
@@ -960,12 +970,8 @@ const CrawlerEngine = (() => {
       return "Restricted Site";
     }
 
-    // 3. Explicit Manufacturer (including Fabrication Workshop), without blindly matching OEM/ODM distributors or fabrication services
-    if (
-      /^(?:manufacturer|manufacturing|industrial manufacturer|mfg|product manufacturer|factory owner|fabrication workshop)$/i.test(str) ||
-      (/\b(?:manufacturer|manufacturing company|product manufacturer|factory owner|fabrication workshop)\b/i.test(str) &&
-        !/\b(?:distributor|distributer|reseller|wholesaler|retailer)\b/i.test(str))
-    ) {
+    // 3. Explicit Manufacturer fallback
+    if (/^(?:manufacturer|manufacturing|industrial manufacturer|mfg|product manufacturer|factory owner|fabrication workshop)$/i.test(str)) {
       return "Manufacturer";
     }
 
@@ -1004,7 +1010,7 @@ const CrawlerEngine = (() => {
     return ELIGIBLE_WORKING_BUSINESS_TYPES.some(eligible => b.includes(eligible));
   }
 
-  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are a manufacturer|manufacturers?\s+of|manufacturers?\s+and\s+(?:exporters?|suppliers?)|(?:leading|reputable|premier|established|direct|specialized|professional)\s+(?:[a-z]+\s+){0,2}manufacturers?(?:\s+and\s+(?:exporters?|suppliers?))?|design(?:ing|s)?\s+(?:and|&)\s+manufactur(?:ing|es?)|design,\s*manufactur(?:e|ing)|proudly\s+made\s+in|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|production\s+equipment|producing\s+(?:technology|of\b)|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
+  const FIRST_PARTY_MANUFACTURER_REGEX = /\b(?:we manufacture|we produce|we are (?:a |the )?(?:leading |premier |established |direct )?manufacturer|manufacturers?\s+of|manufacturers?\s*(?:and|&|\/|,)\s*(?:exporters?|suppliers?|distributors?|distributers?|wholesalers?|traders?)|(?:leading|reputable|premier|established|direct|specialized|professional)\s+(?:[a-z]+\s+){0,2}manufacturers?(?:\s*(?:and|&|\/|,)\s*(?:exporters?|suppliers?|distributors?|distributers?|wholesalers?|traders?))?|design(?:ing|s)?\s*(?:and|&|,)\s*manufactur(?:e|ing|es?)|proudly\s+made\s+in|(?:oem|odm|custom|contract|equipment|machinery|racks?|racking|systems?|products?)\s+manufacturer|our (?:own )?factory|own factory|own production|own manufacturing|factory direct|direct from (?:the )?factory|production\s+equipment|producing\s+(?:technology|of\b)|our manufacturing|manufactured by us|manufacturing (?:facility|plant|company|process|experience|capabilities|unit|workshop)|specializ(?:e|es|ing)\s+in\s+(?:[a-z0-9-]+\s+){0,4}manufactur(?:e|ing|er)|mass\s+production|production\s+lines?|in-?house\s+(?:design|manufacturing|production|testing|tooling|machining|assembly|r&d|optical|engineering)|iso\s*9001(?::\d{4})?\s+(?:certified\s+)?manufacturer)\b/i;
 
   function extractPriorityBusinessTypeText(rawSource = "", cleanedFullText = "") {
     const chunks = [];
@@ -1122,9 +1128,9 @@ const CrawlerEngine = (() => {
     const combinedCleanText = `${bodyTextForMfg} ${footerText}`.trim();
     const hasFirstPartyManufacturerSignal = FIRST_PARTY_MANUFACTURER_REGEX.test(combinedCleanText);
     const hasStrongerDistributorOrRetailerSignal =
-      scores["Distributer"] >= scores["Manufacturer"];
+      !hasFirstPartyManufacturerSignal && scores["Distributer"] >= scores["Manufacturer"];
 
-    if (hasFirstPartyManufacturerSignal && !hasStrongerDistributorOrRetailerSignal) {
+    if (hasFirstPartyManufacturerSignal) {
       inferredType = "Manufacturer";
       highest = Math.max(highest, scores["Manufacturer"], 1);
     }
@@ -1270,14 +1276,13 @@ const CrawlerEngine = (() => {
       inferredType === "Industrial Services" &&
       (scores["Industrial Services"] || 0) >= 18 &&
       (scores["Industrial Services"] || 0) >= ((scores[normalizedRawType] || 0) * 2);
-    // If first-party Manufacturer signals exist (without stronger Distributor signals), prefer Manufacturer.
+    // Manufacturer Priority: whenever first-party Manufacturer signals exist (or inferredType is Manufacturer with strong score),
+    // always select "Manufacturer" ONLY, even if the business also distributes, supplies, exports, wholesales, trades, or provides services.
     const hasExplicitMixedServiceProvider =
       /\bservice\s*providers?\b/i.test(rawType) &&
       ELIGIBLE_WORKING_BUSINESS_TYPES.some(t => rawType.toLowerCase().includes(t));
     const shouldOverrideToManufacturer =
-      !hasExplicitMixedServiceProvider &&
-      hasFirstPartyManufacturerSignal &&
-      !hasStrongerDistributorOrRetailerSignal &&
+      (hasFirstPartyManufacturerSignal || (inferredType === "Manufacturer" && (scores["Manufacturer"] || 0) >= 10)) &&
       OVERRIDABLE_BY_MANUFACTURER.has(normalizedRawType);
     const hasStrongNonManufacturerOverride =
       normalizedRawType === "Manufacturer" &&
@@ -2596,7 +2601,7 @@ CORE RULE - SPECIAL CHARACTER PRESERVATION:
 
 FIELD RULES:
 1. "websiteStatus": "Working" ONLY if the site loaded AND "businessType" is eligible ("Manufacturer" to "Wholesaler": Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler). Otherwise mark "Not Working" (or "Non English", "Redirect Site", "Flash", "Manual Review") and explain in "notWorkingReason".
-2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". If a business has multiple business types and includes "Service Provider", classify it as "Service Provider" (which marks it "Not Working"). Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
+2. "businessType": Strictly one of: "Manufacturer", "Industrial Services", "Exporter", "Trader", "Distributer", "Supplier", "Wholesaler", "Service Provider", "Online Shopping", "Restricted Site", "Other". Only Manufacturer to Wholesaler qualify as "Working". MANUFACTURER PRIORITY (HIGHEST RULE): If the company manufactures or produces products (even if it ALSO distributes, supplies, exports, wholesales, trades, sells online, or provides services), you MUST ALWAYS select "Manufacturer" ONLY. Only if the company does NOT manufacture products: if a business has multiple business types and includes "Service Provider", classify it as "Service Provider" (which marks it "Not Working"). Classify accurately from the company's actual business model—NEVER default to "Manufacturer" unless the site genuinely manufactures/produces products (use "Distributer" for distributors/resellers, "Wholesaler" for wholesale, "Supplier" for suppliers/dealers/stockists, "Exporter" for exporters/importers, "Trader" for trading companies, "Industrial Services" for industrial machining/maintenance/engineering, "Service Provider" for non-industrial services, "Online Shopping" for retail e-commerce).
 3. "companyProfile": "Available" if about/company description exists, else "Not Available".
 4. "companyName": You must take the complete company name in full form (Footer copyright/imprint > About Us > Contact header > Terms > Logo/Title).
     - WEBSITE CONTENT ONLY (NO SEO): Extract "companyName" ONLY from visible website content (header/logo, About Us, Contact Us, Footer copyright) or JSON-LD Organization legalName. NEVER use SEO page titles, meta descriptions, meta keywords, or marketing/product taglines (e.g. "Racking System Malaysia, Warehouse Racks Manufacturer").

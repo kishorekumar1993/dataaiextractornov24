@@ -28359,7 +28359,7 @@ const KnownWorkingSites = (() => {
     "tsman.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "TS Manufacturing Company",
       "countryName": "Canada",
@@ -64382,7 +64382,7 @@ const KnownWorkingSites = (() => {
     "amaco.com.sa": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Supplier",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Amaco Manufacturing & Industrial Services Private Limited Company",
       "countryName": "Saudi Arabia",
@@ -85887,7 +85887,7 @@ const KnownWorkingSites = (() => {
     "gkmfabrication.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "GKM Fabrication Incorporated",
       "countryName": "Canada",
@@ -137244,7 +137244,7 @@ const KnownWorkingSites = (() => {
     "soundmfg.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Sound Manufacturing",
       "countryName": "United States Of America",
@@ -138842,7 +138842,7 @@ const KnownWorkingSites = (() => {
     "kdmanufacturing.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Brush Design & Manufacturing, Incorporated",
       "countryName": "United States Of America",
@@ -139760,7 +139760,7 @@ const KnownWorkingSites = (() => {
     "kellersales.com": {
       "websiteStatus": "Working",
       "notWorkingReason": "",
-      "businessType": "Industrial Services",
+      "businessType": "Manufacturer",
       "companyProfile": "Available",
       "companyName": "Keller-Angelillis Design And Manufacturing, Incorporated",
       "countryName": "United States Of America",

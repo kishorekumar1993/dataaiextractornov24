@@ -572,13 +572,17 @@
     if (exact) return exact;
     if (str === "distributor") return "Distributer";
 
-    // Multiple business types including Service Provider -> Service Provider (Not Working)
+    // Manufacturer first (even alongside Distributor/Supplier/Wholesaler/Exporter/Trader/Service Provider/Retailer),
+    // unless explicitly negated or referring to third-party manufacturers
+    const isNegatedOrThirdPartyMfg = /\b(?:non[\s-]?manufacturer|not\s+a\s+manufacturer|(?:distributor|distributer|dealer|supplier|reseller|agent|partner|stockist)s?\s+(?:for|of|to)\s+(?:[a-z]+\s+){0,2}manufacturers?|serving\s+(?:the\s+)?manufactur(?:ing|ers?))\b/i.test(str);
+    if (!isNegatedOrThirdPartyMfg && (str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str))) {
+      return "Manufacturer";
+    }
+
+    // Multiple non-manufacturer business types including Service Provider -> Service Provider (Not Working)
     if (/\bservice\s*providers?\b/i.test(str)) {
       return "Service Provider";
     }
-
-    // Manufacturer first
-    if (str.includes("manufactur") || str.includes("fabricat") || /\boem\b|\bodm\b/.test(str)) return "Manufacturer";
 
     // Ineligible retail/restricted before non-manufacturer commercial types
     const strWithoutIndustrialShop = str.replace(/\b(?:machine\s+shop|job\s+shop|workshop|tool\s+shop|cold\s+storage|storage)\b/gi, " ");

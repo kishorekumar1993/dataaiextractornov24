@@ -88,11 +88,16 @@ async function runUnpaidWebsiteTests() {
     assert(checked.notWorkingReason.includes("Ineligible Business Type"));
   });
 
-  await test("Business Type: Mixed and official classifications are normalized consistently", () => {
+  await test("Business Type: Mixed and official classifications are normalized consistently (Manufacturer always wins)", () => {
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Wholesale Trader"), "Wholesaler");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Industrial Manufacturer"), "Manufacturer");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Authorized Distributor"), "Distributer");
     assert.strictEqual(CrawlerEngine.normalizeBusinessType("Retailer and Supplier"), "Online Shopping");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Manufacturer and Distributor"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Manufacturer / Wholesaler"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Manufacturer and Service Provider"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Manufacturer and Retailer"), "Manufacturer");
+    assert.strictEqual(CrawlerEngine.normalizeBusinessType("Distributor for Manufacturers"), "Distributer");
   });
 
   await test("Business Type: Crawled evidence corrects an incorrect AI classification", () => {
@@ -105,16 +110,20 @@ async function runUnpaidWebsiteTests() {
     assert.strictEqual(checked.businessType, "Manufacturer");
   });
 
-  await test("Business Type: First-party Manufacturer overrides Trader/Distributer/Service Provider unless stronger distributor signals exist", () => {
+  await test("Business Type: First-party Manufacturer always overrides Trader/Distributer/Supplier/Wholesaler/Service Provider", () => {
     const mfgHtml = `<html><body><h1>Apex Manufacturing</h1><p>We manufacture industrial valves in our manufacturing facility with ISO 9001 manufacturer certification.</p></body></html>`;
-    for (const wrongType of ["Trader", "Distributer", "Service Provider"]) {
+    for (const wrongType of ["Trader", "Distributer", "Supplier", "Wholesaler", "Exporter", "Industrial Services", "Service Provider"]) {
       const res = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: wrongType }, mfgHtml);
       assert.strictEqual(res.businessType, "Manufacturer", `Expected ${wrongType} to be overridden to Manufacturer`);
       assert.strictEqual(res.websiteStatus, "Working");
     }
 
-    const distDominantHtml = `<html><body><h1>Global Distribution Partners</h1><p>Authorized distributor and exclusive distributor with distribution network and distribution services. We also have a small manufacturing facility.</p></body></html>`;
-    const distRes = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: "Distributer" }, distDominantHtml);
+    const mfgPlusDistHtml = `<html><body><h1>Global Manufacturing &amp; Distribution Partners</h1><p>Authorized distributor and exclusive distributor with distribution network and distribution services. We also have a manufacturing facility.</p></body></html>`;
+    const mfgPlusDistRes = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: "Distributer" }, mfgPlusDistHtml);
+    assert.strictEqual(mfgPlusDistRes.businessType, "Manufacturer");
+
+    const pureDistHtml = `<html><body><h1>Global Distribution Partners</h1><p>Authorized distributor and exclusive distributor with distribution network and distribution services for leading manufacturers.</p></body></html>`;
+    const distRes = CrawlerEngine.applyBusinessTypeEligibilityRule({ websiteStatus: "Working", businessType: "Distributer" }, pureDistHtml);
     assert.strictEqual(distRes.businessType, "Distributer");
   });
 
