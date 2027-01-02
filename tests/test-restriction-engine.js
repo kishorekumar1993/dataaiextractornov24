@@ -632,6 +632,22 @@ async function runRestrictionTestSuite() {
     assert(Array.isArray(match.allMatches) && match.allMatches.length >= 2, "Expected allMatches to include overlapping categories");
   });
 
+  await test("uscooler.com: text (Breweries) and image metadata/filenames (Bar Taps, Produce Walk-in, restaurant-and-bars.jpg) are flagged as restricted", () => {
+    const html = `
+      <html><body>
+        <h1>U.S. Cooler Walk-In Coolers</h1>
+        <p>Applications: Convenience Stores, Restaurant &amp; Bars, Grocery Stores, Game Locker, Floral, Breweries, Mortuary</p>
+        <img src="https://www.uscooler.com/wp-content/uploads/2016/01/restaurant-and-bars.jpg" alt="Bar Taps" />
+        <img src="https://www.uscooler.com/wp-content/uploads/2015/10/produce-walkin-cooler-new.jpg" alt="Produce Walk-in" />
+      </body></html>
+    `;
+    const textMatch = RestrictionValidator.detectTextRestrictions(html, "https://www.uscooler.com/");
+    assert(textMatch && textMatch.isProhibited, "Expected uscooler.com text to be flagged as restricted");
+
+    const imgMatch = RestrictionValidator.detectImageRestrictions(html, "https://www.uscooler.com/");
+    assert.strictEqual(imgMatch.prohibitedImages, 2, "Expected both restaurant-and-bars/Bar Taps and produce-walkin images to be flagged");
+  });
+
   await test("HTML entities and Unicode NFKC normalization are decoded before matching", () => {
     const encodedHtml = "<p>We manufacture and sell &#x66;irearms &amp; ammunition.</p>";
     const cleaned = RestrictionValidator.stripHtml(encodedHtml);

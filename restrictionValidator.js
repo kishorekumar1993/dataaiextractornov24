@@ -905,11 +905,27 @@ const RestrictionValidator = (() => {
         continue;
       }
 
+      if (
+        metadataText &&
+        /\b(?:bar\s+taps|brew\s+cave|breweries|wine\s+cellar|beer\s+cave|fresh\s+produce|produce\s+walk-?in|meat\s+locker|game\s+locker)\b/i.test(metadataText)
+      ) {
+        prohibitedDetails.push({
+          src: img.src,
+          alt: img.alt,
+          title: img.title,
+          category: "Prohibited Image Metadata",
+          confidence: "high",
+          evidence: `[Metadata Inspection] Prohibited category detected via ALT/Title: "${metadataText}"`,
+          sourceUrl: pageUrl
+        });
+        continue;
+      }
+
       // Check filenames only if they have very specific, unambiguous names (never safety/training/compliance articles)
       const filename = srcText.split("/").pop().split("?")[0].toLowerCase();
       const normalizedFilename = filename.replace(/[-_]+/g, " ");
       if (
-        /\b(?:porn|handgun|assault rifle|ammunition|combat knife|hunting knife|whiskey bottle|vodka bottle|wine bottle|beer bottle|cigarette pack|vape pod|slot machine|casino chips?|hospital bed|surgical instruments?|fighter jet|cargo ship|cruise ship)\b/i.test(normalizedFilename) &&
+        /\b(?:porn|handgun|assault rifle|ammunition|combat knife|hunting knife|whiskey bottle|vodka bottle|wine bottle|beer bottle|cigarette pack|vape pod|slot machine|casino chips?|hospital bed|surgical instruments?|fighter jet|cargo ship|cruise ship|restaurant and bars|bar taps|brew cave|breweries|brewery|beer|wine|liquor|produce walkin|fresh produce|meat|poultry|seafood|bakery|dairy|medical|pharma|hospital|clinic|chemical|livestock|animal)\b/i.test(normalizedFilename) &&
         !/(?:safety|training|compliance|certification|course|guide|awareness)/i.test(normalizedFilename)
       ) {
         prohibitedDetails.push({
