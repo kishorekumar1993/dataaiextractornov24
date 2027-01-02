@@ -2773,7 +2773,7 @@ ${context.crawledText}
     }
 
     const streetStripRe = /\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi;
-    const adminStreetStripRe = /\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi;
+    const adminStreetStripRe = /\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality|Village|Borough|Hamlet|Suburb|Neighborhood|Neighbourhood|Locality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi;
     const addrNonStreet = addr.replace(streetStripRe, " ").replace(adminStreetStripRe, " ");
 
     const isCapital = Boolean(isCountryCapitalInAddress(addrNonStreet, countryName));
@@ -2865,10 +2865,10 @@ ${context.crawledText}
     }
 
     const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
-      (!hasMySuburbOnly &&
+      ((!hasMySuburbOnly &&
         (explicitMuniRe.test(addrNonStreet) || majorCitiesRe.test(addrNonStreet) ||
          ((hasGenericCommaCity || hasGenericNoCommaCity || (isMalaysia && myCitiesRe.test(addrNonStreet))) && !nonCityQualifierRe.test(addrNonStreet)))) &&
-      !/\b(?:Hamlet)\b/i.test(addrNonStreet);
+      !/\b(?:Hamlet)\b/i.test(addrNonStreet));
 
     return {
       state: hasState ? "Available" : "Not Available",
@@ -6913,18 +6913,21 @@ ${context.crawledText}
         if (aiResult.data.city === "Available") {
           const cTrimAi = String(aiResult.data.countryName || "").trim();
           const isMalaysiaAi = /^malaysia$/i.test(cTrimAi);
-          const isUsAi = /^(?:united\s+states(?:\s+of\s+america)?|usa|us)$/i.test(cTrimAi);
+          const aiAddrNonStreet = String(aiResult.data.companyAddress || "")
+            .replace(/\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi, " ")
+            .replace(/\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality|Village|Borough|Hamlet|Suburb|Neighborhood|Neighbourhood|Locality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi, " ");
+          const nonCityAddrMatch = aiAddrNonStreet.match(/\b(Hamlet|Borough|Neighborhood|Neighbourhood|Locality|Residential\s+Area|Unincorporated(?:\s+Community)?|Census-Designated\s+Place|CDP|Village|Suburb|Exurb)\b/i);
           if (isMalaysiaAi && aiGeoCheck.city === "Not Available") {
             const addrPartsMy = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
             const myLoc = addrPartsMy.length >= 2 ? addrPartsMy[addrPartsMy.length - 2] : (addrPartsMy[0] || "");
             aiResult.data.city = "Not Available";
             aiCityReason = myLoc ? `${myLoc} (Suburb -> Not Available)` : "Suburb in Malaysia (Not official City/Town)";
-          } else if (isUsAi && aiGeoCheck.city === "Not Available" && /\b(?:Hamlet|Borough|Neighborhood|Neighbourhood|Locality|Residential\s+Area|Community|Unincorporated(?:\s+Community)?|Census-Designated\s+Place|CDP|Metropolitan\s+Area|Urban\s+Area|Rural\s+Settlement|Village|Suburb)\b/i.test(aiResult.data.companyAddress)) {
-            const addrPartsUs = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
-            const usLoc = addrPartsUs.length >= 2 ? addrPartsUs[addrPartsUs.length - 2] : (addrPartsUs[0] || "");
+          } else if (aiGeoCheck.city === "Not Available" && nonCityAddrMatch) {
+            const addrPartsLoc = String(aiResult.data.companyAddress || "").split(",").map(s => s.trim()).filter(Boolean);
+            const locName = addrPartsLoc.length >= 2 ? addrPartsLoc[addrPartsLoc.length - 2] : (addrPartsLoc[0] || "");
             aiResult.data.city = "Not Available";
-            aiCityReason = usLoc ? `${usLoc} (Non-city place -> Not Available)` : "Non-city place in US (Not official City/Town)";
-          } else if (aiGeoCheck.city !== "Available" && aiCityReason && /\b(?:hamlet|neighborhood|neighbourhood|locality|community|unincorporated|census-designated|cdp|metropolitan\s+area|urban\s+area|rural\s+settlement|village|suburb|exurb|borough)\b/i.test(aiCityReason) && !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)) {
+            aiCityReason = locName ? `${locName} (${nonCityAddrMatch[1]} -> Not Available)` : `${nonCityAddrMatch[1]} (Not official City/Town)`;
+          } else if (aiGeoCheck.city !== "Available" && aiCityReason && /\b(?:hamlet|neighborhood|neighbourhood|locality|residential\s+area|community|unincorporated|census-designated|cdp|metropolitan\s+area|urban\s+area|rural\s+settlement|village|suburb|exurb|borough)\b/i.test(aiCityReason) && !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)) {
             aiResult.data.city = "Not Available";
           }
         }
@@ -6934,7 +6937,10 @@ ${context.crawledText}
           aiResult.data.companyAddress = `${aiResult.data.companyAddress.replace(/,\s*$/, "")}${sep}Singapore`;
         }
       } else {
-        if (/\b(?:district|township|town|municipality|municipal\s+corporation|municipal\s+council|municipal\s+committee|town\s+council|metropolitan\s+municipality)\b/i.test(aiResult.data.companyAddress) && String(aiResult.data.city || "").toLowerCase() !== "available") {
+        const heurAddrNonStreet = String(aiResult.data.companyAddress || "")
+          .replace(/\b\d+[A-Za-z]?(?:-\d+)?\s+(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest)?\s*[A-Za-z0-9.'’-]+\s+(?:Street|Road|Avenue|Boulevard|Drive|Lane|Court|Place|Parkway|Highway|Way|Terrace|Crescent|Close|Parade|Trail|Turnpike|Loop|Run)\b/gi, " ")
+          .replace(/\b(?:County|Province|Prefecture|State|City|Town|District|Township|Municipality|Village|Borough|Hamlet|Suburb|Neighborhood|Neighbourhood|Locality)\s+(?:Street|St|Road|Rd|Avenue|Ave|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|Highway|Hwy|Way)\b/gi, " ");
+        if (/\b(?:district|township|town|municipality|municipal\s+corporation|municipal\s+council|municipal\s+committee|town\s+council|metropolitan\s+municipality)\b/i.test(heurAddrNonStreet) && String(aiResult.data.city || "").toLowerCase() !== "available") {
           aiResult.data.city = "Available";
           aiCityReason = "District / Township / Municipality in address";
         }
@@ -6989,11 +6995,18 @@ ${context.crawledText}
             }
             if (
               String(aiResult.data.city || "").toLowerCase() === "available" &&
+              geoCheck.city === "Not Available" &&
+              /\b(?:Hamlet|Borough|Neighborhood|Neighbourhood|Locality|Residential\s+Area|Unincorporated(?:\s+Community)?|Census-Designated\s+Place|CDP|Village|Suburb|Exurb)\b/i.test(heurAddrNonStreet)
+            ) {
+              aiResult.data.city = "Not Available";
+              aiCityReason = "Non-city place qualifier in address";
+            } else if (
+              String(aiResult.data.city || "").toLowerCase() === "available" &&
               aiCityReason &&
-              /\b(?:hamlet|unincorporated|census-designated|cdp|village|suburb|exurb|neighborhood|neighbourhood|residential\s+colony|industrial\s+(?:estate|park)|no\s+official|not\s+official|not\s+an\s+official)\b/i.test(aiCityReason) &&
+              /\b(?:hamlet|borough|unincorporated|census-designated|cdp|village|suburb|exurb|neighborhood|neighbourhood|locality|residential\s+(?:area|colony)|industrial\s+(?:estate|park)|no\s+official|not\s+official|not\s+an\s+official)\b/i.test(aiCityReason) &&
               !/\b(?:capital|incorporated\s+(?:city|town)|official\s+(?:city|town|municipality|district))\b/i.test(aiCityReason)
             ) {
-              // If AI's own cityReason identifies a hamlet, CDP, village, suburb, or unincorporated community,
+              // If AI's own cityReason identifies a hamlet, borough, CDP, village, suburb, or unincorporated community,
               // never allow city to remain "Available".
               aiResult.data.city = "Not Available";
             } else if (
@@ -7004,10 +7017,10 @@ ${context.crawledText}
               const locCandidate = addrPartsForHamlet.length >= 2 ? addrPartsForHamlet[addrPartsForHamlet.length - 2] : "";
               if (locCandidate && locCandidate.length >= 3) {
                 const locEsc = locCandidate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-                const hamletMentionRe = new RegExp(`(?:\\b(?:hamlet|township|neighborhood|neighbourhood|locality|community|unincorporated\\s+community|census-designated\\s+place|metropolitan\\s+area|urban\\s+area|rural\\s+settlement)\\s+of\\s+${locEsc}\\b|\\b${locEsc}\\s+(?:is\\s+a|hamlet|township|neighborhood|neighbourhood|locality|unincorporated\\s+community|census-designated\\s+place|metropolitan\\s+area|urban\\s+area|rural\\s+settlement)\\b)`, "i");
+                const hamletMentionRe = new RegExp(`(?:\\b(?:hamlet|village|borough|suburb|neighborhood|neighbourhood|locality|community|unincorporated\\s+community|census-designated\\s+place|metropolitan\\s+area|urban\\s+area|rural\\s+settlement)\\s+of\\s+${locEsc}\\b|\\b${locEsc}\\s+(?:is\\s+a|hamlet|village|borough|suburb|neighborhood|neighbourhood|locality|unincorporated\\s+community|census-designated\\s+place|metropolitan\\s+area|urban\\s+area|rural\\s+settlement)\\b)`, "i");
                 if (hamletMentionRe.test(context.crawledText)) {
                   aiResult.data.city = "Not Available";
-                  aiCityReason = `${locCandidate} (Hamlet / Unincorporated community)`;
+                  aiCityReason = `${locCandidate} (Non-city place -> Not Available)`;
                 }
               }
             }

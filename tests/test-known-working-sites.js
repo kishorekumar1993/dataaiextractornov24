@@ -21,6 +21,7 @@ function loadWithKnownWorkingSites() {
 
   for (const file of [
     "restrictedSites.js",
+    "usPlaceTypes.js",
     "knownWorkingSites.js",
     "restrictionValidator.js",
     "companyNormalizer.js",
@@ -214,6 +215,16 @@ test("KnownWorkingSites: every US entry agrees with the Census Gazetteer QC clas
       assert.strictEqual(entry.city, "Not Available", `${domain}: ${entry.companyAddress} (${placeType})`);
     }
   }
+  assert.strictEqual(KnownWorkingSites.ENTRIES["theclip.com"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["cnelson.com"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["dpstar.com.my"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["titchmarsh-goodwin.co.uk"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["eksenmobilya.com"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["gmengg.com"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["porada.it"].city, "Not Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["hair68.com"].city, "Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["charmo.com.tw"].city, "Available");
+  assert.strictEqual(KnownWorkingSites.ENTRIES["harrows.co.nz"].city, "Available");
 });
 
 test("KnownWorkingSites: non-listed URL still proceeds to normal crawl", async () => {

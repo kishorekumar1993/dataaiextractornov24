@@ -208,6 +208,49 @@ test("Empty, Not Available, and non-string inputs return Not Available for both"
   }
 });
 
+// 6. Non-city qualifiers vs Town/District/Municipality/Township & Capital overrides
+test("Suburb, Hamlet, Village, Borough, Neighborhood, Locality without City/Town/District/Municipality return City Not Available", () => {
+  assert.deepStrictEqual(classify("Trinity Works, Back Hamlet, Ipswich, Suffolk", "United Kingdom"), {
+    state: "Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Survey Number 168, Village Dhokaliya, Via Metoda, Rajkot, Gujarat", "India"), {
+    state: "Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Porada Locality, 2 Bruno Buozzi Street, Cabiate, Province Of Como, Lombardy Region", "Italy"), {
+    state: "Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Istasyon Neighborhood, 90 Highway, Nizip Gaziantep", "Türkiye"), {
+    state: "Not Available",
+    city: "Not Available"
+  });
+  assert.deepStrictEqual(classify("Number 35, Jalan OP 1/2, Puchong, Selangor Darul Ehsan", "Malaysia"), {
+    state: "Available",
+    city: "Not Available"
+  });
+});
+
+test("Town, District, Municipality, Township and Capital override mark City Available", () => {
+  assert.deepStrictEqual(classify("Number 115-3, Tatung Borough, Anting District, Tainan City", "Taiwan"), {
+    state: "Not Available",
+    city: "Available"
+  });
+  assert.deepStrictEqual(classify("Number 12, Lane 51, Hexing Road, Xihu Township, Changhua County", "Taiwan"), {
+    state: "Available",
+    city: "Available"
+  });
+  assert.deepStrictEqual(classify("Number9, Hamlet 4, Hai Boi Hamlet, Vinh Thanh Commune, Hanoi", "Vietnam"), {
+    state: "Available",
+    city: "Available"
+  });
+  assert.deepStrictEqual(classify("100 Village Road, Austin, Texas", "United States"), {
+    state: "Available",
+    city: "Available"
+  });
+});
+
 console.log("\n==============================================");
 console.log(" STATE & CITY CLASSIFICATION TEST RESULTS");
 console.log("==============================================");
