@@ -40,9 +40,9 @@ function loadWithKnownWorkingSites() {
 
 const { CrawlerEngine, KnownWorkingSites } = loadWithKnownWorkingSites();
 
-test("KnownWorkingSites: contains 10571 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
+test("KnownWorkingSites: contains 10556 deduplicated verified working domains and short-circuits crawlAndExtractUrl without fetch or Gemini", async () => {
   const domains = Object.keys(KnownWorkingSites.ENTRIES);
-  assert.strictEqual(domains.length, 10571);
+  assert.strictEqual(domains.length, 10556);
   assert.strictEqual(KnownWorkingSites.lookup("someflu.com"), null);
   assert.strictEqual(KnownWorkingSites.lookup("uscooler.com"), null);
   assert.strictEqual(KnownWorkingSites.lookup("ukindmed.com"), null);

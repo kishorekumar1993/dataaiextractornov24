@@ -73,6 +73,7 @@ const RestrictedSites = (() => {
     "http://www.billericayglass.co.uk",
     "https://bedfactorycontracts.co.uk/",
     "http://www.aintec.com.tw",
+    "http://www.btoffice.co.uk",
     "richmondsteelinc.com",
     "https://www.chemungsoftwater.com/",
     "harwoodrubber.com",
@@ -212,6 +213,7 @@ const RestrictedSites = (() => {
     "http://www.pcc-systems.co.uk",
     "http://www.harriscountybodyshop.com",
     "https://fluxtek.com/",
+    "https://fineartmodels.com/",
     "https://galtdisplayrack.com/",
     "https://www.hcv.co.nz/",
     "http://www.arterrubber.com",
@@ -429,7 +431,7 @@ const RestrictedSites = (() => {
     "https://www.vcars.co.uk/",
     "https://www.vioramed.com/",
     "https://www.wineriesonfoot.com.au/",
-    "https://www.yuelongtattoo.com/"
+    "https://www.yuelongtattoo.com/",
 
 
 
@@ -438,6 +440,19 @@ const RestrictedSites = (() => {
 
     // Add more restricted image sites below, e.g.:
     // "https://example.com"
+    "https://bakesafeoven.in/",
+    "https://kadexaero.com/",
+    "https://commercialcatering.co.nz/",
+    "https://shopatstop.com/",
+    "https://commercialkitchenequipment.in/",
+    "https://seberangflour.com.my/",
+    "https://unicare-med.com/",
+    "https://teraigroup.com/",
+    "https://newlondonregalia.com/",
+    "https://china-xinqin.com/",
+    "https://icelandseafood.is/",
+    "https://puredelighthemp.com.au/",
+    "https://aeromfg.com/",
   ];
 
   function normalizeRestrictedDomain(entry) {

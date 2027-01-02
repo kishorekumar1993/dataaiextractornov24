@@ -3197,21 +3197,10 @@ ${context.crawledText}
   }
 
   /**
-   * If an address mixes both a physical street address and a P.O. Box / Post Office Box segment,
-   * strips the P.O. Box segment so only the physical address remains.
+   * Preserves P.O. Box / Post Office Box numbers as part of the address (only postal codes are stripped).
    */
   function stripMixedPostalBoxIfPhysicalPresent(address) {
-    const addr = String(address || "").trim();
-    if (!addr || addr === "Not Available") return addr;
-    const poBoxRe = /\b(?:post\s*office\s*box|p\.?\s*o\.?\s*box|postnet\s+suite|private\s+bag)\b/i;
-    if (!poBoxRe.test(addr)) return addr;
-    const parts = addr.split(",").map(s => s.trim()).filter(Boolean);
-    const nonPoParts = parts.filter(p => !poBoxRe.test(p));
-    const hasPhysicalStreet = nonPoParts.some(p =>
-      /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|terrace|crescent|close|square|industrial\s+estate|business\s+park|plaza|suite|unit|building)\b/i.test(p)
-    );
-    if (!hasPhysicalStreet || nonPoParts.length === 0) return addr;
-    return nonPoParts.join(", ");
+    return String(address || "").trim();
   }
 
   async function fetchWithTimeout(fetchFn, url, timeoutMs = 12000, extraOptions = {}) {
@@ -3456,24 +3445,6 @@ ${context.crawledText}
     // Clean stray commas/spaces
     addr = addr.replace(/,\s*,+/g, ", ").replace(/[,\s]+$/, "").trim();
     return addr;
-  }
-
-  /**
-   * If an address mixes both a physical street address and a P.O. Box / Post Office Box segment,
-   * strips the P.O. Box segment so only the physical address remains.
-   */
-  function stripMixedPostalBoxIfPhysicalPresent(address) {
-    const addr = String(address || "").trim();
-    if (!addr || addr === "Not Available") return addr;
-    const poBoxRe = /\b(?:post\s*office\s*box|p\.?\s*o\.?\s*box|postnet\s+suite|private\s+bag)\b/i;
-    if (!poBoxRe.test(addr)) return addr;
-    const parts = addr.split(",").map(s => s.trim()).filter(Boolean);
-    const nonPoParts = parts.filter(p => !poBoxRe.test(p));
-    const hasPhysicalStreet = nonPoParts.some(p =>
-      /\b(?:road|rd\.?|street|st\.?|avenue|ave\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|way|court|ct\.?|place|pl\.?|parkway|pkwy\.?|highway|hwy\.?|terrace|crescent|close|square|industrial\s+estate|business\s+park|plaza|suite|unit|building)\b/i.test(p)
-    );
-    if (!hasPhysicalStreet || nonPoParts.length === 0) return addr;
-    return nonPoParts.join(", ");
   }
 
   function extractExplicitHqAddress(text) {
