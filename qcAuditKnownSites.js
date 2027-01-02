@@ -164,9 +164,12 @@ function auditEntry(domain, e, dupMaps) {
       flag("MEDIUM", "CompanyName", `Domain-like companyName: "${cn}"`);
     }
     if (CompanyNormalizer && CompanyNormalizer.normalizeCompanyName) {
-      const normCn = CompanyNormalizer.normalizeCompanyName(cn);
-      if (normCn.toLowerCase() !== cn.toLowerCase()) {
-        flag("LOW", "CompanyName", `Possible unexpanded/normalizable form -> "${normCn}"`);
+      const hasUnexpandedAbbr = /\b(?:Co|Ltd|Inc|Corp|Pvt|Pty|Mfg|Ind|Intl|Eqpt|Dept|Bros|Assoc|Mach|Mgmt|Natl|Elec|Fab|Prec|GmbH|Sdn|Bhd|Pte|LLC|LLP|PLC)\b\.?|\bTech\./i.test(cn);
+      if (hasUnexpandedAbbr) {
+        const normCn = CompanyNormalizer.normalizeCompanyName(cn);
+        if (normCn.toLowerCase() !== cn.toLowerCase()) {
+          flag("LOW", "CompanyName", `Possible unexpanded/normalizable form -> "${normCn}"`);
+        }
       }
     }
   }

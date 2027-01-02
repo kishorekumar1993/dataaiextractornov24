@@ -466,6 +466,7 @@ const RestrictedSites = (() => {
     "https://tyocolombia.com/",
     "https://valoriserconsultants.com/",
     "https://sfsal.in/",
+    "https://cardboardpartsbins.com/",
   ];
 
   function normalizeRestrictedDomain(entry) {
