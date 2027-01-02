@@ -453,6 +453,8 @@ const RestrictedSites = (() => {
     "https://icelandseafood.is/",
     "https://puredelighthemp.com.au/",
     "https://aeromfg.com/",
+    "https://completeuniforms.wordpress.com/",
+    "https://pamas-electrical.blogspot.com/",
   ];
 
   function normalizeRestrictedDomain(entry) {

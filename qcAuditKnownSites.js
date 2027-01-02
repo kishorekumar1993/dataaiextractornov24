@@ -1,10 +1,11 @@
 /**
  * qcAuditKnownSites.js
  * Standalone QC Verification & Audit Tool for knownWorkingSites.js
+ * Aligned with Kistone Digital Technology Solution Pvt. Ltd. Agreement & Instruction Sheet.
  *
  * Usage:
- *   node qcAuditKnownSites.js                  (Full offline audit of all entries -> qc_report.xlsx + qc_report.csv)
- *   node qcAuditKnownSites.js --live           (Also checks live HTTP status, Manufacturer priority, and restrictions)
+ *   node qcAuditKnownSites.js                  (Full offline audit -> qc_report.xlsx + qc_report.csv)
+ *   node qcAuditKnownSites.js --live           (Also checks live HTTP, FB/LinkedIn links, Iframe Maps, Manufacturer priority, Restrictions)
  *   node qcAuditKnownSites.js --live --limit 50 (Limit live HTTP checks to first N entries)
  */
 
@@ -37,6 +38,62 @@ const GENUINE_POSTCODE_RE = /(?:,\s*\d{4,6}\s*$|\b\d{5}\s+(?:Milano|Turin|Roma|N
 const UNEXPANDED_ADDR_ABBR_RE = /\b(?:St|Rd|Ave|Blvd|Pkwy|Ste|Bldg|Dist)\.(?:\s|$|,)|\bP\.?\s*O\.?\s*Box\b/i;
 const SAINT_CITY_RE = /\bSt\.\s+(?:Louis|Paul|Petersburg|John|Charles|Clair|Joseph|Mary|Anne|George|Thomas|James|Luke|Peter|Mark|Andrew|Patrick|Michael|Francis|Anthony|David|Stephen|Lawrence|Vincent|Martin|Nicholas|Elizabeth|Catherine|Helena|Augustine|Cloud|Croix|Lucie)\b/i;
 
+const FREE_PLATFORM_RE = /\.(?:wordpress\.com|wixsite\.com|wix\.com|blogspot\.com|weebly\.com|squarespace\.com|shopify\.com|godaddysites\.com)$/i;
+
+function isCountryAwareTollFree(ph, country) {
+  const c = String(country || "").trim().toLowerCase();
+  const p = String(ph || "").trim();
+  if (!p) return false;
+  if (/^00800/.test(p)) return true;
+  if (c === "united states of america" || c === "canada") {
+    return /^1?8(?:00|88|77|66|55|44|33)\d{7}$/.test(p);
+  }
+  if (c === "united kingdom" || c === "england" || c === "scotland" || c === "wales" || c === "northern ireland") {
+    return /^0?(?:800|808|500)\d{6,7}$/.test(p);
+  }
+  if (c === "india") {
+    return /^(?:1800|1860)\d{6,7}$/.test(p);
+  }
+  if (c === "china") {
+    return /^(?:400|800)\d{7}$/.test(p);
+  }
+  if (c === "taiwan") {
+    return /^0?80[09]\d{6}$/.test(p);
+  }
+  if (c === "japan") {
+    return /^(?:0?120\d{6}|0?800\d{7})$/.test(p);
+  }
+  if (c === "australia") {
+    return /^1800\d{6}$/.test(p);
+  }
+  if (c === "germany") {
+    return /^0?800\d{6,9}$/.test(p);
+  }
+  if (c === "ireland") {
+    return /^18(?:00|50|90)\d{6}$/.test(p);
+  }
+  return false;
+}
+const ABBR_COUNTRY_RE = /^(?:USA|U\.S\.A\.|US|UK|U\.K\.|UAE|U\.A\.E\.|PRC|ROK|RSA|NZ)$/i;
+
+const EXPLICIT_RESTRICTED_SET = new Set(
+  (RestrictedSites.RESTRICTED_IMAGE_SITES || [])
+    .map(RestrictedSites.normalizeRestrictedDomain)
+    .filter(Boolean)
+);
+
+const COUNTRY_CODE_PREFIX_CHECKS = [
+  { country: /^United States Of America$|^Canada$/i, re: /^1\d{10}$/, code: "1" },
+  { country: /^United Kingdom$|^England$|^Scotland$|^Wales$|^Northern Ireland$/i, re: /^44\d{9,10}$/, code: "44" },
+  { country: /^India$/i, re: /^91[6-9]\d{9}$/, code: "91" },
+  { country: /^Taiwan$/i, re: /^886\d{8,9}$/, code: "886" },
+  { country: /^China$/i, re: /^86\d{10,11}$/, code: "86" },
+  { country: /^Malaysia$/i, re: /^60\d{8,10}$/, code: "60" },
+  { country: /^Singapore$/i, re: /^65\d{8}$/, code: "65" },
+  { country: /^Australia$/i, re: /^61\d{9}$/, code: "61" },
+  { country: /^Germany$/i, re: /^49\d{9,11}$/, code: "49" }
+];
+
 function auditEntry(domain, e, dupMaps) {
   const issues = [];
   const severities = [];
@@ -46,9 +103,12 @@ function auditEntry(domain, e, dupMaps) {
     issues.push(`[${severity}] ${category}: ${detail}`);
   };
 
-  // 1. Website Status & Business Type
+  // 1. Website Status, Subdomain/Free Platform & Business Type
   if (e.websiteStatus !== "Working") {
     flag("HIGH", "WebsiteStatus", `Expected Working, got "${e.websiteStatus}"`);
+  }
+  if (FREE_PLATFORM_RE.test(domain)) {
+    flag("HIGH", "FreePlatform", `Hosted on unpaid free platform: ${domain}`);
   }
   if (!WORKING_BIZ_TYPES.has(e.businessType)) {
     flag("HIGH", "BusinessType", `Non-working or invalid businessType "${e.businessType}"`);
@@ -62,7 +122,12 @@ function auditEntry(domain, e, dupMaps) {
   // 2. Prohibited / Restricted Categories
   const rsCheck = RestrictedSites.isRestrictedImageSite(`https://${domain}/`);
   if (rsCheck && rsCheck.restricted) {
-    flag("HIGH", "RestrictedSite", `Domain is in restrictedSites.js (${rsCheck.matchedDomain || domain})`);
+    const matched = rsCheck.matchedDomain || domain;
+    if (EXPLICIT_RESTRICTED_SET.has(matched)) {
+      flag("HIGH", "RestrictedImageSite", `Explicitly in RESTRICTED_IMAGE_SITES (${matched})`);
+    } else {
+      flag("MEDIUM", "HistoricalNotWorking", `Overlaps RESTRICTED_NON_WORKING_SITES_RAW (>60% or 100% Not Working history in earlier CSV audit; matched "${matched}") — verify live status`);
+    }
   }
   const domainNameTxt = `${domain.replace(/[-.]/g, " ")} ${e.companyName || ""}`;
   const kwMatch = domainNameTxt.match(PROHIBITED_KW_RE);
@@ -132,24 +197,33 @@ function auditEntry(domain, e, dupMaps) {
   }
 
   // 6. Country, State, City QC
-  if (!e.countryName || e.countryName === "Not Available") {
+  const country = String(e.countryName || "").trim();
+  if (!country || country === "Not Available") {
     flag("HIGH", "Country", "Missing countryName");
+  } else if (ABBR_COUNTRY_RE.test(country)) {
+    flag("HIGH", "Country", `Abbreviated countryName "${country}" must be in full form`);
+  } else if (country === "United Kingdom") {
+    const ukMatch = addr.match(/\b(England|Scotland|Wales|Northern Ireland)\b/i);
+    if (ukMatch) {
+      flag("MEDIUM", "Country", `Locality rule: address mentions "${ukMatch[1]}" with countryName="United Kingdom"`);
+    }
   }
+
   if (!["Available", "Not Available"].includes(e.state)) {
     flag("HIGH", "State", `Invalid state "${e.state}"`);
   }
   if (!["Available", "Not Available"].includes(e.city)) {
     flag("HIGH", "City", `Invalid city "${e.city}"`);
   }
-  if (e.countryName === "Hong Kong") {
+  if (country === "Hong Kong") {
     flag("HIGH", "Country", "Hong Kong must use countryName=\"China\" with state=\"Available\", city=\"Available\"");
   }
-  if (e.countryName === "China" && /\bHong\s+Kong\b/i.test(addr) && (e.state !== "Available" || e.city !== "Available")) {
+  if (country === "China" && /\bHong\s+Kong\b/i.test(addr) && (e.state !== "Available" || e.city !== "Available")) {
     flag("HIGH", "HongKongSAR", `Hong Kong address must have state=Available & city=Available (got ${e.state}/${e.city})`);
   }
   if (CrawlerEngine && CrawlerEngine.classifyStateAndCityFromAddress && addr.includes(",")) {
-    const sc = CrawlerEngine.classifyStateAndCityFromAddress(addr, e.countryName || "");
-    if (e.countryName === "United States Of America" && (sc.state !== e.state || sc.city !== e.city)) {
+    const sc = CrawlerEngine.classifyStateAndCityFromAddress(addr, country);
+    if (country === "United States Of America" && (sc.state !== e.state || sc.city !== e.city)) {
       flag("MEDIUM", "StateCityQC", `US Gazetteer/QC mismatch: stored ${e.state}/${e.city} vs expected ${sc.state}/${sc.city}`);
     }
   }
@@ -165,6 +239,19 @@ function auditEntry(domain, e, dupMaps) {
   const ph = String(e.phoneNumber || "").trim();
   if (!ph || ph === "Not Available" || !/^\d{5,15}$/.test(ph)) {
     flag("HIGH", "Phone", `Invalid or missing phoneNumber: "${ph}"`);
+  } else {
+    if (/^0/.test(ph)) {
+      flag("HIGH", "Phone", `Phone starts with zero: "${ph}"`);
+    }
+    if (isCountryAwareTollFree(ph, country)) {
+      flag("HIGH", "Phone", `Toll-free phone number not allowed: "${ph}"`);
+    }
+    for (const cc of COUNTRY_CODE_PREFIX_CHECKS) {
+      if (cc.country.test(country) && cc.re.test(ph)) {
+        flag("MEDIUM", "Phone", `Possible country code "${cc.code}" still attached to phoneNumber: "${ph}"`);
+        break;
+      }
+    }
   }
   if (dupMaps.companyName.get(cn.toLowerCase()) > 1) {
     flag("LOW", "DuplicateCompany", `companyName shared across ${dupMaps.companyName.get(cn.toLowerCase())} domains`);
@@ -199,8 +286,21 @@ function auditEntry(domain, e, dupMaps) {
     phoneNumber: e.phoneNumber,
     numberOfProducts: e.numberOfProducts,
     productImages: e.productImages,
-    numberOfProductDescriptions: e.numberOfProductDescriptions
+    numberOfProductDescriptions: e.numberOfProductDescriptions,
+    socialLinksFound: "",
+    embedMapAddresses: ""
   };
+}
+
+function extractSocialLinks(html) {
+  const links = new Set();
+  const re = /href=["']((?:https?:)?\/\/(?:www\.|m\.)?(?:facebook\.com|fb\.com|linkedin\.com\/company)\/[^"'#?\s]+)["']/gi;
+  let m;
+  while ((m = re.exec(String(html || ""))) !== null) {
+    const u = m[1].startsWith("//") ? `https:${m[1]}` : m[1];
+    if (!/sharer|share\.php|plugins|dialog|tr\?/i.test(u)) links.add(u);
+  }
+  return [...links].slice(0, 4);
 }
 
 async function liveCheckEntry(row) {
@@ -224,10 +324,16 @@ async function liveCheckEntry(row) {
           liveIssues.push(`[HIGH] LiveRestriction: ${restr.category || restr.matchedTerm || "Restricted"}`);
         }
       }
+      const socialLinks = extractSocialLinks(html);
+      const embedMaps = CrawlerEngine.extractMapAddresses
+        ? CrawlerEngine.extractMapAddresses(html, { googleIframeOnly: true })
+        : [];
       return {
         ...row,
         liveHttp: resp.status,
         liveInferredBiz: inferredBiz,
+        socialLinksFound: socialLinks.join(" | "),
+        embedMapAddresses: embedMaps.join(" | "),
         issues: [row.issues, ...liveIssues].filter(Boolean).join(" | "),
         qcStatus: (row.qcStatus === "FLAGGED" || liveIssues.length > 0) ? "FLAGGED" : "PASS"
       };
@@ -280,7 +386,6 @@ async function liveCheckEntry(row) {
   console.log("PASS:", rows.length - flagged.length);
   console.log("FLAGGED:", flagged.length, bySeverity);
 
-  // Export qc_report.csv (flagged rows first)
   const sortedFlagged = [...flagged].sort((a, b) => {
     const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
     return (rank[a.severity] ?? 3) - (rank[b.severity] ?? 3);
@@ -291,7 +396,8 @@ async function liveCheckEntry(row) {
     "websiteStatus", "businessType", "companyProfile", "companyName",
     "companyAddress", "countryName", "state", "city",
     "emailId", "secondaryEmailId", "phoneNumber",
-    "numberOfProducts", "productImages", "numberOfProductDescriptions"
+    "numberOfProducts", "productImages", "numberOfProductDescriptions",
+    "socialLinksFound", "embedMapAddresses"
   ];
   const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const csvLines = [
@@ -301,7 +407,6 @@ async function liveCheckEntry(row) {
   fs.writeFileSync(path.join(__dirname, "qc_report.csv"), csvLines.join("\n"), "utf8");
   console.log("Wrote qc_report.csv with", sortedFlagged.length, "flagged rows.");
 
-  // Export qc_report.xlsx with Summary + Flagged QC Rows + QC Rules & Instructions sheets
   const tmpJson = path.join(__dirname, "qc_report_data.json");
   fs.writeFileSync(tmpJson, JSON.stringify({ total: rows.length, pass: rows.length - flagged.length, bySeverity, flagged: sortedFlagged }), "utf8");
   try {
@@ -337,24 +442,34 @@ for r in data["flagged"]:
 
 # Sheet 3: QC Rules & Instructions
 ws_rules = wb.create_sheet("QC Rules & Instructions")
-ws_rules.append(["Rule Area", "Requirement (Agreement & Instruction Sheet)"])
+ws_rules.append(["Rule Area", "Requirement (Kistone Agreement & Instruction Sheet)"])
 rules = [
-    ["1. Website Status & Eligibility", "Only Manufacturer, Industrial Services, Exporter, Trader, Distributer, Supplier, Wholesaler are Working. Service Provider, Online Shopping, Restricted Site, Other are Not Working."],
-    ["2. Prohibited Categories (Not Allowed)", "Do NOT work on Porn/Adult, Medicine, Medical, Hospital, Food, Weapons (Knife), Defence, Aircraft, Aerospace, Marine, Ship, Chemical, Alcohol, Animals (text, menu, or images)."],
-    ["3. Business Type (Manufacturer Priority)", "If the company manufactures or produces products (even if it also distributes/supplies/exports/wholesales/trades), ALWAYS select Manufacturer ONLY."],
-    ["4. Company Name (All Pages & Legal Format)", "Check ALL pages (Footer copyright, Privacy Policy, Terms & Conditions, Legal/Imprint, About Us, Contact Us, Header/Logo). Full legal form (Private Limited, Incorporated, Company, Limited, etc.), no brackets, no trailing punctuation, no SEO taglines, no Group Name unless company name is unavailable."],
-    ["5. Company Address (Zero Invented Commas)", "Preserve source punctuation only. Join line breaks with a single space, NEVER invent commas. Remove postal code, country name, company name, brackets, and trailing special chars. Prioritize Headquarter (or complete branch per NOTE 4)."],
-    ["6. Embed Map (Iframe Only)", "Only use embedded <iframe> Google Maps for address merging/verification (not inline JS map snippets). Preserve P.O. Box / Post Office Box numbers when present."],
-    ["7. Number Formatting", "No.1 -> Number1 (no space); No. 1 -> Number 1 (keep space as on source website)."],
-    ["8. State & City QC Classification", "City, Town, District, Municipality, Township -> City Available. Village, Borough, Hamlet, CDP, Unincorporated Community, Neighborhood, Suburb, Locality, Residential Area -> City Not Available. Country capital -> both City and State Available."],
-    ["9. Hong Kong SAR Rule", "For Hong Kong addresses: countryName = China, state = Available, city = Available, and keep Hong Kong in companyAddress."],
-    ["10. Mandatory Fields & Contacts", "All fields mandatory except secondaryEmailId (optional; must not duplicate emailId). Phone must be digits only."]
+    ["1. Website Status & Eligibility", "Only Working and Not Working sites (no redirect sites, no subdomain sites, no free platforms like WordPress/Wix, no non-English without translation, no Flash). Only 7 paid types: Manufacturer, Industrial Services, Trader, Supplier, Wholesaler, Distributer, Exporter."],
+    ["2. Prohibited Categories (Not Allowed)", "Do NOT work on Porn/Adult, Medicine, Medical, Hospital, Food, Weapons (Knife), Defence, Aircraft, Aerospace, Marine, Ship, Chemical, Alcohol, Animals, Gambling, Hacking, Tobacco (text, menu, or images)."],
+    ["3. Business Type (Manufacturer Priority & NOTE:1 / Special Case)", "If the company manufactures or produces products (even with online shopping/Add to Cart or distribution), ALWAYS select Manufacturer ONLY. Industrial Services requires >=3 distinct industrial services (metal polishing, powder coating, fabrication, refurbishment; NOT corporate/software/consulting). Supplier with 0 products = Non-Paid."],
+    ["4. Company Name (All Pages, Group & Branch Rules)", "Check ALL pages (Footer copyright, Privacy Policy, Terms & Conditions, Legal/Imprint, About Us, Contact Us, Header/Logo). Full legal form (Private Limited, Incorporated, Company, Limited, etc.), no brackets, no trailing punctuation, no SEO taglines, no Group Name unless company name is unavailable, keep country names inside companyName as-is, and use branch name for multi-branch sites unless full company name is required."],
+    ["5. Country Name (Full Form, Locality & Social Media Fallback)", "Full form required. UK constituent countries (England, Wales, Scotland, Northern Ireland) take priority over United Kingdom if mentioned. If missing on website, check Facebook/LinkedIn; if still missing, search Google using city and state."],
+    ["6. Company Address (Zero Invented Commas & HQ/NOTE 4)", "Preserve source punctuation only. Join line breaks with a single space, NEVER invent commas. Remove postal code, country name, company name, brackets, and trailing special chars. Prioritize Headquarter (or complete branch per NOTE 4)."],
+    ["7. Embed Map & Social Media (FB / LinkedIn) Address Check", "Use ONLY embedded <iframe> Google Maps (never inline JS map snippets) plus on-site Facebook and LinkedIn links for Address/Country/Phone cross-check & verification. Preserve P.O. Box / Post Office Box numbers when present."],
+    ["8. Number Formatting", "No.1 -> Number1 (no space); No. 1 -> Number 1 (keep space as on source website)."],
+    ["9. State & City QC Classification", "State includes County, Province, Prefecture. City includes Town, District, Municipality, Township -> City Available. Village, Borough, Hamlet, CDP, Unincorporated Community, Neighborhood, Suburb, Locality, Residential Area -> City Not Available. Country capital -> both City and State Available."],
+    ["10. Hong Kong SAR Rule", "For Hong Kong addresses: countryName = China, state = Available, city = Available, and keep Hong Kong in companyAddress."],
+    ["11. Email & Secondary Email ID", "Email ID 1: first corporate email on Contact Us > anywhere on website. Secondary Email ID: mandatory if present on website; use Facebook/LinkedIn ONLY if not on website (taking social email when website email exists is an error)."],
+    ["12. Phone Number", "Complete phone number without country code, leading zero (0), toll-free numbers, spaces, or special characters. Priority: Contact Us > Website > Facebook (only if not on website)."],
+    ["13. Products, Images & Descriptions", "1 -> One, 2 -> Two, 3+ -> Three (never 0 for Working sites). Images must be clear JPEG/PNG/JPG/GIF (no half-cut, blurry, tiny, irrelevant, or obscene images)."],
+    ["14. Batch Accuracy Requirement", "Minimum 80% accuracy required daily (<20 errors per 100 URLs)."]
 ]
 for row in rules:
     ws_rules.append(row)
 
-wb.save("qc_report.xlsx")
-print("Saved qc_report.xlsx successfully")
+out_xlsx = "qc_report.xlsx"
+try:
+    wb.save(out_xlsx)
+    print("Saved", out_xlsx, "successfully")
+except PermissionError:
+    out_xlsx = "qc_report_updated.xlsx"
+    wb.save(out_xlsx)
+    print("qc_report.xlsx is open; saved", out_xlsx, "successfully")
 `;
     execFileSync("python", ["-c", pyScript], { stdio: "inherit" });
   } finally {
