@@ -1086,6 +1086,7 @@ const CrawlerEngine = (() => {
       .replace(/\b(?:leading|major|top|various|multiple|all|from\s+(?:the|top|leading))\s+manufacturers?\b/gi, " ")
       .replace(/\b(?:distributors?|dealers?|suppliers?|resellers?|partners?|agents?|stockists?)\s+(?:for|of|to)\s+(?:[a-z]+\s+){0,3}manufacturers?\b/gi, " ")
       .replace(/\b(?:serving|supporting|supplying|for)\s+(?:the\s+)?(?:[a-z]+\s+){0,2}manufacturing\s+(?:industry|sector|companies|plants?|facilities)\b/gi, " ")
+      .replace(/\bmanufacturing\s+sustainability\s+services?\b/gi, " ")
       .replace(/\bmanufacturers?\s+(?:we\s+represent|we\s+distribute|we\s+carry|we\s+supply|list|directory|brands)\b/gi, " ")
       .replace(/\bmanufacturers?(?:'s|s')?\s+(?:warranty|guarantee|authorized|parts|pricing)\b/gi, " ")
       .replace(/\bfactory\s+(?:warranty|authorized|outlet|seconds)\b/gi, " ");
@@ -1622,7 +1623,8 @@ const CrawlerEngine = (() => {
       }
     }
 
-    // 2. Check <a> links to Google Maps (skip when googleIframeOnly is true so redirect map links are not followed)
+    // 2. Check <a> links to Google Maps, data-address attributes, and inline JS map markers
+    // (skip ALL of these when googleIframeOnly is true — ONLY <iframe> map embeds are allowed)
     let match;
     if (!googleIframeOnly) {
       const aRegex = /<a\b[^>]*\bhref=["']([^"']*(?:maps\.google|google\.[a-z.]{2,6}\/maps|goo\.gl\/maps)[^"']*)["'][^>]*>/gi;
@@ -1655,28 +1657,28 @@ const CrawlerEngine = (() => {
           mapAddresses.push(addr);
         }
       }
-    }
 
-    // 4. Check inline JS map marker widgets (gMap, google.maps InfoWindow, Leaflet bindPopup) - on-page only, no redirect
-    for (const snippet of extractJsMapMarkerSnippets(html)) {
-      let addr = snippet
-        .replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|e-?mail|web|website)\s*[:.\-]\s*.*)$/i, "")
-        .replace(/^[\s,]+|[\s,]+$/g, "");
-      const leadCompanyMatch = addr.match(/^[^,]{2,80}?\b(?:co\.?,?\s*ltd\.?|ltd\.?|inc\.?|corp\.?|llc|llp|gmbh|pte\.?\s*ltd\.?|bhd|showroom|headquarters|office|workshop)\s*,?\s+(.+)$/i);
-      if (leadCompanyMatch && leadCompanyMatch[1].trim().length > 10 && /\d/.test(leadCompanyMatch[1])) {
-        addr = leadCompanyMatch[1].trim();
-      } else {
-        const firstComma = addr.indexOf(",");
-        if (firstComma > 0) {
-          const firstPart = addr.slice(0, firstComma).trim();
-          const restPart = addr.slice(firstComma + 1).trim();
-          if (restPart.length > 10 && !/\d/.test(firstPart)) {
-            addr = restPart;
+      // 4. Check inline JS map marker widgets (gMap, google.maps InfoWindow, Leaflet bindPopup)
+      for (const snippet of extractJsMapMarkerSnippets(html)) {
+        let addr = snippet
+          .replace(/(?:,?\s*\b(?:tel|telephone|phone|ph|fax|e-?mail|web|website)\s*[:.\-]\s*.*)$/i, "")
+          .replace(/^[\s,]+|[\s,]+$/g, "");
+        const leadCompanyMatch = addr.match(/^[^,]{2,80}?\b(?:co\.?,?\s*ltd\.?|ltd\.?|inc\.?|corp\.?|llc|llp|gmbh|pte\.?\s*ltd\.?|bhd|showroom|headquarters|office|workshop)\s*,?\s+(.+)$/i);
+        if (leadCompanyMatch && leadCompanyMatch[1].trim().length > 10 && /\d/.test(leadCompanyMatch[1])) {
+          addr = leadCompanyMatch[1].trim();
+        } else {
+          const firstComma = addr.indexOf(",");
+          if (firstComma > 0) {
+            const firstPart = addr.slice(0, firstComma).trim();
+            const restPart = addr.slice(firstComma + 1).trim();
+            if (restPart.length > 10 && !/\d/.test(firstPart)) {
+              addr = restPart;
+            }
           }
         }
-      }
-      if (addr.length > 8 && /\d/.test(addr)) {
-        mapAddresses.push(addr);
+        if (addr.length > 8 && /\d/.test(addr)) {
+          mapAddresses.push(addr);
+        }
       }
     }
 
@@ -2631,7 +2633,7 @@ FIELD RULES:
      * If the Contact Page only shows a Branch Office, Regional Office, or Factory/Plant, but the Footer or About Us lists a complete Corporate Office / Headquarters / Head Office (with phone/email), SELECT THE CORPORATE OFFICE / HEADQUARTERS ADDRESS.
      * NEVER select a Branch, Factory, Plant, Works, Warehouse, Sales Office, or Registered Office if a complete Headquarters / Head Office / Corporate Office / Main Office address is available anywhere on the website.
      * The "phoneNumber" field MUST also be the phone number corresponding to the selected address (HQ or complete fallback branch).
-   - STRICT PRIORITY ORDER: (1) Visible Contact Page – Primary Source + Embedded Map – Additional Address Verification Source (ABSOLUTE HIGHEST PRIORITY); (2) Visible Website Footer – Secondary Source (ONLY use Footer if Contact Page + Map have NO address, or if Footer explicitly has Corporate Office/HQ while Contact Page only lists a Registered/Branch Office); (3) A Facebook or LinkedIn company page linked directly from the company website is a corroboration source only. If its address clearly matches the website address, use it to verify/correct address component order and comma placement, and add only missing details that agree with the same location. Never let Facebook or LinkedIn override a conflicting website HQ address or introduce a branch address; (4) Hidden JSON-LD / Schema metadata is ONLY a fallback — if visible Contact Page or Footer shows a different address, ALWAYS use the visible Contact Page / Footer address (JSON-LD often holds stale/outdated addresses).
+   - STRICT PRIORITY ORDER: (1) Visible Contact Page – Primary Source + Embedded <iframe> Map ONLY – Additional Address Verification Source (ABSOLUTE HIGHEST PRIORITY; NEVER use external Google Maps <a> / "Get Directions" links or non-iframe map links for address extraction or merging); (2) Visible Website Footer – Secondary Source (ONLY use Footer if Contact Page + <iframe> Map have NO address, or if Footer explicitly has Corporate Office/HQ while Contact Page only lists a Registered/Branch Office); (3) A Facebook or LinkedIn company page linked directly from the company website is a corroboration source only. If its address clearly matches the website address, use it to verify/correct address component order and comma placement, and add only missing details that agree with the same location. Never let Facebook or LinkedIn override a conflicting website HQ address or introduce a branch address; (4) Hidden JSON-LD / Schema metadata is ONLY a fallback — if visible Contact Page or Footer shows a different address, ALWAYS use the visible Contact Page / Footer address (JSON-LD often holds stale/outdated addresses).
    - Current Active Address Priority (CRITICAL): NEVER select former, historical, or previous addresses ("prior to", "formerly located at", "relocated from").
    - Contact Page, Footer and Map Address Comparison:
      * Scenario 1: All Three Addresses Are Identical -> Select Contact Page address.
@@ -2662,6 +2664,7 @@ FIELD RULES:
    - Note: (County, Province, Prefecture) should be considered as State.
    - Country Capitals (CRITICAL UNIVERSAL RULE): If a country's capital is mentioned in the address (e.g. Taipei / Taipei City for Taiwan, London for UK, Tokyo for Japan, Beijing for China, New Delhi for India, Washington D.C. for USA, etc.), then both City and State are considered "Available".
    - Taiwan Rule: In Taiwan, ONLY "Taipei" / "Taipei City" (Capital -> State "Available" & City "Available") and the 13 official Counties (Hsinchu County, Miaoli County, Yilan County, Changhua County, Nantou County, Yunlin County, Chiayi County, Pingtung County, Hualien County, Taitung County, Penghu County, Kinmen County, Lienchiang County) -> State "Available". ALL other Taiwan locations (including New Taipei City, Taoyuan City, Taichung City, Tainan City, Kaohsiung City, Hsinchu City, Chiayi City, Keelung, and old merged counties like Taipei County, Taichung County, Taoyuan County, Tainan County, Kaohsiung County) -> State "Not Available" (and City "Available").
+   - Hong Kong Rule: In Hong Kong addresses, set "countryName": "China", "state": "Available", and "city": "Available", and KEEP "Hong Kong" in "companyAddress" (do NOT strip "Hong Kong" as a country name).
    - Disregard State/County/Province/Prefecture words in Street Lines (e.g. "Pennsylvania Avenue", "County Road") and do not count the country name itself as State.
 8. "city": Strictly "Available" or "Not Available". If the city name is given in "companyAddress", select "Available"; if not, select "Not Available".
    - Note: (Town, District, Municipality) should be considered as City.
@@ -2797,10 +2800,11 @@ ${context.crawledText}
     const ukCountiesRe = /\b(?:[A-Za-z]+shire|Greater\s+London|Greater\s+Manchester|West\s+Midlands|Tyne\s+and\s+Wear|Merseyside|Norfolk|Suffolk|Kent|Essex|Surrey|Sussex|Cornwall|Devon|Dorset|Somerset|Cumbria|Durham|Northumberland|Rutland|Isle\s+of\s+Wight|Fife|Gwent|Powys|Gwynedd|Dyfed|Clwyd|Mid\s+Glamorgan|South\s+Glamorgan|West\s+Glamorgan|Lothian|Strathclyde|Tayside|Grampian|Highland)\b/i;
     const cnDirectMuniRe = /\b(?:Shanghai|Tianjin|Chongqing)\b/i;
     const cnProvincesRe = /\b(?:Zhejiang|Jiangsu|Guangdong|Shandong|Fujian|Hebei|Henan|Hunan|Hubei|Sichuan|Anhui|Jiangxi|Liaoning|Jilin|Heilongjiang|Shaanxi|Shanxi|Yunnan|Guizhou|Gansu|Hainan|Qinghai|Guangxi|Ningxia|Xinjiang)\b/i;
+    const isHongKongSar = /\bHong\s+Kong(?:\s+S\.?A\.?R\.?)?\b(?!\s+(?:Road|Rd|Street|St|Avenue|Ave|Building|Bldg|Centre|Center|Plaza|Tower|Bank)\b)/i.test(addrNonStreet);
     const thProvincesRe = /\b(?:Bangkok|Chonburi|Chon\s+Buri|Samut\s+Prakan|Samut\s+Sakhon|Pathum\s+Thani|Nonthaburi|Rayong|Chiang\s+Mai|Phuket|Ayutthaya|Phra\s+Nakhon\s+Si\s+Ayutthaya|Nakhon\s+Ratchasima|Chachoengsao|Songkhla|Khon\s+Kaen|Saraburi|Prachinburi|Ratchaburi|Nakhon\s+Pathom)\b/i;
     const adminDivRe = /\b(?:County|Province|Prefecture)\b/i;
 
-    let hasState = isCapital || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
+    let hasState = isCapital || isHongKongSar || usStatesRe.test(addrNonStreet) || caProvincesRe.test(addrNonStreet) ||
       auStatesRe.test(addrNonStreet) || inStatesRe.test(addrNonStreet) || zaProvincesRe.test(addrNonStreet) ||
       myStatesRe.test(addrNonStreet) || ukCountiesRe.test(addrNonStreet) || cnProvincesRe.test(addrNonStreet) || thProvincesRe.test(addrNonStreet) || adminDivRe.test(addrNonStreet);
 
@@ -2875,7 +2879,7 @@ ${context.crawledText}
 
     let hasGenericNoCommaCity = false;
 
-    const hasCity = isCapital || cnDirectMuniRe.test(addrNonStreet) ||
+    const hasCity = isCapital || isHongKongSar || cnDirectMuniRe.test(addrNonStreet) ||
       ((!hasKnownSuburbOnly &&
         (explicitMuniRe.test(addrNonStreet) ||
          (isAustralianAddress ? auCitiesRe.test(addrForAuCity) : majorCitiesRe.test(addrNonStreet)) ||
