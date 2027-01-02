@@ -456,6 +456,16 @@ const RestrictedSites = (() => {
     "https://completeuniforms.wordpress.com/",
     "https://pamas-electrical.blogspot.com/",
     "https://realestateinvestar.com.au/",
+    "https://sfsal.in/",
+    "https://groommateglobal.com/",
+    "https://camglv.com/",
+    "https://ajfprojects.co.uk/",
+    "https://ufficiodesignitalia.it/",
+    "https://andreaefilters.com/",
+    "https://groommateglobal.com/",
+    "https://tyocolombia.com/",
+    "https://valoriserconsultants.com/",
+    "https://sfsal.in/",
   ];
 
   function normalizeRestrictedDomain(entry) {
