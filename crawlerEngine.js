@@ -2649,8 +2649,13 @@ FIELD RULES:
      * Floor Designations: Expand any floor abbreviation while preserving "/" if present ("7/F." -> "7/Floor", "12/F." -> "12/Floor", "1F" -> "1Floor", "3f.-6" -> "3Floor - 6", "1st F"/"1st Fl." -> "1St Floor"). NEVER remove "/" from "7/F." or "12/F."!
      * "No." / "Number" Rule: Expand "No." / "No" to "Number" preserving exact source spacing and NO dot — if NO space was given in source, do NOT add a space ("No.1" -> "Number1", "No.2" -> "Number2"); if a space WAS given in source, keep the space ("No. 1" -> "Number 1", "No. 10" -> "Number 10"); NEVER output "Number.1" or "Number.2". ONLY expand if "No."/"No"/"Number" was in the source; NEVER prepend "Number" to pure street numbers or slash-separated units, and NEVER convert "#" into "Number" (keep "#" as "#"!).
      * Numbers & Ordinals: NEVER spell out or expand numbers or numeric ordinals into words, and capitalize the first letter of ordinal suffixes ("1st" -> "1St", "2nd" -> "2Nd", "3rd" -> "3Rd", "4th" -> "4Th", "10th" -> "10Th", NEVER convert "2nd" to "Second", "1st" to "First", "3rd" to "Third").
-     * If the address is split across lines, join lines with a single space unless a comma already exists at the end of a line (preserve source commas only).
-     * Commas: Preserve source commas exactly as written on the website; do NOT insert artificial commas when joining multi-line or HTML <br>-separated address lines (join lines with a single space unless a comma already exists at the end of a line, or between State/Province components), and NEVER do grammar correction. Remove duplicate commas and repeated province/state names only.
+     * STRICT ADDRESS COMMA & FORMATTING RULE (ZERO INVENTED COMMAS):
+       - Preserve source punctuation ONLY — NEVER inject commas between address lines, street, city, or state/province when joining multi-line text.
+       - Replace line breaks (\n, <br>) with a single space (' '), NEVER a comma (', ').
+       - Keep a comma ONLY if it explicitly appears in the original raw address text between two retained segments.
+       - If removing the postal/ZIP code or country leaves a trailing comma (e.g. "ON, Canada" -> "Ontario,"), strip that trailing comma.
+       - Expand all abbreviations to full Title Case words without altering comma structure (e.g. "110 Decosta St.\nArnprior, ON, Canada\nK7S 0B5" -> "110 Decosta Street Arnprior, Ontario"; "6 Edwards Rd\nDural N.S.W. 2158\nSydney\nAustralia" -> "6 Edwards Road Dural New South Wales Sydney").
+       - Final self-check before output: compare every comma against the raw extracted text; if your output contains more commas than the raw retained segments, remove every extra comma before returning JSON. Remove duplicate commas and repeated province/state names only.
      * Cleanup: Remove pincode/postal/ZIP codes (e.g. "Taoyuan 330" -> "Taoyuan", UK postcodes like "MK14 5AN" or "NR6 6NN" -> ""), country names (including "United Kingdom", "England", "Taiwan R.O.C.", "R.O.C."), company names, leading labels ("Address:", "HQ:"), and trailing phone/fax/email/registration/punctuation. ALWAYS remove all bracket/parenthesis characters ( ), [ ] from companyAddress while keeping the words/landmarks inside (e.g. "(Opposite KCC cheese Factory)" -> "Opposite KCC Cheese Factory"). NEVER drop state/province names (e.g. Central Java, Maharashtra, Wisconsin) from companyAddress, and NEVER modernize or replace place/county names written on the website (keep "Taipei County", "Tucheng City", etc. exactly as written on the site).
 
 7. "state": Strictly "Available" or "Not Available". If the state name is given in "companyAddress", select "Available"; if not, select "Not Available".
@@ -3210,7 +3215,7 @@ ${context.crawledText}
 
     // 0. Strip leading labels (including "Add:", "Add：", "Factory add.:", "Head Office:", "Visit Us:"), copyright year+company prefixes, and trailing phone/fax/email/hours/map clutter
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)*.*?\b(?:all\s+rights?\s+reserved|rights?\s+reserved)\b[.,\s|•–—-]*/i, "");
-    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)?(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
+    addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+(?:19|20)\d{2}\s+[A-Z][^,]{2,60},\s+(?=[A-Z0-9])/i, "");
     addr = addr.replace(/^(?:(?:©|\(c\)|copyright|copy;)\s*)+(?:(?:19|20)\d{2}(?:\s*[-–—\/]\s*(?:19|20)?\d{2,4})?\s*)?[^,]{2,60}?\.\s+(?=\d+\s+[A-Z])/i, "");
     addr = addr.replace(/^(?:(?:our\s+)?(?:factory|plant|works|office|head\s+office|branch\s+office|company|headquarters|hq|corporate|registered|mailing)\s+)?(?:add(?:ress)?|location|mail(?:ing)?(?:\s+address)?|hq|headquarters|head\s+office|corporate\s+office|registered\s+office|visit\s+us|find\s+us)\s*[:：\-]\s*/gi, "");
     addr = addr.replace(/^(?:(?:factory|office|company)\s+)?add\.?\s*[:：\-]\s*/gi, "");
@@ -3326,10 +3331,12 @@ ${context.crawledText}
         WA: "Western Australia", SA: "South Australia", TAS: "Tasmania",
         ACT: "Australian Capital Territory", NT: "Northern Territory"
       };
-      addr = addr.replace(/\b(N\.S\.W\.?|NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b(?=\s*(?:,|$))/gi, (_, code) => {
-        const key = code.replace(/\./g, "").toUpperCase();
+      addr = addr.replace(/\bN\.S\.W\.(?=\s|,|$)/gi, "New South Wales");
+      addr = addr.replace(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b(?=\s*(?:,|$|\s+[A-Z][a-z]|\s+\d{4}\b))/g, (_, code) => {
+        const key = code.toUpperCase();
         return auStates[key] || code;
       });
+      addr = addr.replace(/\b(New\s+South\s+Wales|Victoria|Queensland|Western\s+Australia|South\s+Australia|Tasmania|Australian\s+Capital\s+Territory|Northern\s+Territory)\s+\d{4}\b(?=\s|,|$)/gi, "$1");
     }
     if (/^(?:united\s+kingdom|england|scotland|wales|northern\s+ireland)$/i.test(String(countryName || "").trim())) {
       const ukCountyAbbrs = {
@@ -6115,7 +6122,8 @@ ${context.crawledText}
               stripMetaForSplit(mainFooter),
               stripMetaForSplit(mainText)
             ].filter(Boolean).join("\n");
-            const expandedSiteLines = expandStreetForKey(siteOnlySrc).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const expandedSiteSrc = expandStreetForKey(siteOnlySrc);
+            const expandedSiteLines = expandedSiteSrc.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const segsToVerify = cleanedAddr.split(",").map(s => s.trim()).filter(Boolean);
             if (segsToVerify.length >= 2 && expandedSiteLines.length > 0) {
               let mergedAddr = segsToVerify[0];
@@ -6136,8 +6144,9 @@ ${context.crawledText}
                   const noCommaLineRe = anchorEsc
                     ? new RegExp(`\\b${anchorEsc}[^\\r\\n,]{0,80}\\b${lastLeftEsc}\\.?[ \\t]+${firstRightEsc}\\b`, "i")
                     : new RegExp(`\\b${lastLeftEsc}\\.?[ \\t]+${firstRightEsc}\\b`, "i");
+                  const noCommaNewlineRe = new RegExp(`\\b${lastLeftEsc}\\.?[ \\t]*\\r?\\n[ \\t]*${firstRightEsc}\\b`, "i");
                   const withCommaRe = new RegExp(`\\b${lastLeftEsc}\\.?\\s*,\\s*${firstRightEsc}\\b`, "i");
-                  const hasNoCommaLine = expandedSiteLines.some(l => noCommaLineRe.test(l));
+                  const hasNoCommaLine = expandedSiteLines.some(l => noCommaLineRe.test(l)) || noCommaNewlineRe.test(expandedSiteSrc);
                   const hasWithCommaLine = expandedSiteLines.some(l => withCommaRe.test(l));
                   if (hasNoCommaLine && !hasWithCommaLine) {
                     shouldDropComma = true;
